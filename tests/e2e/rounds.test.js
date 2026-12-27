@@ -1,3 +1,5 @@
+import {grantGear} from '../../src/items.js';
+import {ARMOR_SETS} from '../../src/sets.js';
 import {test,expect} from '@playwright/test';
 import {createGame,snapshot,SAVE_KEY} from '../../src/state.js';
 
@@ -237,5 +239,21 @@ test('179 칸을 옮기지 않고 가방 분류별 강조', async ({page}) => {
   await expect(el('#bag-grid .bag-cell')).toHaveCount(18);
   await el('#bag-filter').selectOption('potion');
   await expect(el('#bag-matches')).toHaveText('0칸 일치');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('180 가방의 세트 장비에서 도감 바로 열기', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+
+  const key=ARMOR_SETS[0].pieces[1];
+  await openJournal(page,g=>grantGear(g.player,key),'bag');
+  await el('[data-set-item="'+key+'"]').first().click();
+  await el('#bag-guide').click();
+  const frame=page.frameLocator('#guide-frame');
+  await expect(frame.locator('#piece')).toContainText('연잎 정찰대 장화');
+  await frame.locator('#close').click();
+  await expect(el('#bag-dialog')).toBeVisible();
+  await expect(el('#item-title')).toContainText('장화');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

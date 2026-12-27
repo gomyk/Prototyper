@@ -197,6 +197,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       ui['item-use-note'].textContent = restore > 0 ? resource + ' +' + Math.ceil(restore) + ' 회복 가능' : (info.resource === 'health' ? '체력이' : '마나가') + ' 가득 찼습니다.';
     }
     const equipped = gear && isEquipped(player, slot);
+    ui['bag-guide'].hidden=!gear||info.setRow==null||Boolean(pendingDestroy);
+    ui['bag-guide'].dataset.item=kind??'';
     ui['bag-gear-action'].hidden = !gear || Boolean(pendingDestroy);
     ui['bag-gear-action'].textContent = equipped ? '장착 해제' : '장착';
     ui['destroy-item'].hidden = !ITEMS[kind] || Boolean(pendingDestroy);

@@ -199,6 +199,18 @@ $('tint').onclick=()=>{
 $('gear').onclick=()=>page(false);
 $('port').onclick=()=>page(true);
 if(window.top!==window){
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==window.parent)return;
+    const id=event.data?.item;
+    if(typeof id!=='string'||!Object.hasOwn(SET_ITEMS,id))return;
+    const item=SET_ITEMS[id];
+    $('filters').reset();
+    selected=item.setRow;
+    slot=item.setColumn;
+    page(false);
+    refresh();
+    $('piece').scrollIntoView({block:'nearest'});
+  });
   $('close').hidden=false;
   $('close').onclick=()=>window.parent.postMessage('close-guide',location.origin);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('close').click();}});

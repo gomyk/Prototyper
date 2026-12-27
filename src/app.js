@@ -22,11 +22,21 @@ import { bagCapacity, ITEMS, canAddGear, ownsGear, ownedEquipmentSlots, isEquipp
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(element => [element.id, element]));
 const guide=ui['guide-dialog'];
-ui['open-guide'].addEventListener('click',()=>{
-  if(!ui['guide-frame'].hasAttribute('src'))ui['guide-frame'].src='/src/guide.html';
+const guideFrame=ui['guide-frame'];
+let pendingGuideItem;
+function sendGuideItem(){
+  if(pendingGuideItem)guideFrame.contentWindow.postMessage({item:pendingGuideItem},location.origin);
+}
+guideFrame.addEventListener('load',sendGuideItem);
+function openGuide(item){
+  pendingGuideItem=item;
+  if(!guideFrame.hasAttribute('src'))guideFrame.src='/src/guide.html';
+  else sendGuideItem();
   guide.showModal();
-  ui['guide-frame'].focus();
-});
+  guideFrame.focus();
+}
+ui['open-guide'].onclick=()=>openGuide();
+ui['bag-guide'].onclick=()=>openGuide(ui['bag-guide'].dataset.item);
 window.addEventListener('message',event=>{
   if(event.origin===location.origin && event.source===ui['guide-frame'].contentWindow && event.data==='close-guide')guide.close();
 });
