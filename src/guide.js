@@ -227,6 +227,18 @@ function showRange(land){
       element('h2',pack.name),element('strong',s?s.name+' · '+s.cast+'초 시전':'일반 무리'),
       element('p',s?advice[s.key]:'주문을 쓰는 적이 없습니다. 무리 바깥을 도는 한 마리부터 상대하세요.'),
       element('b',set?set.name+' · 계열 드롭 '+Math.round(set.chance*100)+'%':'초보 순찰 · 시체에서 전리품 조사'));
+    if(set){
+      const link=element('button',set.name+' 장비 보기');
+      link.id='pack-gear';
+      link.onclick=()=>{
+        if(!$('list').querySelector('[data-row="'+set.row+'"]'))$('filters').reset();
+        selected=set.row;
+        page(false);
+        refresh();
+        $('detail').scrollIntoView({block:'nearest'});
+      };
+      $('pack').append(link);
+    }
     if(s)$('pack').append(element('small','차단 가능 기술 · 방패 도발, 위협의 포효, 기습, 발목 사격'));
   };
   $('pins').replaceChildren();$('pack-list').replaceChildren();

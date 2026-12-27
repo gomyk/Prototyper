@@ -128,3 +128,16 @@ test('170 작은 지도 핀을 누르기 어려울 때 무리 탐색', async ({p
   await expect(el('#pack')).toContainText('무리 2 ·');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('171 무리별 획득 장비 상세 연결', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+  await page.goto('/src/guide.html');
+  await el('#grade').selectOption('legendary');
+  await el('#field').click();
+  await el('[data-zone=north]').click();
+  await el('#pack-list button').nth(2).click();
+  await el('#pack-gear').click();
+  await expect(el('#title')).toHaveText('엇갈린 등끈');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
