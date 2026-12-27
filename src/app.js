@@ -648,6 +648,7 @@ function buildClassChoices() {
 }
 
 function handleKey(event) {
+  if(event.target===ui['memory-search'] || event.isComposing)return;
   if (!started || superseded || event.ctrlKey || event.altKey || event.metaKey) return;
   if (game.revival) return;
   if (game.fallen) {

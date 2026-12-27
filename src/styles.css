@@ -978,3 +978,5 @@ input { accent-color: #c99f64; }
 .quick-menu button > * { pointer-events: none; }
 #map-journal,#journal-map{min-height:40px}
 .map-zoom-row{flex-wrap:wrap}
+#memory-tools{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px}
+#memory-search{min-width:0;flex:1;background:#1c1922;color:#fff0cb;border:1px solid var(--brass);padding:8px;font:inherit;min-height:40px}

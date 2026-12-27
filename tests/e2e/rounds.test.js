@@ -191,3 +191,17 @@ test('175 추적 지도와 일지 왕복', async ({page}) => {
   await expect(el('#track-quest')).toHaveAttribute('aria-pressed','true');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('176 마을 기록에서 단서 다시 찾기', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await openJournal(page);
+  await el('#toggle-memory').click();
+  await el('#memory-search').pressSequentially('jbm');
+  await expect(el('#memory-count')).toHaveText('결과 없음');
+  await el('#memory-search').fill('길표지');
+  await expect(el('#memory-pages article:visible')).toHaveCount(1);
+  await el('#toggle-memory').click();
+  await expect(el('#journal-page')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

@@ -58,7 +58,20 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
 
   const memories = ui['memory-pages'];
   const switchPage = ui['toggle-memory'];
+  function filterMemories(){
+    const term=ui['memory-search'].value.replace(/\s/g,'');
+    let count=0;
+    for(const entry of memories.children){
+      entry.hidden=!entry.textContent.replace(/\s/g,'').includes(term);
+      if(!entry.hidden)count++;
+    }
+    ui['memory-count'].textContent=count?'기록 '+count+'건':'결과 없음';
+    memories.scrollTop=0;
+  }
+  ui['memory-search'].oninput=filterMemories;
   function showMemories(game, show) {
+    ui['memory-tools'].hidden=!show;
+    ui['memory-search'].value='';
     memories.hidden = !show;
     switchPage.setAttribute('aria-expanded',String(show));
     switchPage.textContent = show ? '의뢰 보기' : '마을 기록';
@@ -82,7 +95,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       article.append(art,title,detail);
       return article;
     }));
-    memories.scrollTop = 0;
+    filterMemories();
   }
   switchPage.addEventListener('click',()=>showMemories(currentGame,memories.hidden));
 
