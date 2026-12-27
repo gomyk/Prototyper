@@ -2,7 +2,7 @@
 
 ## 클라우드에서 처음 이어받을 때
 
-**159회차 완료. 다음 개발은 160회차부터 시작한다.** 158회차 이관 이후 도감에서 권역별로 마지막에 고른 무리를 기억한다. 도감을 새로 불러오면 초기화된다. 먼저 현재 사용자의 요청을 확인하고 [작업 규칙](../AGENTS.md), [확정 범위](game-design.md#158-확정-범위), [지역·장비](valleys.md), [검증 이력](iterations.md) 끝부분을 읽는다. 이전 대화와 로컬 파일이 없어도 이 저장소를 기준으로 작업한다. 과거 문서의 145회차 주소와 완료 수량보다 이 절과 158~159회차 기록을 우선한다.
+**160회차 완료. 다음 개발은 161회차부터 시작한다.** 158회차 이관 이후 도감에서 권역별로 마지막에 고른 무리를 기억한다. 도감을 새로 불러오면 초기화된다. 먼저 현재 사용자의 요청을 확인하고 [작업 규칙](../AGENTS.md), [확정 범위](game-design.md#158-확정-범위), [지역·장비](valleys.md), [검증 이력](iterations.md) 끝부분을 읽는다. 이전 대화와 로컬 파일이 없어도 이 저장소를 기준으로 작업한다. 과거 문서의 145회차 주소와 완료 수량보다 이 절과 158~160회차 기록을 우선한다.
 
 ### 플레이 감각과 유지할 결정
 
@@ -14,7 +14,7 @@
 
 ### Linux 클라우드 준비
 
-159회차에는 Node.js 24.22.3과 시스템 Chromium 156으로 npm test 및 collection.test.js를 확인했다. 이 환경에서는 임시 Playwright 설정에서 channel을 비우고 launchOptions.executablePath에 /usr/bin/chromium을 지정했다. 기존 PC 장비 검사의 초기 포커스 시간 초과가 재발하는지 다음 검수에서 확인한다.
+159회차에는 Node.js 24.22.3과 시스템 Chromium 156으로 npm test 및 collection.test.js를 확인했다. 이 환경에서는 임시 Playwright 설정에서 channel을 비우고 launchOptions.executablePath에 /usr/bin/chromium을 지정했다. 160회차부터 src/app.js에서 엔진과 그림 준비를 함께 시작한다. src/scene-art.js와 src/landscape.js의 그림 목록을 사용해 진행률을 표시한다. 시작 화면 변경 시 `npm run test:e2e -- startup.test.js collection.test.js --workers=1`로 느린 효과음, 그림 실패 후 슬롯 복귀, PC 장비 저장을 확인한다.
 
 저장소 루트에서 Node.js 22 이상과 npm을 쓴다. Windows의 npm.cmd는 Linux에서 npm이다. 의존성 설치가 가능한 환경 설정 단계에서 다음을 실행한다.
 

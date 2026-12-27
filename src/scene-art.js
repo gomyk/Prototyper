@@ -1,4 +1,4 @@
-import { loadValleys } from './landscape.js';
+import { buildValleys, valleyImages } from './landscape.js';
 import { PANORAMA } from './crossings.js';
 import { OCCLUDERS, MOSS, SPRITES } from './scene-art-layout.js';
 import { drawSetItem, paintExpansionItem, drawTrailItem } from './equipment-icons.js';
@@ -103,34 +103,45 @@ const itemFrames = ['kit-gloves', 'kit-boots', 'kit-belt', 'kit-cap', 'kit-shoul
   'loot-scrap', 'loot-wolf', 'loot-boar', 'loot-elite', 'loot-tonic', 'loot-ether', 'loot-charm', 'kit-scroll',
   'item-sword', 'item-claws', 'item-staff', 'item-sling', 'item-daggers', 'item-bow', 'stock-gloves', 'stock-vest'];
 
-export async function loadSceneArt() {
-  const [people, creatures, knight, wolf, roles, icons, cast, itemGray, itemRestored, expansion, colorPeople, colorMobs, colorKnight, colorWolf, colorRoles, terrainColor, bridgeGap, trailGray, trailColor, setsGray, setsColor] = await Promise.all([
-    loadImage('./art/village-people.png'),
-    loadImage('./art/meadow-creatures.png'),
-    loadImage('./art/knight-motion.png'),
-    loadImage('./art/wolf-motion.png'),
-    loadImage('./art/role-motions.png'),
-    loadImage('./art/hud-icons.png'),
-    loadImage('./art/story-cast.png'),
-    loadImage('./art/items-gray.png'),
-    loadImage('./art/items-restored.png'),
-    loadImage('./art/forest-creatures.png'),
-    loadImage('./art/people-restored.png'),
-    loadImage('./art/creatures-restored.png'),
-    loadImage('./art/knight-restored.png'),
-    loadImage('./art/wolf-restored.png'),
-    loadImage('./art/role-restored.png'),
-    loadImage('./art/panorama.png'),
-    loadImage('./art/bridge-gap.png'),
-    loadImage('./art/trail-gray.png'),
-    loadImage('./art/trail-restored.png'),
-    loadImage('./art/sets-live-gray.png'),
-    loadImage('./art/sets-live-color.png'),
-  ]);
+const sceneImages = {
+  people: './art/village-people.png',
+  creatures: './art/meadow-creatures.png',
+  knight: './art/knight-motion.png',
+  wolf: './art/wolf-motion.png',
+  roles: './art/role-motions.png',
+  icons: './art/hud-icons.png',
+  cast: './art/story-cast.png',
+  itemGray: './art/items-gray.png',
+  itemRestored: './art/items-restored.png',
+  expansion: './art/forest-creatures.png',
+  colorPeople: './art/people-restored.png',
+  colorMobs: './art/creatures-restored.png',
+  colorKnight: './art/knight-restored.png',
+  colorWolf: './art/wolf-restored.png',
+  colorRoles: './art/role-restored.png',
+  terrainColor: './art/panorama.png',
+  bridgeGap: './art/bridge-gap.png',
+  trailGray: './art/trail-gray.png',
+  trailColor: './art/trail-restored.png',
+  setsGray: './art/sets-live-gray.png',
+  setsColor: './art/sets-live-color.png',
+  cartTurn: './art/cart-turn.png',
+  ...valleyImages,
+};
+
+export async function loadSceneArt(onProgress) {
+  const entries = Object.entries(sceneImages);
+  let ready = 0;
+  const images = {};
+  await Promise.all(entries.map(async ([key, path]) => {
+    images[key] = await loadImage(path);
+    onProgress?.(++ready, entries.length);
+  }));
+  const { people, creatures, knight, wolf, roles, icons, cast, itemGray, itemRestored, expansion, colorPeople, colorMobs, colorKnight, colorWolf, colorRoles, terrainColor, bridgeGap, trailGray, trailColor, setsGray, setsColor } = images;
   const terrainGray=grayscale(terrainColor,PANORAMA.width,PANORAMA.height);
   terrainGray.getContext('2d').drawImage(bridgeGap,172-PANORAMA.x,-160-PANORAMA.y);
   const mossGround = restoreMoss(terrainGray);
-  const terrain=await loadValleys(loadImage,terrainColor,terrainGray);
+  const terrain=buildValleys(images,terrainColor,terrainGray);
   let worldColored = false;
   const atlases = {
     people: grayscale(people, people.naturalWidth, people.naturalHeight),

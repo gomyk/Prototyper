@@ -1,3 +1,4 @@
+import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
 import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance, inRect, regionAt } from './world.js';
@@ -36,11 +37,33 @@ const saveKey = levelOneProfile ? SAVE_KEY + '-' + profile : SAVE_KEY;
 const storage = browserStorage(saveKey);
 ui['profile-note'].hidden = !levelOneProfile;
 const canvas = ui.world;
-const engine = await createEngine(canvas);
-const renderer = await createRenderer(canvas, ui['mini-map'], engine.surface, ui['large-map']).catch(error => {
-  ui['scene-loading'].textContent = '마을 그림을 불러오지 못했습니다. 페이지를 새로고침하세요.';
-  throw error;
-});
+async function prepareScene() {
+  const progress = ui['loading-progress'];
+  const status = ui['loading-status'];
+  try {
+    const [engine, art] = await Promise.all([
+      createEngine(canvas),
+      loadSceneArt((ready, total) => {
+        progress.max = total;
+        progress.value = ready;
+        if (!progress.hidden) ui['loading-count'].textContent = ready + ' / ' + total;
+        if (ready === total && !progress.hidden) status.textContent = '마을을 준비하는 중…';
+      }),
+    ]);
+    const renderer = createRenderer(canvas, ui['mini-map'], engine.surface, ui['large-map'], art);
+    return { engine, renderer };
+  } catch (error) {
+    ui['loading-count'].hidden = true;
+    progress.hidden = true;
+    status.textContent = '마을을 불러오지 못했습니다. 연결을 확인해 주세요.';
+    const retry = ui['loading-retry'];
+    retry.hidden = false;
+    retry.onclick = () => location.reload();
+    retry.focus();
+    throw error;
+  }
+}
+const { engine, renderer } = await prepareScene();
 ui['scene-loading'].hidden = true;
 for (const icon of document.querySelectorAll('[data-map-action]')) {
   drawQuestMapIcon(icon.getContext('2d'), icon.dataset.mapAction, 6, 6, 9, '#f9deb1');

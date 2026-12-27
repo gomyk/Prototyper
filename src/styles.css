@@ -57,7 +57,19 @@ canvas { display: block; }
 .combat-number[data-tone="skill"] { color:#ffcb60; font-size:28px; }
 .combat-number[data-tone="hurt"] { color:#ff8271; }
 .combat-number[data-tone="heal"] { color:#a8e4a1; }
+#loading-progress { width: min(200px, 75%); accent-color: var(--gold); }
+#loading-retry {
+  border: 1px solid var(--brass);
+  background: var(--ink);
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 6px;
+}
 .scene-loading {
+  align-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
   position: absolute;
   inset: 0;
   display: grid;

@@ -28,19 +28,23 @@ function view(ctx){
 }
 const visible=(b,v)=>b.x<v.right&&b.y<v.bottom&&b.x+b.w>v.left&&b.y+b.h>v.top;
 
-export async function loadValleys(loadImage, color, gray) {
+export const valleyImages = Object.fromEntries(
+  [...Object.keys(LANDS), 'gates'].map(key => [key, './art/land-' + key + '.png'])
+);
+
+export function buildValleys(images, color, gray) {
   const woods=make(640,600);
   woods.getContext('2d').drawImage(color,1600,0,640,600,0,0,640,600);
   const backdrop=[tinted(woods,'grayscale(1)'),woods];
   const core={x:PANORAMA.x,y:PANORAMA.y,w:color.width,h:color.height,art:[edge(gray,60),edge(tinted(color,'none'),60)]};
-  const lands=await Promise.all(Object.entries(LANDS).map(async([key,land])=>{
-    const src=await loadImage('./art/land-'+key+'.png');
+  const lands=Object.entries(LANDS).map(([key,land])=>{
+    const src=images[key];
     const colored=edge(tinted(src,'saturate(.82) brightness(.97)'),24);
     return {...land,art:[tinted(colored,'grayscale(1)'),colored]};
-  }));
+  });
   // A continuous footpath covers each seam. Keep buildings and springs
   // outside the transition patch in their original world positions.
-  const atlas=await loadImage('./art/land-gates.png');
+  const atlas=images.gates;
   const joins=[[-400,196],[510,540],[1840,100],[-108,-1000]].map(([x,y],i)=>{
     const c=make(800,600),ctx=c.getContext('2d');
     const w=atlas.width/2,h=atlas.height/2;
@@ -58,7 +62,7 @@ export async function loadValleys(loadImage, color, gray) {
   });
   // Align the dirt fork with the stone road and feather the edges in the
   // same world coordinates for the HUD map and the actual field.
-  const road=await loadImage('./art/cart-turn.png');
+  const road=images.cartTurn;
   const turn=edge(makeTurn(road),34);
   function makeTurn(image){
     const patch=make(274,266);

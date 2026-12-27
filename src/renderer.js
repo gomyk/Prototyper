@@ -11,7 +11,6 @@ import { ITEMS, itemRarity, mostDamagedWornSlot, ownsGear } from './items.js';
 import { questPlace, trackedQuest, isPatrolDrop, questCategory, questMapMarkers, questMarkers, questMonsterAction } from './quests.js';
 import { drawQuestMapIcon } from './quest-map-icons.js';
 import { LOOT_RANGE, MONSTER_RULES, REVIVAL } from './rules.js';
-import { loadSceneArt } from './scene-art.js';
 import { createCombatTextLayer } from './combat-text.js';
 import { drawSkillEffect } from './skill-effects.js';
 import { drawRevivalLight } from './revival-fx.js';
@@ -576,8 +575,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
   }
 }
 
-export async function createRenderer(canvas, miniMap, surface, largeMap) {
-  const art = await loadSceneArt();
+export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const ctx = surface.getContext('2d');
   const combatText = createCombatTextLayer(document.getElementById('combat-text'));
   let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
