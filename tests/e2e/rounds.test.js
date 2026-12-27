@@ -179,3 +179,15 @@ test('174 지도 번호를 방위로 안내', async ({page}) => {
   await expect(el('#pack')).toContainText('남동쪽');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('175 추적 지도와 일지 왕복', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+  await openJournal(page);
+  await el('#track-quest').click();
+  await el('#journal-map').click();
+  await expect(el('#map-dialog')).toBeVisible();
+  await el('#map-journal').click();
+  await expect(el('#track-quest')).toHaveAttribute('aria-pressed','true');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

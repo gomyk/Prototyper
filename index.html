@@ -150,6 +150,7 @@
         <div class="map-info">
         <div class="map-zoom-row">
           <span id="map-scale">전체 지도</span>
+          <button type="button" id="map-journal">일지 보기</button>
           <button type="button" id="map-zoom" aria-controls="large-map">주변 확대</button>
         </div>
         <div class="map-notes">
@@ -199,7 +200,7 @@
         <p class="journal-empty" id="journal-empty" hidden>진행하거나 받을 퀘스트가 없습니다.</p>
         <div class="journal-pages" id="journal-pages">
           <nav id="journal-tabs" aria-label="퀘스트 선택"></nav>
-          <div><article class="journal-page" id="journal-page"></article><p class="journal-track-state" id="journal-track-state" hidden></p><button type="button" class="text-button" id="track-quest">퀘스트 추적</button></div>
+          <div><article class="journal-page" id="journal-page"></article><p class="journal-track-state" id="journal-track-state" hidden></p><button type="button" class="text-button" id="track-quest">퀘스트 추적</button> <button type="button" class="text-button" id="journal-map">현재 추적 지도</button></div>
         </div>
       </dialog>
       <dialog id="bag-dialog" class="bag-window game-window" aria-labelledby="bag-title">

@@ -453,6 +453,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     toggle('bag', currentGame);
     ui['bag-equipment'].focus();
   });
+  ui['journal-map'].onclick=()=>toggle('map',currentGame);
+  ui['map-journal'].onclick=()=>toggle('journal',currentGame);
   ui['track-quest'].addEventListener('click', () => applyAction(() => {
     if (!canTrackQuest(currentGame, questId)) return;
     currentGame.pinnedQuest = currentGame.pinnedQuest === questId ? null : questId;
