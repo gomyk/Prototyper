@@ -155,3 +155,15 @@ test('172 장비 획득처에서 지도 열기', async ({page}) => {
   await expect(el('#find-pack')).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('173 주문 범위와 회피 위치 시각화', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+  await page.goto('/src/guide.html');
+  await el('#field').click();
+  await el('#spell-filter').selectOption('crack');
+  await expect(el('#spell-diagram circle')).toHaveCount(3);
+  await el('#spell-filter').selectOption('normal');
+  await expect(el('#spell-diagram')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

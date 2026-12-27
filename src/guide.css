@@ -121,3 +121,5 @@ footer{font-size:12px;margin-top:10px;color:var(--faint)}
 .pack-step button{flex:1;min-height:44px}
 button:disabled{opacity:.5;cursor:default}
 #pack-gear{display:block;margin-top:10px;color:var(--gold)}
+#spell-diagram{display:flex;align-items:center;gap:8px;background:var(--ink);padding:5px 10px;margin-top:8px;font-size:13px}
+#spell-diagram svg{width:96px;flex:none}

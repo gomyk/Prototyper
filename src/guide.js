@@ -212,6 +212,31 @@ for(const land of FIELD_NOTES)for(const {spell} of land.packs)if(spell)spellType
 for(const [key,name] of spellTypes)$('spell-filter').add(new Option(name,key));
 let activeLand=FIELD_NOTES[0];
 $('spell-filter').onchange=()=>showRange(activeLand);
+function spellDiagram(spell){
+  const healing=spell.key==='bloom';
+  const inner=32*(spell.inner||0)/spell.radius;
+  const label=healing?'원 안의 같은 무리 회복':inner?'고리 중심 또는 바깥으로':'표시된 원 밖으로 이동';
+  const box=element('div');
+  box.id='spell-diagram';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 116 84');
+  svg.setAttribute('aria-hidden','true');
+  const draw=(tag,attrs)=>{
+    const shape=document.createElementNS(svg.namespaceURI,tag);
+    for(const [key,value] of Object.entries(attrs))shape.setAttribute(key,value);
+    svg.append(shape);
+  };
+  draw('circle',{cx:46,cy:42,r:32,fill:spell.color,'fill-opacity':.24,stroke:spell.color});
+  if(inner)draw('circle',{cx:46,cy:42,r:inner,fill:'#141922',stroke:spell.color});
+  if(healing){
+    draw('path',{d:'M46 30v24M34 42h24',stroke:spell.color,'stroke-width':5});
+  }else{
+    draw('path',{d:'M66 42H103m-8 -8 8 8-8 8'+(inner?' M66 42H44l6 -6m-6 6 6 6':''),stroke:'#fff',fill:'none','stroke-width':3});
+    draw('circle',{cx:66,cy:42,r:5,fill:'#fff'});
+  }
+  box.append(svg,element('b',label));
+  return box;
+}
 function showRange(land){
   activeLand=land;
   const filter=$('spell-filter').value;
@@ -238,6 +263,7 @@ function showRange(land){
       element('h2',pack.name),element('strong',s?s.name+' · '+s.cast+'초 시전':'일반 무리'),
       element('p',s?advice[s.key]:'주문을 쓰는 적이 없습니다. 무리 바깥을 도는 한 마리부터 상대하세요.'),
       element('b',set?set.name+' · 계열 드롭 '+Math.round(set.chance*100)+'%':'초보 순찰 · 시체에서 전리품 조사'));
+    if(s)$('pack').append(spellDiagram(s));
     if(set){
       const link=element('button',set.name+' 장비 보기');
       link.id='pack-gear';
