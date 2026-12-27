@@ -5,7 +5,9 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('./', import.meta.url));
-const port = Number(process.env.PROTOTYPER_PORT ?? 4173);
+const preview = process.argv.includes('--cloud-preview');
+const host = preview ? '0.0.0.0' : '127.0.0.1';
+const port = preview ? 3000 : Number(process.env.PROTOTYPER_PORT ?? 4173);
 const staticArt = ['/docs/monochrome-village-concept.png', '/docs/art-candidates/village-02-pixel.png'];
 const phaserRoute = '/vendor/phaser.js';
 const phaserSource = resolve(root, 'node_modules/phaser/dist/phaser.esm.min.js');
@@ -42,6 +44,6 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(port, '127.0.0.1', () => {
-  process.stdout.write('Prototyper: http://127.0.0.1:' + port + '/\n');
+server.listen(port, host, () => {
+  process.stdout.write('Prototyper: http://' + host + ':' + port + '/\n');
 });
