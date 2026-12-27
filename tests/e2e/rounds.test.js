@@ -226,3 +226,16 @@ test('178 가방에서 수리가 필요한 장비 식별', async ({page}) => {
   await expect(el('#bag-gear-meta')).toContainText('대장장이 한');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('179 칸을 옮기지 않고 가방 분류별 강조', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+
+  await openJournal(page,g=>{g.player.materials=['wolf'];},'bag');
+  await el('#bag-filter').selectOption('gear');
+  await expect(el('#bag-matches')).toHaveText('1칸 일치');
+  await expect(el('#bag-grid .bag-cell')).toHaveCount(18);
+  await el('#bag-filter').selectOption('potion');
+  await expect(el('#bag-matches')).toHaveText('0칸 일치');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

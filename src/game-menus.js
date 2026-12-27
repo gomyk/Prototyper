@@ -235,6 +235,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     button.type = 'button';
     button.className = 'bag-cell filled';
     button.dataset.slot = slot;
+    button.dataset.group=ITEMS[kind]?.resource?'potion':ITEMS[kind]?.gearSlot||WEAPONS[kind]?'gear':'material';
     button.setAttribute('aria-label', label);
     button.title = label;
     if (ITEMS[kind]?.gearSlot || WEAPONS[kind]) button.style.setProperty('--item-rarity', itemRarity(ITEMS[kind]).color);
@@ -253,6 +254,17 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     return button;
   }
 
+  function highlightBag(){
+    const group=ui['bag-filter'].value;
+    let found=0;
+    for(const cell of ui['bag-grid'].querySelectorAll('.filled')){
+      const matches=!group||cell.dataset.group===group;
+      cell.classList.toggle('bag-muted',!matches);
+      if(matches)found++;
+    }
+    ui['bag-matches'].textContent=group?found+'칸 일치':'';
+  }
+  ui['bag-filter'].onchange=highlightBag;
   function inventoryPage(game) {
     const player = game.player;
     const signature = JSON.stringify([player.satchel,player.materials, player.weapon, player.weaponEquipped,
@@ -292,6 +304,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
         return cell;
       });
       ui['bag-grid'].replaceChildren(...filled, ...empty);
+      highlightBag();
       if (!itemAt(player, bagSlot())) selectedSlot = null;
       if (focused) [...ui['bag-grid'].children].find(cell => cell.dataset.slot === focused)?.focus({ preventScroll: true });
     }

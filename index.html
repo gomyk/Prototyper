@@ -213,6 +213,11 @@
           <button type="button" class="close" id="close-bag" aria-label="가방 닫기">×</button>
         </header>
         <div class="bag-meta"><span id="loot-info">가방 0 / 18칸</span><button type="button" class="text-button bag-equipment" id="bag-equipment">장비 보기</button><span class="money"><canvas data-icon="coin" aria-hidden="true"></canvas><strong id="coin-info">동전 0</strong></span></div>
+        <div class="bag-filter-bar">
+          <label for="bag-filter">강조할 물품</label>
+          <select id="bag-filter"><option value="">전체</option><option value="gear">장비</option><option value="material">재료</option><option value="potion">소모품</option></select>
+          <span id="bag-matches" role="status"></span>
+        </div>
         <div class="bag-contents">
           <section class="bag-grid" id="bag-grid" aria-label="가방 아이템"></section>
           <article class="item-page">
