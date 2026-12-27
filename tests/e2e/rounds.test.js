@@ -30,3 +30,13 @@ test('162 역할과 획득처를 함께 검색', async ({page}) => {
   await expect(el('.row')).toHaveCount(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('163 부위 검색과 상세 그림 일치', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+  await page.goto('/src/guide.html');
+  await el('#search').fill('연잎 장갑');
+  await expect(el('#piece')).toContainText('연잎 정찰대 장갑');
+  await expect(el('#pieces [aria-pressed=true]')).toHaveText('손');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

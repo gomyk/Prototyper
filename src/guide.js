@@ -122,7 +122,15 @@ function page(harbor){
 }
 for(const [id,grade] of Object.entries(RARITIES))if(id!=='common')$('grade').add(new Option(grade.label,id));
 $('filters').onsubmit=e=>e.preventDefault();
-$('filters').oninput=refresh;
+$('filters').oninput=e=>{
+  if(e.target===$('search')){
+    const query=e.target.value.replaceAll(' ','');
+    const sample=ARMOR_SETS[0];
+    const matches=sample.pieces.flatMap((id,i)=>query.includes(SET_ITEMS[id].name.slice(sample.name.length).trim())?[i]:[]);
+    if(matches.length===1)slot=matches[0];
+  }
+  refresh();
+};
 $('reset-filters').onclick=e=>{e.preventDefault();$('filters').reset();refresh();};
 $('tint').onclick=()=>{
   const gray=$('sets').classList.toggle('gray');
