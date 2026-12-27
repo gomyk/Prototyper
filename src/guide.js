@@ -25,6 +25,20 @@ function icon(set,col){
 }
 function pressed(button,active){button.setAttribute('aria-pressed',String(active));}
 let selected=0,slot=7,baseline=null;
+const favoriteKey='wellside-guide-favorites-v1';
+const favorites=new Set();
+try{
+  const saved=JSON.parse(localStorage.getItem(favoriteKey));
+  if(Array.isArray(saved))for(const id of saved)favorites.add(id);
+}catch{ $('favorite-note').hidden=false; }
+$('favorite').onclick=()=>{
+  const id=ARMOR_SETS[selected].id;
+  if(favorites.has(id))favorites.delete(id);
+  else favorites.add(id);
+  try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}
+  catch{ $('favorite-note').hidden=false; }
+  refresh();
+};
 function compareItems(){
   const box=$('comparison');
   box.hidden=baseline===null;
@@ -57,6 +71,9 @@ function piece(set,c){
 }
 function showSet(set){
   selected=set.row;
+  const starred=favorites.has(set.id);
+  pressed($('favorite'),starred);
+  $('favorite').textContent=starred?'★ 즐겨찾기 해제':'☆ 즐겨찾기';
   for(const b of $('list').children)pressed(b,b.dataset.row===String(selected));
   $('detail').hidden=false;
   const grade=RARITIES[set.rarity];
@@ -88,7 +105,7 @@ function refresh(){
   $('stat-label').textContent=GEAR_SLOTS[SET_SLOTS[slot]].name+' 능력치';
   const stat=$('stat').value;
   const cap=$('max-level').valueAsNumber;
-  const rows=ARMOR_SETS.filter(s=>(!stat||SET_ITEMS[s.pieces[slot]].stats[stat]>0)&&(Number.isNaN(cap)||s.level<=cap)&&(!$('grade').value||s.rarity===$('grade').value)&&
+  const rows=ARMOR_SETS.filter(s=>(!$('favorites-only').checked||favorites.has(s.id))&&(!stat||SET_ITEMS[s.pieces[slot]].stats[stat]>0)&&(Number.isNaN(cap)||s.level<=cap)&&(!$('grade').value||s.rarity===$('grade').value)&&
     (!$('role').value||s.role===$('role').value||s.role==='공용')&&(!$('live').checked||s.active)&&
     (!$('bonus-only').checked||s.bonuses.length>0)&&
     terms.every(term=>[s.role,RARITIES[s.rarity].label,s.source,s.method,...s.pieces.map(k=>SET_ITEMS[k].name)]
@@ -99,7 +116,7 @@ function refresh(){
     btn.dataset.row=s.row;
     btn.style.setProperty('--grade',RARITIES[s.rarity].color);
     const label=element('span');
-    label.append(element('b',s.name),element('small',RARITIES[s.rarity].label+' · '+s.role+' · Lv.'+s.level+(s.active?' · 개방':'')));
+    label.append(element('b',(favorites.has(s.id)?'★ ':'')+s.name),element('small',RARITIES[s.rarity].label+' · '+s.role+' · Lv.'+s.level+(s.active?' · 개방':'')));
     btn.append(icon(s,3),label);
     btn.onclick=()=>showSet(s);
     return btn;

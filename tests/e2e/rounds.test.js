@@ -88,3 +88,17 @@ test('167 계열 간 같은 부위 비교', async ({page}) => {
   await expect(el('#comparison')).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('168 관심 장비를 다시 찾기', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/src/guide.html');
+  await el('.row').nth(1).click();
+  await el('#favorite').click();
+  await page.reload();
+  await el('#favorites-only').check();
+  await expect(el('#title')).toHaveText('엇갈린 등끈');
+  await el('#favorite').click();
+  await expect(el('.row')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

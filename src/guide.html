@@ -17,6 +17,7 @@
  <div><label for="max-level">착용 레벨 상한</label><input id="max-level" type="number" inputmode="numeric" min="1" placeholder="제한 없음"></div>
  <div><label for="stat" id="stat-label">부위 능력치</label><select id="stat"><option value="">모든 능력치</option></select></div>
  <label><input id="live" type="checkbox"> 현재 획득 가능</label><label><input id="bonus-only" type="checkbox"> 착용 효과</label>
+ <label><input id="favorites-only" type="checkbox"> 즐겨찾기만</label>
  <span id="count"></span>
  <button type="reset" id="reset-filters">조건 초기화</button>
  </form>
@@ -27,7 +28,8 @@
  <h1 id="title"></h1><p id="subtitle"></p>
  <div id="pieces"></div>
  <div id="piece" aria-live="polite"></div>
- <div class="gear-actions"><button id="compare" aria-pressed="false">비교 기준 고정</button></div>
+ <div class="gear-actions"><button id="favorite" aria-pressed="false">☆ 즐겨찾기</button><button id="compare" aria-pressed="false">비교 기준 고정</button></div>
+ <small id="favorite-note" hidden>저장이 제한되어 창을 닫기 전까지만 유지합니다.</small>
  <section id="comparison" hidden aria-live="polite"></section>
  <div id="bonus"></div>
  <footer>같은 계열의 장비 중 내구도가 남아 있는 착용 부위만 효과에 반영됩니다.</footer>
