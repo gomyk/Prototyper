@@ -108,3 +108,9 @@ footer{font-size:12px;margin-top:10px;color:var(--faint)}
 #list{max-height:max(105px,calc(100svh - 372px))}
 .filters>div:has(#stat){flex-basis:100%}
 #list{max-height:max(105px,calc(100svh - 414px))}
+.gear-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+#comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#131a24;padding:12px;margin-top:8px;font-size:13px;border-left:3px solid var(--gold)}
+#comparison div{min-width:0;overflow-wrap:anywhere}
+#comparison b{display:block;color:var(--gold)}
+#comparison p{margin:4px 0}
+#comparison:not(:has(div)){display:block}

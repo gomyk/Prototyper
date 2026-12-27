@@ -24,9 +24,31 @@ function icon(set,col){
   return sprite;
 }
 function pressed(button,active){button.setAttribute('aria-pressed',String(active));}
-let selected=0,slot=7;
+let selected=0,slot=7,baseline=null;
+function compareItems(){
+  const box=$('comparison');
+  box.hidden=baseline===null;
+  pressed($('compare'),!box.hidden);
+  $('compare').textContent=box.hidden?'비교 기준 고정':'비교 해제';
+  if(box.hidden)return;
+  if(baseline===selected){
+    box.textContent='다른 계열을 선택하면 '+ARMOR_SETS[selected].name+'와 같은 부위를 비교합니다.';
+    return;
+  }
+  box.replaceChildren(...[baseline,selected].map((row,i)=>{
+    const item=SET_ITEMS[ARMOR_SETS[row].pieces[slot]];
+    const cell=element('div');
+    cell.append(element('small',(i?'선택':'기준')+' · Lv.'+item.level),element('b',item.name),element('p',statSummary(item.stats)));
+    return cell;
+  }));
+}
+$('compare').onclick=()=>{
+  baseline=baseline===null?selected:null;
+  compareItems();
+};
 function piece(set,c){
   slot=c;
+  compareItems();
   $('stat-label').textContent=GEAR_SLOTS[SET_SLOTS[slot]].name+' 능력치';
   const item=SET_ITEMS[set.pieces[c]];
   for(const [i,button] of Array.from($('pieces').children).entries())pressed(button,i===c);

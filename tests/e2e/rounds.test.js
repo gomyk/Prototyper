@@ -74,3 +74,17 @@ test('166 부위별 능력치 선별', async ({page}) => {
   await expect(el('#piece')).toContainText('공격력');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('167 계열 간 같은 부위 비교', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+  await page.goto('/src/guide.html');
+  await el('#compare').click();
+  await el('.row').nth(1).click();
+  await el('#pieces button').first().click();
+  await expect(el('#comparison')).toContainText('엇갈린 등끈 장갑');
+  await expect(el('#comparison')).toContainText('연잎 정찰대 장갑');
+  await el('#compare').click();
+  await expect(el('#comparison')).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
