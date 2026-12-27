@@ -27,6 +27,7 @@ function pressed(button,active){button.setAttribute('aria-pressed',String(active
 let selected=0,slot=7;
 function piece(set,c){
   slot=c;
+  $('stat-label').textContent=GEAR_SLOTS[SET_SLOTS[slot]].name+' 능력치';
   const item=SET_ITEMS[set.pieces[c]];
   for(const [i,button] of Array.from($('pieces').children).entries())pressed(button,i===c);
   $('piece').replaceChildren(element('h2',item.name),element('p',statSummary(item.stats)),
@@ -44,7 +45,11 @@ function showSet(set){
   $('pieces').replaceChildren(...SET_SLOTS.map((key,c)=>{
     const btn=element('button');
     btn.append(icon(set,c),GEAR_SLOTS[key].name);
-    btn.onclick=()=>piece(set,c);
+    btn.onclick=()=>{
+      if(!$('stat').value)return piece(set,c);
+      slot=c;
+      refresh();
+    };
     return btn;
   }));
   piece(set,slot);
@@ -58,8 +63,10 @@ function showSet(set){
 }
 function refresh(){
   const terms=$('search').value.trim().split(/\s+/);
+  $('stat-label').textContent=GEAR_SLOTS[SET_SLOTS[slot]].name+' 능력치';
+  const stat=$('stat').value;
   const cap=$('max-level').valueAsNumber;
-  const rows=ARMOR_SETS.filter(s=>(Number.isNaN(cap)||s.level<=cap)&&(!$('grade').value||s.rarity===$('grade').value)&&
+  const rows=ARMOR_SETS.filter(s=>(!stat||SET_ITEMS[s.pieces[slot]].stats[stat]>0)&&(Number.isNaN(cap)||s.level<=cap)&&(!$('grade').value||s.rarity===$('grade').value)&&
     (!$('role').value||s.role===$('role').value||s.role==='공용')&&(!$('live').checked||s.active)&&
     (!$('bonus-only').checked||s.bonuses.length>0)&&
     terms.every(term=>[s.role,RARITIES[s.rarity].label,s.source,s.method,...s.pieces.map(k=>SET_ITEMS[k].name)]
@@ -123,6 +130,7 @@ function page(harbor){
   window.scrollTo(0,0);
 }
 for(const [id,grade] of Object.entries(RARITIES))if(id!=='common')$('grade').add(new Option(grade.label,id));
+for(const [key,label] of Object.entries(STAT_LABELS))$('stat').add(new Option(label,key));
 $('filters').onsubmit=e=>e.preventDefault();
 $('filters').oninput=e=>{
   if(e.target===$('search')){

@@ -106,3 +106,5 @@ footer{font-size:12px;margin-top:10px;color:var(--faint)}
 #max-level{width:90px;min-width:0;flex:1;cursor:text}
 .filters>div:has(#max-level){flex-basis:100%}
 #list{max-height:max(105px,calc(100svh - 372px))}
+.filters>div:has(#stat){flex-basis:100%}
+#list{max-height:max(105px,calc(100svh - 414px))}

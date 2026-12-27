@@ -62,3 +62,15 @@ test('165 착용 가능한 레벨 범위 좁히기', async ({page}) => {
   await expect(el('#max-level')).toHaveValue('');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('166 부위별 능력치 선별', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/src/guide.html');
+  await el('#stat').selectOption('power');
+  await expect(el('#piece')).toContainText('공격력');
+  await el('#pieces button').first().click();
+  await expect(el('#stat-label')).toContainText('손');
+  await expect(el('#piece')).toContainText('공격력');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
