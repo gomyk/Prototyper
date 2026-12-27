@@ -40,3 +40,14 @@ test('163 부위 검색과 상세 그림 일치', async ({page}) => {
   await expect(el('#pieces [aria-pressed=true]')).toHaveText('손');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('164 착용 효과가 있는 계열 찾기', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/src/guide.html');
+  await el('#bonus-only').check();
+  await expect(el('.row')).toHaveCount(18);
+  await el('#live').check();
+  await expect(el('.row')).toHaveCount(3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

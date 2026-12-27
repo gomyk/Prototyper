@@ -14,7 +14,8 @@
  <form class="filters" id="filters">
  <input type="search" id="search" aria-label="장비 검색" placeholder="이름 · 역할 · 부위 · 획득처">
  <div><select id="grade" aria-label="등급"><option value="">모든 등급</option></select><select id="role" aria-label="추천 역할"><option value="">모든 역할</option><option>탱커</option><option>힐러</option><option>딜러</option></select></div>
- <label><input id="live" type="checkbox"> 현재 획득 가능</label><span id="count"></span>
+ <label><input id="live" type="checkbox"> 현재 획득 가능</label><label><input id="bonus-only" type="checkbox"> 착용 효과</label>
+ <span id="count"></span>
  <button type="reset" id="reset-filters">조건 초기화</button>
  </form>
  <div id="list" aria-label="장비 계열"></div>
