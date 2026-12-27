@@ -58,7 +58,8 @@ function showSet(set){
 }
 function refresh(){
   const terms=$('search').value.trim().split(/\s+/);
-  const rows=ARMOR_SETS.filter(s=>(!$('grade').value||s.rarity===$('grade').value)&&
+  const cap=$('max-level').valueAsNumber;
+  const rows=ARMOR_SETS.filter(s=>(Number.isNaN(cap)||s.level<=cap)&&(!$('grade').value||s.rarity===$('grade').value)&&
     (!$('role').value||s.role===$('role').value||s.role==='공용')&&(!$('live').checked||s.active)&&
     (!$('bonus-only').checked||s.bonuses.length>0)&&
     terms.every(term=>[s.role,RARITIES[s.rarity].label,s.source,s.method,...s.pieces.map(k=>SET_ITEMS[k].name)]

@@ -51,3 +51,14 @@ test('164 착용 효과가 있는 계열 찾기', async ({page}) => {
   await expect(el('.row')).toHaveCount(3);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('165 착용 가능한 레벨 범위 좁히기', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+  await page.goto('/src/guide.html');
+  await el('#max-level').fill('6');
+  await expect(el('.row')).toHaveCount(1);
+  await el('#reset-filters').click();
+  await expect(el('#max-level')).toHaveValue('');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

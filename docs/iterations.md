@@ -885,3 +885,8 @@ F 후 Esc로 공격을 해제해도 이동 중 준비 완료로 표시됐다. �
 - 발견·계획 — 착용 효과가 있는 계열 찾기. 착용 효과가 있는 18벌만 모아 보고 현재 획득 조건과 함께 적용한다.
 - 구현·자동 검사 — 해당 동선을 구현하고 node --test tests/unit/inventory.test.mjs 및 Playwright rounds.test.js의 164번 검사를 통과했다.
 - 독립 검수 — Chromium 320px 터치·1280px PC에서 착용 효과 18벌 목록 일치 확인. 가로 넘침 없음.
+
+### 165 · 착용 가능한 레벨 범위 좁히기
+- 발견·계획 — 착용 가능한 레벨 범위 좁히기. 현재 레벨까지의 장비만 보고 빈칸으로 되돌리면 상한을 해제한다.
+- 구현·자동 검사 — 해당 동선을 구현하고 node --test tests/unit/inventory.test.mjs 및 Playwright rounds.test.js의 165번 검사를 통과했다.
+- 독립 검수 — Chromium 320px 터치·1280px PC에서 9레벨 이하 계열 및 상한 해제 확인. 가로 넘침 없음.
