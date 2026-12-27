@@ -215,3 +215,14 @@ test('177 순찰 중 남은 처치와 조사 구분', async ({page}) => {
   await expect(el('#patrol-left')).toContainText('남은 사냥 0회 · 시체 조사 2회');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('178 가방에서 수리가 필요한 장비 식별', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+
+  await openJournal(page,g=>{g.player.durability.weapon=0;},'bag');
+  await expect(el('.wear-label')).toHaveText('파손');
+  await el('.bag-damaged').click();
+  await expect(el('#bag-gear-meta')).toContainText('대장장이 한');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

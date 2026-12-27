@@ -981,3 +981,4 @@ input { accent-color: #c99f64; }
 #memory-tools{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px}
 #memory-search{min-width:0;flex:1;background:#1c1922;color:#fff0cb;border:1px solid var(--brass);padding:8px;font:inherit;min-height:40px}
 #patrol-left{color:#703711;font-size:13px;line-height:1.5}
+.wear-label{position:absolute;left:1px;top:1px;padding:0 2px;color:#ffe6aa;background:#58291b;font:bold 10px/1.4 sans-serif}

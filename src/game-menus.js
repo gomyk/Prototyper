@@ -220,7 +220,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     ui['bag-sale-note'].textContent = sale ? '상인 류에게 판매 · 동전 ' + sale + '개' : '';
     ui['bag-gear-meta'].hidden = !gear;
     ui['bag-gear-meta'].textContent = gear ? (equipped ? '장착 중' : '보관 중') +
-      ' · 내구도 ' + durability(player, slot) + '/' + MAX_DURABILITY : '';
+      ' · 내구도 ' + durability(player, slot) + '/' + MAX_DURABILITY +
+      (durability(player,slot)<MAX_DURABILITY?' · 광장 북쪽 대장장이 한에게 수리':'') : '';
     ui['bag-gear-compare'].hidden = !gear || Boolean(pendingDestroy);
     ui['bag-gear-compare'].textContent = gear ? gearComparison(player, slot) : '';
     ui['item-detail'].textContent = info?.text ?? info?.type ?? '전리품 또는 보유 장비를 고르세요.';
@@ -255,7 +256,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   function inventoryPage(game) {
     const player = game.player;
     const signature = JSON.stringify([player.satchel,player.materials, player.weapon, player.weaponEquipped,
-      player.gear, player.gearItems, player.upgrades, player.reserveGear, renderer.itemColors()]);
+      player.gear, player.gearItems, player.upgrades, player.durability, player.reserveGear, renderer.itemColors()]);
     if (signature !== bagSignature) {
       bagSignature = signature;
       const focused = document.activeElement?.dataset.slot;
@@ -268,7 +269,18 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
         const rank = upgradeLevel(player, slot);
         const equipped = isEquipped(player, slot);
         const label = (ITEMS[kind] ?? WEAPONS[kind]).name + (rank ? ' +' + rank : '') + (equipped ? ' · 장착 중' : ' · 보관 중');
-        return bagCell(slot, kind, label + ' · ' + itemRarity(ITEMS[kind]).label, equipped ? '장착' : '', equipped);
+        const condition=durability(player,slot);
+        const cell=bagCell(slot,kind,label+' · '+itemRarity(ITEMS[kind]).label+' · 내구도 '+condition,
+          equipped?'장착':'',equipped);
+        if(condition<MAX_DURABILITY){
+          cell.classList.add('bag-damaged');
+          const tag=document.createElement('span');
+          tag.className='wear-label';
+          tag.setAttribute('aria-hidden','true');
+          tag.textContent=condition===0?'파손':condition+'%';
+          cell.append(tag);
+        }
+        return cell;
       });
       const filled = [...materials, ...equipmentCells];
       const empty = Array.from({ length: Math.max(0, bagCapacity(player) - filled.length) }, (_, index) => {
