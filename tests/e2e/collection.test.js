@@ -110,3 +110,19 @@ test('나루의 구조 신호는 틀려도 다시 답하고 수레로 돌아갈 
   await page.reload();
   await expect(page.locator('#quest-list')).toContainText('쓰러진 수레에서 답장 확인');
 });
+
+for (const width of [320, 1280]) {
+  test('서식지 권역마다 마지막으로 선택한 무리를 기억한다 · ' + width, async ({page}) => {
+    await page.setViewportSize({width, height: width === 320 ? 568 : 800});
+    await page.goto('/src/guide.html#field');
+    await page.locator('#pack-list button').first().click();
+    await page.locator('[data-zone="north"]').click();
+    await page.locator('#pins button').last().click();
+    for (const [zone, number] of [['south', 1], ['north', 11]]) {
+      await page.locator('[data-zone="' + zone + '"]').click();
+      await expect(page.locator('#pins [aria-pressed="true"]')).toHaveText(String(number));
+      await expect(page.locator('#pack-list [aria-pressed="true"]')).toHaveAttribute('data-pack', String(number - 1));
+      await expect(page.locator('#pack')).toContainText('무리 ' + number + ' ·');
+    }
+  });
+}

@@ -135,6 +135,7 @@ if(window.top!==window){
 refresh();chapter(0);page(location.hash==='#harbor');
 
 
+const selectedPacks = new Map();
 function showRange(land){
   for(const b of $('zones').children)pressed(b,b.dataset.zone===land.key);
   $('plate').src=land.src||'art/field-'+land.key+'.png';
@@ -147,6 +148,7 @@ function showRange(land){
     return path;
   }));
   const choose=i=>{
+    selectedPacks.set(land.key, i);
     const pack=land.packs[i],s=pack.spell;
     for(const b of document.querySelectorAll('[data-pack]'))pressed(b,Number(b.dataset.pack)===i);
     const set=pack.kind==='moss'?ARMOR_SETS[0]:pack.kind==='briar'?ARMOR_SETS[1]:null;
@@ -171,7 +173,7 @@ function showRange(land){
       $(key).append(b);
     }
   });
-  choose(land.packs.findIndex(p=>p.spell));
+  choose(selectedPacks.get(land.key) ?? Math.max(0, land.packs.findIndex(p=>p.spell)));
 }
 for(const land of FIELD_NOTES){
   const b=element('button',land.name);
