@@ -259,7 +259,10 @@ function showRange(land){
     const advice={frost:'발밑에 원이 생기면 바로 옆으로 이동하세요. 처음 찍힌 위치에만 떨어집니다.',
       crack:'주황색 고리의 안쪽으로 파고들거나 고리 바깥으로 물러나세요.',
       bloom:'같은 무리의 체력을 최대치의 28%만큼 회복시킵니다. 꽃술사를 먼저 노리세요.'};
-    $('pack').replaceChildren(element('b','무리 '+(i+1)+' · Lv.'+pack.levels+' · '+pack.size+'마리'),
+    const horizontal=pack.left<100/3?'서':pack.left>200/3?'동':'';
+    const vertical=pack.top<100/3?'북':pack.top>200/3?'남':'';
+    const direction=vertical+horizontal;
+    $('pack').replaceChildren(element('b','무리 '+(i+1)+' · Lv.'+pack.levels+' · '+pack.size+'마리 · '+(direction?direction+'쪽':'중앙')),
       element('h2',pack.name),element('strong',s?s.name+' · '+s.cast+'초 시전':'일반 무리'),
       element('p',s?advice[s.key]:'주문을 쓰는 적이 없습니다. 무리 바깥을 도는 한 마리부터 상대하세요.'),
       element('b',set?set.name+' · 계열 드롭 '+Math.round(set.chance*100)+'%':'초보 순찰 · 시체에서 전리품 조사'));

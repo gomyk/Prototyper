@@ -167,3 +167,15 @@ test('173 주문 범위와 회피 위치 시각화', async ({page}) => {
   await expect(el('#spell-diagram')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('174 지도 번호를 방위로 안내', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/src/guide.html');
+  await el('#field').click();
+  await el('#pack-list button').first().click();
+  await expect(el('#pack')).toContainText('북서쪽');
+  await el('#pack-list button').last().click();
+  await expect(el('#pack')).toContainText('남동쪽');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
