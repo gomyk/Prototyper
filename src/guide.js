@@ -196,11 +196,19 @@ refresh();chapter(0);page(location.hash==='#harbor');
 
 
 const selectedPacks = new Map();
+const spellTypes=new Map();
+for(const land of FIELD_NOTES)for(const {spell} of land.packs)if(spell)spellTypes.set(spell.key,spell.name);
+for(const [key,name] of spellTypes)$('spell-filter').add(new Option(name,key));
+let activeLand=FIELD_NOTES[0];
+$('spell-filter').onchange=()=>showRange(activeLand);
 function showRange(land){
+  activeLand=land;
+  const filter=$('spell-filter').value;
+  const visible=land.packs.flatMap((p,i)=>!filter||(p.spell?.key??'normal')===filter?[i]:[]);
   for(const b of $('zones').children)pressed(b,b.dataset.zone===land.key);
   $('plate').src=land.src||'art/field-'+land.key+'.png';
   $('plate').alt=land.name+'의 지형과 무리별 위치';
-  $('range-count').textContent=land.name+' · '+land.packs.length+'개 무리';
+  $('range-count').textContent=land.name+' · '+(filter?visible.length+' / ':'')+land.packs.length+'개 무리';
   const svg=document.querySelector('#range-map svg');
   svg.replaceChildren(...land.roads.map(road=>{
     const path=document.createElementNS(svg.namespaceURI,'polyline');
@@ -223,6 +231,7 @@ function showRange(land){
   };
   $('pins').replaceChildren();$('pack-list').replaceChildren();
   land.packs.forEach((p,i)=>{
+    if(!visible.includes(i))return;
     for(const key of ['pins','pack-list']){
       const b=element('button',key==='pins'?String(i+1):(i+1)+'　'+p.name);
       b.dataset.pack=i;
@@ -233,7 +242,12 @@ function showRange(land){
       $(key).append(b);
     }
   });
-  choose(selectedPacks.get(land.key) ?? Math.max(0, land.packs.findIndex(p=>p.spell)));
+  if(!visible.length){
+    $('pack').textContent='이 지역에는 해당 무리가 없습니다. 다른 지역이나 모든 무리를 선택하세요.';
+    return;
+  }
+  const previous=selectedPacks.get(land.key);
+  choose(visible.includes(previous)?previous:visible.find(i=>land.packs[i].spell)??visible[0]);
 }
 for(const land of FIELD_NOTES){
   const b=element('button',land.name);

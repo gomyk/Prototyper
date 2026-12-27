@@ -102,3 +102,16 @@ test('168 관심 장비를 다시 찾기', async ({page}) => {
   await expect(el('.row')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('169 주문에 맞는 사냥터 찾기', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+  await page.goto('/src/guide.html');
+  await el('#field').click();
+  await el('#spell-filter').selectOption('bloom');
+  await expect(el('#pack')).toContainText('없습니다');
+  await el('[data-zone=north]').click();
+  await expect(el('#pins button')).toHaveCount(5);
+  await expect(el('#pack')).toContainText('꽃가루');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

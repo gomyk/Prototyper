@@ -114,3 +114,6 @@ footer{font-size:12px;margin-top:10px;color:var(--faint)}
 #comparison b{display:block;color:var(--gold)}
 #comparison p{margin:4px 0}
 #comparison:not(:has(div)){display:block}
+.spell-filter{display:flex;align-items:center;gap:8px;margin:6px 0 10px;color:var(--gold)}
+#plate{max-height:calc(100svh - 236px)}
+@media(max-width:760px){#plate{max-height:48svh}}
