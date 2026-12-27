@@ -1,7 +1,7 @@
 import { villageMemories } from './memories.js';
 import { currentProvision } from './provisions.js';
 import { trailNotes, groveNotes } from './chronicle.js';
-import { HUNT_REWARD, QUEST_XP } from './rules.js';
+import { HUNT_GOAL, HUNT_REWARD, QUEST_XP } from './rules.js';
 import { CLASSES } from './world.js';
 import { canTrackQuest, objectives, questCategory, trackedQuest } from './quests.js';
 
@@ -163,6 +163,17 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       badge.textContent = category.label;
     }
     ui['journal-page'].replaceChildren(badge, title, note, progress, route, reward);
+    if(active.id==='hunt' && game.quests.hunt==='hunt'){
+      const kills=Math.max(0,HUNT_GOAL-game.quests.huntKills);
+      const loot=Math.max(0,HUNT_GOAL-game.quests.huntLoot);
+      if(kills||loot){
+        const left=document.createElement('p');
+        left.id='patrol-left';
+        left.textContent='남은 사냥 '+kills+'회 · 시체 조사 '+loot+'회'+
+          (loot>kills?' · 노란 표식의 시체를 조사하세요.':'');
+        progress.after(left);
+      }
+    }
     if (focusedEntry) ui['journal-tabs'].querySelector('[data-journal-quest="' + focusedEntry + '"]')?.focus({ preventScroll: true });
   }
 

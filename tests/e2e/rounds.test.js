@@ -1,11 +1,12 @@
 import {test,expect} from '@playwright/test';
 import {createGame,snapshot,SAVE_KEY} from '../../src/state.js';
 
-async function openJournal(page) {
+async function openJournal(page,setup=()=>{},menu='journal') {
   const g=createGame('knight');
+  setup(g);
   await page.addInitScript(([k,s])=>localStorage.setItem(k,s),[SAVE_KEY,JSON.stringify(snapshot(g))]);
   await page.goto('/');
-  await page.locator('#journal-toggle').click();
+  await page.locator('#'+menu+'-toggle').click();
 }
 
 
@@ -203,5 +204,14 @@ test('176 마을 기록에서 단서 다시 찾기', async ({page}) => {
   await expect(el('#memory-pages article:visible')).toHaveCount(1);
   await el('#toggle-memory').click();
   await expect(el('#journal-page')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('177 순찰 중 남은 처치와 조사 구분', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:320,height:720});
+
+  await openJournal(page,g=>Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:14}));
+  await expect(el('#patrol-left')).toContainText('남은 사냥 0회 · 시체 조사 2회');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
