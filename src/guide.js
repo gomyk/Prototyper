@@ -57,10 +57,11 @@ function showSet(set){
   }
 }
 function refresh(){
-  const search=$('search').value.replaceAll(' ','');
+  const terms=$('search').value.trim().split(/\s+/);
   const rows=ARMOR_SETS.filter(s=>(!$('grade').value||s.rarity===$('grade').value)&&
     (!$('role').value||s.role===$('role').value||s.role==='공용')&&(!$('live').checked||s.active)&&
-    (s.source+s.method+s.pieces.map(k=>SET_ITEMS[k].name).join(' ')).replaceAll(' ','').includes(search));
+    terms.every(term=>[s.role,RARITIES[s.rarity].label,s.source,s.method,...s.pieces.map(k=>SET_ITEMS[k].name)]
+      .some(value=>value.replaceAll(' ','').includes(term))));
   $('count').textContent=rows.length+'벌 · '+rows.length*8+'점';
   $('list').replaceChildren(...rows.map(s=>{
     const btn=element('button','','row');

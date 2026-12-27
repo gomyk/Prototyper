@@ -20,3 +20,13 @@ test('161 검색 결과가 없을 때 복구', async ({page}) => {
   await expect(el('#detail')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('162 역할과 획득처를 함께 검색', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/src/guide.html');
+  await el('#search').fill('회랑 딜러 연잎');
+  await expect(el('#title')).toHaveText('연잎 정찰대');
+  await expect(el('.row')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
