@@ -1,0 +1,297 @@
+import { voices } from './chronicle.js';
+import { FIELD_SKILLS } from './field-skills.js';
+import { FOREST_PASS, PLACES, INTERACTION_RANGE, distance } from './world.js';
+import { ITEMS, grantGear, ownsGear } from './items.js';
+import { provisionQuests } from './provisions.js';
+import { gainXp, notify, xpToLevel } from './state.js';
+
+export const RESTORATION_STEPS = ['locked', 'trace', 'hunt', 'loot', 'seed', 'restored'];
+export const FOREST_STEPS = ['enter', 'intro', 'scout', 'inspect', 'report', 'boss', 'final', 'done'];
+export const ECHO_RADIUS = 212;
+const trace=[
+  ['mill','물레방아에 걸린 실 풀기','한 바퀴 돌 때마다 같은 물결이 반복된다. 톱니 사이에 물살을 거슬러 팽팽히 당기는 실이 걸려 있다.','실을 풀자 물 아래 작은 배가 비쳤다.'],
+  ['skiff','난파선의 매듭 맞추기','여덟 매듭 중 하나가 풀려 있다. 서쪽 풍차에서 본 대로 고리를 거꾸로 감으면 단단히 조일 수 있다.','매듭을 묶자 흰꽃나무에 방울이 맺혔다.'],
+  ['spring','흰꽃나무 샘에 귀 기울이기','발자국은 한 쌍인데 물 위에는 여덟 겹이 비친다. 샘에 귀를 대면 첫 번째 발소리가 들릴 것 같다.','여덟 겹의 발소리! 일곱 잔상과 담비에서 빛실을 거두자.']
+];
+export function traceSite(game){return trace[game.quests.traceStep][0];}
+function currentEcho(game){return game.monsters.find(m=>m.thread===game.quests.echoCount && m.kind==='echo');}
+const mantle = 'well-mantle';
+const boots = 'grove-boots';
+
+export function forestOpen(game) {
+  return game.quests.restore === 'restored' && game.player.level >= 5;
+}
+
+export function isForestMonster(kind) {
+  return kind === 'moss' || kind === 'briar' || kind === 'forestboss';
+}
+
+export function isBoss(kind) {
+  return kind === 'elite' || kind === 'forestboss';
+}
+
+export function expansionMonsterActive(game, monster) {
+  if (monster.kind === 'echo') return game.quests.restore === 'hunt' && monster.thread===game.quests.echoCount;
+  if (monster.seal!==undefined) return forestOpen(game) && game.quests.forest==='boss' && monster.seal===game.quests.seals;
+  if (monster.kind==='forestboss' && game.quests.forest==='boss' && game.quests.seals<7)return false;
+  return !isForestMonster(monster.kind) || forestOpen(game);
+}
+
+export function revealRestoration(game) {
+  if (game.quests.restore !== 'locked' || game.quests.provisionIndex < provisionQuests.length || game.quests.hunt !== 'done') return false;
+  game.quests.restore = 'trace';
+  if (game.pinnedQuest === 'provision') game.pinnedQuest = null;
+  game.revision++;
+  return true;
+}
+
+export function stepExpansion(game) {
+  const { player, quests } = game;
+  
+  if (forestOpen(game) && quests.forest === 'enter' && player.y < -50) {
+    quests.forest = 'intro';
+    notify(game, '겹빛 숲에 들어섰습니다. 숲지기 솔에게서 회색 수풀의 이야기를 들어보세요.');
+    game.revision++;
+  }
+}
+
+export function onExpansionKill(game, monster) {
+  const { quests } = game;
+  if(monster.seal!==undefined && quests.forest==='boss' && monster.seal===quests.seals){
+    quests.seals++;
+    return quests.seals===7?'일곱 봉인이 풀렸습니다. 숲 입구 북동쪽 그늘뿔에게 돌아가세요.':'파수꾼의 봉인 해제 · '+quests.seals+' / 7';
+  }
+  if (monster.kind === 'echo' && quests.restore === 'hunt') {
+    quests.restore = 'loot';
+    return '쓰러진 자리에서 빛실을 거두세요.';
+  }
+  if (quests.forest === 'scout' && (monster.kind === 'moss' || monster.kind === 'briar')) {
+    quests.forestKills = Math.min(16, quests.forestKills + 1);
+    if (quests.forestKills === 16) {
+      quests.forest = 'inspect';
+      return '숲의 짐승을 살폈습니다. 북쪽 해시계 회랑의 시계탑을 조사하세요.';
+    }
+    return '숲의 짐승 조사 · ' + quests.forestKills + ' / 16';
+  }
+  if (quests.forest === 'boss' && quests.seals===7 && monster.kind === 'forestboss') {
+    quests.forest = 'final';
+    return '그늘뿔이 놓아준 빛이 수풀로 돌아갑니다. 숲지기 솔에게 보고하세요.';
+  }
+  return '';
+}
+
+export function collectEchoSeed(game) {
+  if (game.quests.restore !== 'loot') return false;
+  if(game.quests.echoCount<7){
+    game.quests.echoCount++;
+    game.quests.restore='hunt';
+    game.soundEvents.push('loot');
+    notify(game,'빛실 회수 · '+game.quests.echoCount+' / 8 · 다음 발자국을 따라가세요.');
+    game.revision++;
+    return true;
+  }
+  game.quests.restore = 'seed';
+  game.soundEvents.push('loot');
+  notify(game, '빛실 씨앗 획득 · 광장 우물의 물길에 심을 수 있습니다.');
+  game.revision++;
+  return true;
+}
+
+function storyReward(game, base, minimumLevel) {
+  let needed = -game.player.xp;
+  for (let level = game.player.level; level < minimumLevel; level++) needed += xpToLevel(level);
+  return Math.max(base, needed);
+}
+
+function storyExperience(game, base, minimumLevel) {
+  const amount = storyReward(game, base, minimumLevel);
+  gainXp(game, amount);
+  return amount;
+}
+
+function claimMantle(game) {
+  if (game.quests.mantleClaimed) return false;
+  if (!ownsGear(game.player, mantle) && !grantGear(game.player, mantle)) return false;
+  game.quests.mantleClaimed = true;
+  game.revision++;
+  return true;
+}
+
+export function canPlantEchoSeed(game) {
+  return game.quests.restore === 'seed' && distance(game.player, PLACES.well) <= INTERACTION_RANGE;
+}
+
+export function plantEchoSeed(game) {
+  if (!canPlantEchoSeed(game)) return false;
+  const { quests } = game;
+  quests.restore = 'restored';
+  quests.well = 'restored';
+  quests.forest = 'enter';
+  game.pinnedQuest = 'forest';
+  const amount = storyExperience(game, 110, 5);
+  const claimed = claimMantle(game);
+  game.effects.push({ type: 'restore', x: PLACES.well.x, y: PLACES.well.y, life: 2.8, duration: 2.8, restoresWorld: true });
+  game.storyBeat = { title: '우물가에 돌아온 빛',
+    text: voices.planting,
+    until: game.time + 5 };
+  notify(game, '우물가 복원 · 경험치 +' + amount + (claimed ? ' · 우물빛 어깨덮개 획득' : ' · 모아에게 어깨덮개 보상 보관'));
+  game.soundEvents.push('quest-complete');
+  game.revision++;
+  return true;
+}
+
+const restoreText = {
+  trace: ['장부의 마지막 기록', '동쪽 샘터의 색 흔적 찾기', 'search'],
+  hunt: ['빛실 담비', '빛실 담비 처치 후 시체 조사', 'loot'],
+  loot: ['빛실 담비', '빛실 담비의 시체에서 씨앗 얻기', 'loot'],
+  seed: ['빛실 씨앗', '광장 우물에 빛실 씨앗 심기', 'interact'],
+};
+
+export function expansionObjective(game, id) {
+  const { quests } = game;
+  if (id === 'restore') {
+    const step = restoreText[quests.restore];
+    if (!step) return null;
+    let [title, text, action] = step;
+    if(quests.restore==='trace')text=trace[quests.traceStep][1]+' · '+(quests.traceStep+1)+'/3';
+    if(['hunt','loot'].includes(quests.restore))text=(quests.restore==='loot'?'시체에서 빛실 회수':quests.echoCount===7?'마지막 담비 처치 후 조사':'담비 잔상 처치 후 조사')+' · '+quests.echoCount+'/8';
+    const echo = currentEcho(game);
+    const point = quests.restore === 'trace' ? PLACES[traceSite(game)] : quests.restore === 'seed' ? PLACES.well
+      : quests.restore === 'loot' ? game.drops.find(drop => drop.echo) ?? echo?.home : echo;
+    return { id, title, text, action, point, stage: quests.restore === 'seed' ? '사용 가능' : '진행 중', done: false };
+  }
+  if (id !== 'forest' || !forestOpen(game) || quests.forest === 'done') return null;
+  const { forest, forestKills } = quests;
+  let title = '겹빛 숲의 첫 걸음';
+  let text = '겹빛 숲 초입에서 숲지기 솔 만나기';
+  let point = PLACES.ranger;
+  let action = 'interact';
+  if (forest === 'enter') {
+    text = '마을 북쪽 방울다리를 건너 겹빛 숲에 들어가기';
+    point = FOREST_PASS;
+    action = 'travel';
+  } else if (forest === 'scout') {
+    text = '숲의 짐승 처치 ' + forestKills + ' / 16';
+    const enemies = game.monsters.filter(monster => isForestMonster(monster.kind) && !isBoss(monster.kind));
+    const targets = enemies.filter(monster => monster.health > 0 && !monster.returning);
+    point = (targets.length ? targets : enemies.map(monster => monster.home))
+      .sort((first, second) => distance(game.player, first) - distance(game.player, second))[0];
+    action = 'kill';
+  } else if (forest === 'inspect') {
+    title = '멎어버린 빛';
+    text = '회색 수풀에서 빛이 멎은 나무 조사';
+    if(!quests.towerRead)text='해시계 회랑의 무너진 시계탑 조사';
+    point = quests.towerRead?PLACES.graytree:PLACES.tower;
+    action = 'search';
+  } else if (forest === 'report') {
+    title = '멎어버린 빛';
+    text = '나무에서 발견한 흔적을 숲지기 솔에게 보고';
+  } else if (forest === 'boss') {
+    title = '그늘뿔이 품은 빛';
+    text = '숲 입구 북동쪽 그늘뿔 수호수 처치';
+    if(quests.seals<7)text='해시계 파수꾼의 봉인 해제 · '+quests.seals+'/7';
+    const boss = game.monsters.find(monster => quests.seals<7 ? monster.seal===quests.seals : monster.kind === 'forestboss');
+    point = boss?.health > 0 ? boss : boss?.home;
+    action = 'kill';
+  } else if (forest === 'final') {
+    title = '그늘뿔이 품은 빛';
+    text = '그늘뿔의 사연을 숲지기 솔에게 보고';
+  }
+  return { id, title, text, point, action, stage: ['report', 'final'].includes(forest) ? '보고 가능' : '진행 중', done: false };
+}
+
+export function expansionPlace(game, id) {
+  const { quests } = game;
+  if(quests.restore==='trace' && id===traceSite(game)){
+    const [,label,text]=trace[quests.traceStep];
+    return {text,actions:[{id:'exp-trace',label,emphasis:'primary',detail:'물길 조사 '+(quests.traceStep+1)+' / 3'}]};
+  }
+  if(id==='tower' && quests.forest==='inspect' && !quests.towerRead)
+    return {text:'부러진 바늘이 가리키는 건 시간이 아니다. 뒷면에 숲 입구의 회색 나무와 방울 끈이 새겨져 있다.',actions:[{id:'exp-tower',label:'바늘의 탁본 뜨기',emphasis:'primary',detail:'회색 나무와 대조'}]};
+  if (id === 'well' && quests.restore === 'seed') return {
+    text: voices.seed,
+    actions: [{ id: 'exp-plant', label: '우물에 빛실 씨앗 심기', emphasis: 'primary', detail: '마을과 들판 복원 · 북쪽 숲길 개방' }],
+  };
+  if (id === 'caretaker' && quests.restore === 'restored' && !quests.mantleClaimed) return {
+    text: '이웃들이 당신 몫으로 어깨덮개를 준비했어요. 가방 한 칸을 비워 오면 바로 드릴게요.',
+    actions: [{ id: 'exp-mantle', label: '우물빛 어깨덮개 받기', gear: mantle, detail: '모아가 맡아 둔 복원 보상' }],
+  };
+  if (!forestOpen(game)) return null;
+  if (id === 'graytree') {
+    const ready = quests.forest === 'inspect' && quests.towerRead;
+    return { text: voices.tree,
+      actions: ready ? [{ id: 'exp-tree', label: '빛이 멎은 나무 살펴보기', detail: '경험치 +' + storyReward(game,64,7) + ' · 숲지기 솔에게 보고', emphasis: 'primary' }] : [] };
+  }
+  if (id !== 'ranger') return null;
+  const script = {
+    enter: ['숲길이 다시 열렸군요. 발밑 색이 없는 곳을 조심하세요.', '솔의 이야기 듣기', 'exp-intro'],
+    intro: [voices.ranger, '숲의 의뢰 받고 두 번째 기술 배우기', 'exp-intro'],
+    scout: ['숲길에서 이끼뿔 토끼나 가시등 멧돼지를 열여섯 마리 쓰러뜨려 주세요. 쓰러진 자리에 남는 빛이 길을 알려 줄 거예요.'],
+    inspect: ['시계탑의 탁본을 가져오세요. 북서쪽 회색 나무는 한때 숲길을 밝히던 나무입니다. 가까이 가서 껍질의 틈을 살펴보세요.'],
+    report: [voices.boots, '보고하고 길잡이 장화 받기', 'exp-boots'],
+    boss: ['해시계 주변의 일곱 파수꾼을 쓰러뜨리면 그늘뿔이 나타나요. 발밑에 공격 범위가 점선으로 표시되면, 휘두르기 전에 밖으로 피하세요.'],
+    final: [voices.ending, '그늘뿔 조사 보고하기', 'exp-finish'],
+    done: ['회색 구석은 아직 남아 있어요. 이끼실 장갑은 숲의 짐승에게서 찾고, 전승 수호갑은 둔덕의 그늘뿔을 쓰러뜨린 뒤 시체를 조사해 보세요. 수호갑은 매번 나오지 않아요.'],
+  }[quests.forest];
+  if (!script) return null;
+  const [text, label, action] = script;
+  const skill = FIELD_SKILLS[game.player.classId];
+  const detail = {
+    'exp-intro': skill.name + ' · ' + skill.description + ' · 경험치 +' + storyReward(game,50,6),
+    'exp-boots': '희귀 · 겹빛 길잡이 장화 · 경험치 +' + storyReward(game,75,8) + ' · 다음 목표는 해시계의 일곱 파수꾼',
+    'exp-finish': '겹빛 숲의 서장 완료 · 경험치 +' + storyReward(game,120,10),
+  }[action];
+  return { text, actions: action ? [{ id: action, label, emphasis: 'primary', detail,
+    gear: action === 'exp-boots' ? boots : undefined }] : [] };
+}
+
+export function performExpansion(game, action) {
+  const { quests } = game;
+  if (action === 'exp-plant') return plantEchoSeed(game);
+  if(action==='exp-trace' && quests.restore==='trace'){
+    const result=trace[quests.traceStep][3];
+    if(quests.traceStep===2)quests.restore='hunt';
+    else quests.traceStep++;
+    notify(game,result+' · '+expansionObjective(game,'restore').text);
+    game.soundEvents.push('quest-next');
+  } else if(action==='exp-tower' && quests.forest==='inspect'){
+    quests.towerRead=true;
+    notify(game,'회색 수풀의 나무에 탁본을 대 보세요.');
+    game.soundEvents.push('quest-next');
+  } else if (action === 'exp-mantle') {
+    if (!claimMantle(game)) {
+      notify(game, '가방 한 칸을 비운 뒤 모아에게 다시 말을 걸어 주세요.');
+      return false;
+    }
+    notify(game, ITEMS[mantle].name + ' 획득');
+    game.soundEvents.push('quest-complete');
+  } else if (action === 'exp-intro') {
+    quests.forest = 'scout';
+    quests.secondSkill = true;
+    const xp = storyExperience(game, 50, 6);
+    notify(game, FIELD_SKILLS[game.player.classId].name + ' 습득 · 두 번째 기술 슬롯 · 경험치 +' + xp);
+    game.soundEvents.push('quest-accept');
+  } else if (action === 'exp-tree') {
+    quests.forest = 'report';
+    const xp = storyExperience(game, 64, 7);
+    notify(game, '나무의 틈을 조사했습니다 · 경험치 +' + xp);
+    game.soundEvents.push('quest-next');
+  } else if (action === 'exp-boots') {
+    if (!ownsGear(game.player, boots) && !grantGear(game.player, boots)) {
+      notify(game, '가방 한 칸을 비운 뒤 길잡이 장화를 받으세요.');
+      return false;
+    }
+    quests.forest = 'boss';
+    const xp = storyExperience(game, 75, 8);
+    notify(game, ITEMS[boots].name + ' 획득 · 경험치 +' + xp);
+    game.soundEvents.push('quest-complete');
+  } else if (action === 'exp-finish') {
+    quests.forest = 'done';
+    if (game.pinnedQuest === 'forest') game.pinnedQuest = null;
+    const xp = storyExperience(game, 120, 10);
+    notify(game, '겹빛 숲의 서장 완료 · 경험치 +' + xp);
+    game.soundEvents.push('quest-complete');
+  } else return false;
+  game.revision++;
+  return true;
+}

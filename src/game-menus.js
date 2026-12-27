@@ -1,0 +1,551 @@
+import { villageMemories } from './memories.js';
+import { currentProvision } from './provisions.js';
+import { trailNotes, groveNotes } from './chronicle.js';
+import { HUNT_REWARD, QUEST_XP } from './rules.js';
+import { CLASSES } from './world.js';
+import { canTrackQuest, objectives, questCategory, trackedQuest } from './quests.js';
+
+import { bagCapacity, setDescription, ITEMS, MAX_DURABILITY, SHOP_STOCK, WEAPONS, durability, isEquipped, itemAt, itemRarity, materialStacks, ownedEquipmentSlots, reserveSlot, reservedItem, upgradeLevel } from './items.js';
+import { buyItem, consumableRestore, purchaseBlocker, sellItem, destroyItem, toggleEquipment, useItem } from './inventory.js';
+import { createEquipmentView, gearComparison } from './equipment-view.js';
+import { createForgeView } from './forge-view.js';
+import { canPlantEchoSeed, plantEchoSeed } from './expansion.js';
+
+function questNotes(game, entry) {
+  if(entry.id==='horn')return ['나루가 수레에 그린 신호는 짧게 두 번, 길게 한 번이다. 남쪽 뿔 제단을 돌아 동쪽 뿔로 응답하거나 제단 안에서 낮은뿔과 싸울 수 있다.', '선택 보상 · 동전 18개와 경험치 26'];
+  if (entry.id === 'restore') return [trailNotes[game.quests.restore], '복원 · 우물가와 동쪽 들판 · 겹빛 숲길 개방'];
+  if (entry.id === 'forest') return [groveNotes[game.quests.forest], '숲 보상 · 직업 기술 · 희귀 장비 · 레벨 5~10'];
+  if (entry.id === 'hunt') {
+    const note = entry.done
+      ? '작업장 앞 상인 류에게 전리품을 팔고 다음 사냥에 쓸 물약을 살 수 있습니다.'
+      : game.quests.hunt === 'available' ? '우물지기 모아와 대화해 동쪽 짐수레 길의 사정을 들어보세요.'
+      : entry.stage === '보고 가능' ? '사냥과 시체 조사를 마쳤어요. 모아에게 돌아가 결과를 전하세요.'
+      : '적 열여섯 마리를 처치한 뒤 시체를 각각 조사하세요. 가까운 순찰 시체는 노란 표식으로 찾을 수 있어요.';
+    return [note, '보상 · 동전 ' + HUNT_REWARD.coins + '개와 경험치 ' + HUNT_REWARD.xp];
+  }
+  if (entry.id === 'training') {
+    const kit = CLASSES[game.player.classId];
+    return [kit.skillDescription, '익히는 기술 · ' + kit.skill + ' · 마나 ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초 · 경험치 ' + QUEST_XP.training];
+  }
+  if (entry.id === 'provision') return [currentProvision(game)?.story ?? '여덟 집이 함께 순찰복을 지었습니다.', entry.done ? '기초 장비 8부위' : entry.next];
+  if (entry.id === 'forge') return ['작업장 앞 대장장이 한의 연습용 장비로 수리와 강화를 익히세요.', '보상 · 무료 수리권 1장과 경험치 8'];
+  return ['우물에서 손잡이를 조사하고, 옆 작업장에서 받은 고정쇠로 우물을 수리하세요.',
+    '복원 · 광장 우물의 이끼 · 경험치 ' + QUEST_XP.well];
+}
+
+export function createGameMenus(ui, renderer, resetInput, focusWorld, applyAction) {
+  const journal = ui['journal-dialog'];
+  const bag = ui['bag-dialog'];
+  const shop = ui['shop-dialog'];
+  const { paintIcon } = renderer;
+  const equipment = createEquipmentView(ui, renderer, applyAction);
+  const forge = createForgeView(ui, renderer, applyAction);
+  const dialogs = { journal, bag, shop, equipment: ui['equipment-dialog'], forge: ui['forge-dialog'],
+    map: ui['map-dialog'], sound: ui['sound-dialog'] };
+  let questId = null;
+  let selectedSlot = null;
+  let pendingDestroy = null;
+  let bagFeedback = '';
+  let shopFeedback = '';
+  let purchasedSlot = null;
+  let pendingSale = null;
+  let currentGame;
+  let journalSignature = '';
+  let bagSignature = '';
+  let bagStacks = new Map();
+  let shopSignature = '';
+  const touchInput = window.matchMedia('(pointer: coarse)');
+
+  const memories = ui['memory-pages'];
+  const switchPage = ui['toggle-memory'];
+  function showMemories(game, show) {
+    memories.hidden = !show;
+    switchPage.setAttribute('aria-expanded',String(show));
+    switchPage.textContent = show ? '의뢰 보기' : '마을 기록';
+    journal.scrollTop = 0;
+    if (!show) {
+      journalSignature = null;
+      journalPage(game);
+      return;
+    }
+    ui['journal-pages'].hidden = true;
+    ui['journal-empty'].hidden = true;
+    memories.replaceChildren(...villageMemories(game).map(entry=>{
+      const article = document.createElement('article');
+      const art = document.createElement('canvas');
+      art.setAttribute('aria-hidden','true');
+      renderer.paintPortrait(art,entry.id,game.quests.restore==='restored');
+      const title = document.createElement('h3');
+      title.textContent = entry.title;
+      const detail = document.createElement('p');
+      detail.textContent = entry.text;
+      article.append(art,title,detail);
+      return article;
+    }));
+    memories.scrollTop = 0;
+  }
+  switchPage.addEventListener('click',()=>showMemories(currentGame,memories.hidden));
+
+  function journalPage(game) {
+    if (!memories.hidden) return;
+    const entries = objectives(game).filter(entry => !entry.done);
+    const tracked = trackedQuest(game);
+    const active = entries.find(entry => entry.id === questId) ?? entries.find(entry => entry.id === tracked) ?? entries[0];
+    questId = active?.id ?? null;
+    const pinned = Boolean(active && game.pinnedQuest === active.id);
+    const automatic = active?.id === tracked && !pinned;
+    const signature = JSON.stringify([entries, questId, game.player.classId, game.pinnedQuest, automatic, touchInput.matches]);
+    if (signature === journalSignature) return;
+    journalSignature = signature;
+    ui['journal-pages'].hidden = !active;
+    ui['journal-empty'].hidden = Boolean(active);
+    if (!active) {
+      ui['journal-tabs'].replaceChildren();
+      ui['journal-page'].replaceChildren();
+      return;
+    }
+    ui['track-quest'].hidden = false;
+    ui['track-quest'].textContent = pinned ? '추적 고정 해제' : automatic ? '현재 목표 고정' : '이 퀘스트 추적';
+    ui['track-quest'].setAttribute('aria-pressed', String(pinned));
+    ui['journal-track-state'].hidden = !pinned && !automatic;
+    ui['journal-track-state'].textContent = pinned ? '고정 추적 중' : '자동 추적 중';
+    const focusedEntry = document.activeElement?.dataset.journalQuest;
+    ui['journal-tabs'].replaceChildren(...entries.map(entry => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'journal-entry';
+      button.dataset.journalQuest = entry.id;
+      button.setAttribute('aria-pressed', String(entry.id === active.id));
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const state = document.createElement('small');
+      state.textContent = entry.stage;
+      button.append(title, state);
+      button.addEventListener('click', () => {
+        questId = entry.id;
+        journalPage(currentGame);
+        ui['journal-tabs'].querySelector('[aria-pressed="true"]').focus();
+      });
+      return button;
+    }));
+    const title = document.createElement('h3');
+    title.textContent = active.title;
+    const note = document.createElement('p');
+    const reward = document.createElement('p');
+    [note.textContent, reward.textContent] = questNotes(game, active);
+    reward.className = 'reward';
+    const progress = document.createElement('p');
+    progress.className = 'current';
+    progress.textContent = active.text;
+    const route = document.createElement('p');
+    route.className = 'journal-route';
+    route.textContent = [active.id !== 'provision' && (active.id !== 'horn' || game.quests.horn==='answer') && active.next, (touchInput.matches && active.touchHint) || active.hint].filter(Boolean).join(' · ');
+    route.hidden = !route.textContent;
+    const category = questCategory(active.id);
+    const badge = document.createElement('span');
+    badge.className = 'quest-category';
+    badge.hidden = !category;
+    if (category) {
+      badge.dataset.category = category.type;
+      badge.textContent = category.label;
+    }
+    ui['journal-page'].replaceChildren(badge, title, note, progress, route, reward);
+    if (focusedEntry) ui['journal-tabs'].querySelector('[data-journal-quest="' + focusedEntry + '"]')?.focus({ preventScroll: true });
+  }
+
+  function bagSlot(selection = selectedSlot) {
+    return bagStacks.get(selection)?.index ?? selection;
+  }
+
+  function bagDetails(player) {
+    const slot = bagSlot();
+    const kind = itemAt(player, slot);
+    const info = ITEMS[kind] ?? WEAPONS[kind];
+    const gear = Boolean(kind && typeof slot === 'string');
+    const count = bagStacks.get(selectedSlot)?.count ?? 0;
+    if (pendingDestroy?.kind !== kind || pendingDestroy?.slot !== selectedSlot) pendingDestroy = null;
+    ui['use-item'].hidden = !info?.resource || Boolean(pendingDestroy);
+    const restore = info?.resource ? consumableRestore(player, info) : 0;
+    ui['use-item'].disabled = restore <= 0;
+    ui['item-use-note'].hidden = !info?.resource || Boolean(pendingDestroy);
+    if (info?.resource) {
+      const resource = info.resource === 'health' ? '체력' : '마나';
+      ui['item-use-note'].textContent = restore > 0 ? resource + ' +' + Math.ceil(restore) + ' 회복 가능' : (info.resource === 'health' ? '체력이' : '마나가') + ' 가득 찼습니다.';
+    }
+    const equipped = gear && isEquipped(player, slot);
+    ui['bag-gear-action'].hidden = !gear || Boolean(pendingDestroy);
+    ui['bag-gear-action'].textContent = equipped ? '장착 해제' : '장착';
+    ui['destroy-item'].hidden = !ITEMS[kind] || Boolean(pendingDestroy);
+    ui['destroy-confirm'].hidden = !pendingDestroy;
+    const rank = gear ? upgradeLevel(player, slot) : 0;
+    const title = info ? info.name + (rank ? ' +' + rank : '') : '가방';
+    if (pendingDestroy) ui['destroy-note'].textContent = title +
+      (count > 1 ? ' · 1개를 파괴할까요?' : ' · 파괴를 확정할까요?') + (equipped ? '\n' + gearComparison(player, slot) : '');
+    if (ui['bag-feedback'].textContent !== bagFeedback) ui['bag-feedback'].textContent = bagFeedback;
+    ui['bag-feedback'].hidden = !bagFeedback;
+    ui['item-title'].textContent = title;
+    ui['item-title'].style.color = gear ? itemRarity(info).color : '';
+    ui['item-grade'].hidden = !gear;
+    ui['item-grade'].textContent = gear ? [itemRarity(info).label, info.level ? '필요 레벨 ' + info.level : '', info.source,setDescription(player,info)].filter(Boolean).join(' · ') : '';
+    ui['item-grade'].style.color = gear ? itemRarity(info).color : '';
+    ui['bag-gear-action'].disabled = gear && !equipped && (info.level ?? 1) > player.level;
+    ui['item-count'].hidden = count < 2;
+    ui['item-count'].textContent = count > 1 ? '이 칸에 ' + count + '개' : '';
+    const sale = ITEMS[kind]?.sell;
+    ui['bag-sale-note'].hidden = !sale || Boolean(pendingDestroy);
+    ui['bag-sale-note'].textContent = sale ? '상인 류에게 판매 · 동전 ' + sale + '개' : '';
+    ui['bag-gear-meta'].hidden = !gear;
+    ui['bag-gear-meta'].textContent = gear ? (equipped ? '장착 중' : '보관 중') +
+      ' · 내구도 ' + durability(player, slot) + '/' + MAX_DURABILITY : '';
+    ui['bag-gear-compare'].hidden = !gear || Boolean(pendingDestroy);
+    ui['bag-gear-compare'].textContent = gear ? gearComparison(player, slot) : '';
+    ui['item-detail'].textContent = info?.text ?? info?.type ?? '전리품 또는 보유 장비를 고르세요.';
+    for (const cell of ui['bag-grid'].children) {
+      cell.setAttribute('aria-pressed', String(cell.dataset.slot === selectedSlot));
+    }
+  }
+
+  function bagCell(slot, kind, label, marker = '', equipped = false) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'bag-cell filled';
+    button.dataset.slot = slot;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    if (ITEMS[kind]?.gearSlot || WEAPONS[kind]) button.style.setProperty('--item-rarity', itemRarity(ITEMS[kind]).color);
+    const icon = document.createElement('canvas');
+    icon.setAttribute('aria-hidden', 'true');
+    paintIcon(icon, (ITEMS[kind] ?? WEAPONS[kind]).icon, kind);
+    button.append(icon);
+    if (marker) {
+      const badge = document.createElement('span');
+      badge.className = equipped ? 'bag-worn' : 'bag-count';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = marker;
+      button.append(badge);
+    }
+    button.addEventListener('click', () => chooseSlot(slot));
+    return button;
+  }
+
+  function inventoryPage(game) {
+    const player = game.player;
+    const signature = JSON.stringify([player.satchel,player.materials, player.weapon, player.weaponEquipped,
+      player.gear, player.gearItems, player.upgrades, player.reserveGear, renderer.itemColors()]);
+    if (signature !== bagSignature) {
+      bagSignature = signature;
+      const focused = document.activeElement?.dataset.slot;
+      bagStacks = new Map(materialStacks(player).map(stack => ['stack:' + stack.kind + ':' + stack.part, stack]));
+      const materials = Array.from(bagStacks, ([slot, { kind, count }], index) =>
+        bagCell(slot, kind, (index + 1) + '번 칸 · ' + ITEMS[kind].name + (count > 1 ? ' · ' + count + '개' : ''),
+          count > 1 ? '×' + count : ''));
+      const equipmentCells = ownedEquipmentSlots(player).map(slot => {
+        const kind = itemAt(player, slot);
+        const rank = upgradeLevel(player, slot);
+        const equipped = isEquipped(player, slot);
+        const label = (ITEMS[kind] ?? WEAPONS[kind]).name + (rank ? ' +' + rank : '') + (equipped ? ' · 장착 중' : ' · 보관 중');
+        return bagCell(slot, kind, label + ' · ' + itemRarity(ITEMS[kind]).label, equipped ? '장착' : '', equipped);
+      });
+      const filled = [...materials, ...equipmentCells];
+      const empty = Array.from({ length: Math.max(0, bagCapacity(player) - filled.length) }, (_, index) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'bag-cell empty';
+        cell.disabled = true;
+        cell.setAttribute('aria-label', (filled.length + index + 1) + '번 칸 · 비어 있음');
+        return cell;
+      });
+      ui['bag-grid'].replaceChildren(...filled, ...empty);
+      if (!itemAt(player, bagSlot())) selectedSlot = null;
+      if (focused) [...ui['bag-grid'].children].find(cell => cell.dataset.slot === focused)?.focus({ preventScroll: true });
+    }
+    ui['echo-pocket'].hidden = game.quests.restore !== 'seed';
+    const canPlant = canPlantEchoSeed(game);
+    ui['use-echo-seed'].disabled = !canPlant;
+    const seedGuide = canPlant ? '지금 광장 우물에 씨앗을 심을 수 있습니다.' : '광장 우물 가까이에서 심을 수 있습니다.';
+    if (ui['echo-pocket-note'].textContent !== seedGuide) ui['echo-pocket-note'].textContent = seedGuide;
+    bagDetails(player);
+  }
+
+  function chooseSlot(slot) {
+    selectedSlot = slot;
+    pendingDestroy = null;
+    bagFeedback = '';
+    bagDetails(currentGame.player);
+    if (touchInput.matches) ui['item-title'].closest('.item-description').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+
+  function updateBag(action, selection, key) {
+    applyAction(() => {
+      const slot = bagSlot(selection);
+      action(currentGame, slot, key);
+      bagFeedback = currentGame.message.text;
+      pendingDestroy = null;
+    });
+  }
+
+  function shopRow(key, mode, onTrade, count = 1, saleSlot = null) {
+    const item = ITEMS[key];
+    const buying = mode === 'buy';
+    const blocker = buying ? purchaseBlocker(currentGame.player, key) : '';
+    const verb = buying ? '구매' : '판매';
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'shop-item';
+    row.dataset.trade = mode + '-' + key;
+    row.setAttribute('aria-label', item.name + ' ' + verb);
+    const icon = document.createElement('canvas');
+    icon.setAttribute('aria-hidden', 'true');
+    paintIcon(icon, item.icon, key);
+    const detail = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = item.name + (count > 1 ? ' ×' + count : '');
+    detail.append(name);
+    if (item.gearSlot) name.style.color = itemRarity(item).color;
+    const descriptions = [];
+    const soldGear = !buying && item.gearSlot;
+    const rank = soldGear ? upgradeLevel(currentGame.player, saleSlot) : 0;
+    const worn = soldGear && currentGame.player.gear[saleSlot] === 'equipped';
+    if (soldGear) {
+      name.textContent += rank ? ' +' + rank : '';
+      const note = document.createElement('small');
+      note.id = 'shop-sale-state-' + key;
+      note.textContent = (worn ? '장착 중' : '보관 중') + ' · 내구도 ' + durability(currentGame.player, saleSlot) + '/100';
+      descriptions.push(note.id);
+      detail.append(note);
+    }
+    if (buying) {
+      const note = document.createElement('small');
+      note.id = 'shop-item-note-' + key;
+      note.textContent = item.text;
+      detail.append(note);
+      descriptions.push(note.id);
+      if (blocker) {
+        row.setAttribute('aria-disabled', 'true');
+        const status = document.createElement('small');
+        status.id = 'shop-item-state-' + key;
+        status.className = 'shop-unavailable';
+        status.textContent = blocker;
+        detail.append(status);
+        descriptions.push(status.id);
+      }
+    }
+    const price = document.createElement('span');
+    price.className = 'shop-price';
+    price.id = 'shop-price-' + mode + '-' + key;
+    price.textContent = (buying ? '−' + item.buy : '+' + item.sell) + ' 동전';
+    row.setAttribute('aria-describedby', [price.id, ...descriptions].join(' '));
+    row.append(icon, detail, price);
+    row.addEventListener('click', () => {
+      if (blocker) return;
+      if (soldGear && (worn || rank > 0)) {
+        const itemName = item.name + (rank ? ' +' + rank : '');
+        shopFeedback = '';
+        pendingSale = { saleSlot, key, rank, itemName, worn };
+        shopPage(currentGame);
+        ui['shop-sale-cancel'].focus();
+        return;
+      }
+      applyAction(() => {
+        pendingSale = null;
+        const traded = onTrade();
+        purchasedSlot = buying && traded && item.gearSlot
+          ? itemAt(currentGame.player, item.gearSlot) === key ? item.gearSlot : reserveSlot(key) : null;
+        shopFeedback = currentGame.message.text;
+      });
+    });
+    return row;
+  }
+
+  function shopPage(game) {
+    ui['shop-sale-confirm'].hidden = !pendingSale;
+    if (pendingSale) {
+      const { key, itemName, worn } = pendingSale;
+      ui['shop-sale-note'].textContent = itemName + ' 판매 · 동전 +' + ITEMS[key].sell + (worn ? ' · 장착 효과 해제' : '');
+    }
+    ui['shop-equipment'].hidden = !purchasedSlot;
+    if (ui['shop-feedback'].textContent !== shopFeedback) ui['shop-feedback'].textContent = shopFeedback;
+    const { player } = game;
+    const signature = JSON.stringify([player.coins, player.materials, player.gear, player.gearItems, player.reserveGear, player.upgrades, player.durability, renderer.itemColors()]);
+    if (signature === shopSignature) return;
+    shopSignature = signature;
+    ui['shop-coins'].textContent = '동전 ' + player.coins;
+    const active = document.activeElement?.dataset.trade;
+    ui['shop-buy'].replaceChildren(...SHOP_STOCK.map(key => shopRow(key, 'buy', () => buyItem(currentGame, key))));
+    const sale = new Map();
+    player.materials.forEach((key, slot) => {
+      const row = sale.get(key);
+      if (row) row.count++;
+      else sale.set(key, { slot, count: 1 });
+    });
+    for (const slot of ownedEquipmentSlots(player)) {
+      if (slot !== 'weapon') sale.set(itemAt(player, slot), { slot, count: 1 });
+    }
+    ui['shop-sell'].replaceChildren(...Array.from(sale, ([key, { slot, count }]) =>
+      shopRow(key, 'sell', () => sellItem(currentGame, slot, key), count, slot)));
+    if (!sale.size) {
+      const empty = document.createElement('p');
+      empty.className = 'shop-empty';
+      empty.textContent = '판매할 물건이 없습니다.';
+      ui['shop-sell'].append(empty);
+    }
+    if (active) {
+      const next = [...shop.querySelectorAll('[data-trade]')].find(row => row.dataset.trade === active);
+      (next ?? ui['close-shop']).focus({ preventScroll: true });
+    }
+  }
+
+  function refresh(game) {
+    currentGame = game;
+    if (journal.open) journalPage(game);
+    if (bag.open) inventoryPage(game);
+    if (shop.open) shopPage(game);
+    if (dialogs.equipment.open) equipment.paint(game);
+    if (dialogs.forge.open) forge.paint(game);
+  }
+
+  function isOpen() {
+    return Object.values(dialogs).some(dialog => dialog.open);
+  }
+
+  function setMapDetail(detail) {
+    ui['large-map'].dataset.detail=String(detail);
+    ui['map-scale'].textContent=detail?'내 주변 지도':'전체 지도';
+    ui['map-zoom'].textContent=detail?'전체 보기':'주변 확대';
+    ui['large-map'].setAttribute('aria-label',detail?'내 주변 지도':'확대 지도');
+  }
+  ui['map-zoom'].addEventListener('click',()=>{
+    setMapDetail(ui['large-map'].dataset.detail!=='true');
+  });
+
+  function toggle(kind, game, pane = 'gear', origin = null) {
+    const dialog = dialogs[kind];
+    if (dialog.open) {
+      dialog.close();
+      return;
+    }
+    for (const open of Object.values(dialogs)) if (open.open) open.close();
+    resetInput();
+    currentGame = game;
+    if (kind === 'journal') {
+      questId = trackedQuest(game) ?? 'hunt';
+      showMemories(game,false);
+    }
+    else if (kind === 'bag') inventoryPage(game);
+    else if (kind === 'equipment') {
+      ui['equipment-back-bag'].hidden = origin !== 'bag';
+      equipment.setPane(pane);
+      equipment.paint(game);
+    }
+    else if (kind === 'forge') forge.paint(game);
+    else if (kind === 'shop') {
+      shopFeedback = '';
+      purchasedSlot = null;
+      pendingSale = null;
+      shopPage(game);
+    }
+    if(kind==='map')setMapDetail(false);
+    dialog.showModal();
+    if (kind === 'forge' && !ui['forge-lesson'].hidden) ui['forge-lesson-action'].focus();
+  }
+
+  ui['equipment-back-bag'].addEventListener('click', () => {
+    toggle('bag', currentGame);
+    ui['bag-equipment'].focus();
+  });
+  ui['track-quest'].addEventListener('click', () => applyAction(() => {
+    if (!canTrackQuest(currentGame, questId)) return;
+    currentGame.pinnedQuest = currentGame.pinnedQuest === questId ? null : questId;
+    currentGame.revision++;
+  }));
+  ui['shop-sale-cancel'].addEventListener('click', () => {
+    const selection = pendingSale;
+    pendingSale = null;
+    shopPage(currentGame);
+    if (selection) shop.querySelector('[data-trade="sell-' + selection.key + '"]').focus();
+  });
+  ui['shop-sale-accept'].addEventListener('click', () => applyAction(() => {
+    if (!pendingSale) return;
+    const { saleSlot, key, rank } = pendingSale;
+    pendingSale = null;
+    if (rank === upgradeLevel(currentGame.player, saleSlot) && sellItem(currentGame, saleSlot, key)) {
+      shopFeedback = currentGame.message.text;
+    }
+    ui['close-shop'].focus();
+  }));
+  ui['shop-equipment'].addEventListener('click', () => {
+    if (!purchasedSlot) return;
+    if (reservedItem(currentGame.player, purchasedSlot)) {
+      selectedSlot = purchasedSlot;
+      toggle('bag', currentGame);
+    } else {
+      equipment.select(purchasedSlot);
+      toggle('equipment', currentGame);
+    }
+  });
+  ui['use-echo-seed'].addEventListener('click', () => applyAction(() => {
+    if (plantEchoSeed(currentGame)) bag.close();
+  }));
+  ui['bag-gear-action'].addEventListener('click', () => applyAction(() => {
+    const kind = itemAt(currentGame.player, selectedSlot);
+    const spare = reservedItem(currentGame.player, selectedSlot);
+    if (toggleEquipment(currentGame, selectedSlot, kind)) {
+      if (spare) selectedSlot = ITEMS[spare].gearSlot;
+      bagFeedback = currentGame.message.text;
+    }
+  }));
+  ui['use-item'].addEventListener('click', () =>
+    updateBag(useItem, selectedSlot, itemAt(currentGame.player, bagSlot())));
+  ui['destroy-item'].addEventListener('click', () => {
+    const kind = itemAt(currentGame.player, bagSlot());
+    if (!kind) return;
+    pendingDestroy = { kind, slot: selectedSlot };
+    bagFeedback = '';
+    bagDetails(currentGame.player);
+    ui['destroy-cancel'].focus();
+  });
+  ui['destroy-cancel'].addEventListener('click', () => {
+    pendingDestroy = null;
+    bagDetails(currentGame.player);
+    ui['destroy-item'].focus();
+  });
+  ui['destroy-accept'].addEventListener('click', () => {
+    if (pendingDestroy) updateBag(destroyItem, pendingDestroy.slot, pendingDestroy.kind);
+    ui['close-bag'].focus();
+  });
+
+  for (const [kind, dialog] of Object.entries(dialogs)) {
+    ui['close-' + kind].addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      if (kind === 'bag') {
+        pendingDestroy = null;
+        bagFeedback = '';
+      }
+      if (kind === 'equipment') equipment.reset();
+      if (kind === 'forge') forge.reset();
+      if (!isOpen()) focusWorld();
+    });
+  }
+
+  function confirmLesson() {
+    if (!dialogs.forge.open || ui['forge-lesson'].hidden || !ui['forge-confirm'].hidden ||
+        document.activeElement !== ui['forge-lesson-action']) return false;
+    ui['forge-lesson-action'].click();
+    return true;
+  }
+
+  for (const [dialog, panel, cancel] of [
+    [bag, 'destroy-confirm', 'destroy-cancel'],
+    [dialogs.equipment, 'equipment-confirm', 'equipment-cancel'],
+    [dialogs.forge, 'forge-confirm', 'forge-cancel'],
+    [shop, 'shop-sale-confirm', 'shop-sale-cancel'],
+  ]) {
+    dialog.addEventListener('cancel', event => {
+      if (ui[panel].hidden) return;
+      event.preventDefault();
+      ui[cancel].click();
+    });
+  }
+
+  return { refresh, toggle, isOpen, confirmLesson };
+}

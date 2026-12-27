@@ -1,0 +1,593 @@
+import {hornStage,hornSite,hornObjective,hornDialogue,performHorn,HORN_ID} from './horns.js';
+import { voices } from './chronicle.js';
+import { detour } from './trail.js';
+import { CLASSES, EAST_MEADOW, FOREST_PASS, INTERACTION_RANGE, PLACES, distance } from './world.js';
+import { activatePractice, basicRange, gainXp, maxHealth, maxMana, notify } from './state.js';
+import { advanceProvision, currentProvision, provisionDialogue, provisionObjective, provisionPlace, provisionPoint, tagProvisionDrop } from './provisions.js';
+import { HUNT_GOAL, HUNT_REWARD, LOOT_RANGE, QUEST_XP, TRAINING_RANGE } from './rules.js';
+
+import { valleyRoute } from './valley-route.js';
+import { traceSite, expansionObjective, expansionPlace, isForestMonster, performExpansion, revealRestoration } from './expansion.js';
+
+const mainQuest = { type: 'main', label: '메인 퀘스트' };
+const tutorialQuest = { type: 'tutorial', label: '튜토리얼' };
+
+export function questCategory(id) {
+  if(id==='horn')return {type:'side',label:'선택 의뢰'};
+  if (['well', 'restore', 'forest'].includes(id)) return mainQuest;
+  if (['hunt', 'training', 'provision', 'forge'].includes(id)) return tutorialQuest;
+  return null;
+}
+
+const trainingTasks = {
+  knight: '선택된 골렘에 방패 도발을 써서 훈련관에게 향한 시선을 가져오세요.',
+  beast: '훈련용 골렘 쪽으로 다가가 위협의 포효를 사용하세요.',
+  priest: '훈련관 옆에서 응급 치유를 사용하세요.',
+  herbalist: '훈련관 옆에서 회복 연고를 바르고 회복을 확인하세요.',
+  rogue: '훈련용 골렘의 등이나 측면으로 돌아가 기습하세요.',
+  hunter: '선택된 훈련용 골렘이 사거리 안에 들어오면 발목 사격을 사용하세요.',
+};
+
+function practicingNearTrainer(game) {
+  return game.quests.training === 'practice' && game.training.active &&
+    distance(game.player, PLACES.trainer) < TRAINING_RANGE;
+}
+
+export function questPlace(game, id) {
+  const { quests } = game;
+  switch (id) {
+    case 'hunt': return quests.hunt === 'available' || huntReady(game) ? 'caretaker' : null;
+    case 'well': return { available: 'caretaker', inspect: 'well', workshop: 'workshop', repair: 'well' }[quests.well];
+    case 'training': return practicingNearTrainer(game) && CLASSES[game.player.classId].role !== '힐러' ? null : 'trainer';
+    case 'forge': return 'smith';
+    case 'provision': return provisionPlace(game);
+    case 'horn': return hornSite(game);
+    case 'restore': return quests.restore === 'seed' ? 'well' : quests.restore==='trace'?traceSite(game):null;
+    case 'forest': return ['intro', 'report', 'final'].includes(quests.forest) ? 'ranger' : quests.forest === 'inspect' ? (quests.towerRead?'graytree':'tower') : null;
+    default: return null;
+  }
+}
+
+const siteNotes={
+  hornWest:'빗물이 마른 뿔에 수레 덮개와 같은 천이 묶여 있다. 남쪽 초지의 쓰러진 수레에서 고삐를 살펴보자.',
+  hornEast:'바람이 서쪽에서 불 때마다 끈이 기둥에 부딪힌다. 건너편 뿔에 매듭이 남았다.',
+  market:'기둥의 물금 아래로 사과 상자를 기댄 자국이 길게 남았다.',
+  press:'향은 그대로인데, 사과즙의 빛깔을 적은 칸이 유독 비었다.',
+  windmill:'초지에서 바람이 오면 날개에 묶인 방울이 울렸다. 지금은 소리가 없다.',
+  cart:'수레 옆판에 나루가 그린 길이 있다. 줄의 끝에는 작은 담비가 그려졌다.',
+  mill:'톱니 하나에 실이 감겼다. 물레가 느려질 때마다 물결이 사라진다.',
+  skiff:'노를 묶은 밧줄 사이에 여덟 집의 표식이 있다.',
+  spring:'샘 바닥에 접힌 나뭇잎이 있다. 작은 이빨 자국이 뚜렷하다.',
+  tower:'시침이 항구 쪽을 가리킨 채 멈췄다.',
+  bell:'종문 너머로 소금 냄새가 넘어온다. 문에는 여덟째 집의 이름을 적을 홈이 있다.',
+};
+export function nearbyPlace(game) {
+  const tracked = questPlace(game, trackedQuest(game));
+  if (tracked && distance(game.player, PLACES[tracked]) <= INTERACTION_RANGE) return tracked;
+  return Object.keys(PLACES).filter(id => distance(game.player, PLACES[id]) <= INTERACTION_RANGE)
+    .sort((a, b) => distance(game.player, PLACES[a]) - distance(game.player, PLACES[b]))[0];
+}
+
+export function startAdventure(game) {
+  notify(game, '광장의 모아가 불러요. 가까이에서 말을 걸어 첫 순찰을 받아보세요.');
+}
+
+export function huntReady(game) {
+  return game.quests.huntKills >= HUNT_GOAL && game.quests.huntLoot >= HUNT_GOAL;
+}
+
+export function isPatrolDrop(game, drop) {
+  return drop?.questHunt && game.quests.hunt === 'hunt' && game.quests.huntLoot < HUNT_GOAL;
+}
+
+const completedStage = { hunt: 'done', training: 'learned', well: 'restored', forge: 'done' };
+
+export function canTrackQuest(game, id) {
+  if(id==='horn')return Boolean(hornStage(game));
+  if (id === 'provision') return Boolean(currentProvision(game));
+  if (id === 'restore' || id === 'forest') return Boolean(expansionObjective(game, id));
+  return Object.hasOwn(completedStage, id) && game.quests[id] !== completedStage[id];
+}
+
+export function trackedQuest(game) {
+  const { quests, pinnedQuest } = game;
+  if (canTrackQuest(game, pinnedQuest)) return pinnedQuest;
+  if (canTrackQuest(game, 'restore')) return 'restore';
+  if (canTrackQuest(game, 'forest')) return 'forest';
+  if (quests.training === 'practice' || quests.training === 'report') return 'training';
+  if (quests.forge !== 'available' && quests.forge !== 'done') return 'forge';
+  if (quests.hunt === 'hunt') return 'hunt';
+  if (currentProvision(game) && quests.provisionStage !== 'offer') return 'provision';
+  if (quests.well !== 'available' && quests.well !== 'restored') return 'well';
+  if(hornStage(game)&&hornStage(game)!=='offer')return 'horn';
+  return ['hunt', 'provision', 'well', 'training', 'forge'].find(id => canTrackQuest(game, id)) ?? null;
+}
+
+const gateLane = 465;
+const gateTownX = 620;
+const gateFieldX = 808;
+
+function gateRoute(player, returning) {
+  if (player.x<385 && player.y<455) {
+    return { point:{x:406,y:404},hint:'우물 북쪽에서 대장간 앞으로 이동' };
+  }
+  if (player.x < 400 || (player.y < 360 && player.x < 690)) {
+    return { point: { x: 410, y: gateLane }, hint: '우물 동쪽 포석길로 이동' };
+  }
+  const aligned = Math.abs(player.y - gateLane) <= 13;
+  if (aligned) {
+    return { point: { x: returning ? gateTownX : gateFieldX, y: gateLane },
+      hint: returning ? '포석길을 따라 서쪽으로 마을 진입' : '포석길을 따라 동쪽으로 성문 통과' };
+  }
+  const eastOfWall = player.x >= 732;
+  const edge = eastOfWall ? gateFieldX : gateTownX;
+  const clearOfWall = eastOfWall ? player.x >= gateFieldX - 8 : player.x <= gateTownX + 8;
+  if (!clearOfWall) {
+    return { point: { x: edge, y: player.y },
+      hint: eastOfWall ? '성벽에서 동쪽 들판 쪽으로 조금 물러나기' : '성벽에서 서쪽 광장 쪽으로 조금 물러나기' };
+  }
+  return { point: { x: player.x, y: gateLane },
+    hint: player.y > gateLane ? '북쪽 포석길에 올라서기' : '남쪽 포석길에 올라서기' };
+}
+
+function huntDestination(game) {
+  const corpses = game.drops.filter(drop => isPatrolDrop(game, drop));
+  const enemies = game.monsters.filter(enemy => enemy.kind === 'wolf' || enemy.kind === 'boar');
+  const live = enemies.filter(enemy => enemy.health > 0 && !enemy.returning);
+  const waiting = !corpses.length && !live.length;
+  const targets = corpses.length ? corpses : waiting ? enemies.map(enemy => ({ ...enemy.home, waiting })) : live;
+  return targets.sort((a, b) => distance(game.player, a) - distance(game.player, b))[0];
+}
+
+function questDestination(game, id) {
+  const place = questPlace(game, id);
+  let point = PLACES[place] ?? expansionObjective(game, id)?.point;
+  if (!point && id === 'hunt') point = huntDestination(game);
+  if (!point && id === 'training') point = game.monsters.find(monster => monster.kind === 'training') ?? PLACES.trainer;
+  if (!point && id === 'provision') point = provisionPoint(game);
+  return point;
+}
+
+function questMapAction(game, id) {
+  const { quests } = game;
+  if (id === 'hunt' && quests.hunt === 'hunt' && !huntReady(game)) {
+    return quests.huntLoot < HUNT_GOAL ? 'loot' : 'kill';
+  }
+  if(id==='horn')return hornStage(game)==='offer'?'search':'interact';
+  if (id === 'well' && (quests.well === 'inspect' || quests.well === 'workshop')) return 'search';
+  if (id === 'provision' && quests.provisionStage === 'active') {
+    const entry = currentProvision(game);
+    if (entry?.loot) return 'loot';
+    if (entry?.target || entry?.gate) return 'search';
+  }
+  return expansionObjective(game, id)?.action ?? 'interact';
+}
+
+export function questNavigation(game, id = trackedQuest(game)) {
+  const route = routeStep(game,id);
+  if (!route) return null;
+  const player = game.player;
+  // Once Sol can be reached, a detour toward the post behind her is misleading.
+  if (route.point===PLACES.ranger && distance(player,PLACES.ranger)<=INTERACTION_RANGE)
+    return {point:PLACES.ranger,hint:'다리 오른쪽 숲지기 솔과 대화'};
+  if(route.path)return route;
+  const next = detour(player, route.point);
+  // The short waypoint at the far end keeps diagonal movement clear of
+  // the rail. Walking straight across is not an obstacle detour.
+  if (route.point===PLACES.ranger && Math.abs(player.x-FOREST_PASS.x)<=36 &&
+      player.y<0 && player.y>=-90) {
+    return {...route, point:next ?? route.point,
+      hint:'방울다리 끝까지 올라가 오른쪽의 솔 찾기'};
+  }
+  if (!next) return route;
+  const dx = next.x-player.x, dy = next.y-player.y;
+  const direction = (Math.abs(dy) > Math.abs(dx)*.4 ? dy < 0 ? '북' : '남' : '') +
+    (Math.abs(dx) > Math.abs(dy)*.4 ? dx < 0 ? '서' : '동' : '');
+  return { point: next, destination: route.destination ?? route.point,
+    hint: direction + '쪽 화살표를 따라 장애물 돌아가기' };
+}
+
+function routeStep(game, id) {
+  if (!canTrackQuest(game, id)) return null;
+  const point = questDestination(game, id);
+  if (!point) return null;
+  const player = game.player;
+  const valley=valleyRoute(game,point);
+  if(valley)return valley;
+  if (player.y < 0 && point === FOREST_PASS) {
+    return { point: PLACES.ranger, destination: point, hint: '그대로 북쪽 숲지기 솔까지 올라가기' };
+  }
+  if (point.y > 0 && player.y < 0) {
+    const aligned = Math.abs(player.x - FOREST_PASS.x) <= 18;
+    const pass = aligned ? FOREST_PASS : { x: FOREST_PASS.x, y: Math.min(player.y, -84) };
+    return { point: pass, destination: point, hint: '숲 남쪽 방울다리를 건너 마을로 돌아가기' };
+  }
+  const meadowGate = { x: 1520, y: 271 };
+  if (point.x >= EAST_MEADOW.x && player.x >= 748 && player.x <= meadowGate.x + 40) {
+    const step = player.y > 290 ? { x: Math.min(1432, player.x), y: meadowGate.y } : { x: 1570, y: meadowGate.y };
+    return { point: step, destination: point, hint: '흰꽃나무 북동쪽 윗길을 따라 동쪽 샘터로 이동' };
+  }
+  if (point.x < 1240 && player.x >= 1240 && player.y>=550)
+    return {point:{x:1220,y:578},destination:point,hint:'흰꽃나무 아랫길을 따라 서쪽으로 돌아가기'};
+  if (point.x < EAST_MEADOW.x && player.x >= 1448) {
+    const step = player.y > 290 && player.x >= 1548
+      ? { x: player.x, y: meadowGate.y } : { x: 1430, y: meadowGate.y };
+    return { point: step, destination: point, hint: '흰꽃나무 윗길을 따라 서쪽 들판으로 돌아가기' };
+  }
+  const approachingTown = player.x >= 732 || (player.x >= 649 && Math.abs(player.y - gateLane) <= 13);
+  if (point.x <= gateTownX && approachingTown) return { ...gateRoute(player, true), destination: point };
+  if (point.x >= 748 && player.x < 748) return { ...gateRoute(player, false), destination: point };
+  if ((point.y < 0 || point === FOREST_PASS) && player.y >= 0) {
+    if (player.y > 500 && player.x < 379 && player.y < 557) {
+      return { point: { x: player.x, y: 565 }, destination: point, hint: '우물 남쪽을 돌아 넓은 포석길로 나오기' };
+    }
+    if (player.y > 424 && Math.abs(player.x - 401) > 13) {
+      return { point: { x: 401, y: player.y }, destination: point, hint: '광장의 포석길 따라 작업장 오른쪽으로 이동' };
+    }
+    if (player.y > 424) return { point: { x: 401, y: 404 }, destination: point, hint: '광장 북쪽 포석길까지 올라가기' };
+    if (Math.abs(player.x - FOREST_PASS.x) > 17 && player.y > 300) {
+      return { point: { x: FOREST_PASS.x, y: 404 }, destination: point, hint: '작업장 앞에서 왼쪽 돌계단으로 이동' };
+    }
+    return { point: { x: FOREST_PASS.x, y: -72 }, destination: point, hint: '두 집 사이 돌계단을 올라 방울다리 건너기' };
+  }
+  if (point === PLACES.well && player.x < 450 && distance(player, point) > INTERACTION_RANGE) {
+    const north = player.y < 450;
+    return { point: { x: point.x, y: north ? 448 : 576 }, destination: point,
+      hint: north ? '우물 북쪽 돌턱에 다가가기' : '우물 남쪽 물동이 쪽으로 다가가기' };
+  }
+  return point.waiting ? { point, hint: '표시된 서식지에서 적이 다시 나타나기를 기다리세요.' } : { point };
+}
+
+export function questWaypoint(game) {
+  return questNavigation(game)?.point ?? null;
+}
+
+export function questMapMarkers(game) {
+  const tracked = trackedQuest(game);
+  const { quests } = game;
+  const inProgress = [
+    quests.hunt === 'hunt' && 'hunt',
+    ['inspect', 'workshop', 'repair'].includes(quests.well) && 'well',
+    ['practice', 'report'].includes(quests.training) && 'training',
+    ['repair', 'upgrade', 'report'].includes(quests.forge) && 'forge',
+    quests.provisionStage !== 'offer' && currentProvision(game) && 'provision',
+    hornStage(game) && (hornStage(game)!=='offer'||tracked==='horn') && 'horn',
+    canTrackQuest(game, 'restore') && 'restore',
+    canTrackQuest(game, 'forest') && 'forest',
+  ].filter(Boolean);
+  const markers = [];
+  const route = questNavigation(game, tracked);
+  if (route?.destination) markers.push({ id: tracked, point: route.point, path:route.path, action: 'travel', tracked: true, active: inProgress.includes(tracked) });
+  for (const id of new Set([tracked, ...inProgress])) {
+    if (!id) continue;
+    const point = id === tracked ? route?.destination ?? route?.point : questDestination(game, id);
+    if(point===FOREST_PASS && id===tracked && route?.destination) continue;
+    if (point) markers.push({ id, point, action: point===FOREST_PASS ? 'travel' : questMapAction(game, id), tracked: id === tracked, active: inProgress.includes(id) });
+  }
+  return markers;
+}
+
+export function questMonsterAction(game, monster) {
+  if (monster.returning || monster.health <= 0) return null;
+  if(monster.id===HORN_ID && game.quests.horn==='answer')return 'kill';
+  if (monster.kind === 'echo' && game.quests.restore === 'hunt') return 'loot';
+  if (isForestMonster(monster.kind) && game.quests.forest === 'scout' && monster.kind !== 'forestboss') return 'kill';
+  if ((monster.kind === 'forestboss'||monster.seal!==undefined) && game.quests.forest === 'boss') return 'kill';
+  const patrol = game.quests.hunt === 'hunt' && !huntReady(game) && ['wolf', 'boar'].includes(monster.kind);
+  const supply = tagProvisionDrop(game, monster.kind) !== undefined;
+  if (patrol && (!supply || trackedQuest(game) === 'hunt')) return questMapAction(game, 'hunt');
+  return supply ? 'loot' : null;
+}
+
+export function questMarkers(game, id) {
+  const existing = originalQuestMarkers(game, id);
+  if (id === 'ranger') {
+    const stage = game.quests.forest;
+    if (['enter', 'intro'].includes(stage)) return ['offer'];
+    if (['report', 'final'].includes(stage)) return ['ready'];
+  }
+  const provision = provisionDialogue(game, id);
+  if (!provision) return existing;
+  const mark = { 'provision-accept': 'offer', 'provision-complete': 'ready', 'provision-inspect': 'pending' }[provision.action.id];
+  return existing.includes(mark) ? existing : [...existing, mark];
+}
+
+function originalQuestMarkers(game, id) {
+  const { well, hunt, training } = game.quests;
+  if (id === 'caretaker') {
+    const marks = [];
+    if (well === 'available' || hunt === 'available') marks.push('offer');
+    if (game.quests.restore === 'restored' && !game.quests.mantleClaimed) marks.push('ready');
+    if (hunt === 'hunt') marks.push(huntReady(game) ? 'ready' : 'pending');
+    return marks;
+  }
+  if (id === 'smith') return { available: ['offer'], repair: ['pending'], upgrade: ['pending'], report: ['ready'], done: [] }[game.quests.forge];
+  if (id !== 'trainer') return [];
+  if (training === 'available') return ['offer'];
+  if (training === 'practice') return ['pending'];
+  if (training === 'report') return ['ready'];
+  return [];
+}
+
+function firstAttackGuide(game) {
+  const player=game.player;
+  if(game.auto.state==='paused')return {};
+  if(player.health<maxHealth(player)*.43 && !game.selectedId)
+    return {hint:'길에서 쉬면 전투 종료 후 체력이 회복돼요'};
+  if((game.auto.state==='hunting'||game.quests.huntKills>0||game.selectedId) && player.x>740){
+    const nearest=huntDestination(game);
+    if(nearest&&!nearest.waiting){
+      const gap=distance(player,nearest)-basicRange(player);
+      if(gap>1){
+        const angle=Math.round(Math.atan2(nearest.y-player.y,nearest.x-player.x)*4/Math.PI);
+        const side=['동','남동','남','남서','서','북서','북','북동'][(angle+8)%8];
+        return {hint:side+'쪽 '+(nearest.kind==='boar'?'멧돼지':'들짐승')+' · '+Math.ceil(gap/10)+'m 더 접근'+(game.auto.state==='hunting'?' 또는 재등장 대기':'')};
+      }
+    }
+  }
+  if (game.auto.state !== 'off') return {
+    hint: '집중 사냥 중에는 가까운 시체도 조사해요',
+  };
+  const enemy = game.monsters.find(monster => monster.id === game.selectedId && monster.health > 0);
+  if (!enemy || distance(game.player, enemy) > basicRange(game.player)) return {
+    hint: '적에게 접근하면 자동으로 조준해요',
+  };
+  if (game.attackIntent) return {
+    hint: '공격 막대가 차면 정지 중 타격 · Esc로 중단',
+    touchHint: '공격 막대가 차면 정지 중 타격 · 취소 버튼으로 중단',
+  };
+  return {
+    hint: '멈춰서 F로 첫 타격',
+    touchHint: '멈춰서 기본 공격 버튼을 탭해 첫 타격',
+  };
+}
+
+function caretakerStory(game, topic) {
+  const { hunt, well, huntKills, huntLoot } = game.quests;
+  const patrol = hunt === 'done' ? '짐수레가 다시 동쪽 문을 오가요. 도와줘서 고마워요.'
+    : hunt === 'available'
+      ? voices.patrol
+      : '동쪽 문 경비대가 소식을 기다려요. 지금까지 확인한 건 사냥 ' + huntKills + '마리, 시체 조사 ' + huntLoot + '회예요.';
+  const water = {
+    available: voices.water,
+    inspect: '우물 손잡이를 천천히 돌려봐요. 안쪽에서 헛도는 소리가 날 거예요.',
+    workshop: '빠진 고정쇠라면 작업장 상자에 같은 것이 있어요. 한이 수레 축에도 쓰던 부품이에요.',
+    repair: '고정쇠를 찾았군요. 우물에 끼워 보고 물통을 내려봐요.',
+    restored: '우물에서 다시 물을 길어요. 돌 틈에 돌아온 빛은 옛 노래에서 들었던 초록 같아요.',
+  };
+  if (topic === 'accept-hunt') return patrol;
+  if (topic === 'accept-well') return water[well];
+  return patrol + '\n' + water[well];
+}
+
+export function describePlace(game, id, preferred) {
+  const original = hornDialogue(game,id) ?? expansionPlace(game, id) ?? originalPlace(game, id);
+  const provision = provisionDialogue(game, id);
+  const actions = original.actions.map(action => ({
+    ...action,
+    story: ['accept-hunt','accept-well'].includes(action.id) ? caretakerStory(game, action.id) : original.text,
+  }));
+  if (provision) actions.push({ ...provision.action, story: provision.text, topic: provision.title });
+  if (!actions.length) return original;
+  const tracked = trackedQuest(game);
+  const desired = preferred ?? (tracked === 'provision' ? provision?.action.id :
+    tracked === 'well' ? 'accept-well' : tracked === 'training' ? 'begin-training' : null);
+  const priority = action => {
+    if (action.id === 'finish-hunt') return 0;
+    if (action.id === 'provision-complete' || action.id === 'learn-skill') return 1;
+    if (action.id === desired) return 2;
+    return 3;
+  };
+  actions.sort((a,b) => priority(a) - priority(b));
+  return { text: actions[0].story, actions };
+}
+
+function originalPlace(game, id) {
+  if(PLACES[id]?.kind==='site'){
+    const q=game.quests;
+    const passed=['hunt','loot','seed','restored'].includes(q.restore);
+    const visited={
+      mill:(passed||q.traceStep>0)&&'실이 풀린 톱니 사이로 난파선의 뱃머리가 비친다.',
+      skiff:(passed||q.traceStep>1)&&'묶어 둔 매듭이 단단하다. 밧줄 끝이 흰꽃나무 쪽으로 흔들린다.',
+      spring:passed&&'여덟 겹의 파문이 물레방아를 따라 서쪽으로 번진다.',
+      tower:q.towerRead&&'탁본을 뜬 자리에서 방울 끈 자국이 선명하게 드러난다.',
+      cart:q.horn==='done'?'낮은뿔이 잠잠하다. 옆판에는 구조 신호가 남았다.':(q.provisionIndex>5||q.provisionIndex===5&&q.provisionStep>0)&&'옆판의 표시 · · ━ 옆에 남쪽 제단 서쪽 뿔이 그려져 있다.',
+      hornWest:q.horn!=='quiet'&&'서쪽에서 묶은 줄이 동쪽 기둥까지 팽팽하게 뻗어 있다.',
+      hornEast:['report','done'].includes(q.horn)&&'줄이 잠잠하다. 답장은 수레 옆판에 남았다.',
+      bell:q.forest==='done'&&'해무 속에서 푸른 등대 불빛이 두 번 깜박인다. 일지의 도감에서 유리물결 항구 지도를 펼쳐 보자. 아직 종문은 닫혀 있다.',
+    };
+    return {text:visited[id]||siteNotes[id],actions:[]};
+  }
+  const quests = game.quests;
+  const kit = CLASSES[game.player.classId];
+  const skill = kit.skill;
+  switch (id) {
+    case 'caretaker': {
+      const actions = [];
+      if (quests.hunt === 'available') actions.push({ id: 'accept-hunt', label: '들판 순찰 의뢰 받기', emphasis: 'primary', detail: '동쪽 성문 밖 · 사냥과 시체 조사 각 16회 · 동전 12 · 경험치 20' });
+      if (quests.hunt === 'hunt' && huntReady(game)) {
+        actions.unshift({ id: 'finish-hunt', label: '순찰 보고하고 보상 받기', emphasis: 'primary',
+          detail: '동전 ' + HUNT_REWARD.coins + '개 · 경험치 ' + HUNT_REWARD.xp });
+        return { text: voices.patrolReport +
+          (quests.well === 'restored' ? '\n우물 물도 돌아왔으니, 이제 아이에게 따뜻한 차를 건넬 수 있겠어요.' : ''), actions };
+      }
+      if (quests.well === 'available') actions.push({ id: 'accept-well', label: '우물 수리 의뢰 받기', detail: '선택 의뢰 · 멈춘 우물 조사 · 이끼 복원 · 경험치 12' });
+      return { text: caretakerStory(game), actions };
+    }
+    case 'well':
+      if (quests.well === 'inspect') return {
+        text: '손잡이가 헛도는 소리가 돌벽 안으로 울린다. 축을 잡아 주던 고정쇠가 사라져 있다. 작업장에 예비 부품이 있다면 물을 다시 길을 수 있다.',
+        actions: [{ id: 'inspect-well', label: '고장 난 손잡이 살펴보기' }],
+      };
+      if (quests.well === 'repair') return {
+        text: '작업장의 고정쇠가 홈에 꼭 맞는다. 축을 맞물리면 모아가 물동이를 다시 채울 수 있다.',
+        actions: [{ id: 'repair-well', label: '고정쇠를 끼워 우물 수리하기', detail: '이끼 색 복원 · 경험치 ' + QUEST_XP.well }],
+      };
+      return { text: quests.well === 'restored' ? '손잡이가 다시 돈다. 돌 틈 사이의 이끼는 초록이다.' : '손잡이가 헛돈다. 우물지기 모아에게 물어볼 수 있다.', actions: [] };
+    case 'workshop':
+      return quests.well === 'workshop'
+        ? { text: voices.pin, actions: [{ id: 'take-pin', label: '고정쇠 받기' }] }
+        : { text: '우물과 농기구를 손보는 마을 작업장이다.', actions: [] };
+    case 'trainer':
+      if (quests.training === 'available' || (quests.training === 'practice' && !game.training.active)) return {
+        text: voices.drill + ' ' + skill + '부터 익혀요.\n' + trainingTasks[game.player.classId],
+        actions: [{ id: 'begin-training', label: quests.training === 'practice' ? '실습 이어하기' : '직업 훈련 시작', detail: skill + ' · 마나 ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초' }],
+      };
+      if (quests.training === 'report') return {
+        text: '실습을 마쳤어요. 기술을 배우면 마을 밖에서도 사용할 수 있습니다.',
+        actions: [{ id: 'learn-skill', label: skill + ' 배우기', detail: '경험치 ' + QUEST_XP.training + ' · 습득 후 1 또는 첫 기술 슬롯' }],
+      };
+      return { text: quests.training === 'learned' ? '기술은 사냥터에서 연습할수록 손에 익을 겁니다.' : trainingTasks[game.player.classId], actions: [] };
+    default:
+      return { text: '', actions: [] };
+  }
+}
+
+export function performInteraction(game, place, action) {
+  if (!Object.hasOwn(PLACES, place) || distance(game.player, PLACES[place]) > INTERACTION_RANGE ||
+      !describePlace(game, place).actions.some(option => option.id === action)) return false;
+  const quests = game.quests;
+  if(action.startsWith('horn-'))return performHorn(game,action);
+  if (action.startsWith('exp-')) return performExpansion(game, action);
+  if (action.startsWith('provision-')) {
+    const result = advanceProvision(game, place, action);
+    if (!result) return false;
+    notify(game, result.text);
+    if (result.blocked) return false;
+    if (result.xp) gainXp(game, result.xp);
+    revealRestoration(game);
+    game.revision++;
+    return true;
+  }
+  switch (action) {
+    case 'accept-well':
+      quests.well = 'inspect';
+      notify(game, '우물 수리 의뢰를 받았습니다. 광장 우물의 손잡이를 조사하세요.');
+      break;
+    case 'inspect-well':
+      quests.well = 'workshop';
+      notify(game, '손잡이 축의 고정쇠가 없습니다. 북쪽 작업장에서 부품을 찾으세요.');
+      break;
+    case 'take-pin':
+      quests.well = 'repair';
+      notify(game, '우물 고정쇠를 챙겼습니다.');
+      break;
+    case 'repair-well':
+      quests.well = 'restored';
+      game.effects.push({ type: 'restore', x: PLACES.well.x, y: PLACES.well.y, life: 2.3, duration: 2.3 });
+      gainXp(game, QUEST_XP.well);
+      game.storyBeat = {
+        title: '첫 색 · 초록', text: '손잡이가 돌자 물이 올랐습니다. 젖은 이끼에만 오랜 빛이 돌아왔습니다.', until: game.time + 5,
+      };
+      notify(game, '우물 복원 보상 · 경험치 +' + QUEST_XP.well);
+      break;
+    case 'accept-hunt':
+      quests.hunt = 'hunt';
+      notify(game, '동쪽 성문 밖에서 적 가까이 멈춰 열여섯 마리를 사냥하고 시체를 조사하세요.');
+      break;
+    case 'finish-hunt':
+      quests.hunt = 'done';
+      game.player.coins += HUNT_REWARD.coins;
+      gainXp(game, HUNT_REWARD.xp);
+      notify(game, '순찰 보상 · 동전 12개 · 경험치 20');
+      break;
+    case 'begin-training': {
+      quests.training = 'practice';
+      game.training.health = 34;
+      game.player.skillCooldown = 0;
+      game.player.mana = maxMana(game.player);
+      activatePractice(game);
+      notify(game, trainingTasks[game.player.classId] + ' 1 또는 첫 기술 버튼을 사용하세요.');
+      break;
+    }
+    case 'learn-skill':
+      quests.training = 'learned';
+      game.player.skillCooldown = 0;
+      gainXp(game, QUEST_XP.training);
+      notify(game, CLASSES[game.player.classId].skill + ' 습득 · 경험치 +' + QUEST_XP.training);
+      break;
+  }
+  if (!canTrackQuest(game, game.pinnedQuest)) game.pinnedQuest = null;
+  game.revision++;
+  return true;
+}
+
+export function completePractice(game) {
+  if (game.quests.training !== 'practice') return;
+  game.quests.training = 'report';
+  game.training.active = false;
+  game.revision++;
+  notify(game, game.player.classId === 'knight'
+    ? '도발 성공 · 골렘이 나를 주시합니다. 훈련관에게 보고하세요.'
+    : '실습 완료. 훈련관에게 돌아가 기술을 배우세요.');
+}
+
+export function objectives(game) {
+  const quests = game.quests;
+  const well = {
+    available: '광장의 우물지기 모아에게 말 걸기',
+    inspect: '광장 우물의 손잡이 조사',
+    workshop: '작업장에서 우물 고정쇠 받기',
+    repair: '광장 우물에 고정쇠 끼우기',
+    restored: '우물 복원 완료',
+  };
+  const hunt = quests.hunt === 'done' ? '들판 순찰 완료' : huntReady(game)
+    ? '우물지기 모아에게 순찰 보고'
+    : '사냥 ' + quests.huntKills + ' / ' + HUNT_GOAL + ' · 시체 조사 ' + quests.huntLoot + ' / ' + HUNT_GOAL;
+  const ready = huntReady(game);
+  const navigation = questNavigation(game, 'hunt');
+  const patrolCorpses = game.drops.filter(drop => isPatrolDrop(game, drop));
+  const readyToLoot = patrolCorpses.some(drop => distance(game.player, drop) <= LOOT_RANGE);
+  const huntNext = game.player.x < 748 ? '동쪽 성문 밖으로 이동' : patrolCorpses.length
+    ? '가까이에서 시체 조사' : navigation?.point.waiting ? '들짐승이 다시 나타나기 기다리기' : '적 가까이에서 기본 공격 시작';
+  const huntGuide = navigation?.hint ? { hint: navigation.hint }
+    : quests.hunt === 'available' ? { hint: 'E로 모아와 대화', touchHint: '모아 이름을 탭해 대화' }
+    : quests.hunt !== 'hunt' || ready ? {}
+    : !patrolCorpses.length ? firstAttackGuide(game)
+    : readyToLoot ? { hint: 'E로 노란 표식의 순찰 시체 조사', touchHint: '노란 표식의 시체나 조사 버튼을 탭' }
+    : { hint: '미니맵을 따라 노란 표식의 시체에 접근' };
+  const training = {
+    available: '훈련관 단에게 첫 기술 의뢰 받기',
+    practice: practicingNearTrainer(game)
+      ? trainingTasks[game.player.classId] : '훈련관 단에게 돌아가 실습 이어하기',
+    report: '훈련관 단에게 실습 보고',
+    learned: CLASSES[game.player.classId].skill + ' 습득 완료',
+  };
+  const forge = {
+    available: '작업장 앞 대장장이 한에게 말 걸기',
+    repair: '대장간에서 연습용 장비 수리',
+    upgrade: '대장간에서 연습용 장비 +1 강화',
+    report: '대장장이 한에게 정비 실습 보고',
+    done: '대장간 정비 실습 완료',
+  };
+  const supply = provisionObjective(game);
+  const entries = [
+    { id: 'hunt', title: '들판 순찰', text: quests.hunt === 'available' ? '우물지기 모아에게 순찰 의뢰 받기' : hunt,
+      stage: quests.hunt === 'done' ? '완료' : quests.hunt === 'available' ? '수락 가능' : huntReady(game) ? '보고 가능' : '진행 중',
+      next: quests.hunt === 'hunt' ? ready ? navigation?.hint ? '동쪽 성문으로 돌아가기' : '' : huntNext : '',
+      ...huntGuide,
+      done: quests.hunt === 'done' },
+    { id: 'training', title: '직업 기술', text: training[quests.training],
+      hint: quests.training === 'report' ? '단에게 대화해 기술 습득' :
+        practicingNearTrainer(game) ? '1로 실습 기술 사용' : '',
+      touchHint: practicingNearTrainer(game) ? '첫 기술 슬롯을 탭해 실습' : '',
+      stage: { available: '수락 가능', practice: '실습 중', report: '보고 가능', learned: '완료' }[quests.training],
+      done: quests.training === 'learned' },
+    { id: 'well', title: '돌 틈의 색', text: well[quests.well],
+      stage: { available: '수락 가능', inspect: '진행 중', workshop: '진행 중', repair: '수리 가능', restored: '완료' }[quests.well],
+      done: quests.well === 'restored' },
+    { id: 'forge', title: '순찰대의 장비 손질', text: forge[quests.forge],
+      stage: { available: '수락 가능', repair: '수리 실습', upgrade: '강화 실습', report: '보고 가능', done: '완료' }[quests.forge],
+      done: quests.forge === 'done' },
+    ...(supply ? [supply] : []),
+    ...(hornStage(game)?[hornObjective(game)]:[]),
+    ...['restore', 'forest'].map(id => expansionObjective(game, id)).filter(Boolean).map(({ point, ...entry }) => entry),
+  ];
+  const tracked = entries.find(entry => entry.id === trackedQuest(game));
+  const route = tracked?.id === 'hunt' ? navigation : questNavigation(game, tracked?.id);
+  if (tracked && route?.hint) {
+    tracked.hint = route.hint;
+    tracked.touchHint = '';
+  }
+  return entries;
+}

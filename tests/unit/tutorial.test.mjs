@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { activatePractice, createGame, fromSnapshot, snapshot } from '../../src/state.js';
+import { objectives, questWaypoint, trackedQuest } from '../../src/quests.js';
+import { startDodge, step } from '../../src/game.js';
+import { blocks, PLACES } from '../../src/world.js';
+
+test('69 벽에 완전히 막힌 회피만 거절하고 평행 이동은 허용한다', () => {
+  const game = createGame('knight');
+  Object.assign(game.player, { x: 682, y: 566 });
+  assert.equal(startDodge(game, { x: 1, y: 0 }), false);
+  assert.equal(game.player.dodgeCooldown, 0);
+  assert.equal(game.dodge, null);
+  assert.match(game.message.text, /가로막혀/);
+  assert.equal(startDodge(game, { x: 0, y: -1 }), true);
+  assert.ok(game.player.dodgeCooldown > 0);
+  step(game, 0.05);
+  assert.ok(game.player.y < 566);
+  assert.equal(game.player.x, 682);
+});
+
+test('65 훈련장 안에서만 저장된 실습을 복원하고 자원은 그대로 둔다', () => {
+  const game = createGame('knight');
+  game.quests.training = 'practice';
+  Object.assign(game.player, { x: 381, y: 676, mana: 23 });
+  activatePractice(game);
+  const save = snapshot(game);
+  const inside = fromSnapshot(save);
+  assert.equal(inside.training.active, true);
+  assert.equal(inside.player.mana, 23);
+  assert.equal(inside.selectedId, 'practice');
+  save.player.x = 835;
+  save.player.y = 420;
+  const outside = fromSnapshot(save);
+  assert.equal(outside.training.active, false);
+  assert.equal(outside.quests.training, 'practice');
+});
+
+test('63 먼저 수락한 우물 목표를 추적하고 수동 고정과 진행 중 순찰을 보존한다', () => {
+  const game = createGame('knight');
+  game.quests.well = 'inspect';
+  assert.equal(trackedQuest(game), 'well');
+  assert.equal(questWaypoint(game), PLACES.well);
+  game.quests.well = 'workshop';
+  assert.equal(questWaypoint(game), PLACES.workshop);
+  game.pinnedQuest = 'training';
+  assert.equal(trackedQuest(game), 'training');
+  game.pinnedQuest = null;
+  game.quests.hunt = 'hunt';
+  assert.equal(trackedQuest(game), 'hunt');
+});
+
+test('53 순찰 양쪽 성벽에서 모서리를 피해 성문으로 안내한다', () => {
+  const game = createGame('knight');
+  game.quests.hunt = 'hunt';
+  for (const [x, y, expected, hint] of [
+    [682, 566, { x: 620, y: 566 }, /서쪽 광장/],
+    [620, 566, { x: 620, y: 465 }, /북쪽 포석길/],
+    [620, 480.5, { x: 620, y: 465 }, /북쪽 포석길/],
+    [620, 465, { x: 808, y: 465 }, /동쪽으로 성문/],
+  ]) {
+    Object.assign(game.player, { x, y });
+    assert.deepEqual(questWaypoint(game), expected);
+    assert.equal(blocks(expected), false);
+    assert.match(objectives(game)[0].hint, hint);
+  }
+  Object.assign(game.quests, { huntKills: 16, huntLoot: 16 });
+  for (const [x, y, expected] of [
+    [746, 526, { x: 808, y: 526 }],
+    [808, 526, { x: 808, y: 465 }],
+    [808, 465, { x: 620, y: 465 }],
+    [730, 465, { x: 620, y: 465 }],
+    [620, 465, PLACES.caretaker],
+  ]) {
+    Object.assign(game.player, { x, y });
+    assert.deepEqual(questWaypoint(game), expected);
+    assert.equal(blocks(expected), false);
+  }
+});

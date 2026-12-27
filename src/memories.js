@@ -1,0 +1,48 @@
+import { CLASSES } from './world.js';
+import { currentProvision } from './provisions.js';
+import { forestOpen } from './expansion.js';
+
+// Memories are derived from existing save flags. No extra write or save migration.
+export function villageMemories(game) {
+  const q=game.quests;
+  const list=[];
+  const add=(id,title,text)=>list.unshift({id,title,text});
+  const hero=game.player.classId;
+  add(hero,'우물가의 '+CLASSES[hero].name,
+    '길표지가 새로 선 아침, 세상의 색이 사라졌다. 사람들은 길이 고쳐지고 불편이 사라지는 날을 신탁의 날이라고 부른다.');
+  if(q.hunt!=='available') add('caretaker','모아와 손자 나루',
+    '장작 수레를 몰던 나루가 빈손으로 돌아왔다. 모아가 처음 물어본 건 수레가 어디 있는지가 아니라 아이가 다친 곳이 있는지였다.');
+  if(q.well!=='available' && q.well!=='restored') add('caretaker','큰물에도 버틴 우물',
+    '열두 해 전 큰물에도 버티던 우물이 멎었다. 모아는 아침마다 물동이를 세어 오지 않은 집의 안부를 묻는다.');
+  if(q.training!=='available') add('trainer','단의 감긴 손목',
+    '큰물 때 혼자 수레를 막다 다친 손이다. 단은 교대할 사람이 있다는 걸 기억하라고 했다.');
+  if(q.forge!=='available') add('smith','한이 남긴 흔적',
+    '한은 그날 부러진 검을 녹여 훈련 골렘의 관절을 만들었다. 수리한 곳에 작은 흠을 남겨 다음에 어디를 살필지 알려 준다.');
+  if(q.well==='restored') add('caretaker','여덟 집의 우물',
+    '큰물이 나던 날 일곱 집만 광장에 왔다. 모아가 빈자리를 알아챈 덕에 마지막 집도 무사했다. 돌턱의 여덟 줄은 그들이 함께 고친 물길이다.');
+  if(q.hunt==='done') add('merchant','류의 돌아온 수레',
+    '류는 장부의 빈 장을 나루에게 내주었다. 아이는 길을 잃지 않으려고 수레 덮개의 물길을 손톱으로 꾹꾹 눌러 그렸다.');
+  if(q.provisionIndex>=2) add('trainer','동쪽 문 밖의 돌길',
+    '피난 수레가 지나던 자리에 놓은 포석이다. 바퀴가 한쪽으로 쏠려 수레 끈이 닳았다. 지금도 돌 틈에 천 조각이 끼어 있다.');
+  if(q.provisionIndex>=4) add('merchant','사과즙 창고의 손도장',
+    '큰물이 들자 두 집만 물을 받으러 나왔다. 나머지 여섯 집의 배달 칸에는 모아와 솔의 손도장이 나란히 남았다.');
+  if(q.horn==='done') add('merchant','나루의 구조 신호',
+    '짧게 두 번, 길게 한 번. 큰물에 길이 끊긴 뒤 아이들은 양쪽 뿔을 잇는 줄로 안부를 물었다. 수레 옆판에는 답장이 남았다.');
+  if(q.towerRead) add('ranger','멈춘 해시계',
+    '솔은 해가 져도 바늘이 같은 자리를 가리킨다고 했다. 바늘 끝을 따라가면 회색 나무의 매듭에 닿는다.');
+  if(q.provisionIndex>=5) add('caretaker','물동이에 묶은 매듭',
+    '모아와 솔은 큰물 때 밧줄의 매듭을 더듬어 집을 찾았다. 그 매듭으로 묶은 어깨끈은 무거운 짐에도 풀리지 않는다.');
+  if(q.provisionIndex>=8 && !currentProvision(game)) add('caretaker','여덟 폭의 순찰복',
+    '여덟 집이 보탠 천을 한 벌로 이었다. 그중 한 올이 빛난다. 나루는 동쪽 샘터에서 같은 빛을 봤다.');
+  if(['hunt','loot','seed','restored'].includes(q.restore)) add('echo','샘터의 외로운 빛',
+    '우물가로 흐르는 물이 처음 갈라지는 동쪽 샘터. 그곳에 사는 작은 담비의 털에는 세상이 잊은 색이 남아 있었다.');
+  if(forestOpen(game)) add('caretaker','돌턱에서 온 답장',
+    '빛실 씨앗을 심자 여덟 물길이 드러났다. 광장 우물에 매달린 방울에 북쪽 숲이 답했다.');
+  if(q.secondSkill) add('ranger','솔의 반쪽 방울',
+    '큰물 때 여덟 번째 가족을 데리러 간 이는 솔이었다. 물이 빠진 뒤 모아와 방울을 하나씩 맡아 멀리서도 안부를 전했다.');
+  if(['report','boss','final','done'].includes(q.forest)) add('ranger','세 번 겹친 나이테',
+    '회색 나무의 여덟 번째 매듭이 풀려 있었다. 그 아래 같은 해의 나이테가 세 번이나 겹쳐 있었다.');
+  if(q.forest==='done') add('forestboss','그늘뿔이 놓아준 실',
+    '큰물 때 씨앗을 구한 그늘뿔은 빛마저 붙잡고 있었다. 풀려난 실에 쪽지가 남았다. “다시 짓기 전에, 이름을 먼저 적어 둬.”');
+  return list;
+}

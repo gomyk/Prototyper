@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여덟 집의 기록 · 장비 도감과 유리물결 항구</title>
+<link rel="stylesheet" href="guide.css">
+<body>
+<header><div class="brand"><b>✧</b> 여덟 집의 기록</div>
+<nav aria-label="도감 분류"><button id="gear" aria-pressed="true">장비 도감</button><button id="field" aria-pressed="false">서식지</button><button id="port" aria-pressed="false">유리물결 항구</button></nav>
+<button hidden id="close" aria-label="도감 닫기">×</button>
+</header>
+<main id="sets">
+<aside>
+ <div class="filters">
+ <input type="search" id="search" aria-label="장비 검색" placeholder="이름 · 부위 · 획득처 검색">
+ <div><select id="grade" aria-label="등급"><option value="">모든 등급</option></select><select id="role" aria-label="추천 역할"><option value="">모든 역할</option><option>탱커</option><option>힐러</option><option>딜러</option></select></div>
+ <label><input id="live" type="checkbox"> 현재 획득 가능</label><span id="count"></span>
+ </div>
+ <div id="list" aria-label="장비 계열"></div>
+</aside>
+<section id="detail" aria-label="장비 상세">
+ <div class="meta"><span id="number"></span><button id="tint" aria-pressed="false">흑백으로 보기</button></div>
+ <h1 id="title"></h1><p id="subtitle"></p>
+ <div id="pieces"></div>
+ <div id="piece" aria-live="polite"></div>
+ <div id="bonus"></div>
+ <footer>같은 계열의 장비 중 내구도가 남아 있는 착용 부위만 효과에 반영됩니다.</footer>
+</section>
+</main>
+<main id="habitats" hidden>
+<section>
+ <div id="zones" aria-label="지역 선택"></div>
+ <div id="range-map"><img id="plate" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="pins"></div></div>
+</section>
+<section>
+ <div class="meta"><span id="range-count"></span><label><input id="trails" type="checkbox" checked> 길 보기</label></div>
+ <article id="pack" aria-live="polite"></article>
+ <p>금빛 선은 길의 중심입니다. 길 위에서는 먼저 공격받을 일이 드물지만, 싸우던 적이 추격할 때는 조심하세요.</p>
+ <div id="pack-list"></div>
+</section>
+</main>
+<main id="harbor" hidden>
+<section>
+ <div class="meta">제2장 지도 · 선행 설계<span>권장 Lv. 11–16</span></div>
+ <h1>유리물결 항구</h1>
+ <p>바닷물이 매일 어제의 물금까지 차오른다. 어제 떠난 배가 오늘도 똑같은 화물을 싣는다.</p>
+ <div id="map"><img alt="남쪽의 아치에서 조합과 부두로 이어지는 항구. 서쪽에는 염전, 동쪽에는 난파선과 등대가 보인다." src="art/harbor.png"></div>
+</section>
+<section id="story"><div id="chapters"></div><div id="speaker"></div><article id="chapter"></article></section>
+</main>
+<script type="module" src="guide.js"></script>
+</body></html>

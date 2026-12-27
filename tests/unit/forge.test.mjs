@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { enhanceGear, practiceForge, repairAll, repairQuote } from '../../src/forge.js';
+import { durability, upgradeLevel } from '../../src/items.js';
+import { attackPower, createGame, fromSnapshot, snapshot } from '../../src/state.js';
+import { PLACES } from '../../src/world.js';
+
+test('the forge lesson preserves equipment during practice and grants one repair voucher', () => {
+  const game = createGame('knight');
+  const player = game.player;
+  Object.assign(player, { x: PLACES.smith.x, y: PLACES.smith.y });
+  player.durability.weapon = 70;
+  assert.equal(practiceForge(game, 'available'), true);
+  assert.equal(practiceForge(game, 'repair'), true);
+  const restored = fromSnapshot(snapshot(game));
+  assert.equal(practiceForge(restored, 'upgrade'), true);
+  assert.equal(practiceForge(restored, 'report'), true);
+  assert.equal(practiceForge(restored, 'report'), false);
+  assert.equal(restored.player.xp, 8);
+  assert.equal(upgradeLevel(restored.player, 'weapon'), 0);
+  assert.equal(durability(restored.player, 'weapon'), 70);
+  assert.equal(repairQuote(restored.player).price, 0);
+  assert.equal(repairAll(restored), true);
+  assert.equal(restored.player.repairVoucher, false);
+  assert.equal(restored.player.coins, 0);
+});
+
+test('forge checks proximity, charges the repair quote and confirms each upgrade only once', () => {
+  const game = createGame('knight');
+  const player = game.player;
+  player.coins = 25;
+  player.durability.weapon = 0;
+  player.gear.body = 'equipped';
+  player.durability.body = 85;
+  assert.equal(repairQuote(player).price, 12);
+  assert.equal(attackPower(player), 6);
+  assert.equal(repairAll(game), false);
+  Object.assign(player, { x: PLACES.smith.x, y: PLACES.smith.y });
+  assert.equal(enhanceGear(game, 'weapon', 0), false);
+  assert.equal(repairAll(game), true);
+  assert.equal(repairAll(game), false);
+  assert.equal(player.coins, 13);
+  assert.equal(durability(player, 'body'), 100);
+  assert.equal(enhanceGear(game, 'weapon', 0), true);
+  assert.equal(enhanceGear(game, 'weapon', 0), false);
+  assert.equal(enhanceGear(game, 'weapon', 1), false);
+  const restored = fromSnapshot(snapshot(game)).player;
+  assert.equal(restored.coins, 3);
+  assert.equal(upgradeLevel(restored, 'weapon'), 1);
+  assert.equal(attackPower(restored), 14);
+});

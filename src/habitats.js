@@ -1,0 +1,70 @@
+import { at } from './lands.js';
+
+const path=(key,points)=>points.map(([x,y])=>key?at(key,x,y):{x,y});
+// Trail centre lines traced on the source plates, in draw order.
+export const ROADS=[
+  path(null,[[709,465],[1015,465],[1160,335],[1260,308],[1430,274],[1600,241],[1760,215],[1880,290],[1923,314],[2038,356],[2107,432],[2240,433]]),
+  path(null,[[1015,465],[1190,515],[1360,568],[1550,587],[1665,570],[1790,505],[1820,403],[1870,341],[1923,314]]),
+  path(null,[[2107,432],[2070,489],[2015,547],[2002,599],[2042,625]]),
+  path(null,[[910,465],[930,663],[935,880],[908,980]]),
+  path(null,[[292,22],[292,-257],[292,-520],[292,-765]]),
+  path(null,[[292,-345],[182,-397],[97,-456]]),
+  path(null,[[292,-345],[403,-385],[510,-455]]),
+  path('south',[[377,20],[348,108],[421,234],[386,358],[506,413],[586,472],[465,582],[518,672],[735,762],[733,833],[595,917],[445,968],[414,1105],[547,1217],[646,1231],[721,1170]]),
+  path('south',[[386,358],[207,418],[154,520],[188,605],[42,723],[65,826],[28,940],[101,1021],[253,1068],[414,1105]]),
+  path('east',[[0,273],[148,282],[277,245],[345,256],[440,330],[598,308],[704,365],[816,367],[898,391],[909,449],[708,531],[713,566],[819,622],[771,717],[659,731],[489,675],[332,752],[352,812],[554,953],[733,982],[940,937],[949,918]]),
+  path('north',[[606,1254],[611,1102],[549,994],[625,879],[523,772],[527,727],[641,633],[581,515],[625,460],[625,267],[641,213]]),
+  path('north',[[625,879],[753,842],[937,860],[1009,797],[977,738]]),
+  path('north',[[523,772],[387,772],[308,734],[346,680],[304,659]]),
+  path('north',[[549,994],[467,954],[341,1011],[241,1024]]),
+];
+const segments=ROADS.flatMap(road=>road.slice(1).map((b,i)=>{
+  const a=road[i],dx=b.x-a.x,dy=b.y-a.y;
+  return {x:a.x,y:a.y,dx,dy,n:dx*dx+dy*dy};
+}));
+export function roadDistance(p) {
+  let best=Infinity;
+  for(const {x,y,dx,dy,n} of segments) {
+    const t=Math.max(0,Math.min(1,((p.x-x)*dx+(p.y-y)*dy)/n));
+    const ax=p.x-x-t*dx,ay=p.y-y-t*dy;
+    best=Math.min(best,ax*ax+ay*ay);
+  }
+  return Math.sqrt(best);
+}
+
+const camps=[
+  ['south','wolf',207,160],['south','wolf',612,222],['south','boar',805,305],
+  ['south','boar',308,562],['south','boar',721,570],['south','wolf',380,748],
+  ['south','wolf',857,857],['south','boar',227,977],['south','wolf',334,1212],
+  ['south','boar',717,1347],
+  ['east','wolf',280,139],['east','wolf',531,156],['east','boar',762,205],
+  ['east','boar',158,469],['east','wolf',472,467],['east','boar',1124,560],
+  ['east','wolf',640,838],['east','boar',117,694],['east','wolf',782,865],
+  ['north','moss',371,1111],['north','moss',920,1089],['north','briar',1069,942],
+  ['north','moss',433,865],['north','briar',740,719],['north','briar',141,592],
+  ['north','moss',736,548],['north','briar',1032,444],['north','moss',324,362],
+  ['north','briar',836,245],['north','moss',220,187],
+];
+
+// Each pack has fixed, reproducible homes. Wander and notice radii are
+// smaller than their clearance from the nearest main path.
+export function populate(templates,blocks){
+  const out=[];
+  for(const [index,[land,kind,x,y]] of camps.entries()){
+    const base=templates.find(t=>t.kind===kind);
+    const origin=at(land,x,y);
+    const levels=land==='north'?(y>860?[6,7]:y>510?[7,8]:[9,10]):[1,3];
+    let count=0;
+    for(let i=0;i<72 && count<4;i++){
+      const angle=i*2.39996;
+      const radius=Math.sqrt(i)*39;
+      const p={x:Math.round(origin.x+Math.cos(angle)*radius),y:Math.round(origin.y+Math.sin(angle)*radius)};
+      if(blocks(p,30)||roadDistance(p)<126||out.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<111)) continue;
+      const spell=count===0 && index%3!==0 ? ({wolf:'frost',boar:'crack',moss:'bloom',briar:'crack'})[kind] : undefined;
+      const title=({frost:'서리숨 들짐승',crack:kind==='briar'?'뿌리울림 가시등':'돌발굽 멧돼지',bloom:'꽃술사 이끼뿔'})[spell];
+      out.push({...base,...p,levels,spell,pack:land+'-'+index,id:land+'-'+index+'-'+count,name:title??base.name});
+      count++;
+    }
+  }
+  return out;
+}

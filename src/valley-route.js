@@ -1,0 +1,122 @@
+import {blocks,distance,PLACES,PLAYER_RADIUS} from './world.js';
+import {clearTurn} from './trail.js';
+import {district} from './lands.js';
+import {roadDistance} from './habitats.js';
+
+// Search from the destination, lazily. Walking along the line reuses the
+// previous distances. Store no references to a game, actors or save data.
+const stride=24, cells=new Map(),fields=new Map();
+function cell(x,y){
+  const key=x+y*1024;
+  if(!cells.has(key)){
+    const p={x,y};
+    if(blocks(p,PLAYER_RADIUS+2))cells.set(key,null);
+    else{
+      const road=roadDistance(p);
+      cells.set(key,{x,y,cost:road<=33?1:road<76?1.32:1.86});
+    }
+  }
+  return cells.get(key);
+}
+function clear(a,b,r=PLAYER_RADIUS){
+  const steps=Math.ceil(distance(a,b)/6);
+  for(let i=1;i<=steps;i++)
+    if(blocks({x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps},r))return false;
+  return true;
+}
+function snap(p){
+  const x=Math.round(p.x/stride)*stride,y=Math.round(p.y/stride)*stride;
+  let best,dist=Infinity;
+  for(let ring=0;ring<=3;ring++){
+    for(let a=-ring;a<=ring;a++)for(let b=-ring;b<=ring;b++){
+      if(Math.max(Math.abs(a),Math.abs(b))!==ring)continue;
+      const c=cell(x+a*stride,y+b*stride);
+      if(c && distance(p,c)<dist && clear(p,c)){
+        best=c;dist=distance(p,c);
+      }
+    }
+    if(best)return best;
+  }
+}
+function adjacent(p){
+  if(p.links)return p.links;
+  p.links=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){
+    if(!x&&!y)continue;
+    const q=cell(p.x+x*stride,p.y+y*stride);
+    if(!q || blocks({x:(p.x+q.x)/2,y:(p.y+q.y)/2},14))continue;
+    p.links.push([q,(p.cost+q.cost)*(x&&y?Math.SQRT2:1)]);
+  }
+  return p.links;
+}
+function push(heap,item){
+  let i=heap.length;
+  while(i>0){
+    const parent=(i-1)>>1;
+    if(heap[parent].d<=item.d)break;
+    heap[i]=heap[parent];i=parent;
+  }
+  heap[i]=item;
+}
+function pop(heap){
+  const first=heap[0],last=heap.pop();
+  if(heap.length){
+    let i=0;
+    while(i*2+1<heap.length){
+      let j=i*2+1;
+      if(j+1<heap.length&&heap[j+1].d<heap[j].d)j++;
+      if(heap[j].d>=last.d)break;
+      heap[i]=heap[j];i=j;
+    }
+    heap[i]=last;
+  }
+  return first;
+}
+function field(goal,start){
+  if(!fields.has(goal)){
+    if(fields.size>=3)fields.delete(fields.keys().next().value);
+    const end={p:goal,d:0};
+    fields.set(goal,{heap:[end],visited:new Map([[goal,end]])});
+  }
+  const {heap,visited}=fields.get(goal);
+  while(heap.length&&!visited.get(start)?.done){
+    const here=pop(heap);
+    if(visited.get(here.p)!==here)continue;
+    here.done=true;
+    for(const [p,weight] of adjacent(here.p)){
+      const d=here.d+weight;
+      if(d>=(visited.get(p)?.d??Infinity))continue;
+      const next={p,d,next:here};
+      visited.set(p,next);push(heap,next);
+    }
+  }
+  return visited.get(start);
+}
+const cache=new WeakMap();
+export function valleyRoute(game,destination){
+  const from=game.player;
+  // The marsh exit bends south of the cliff before the old meadow starts.
+  if(!district(from)&&!district(destination)&&from.x<1580&&destination.x<1580)return null;
+  const goal=destination===PLACES.well?{x:292,y:566}:destination===PLACES.workshop?{x:404,y:387}:destination;
+  const previous=cache.get(game);
+  if(previous && distance(previous.from,from)<0.5 && distance(previous.goal,goal)<12)return previous.route;
+  if(distance(from,goal)<150 && clear(from,goal) && clearTurn(from,goal))return {point:destination};
+  const first=snap(from),end=snap(goal);
+  if(!first||!end)return {point:destination};
+  let node=field(end,first);
+  if(!node)return {point:destination};
+  const path=[];
+  for(;node;node=node.next)path.push(node.p);
+  let index=Math.min(path.length-1,8);
+  while(index>0 && (!clear(from,path[index],13)||!clearTurn(from,path[index])))index--;
+  if(index===0 && path.length>1 && (distance(from,path[0])<7 || clear(from,path[1])))index=1;
+  const point=path[index];
+  const line=path.slice(index);
+  let length=distance(from,line[0]);
+  for(let i=1;i<line.length;i++)length+=distance(line[i-1],line[i]);
+  length+=distance(line.at(-1),goal);
+  const route={point,destination,path:line,meters:Math.ceil(length/10),
+    hint:'길을 따라 '+(destination.name??'표시된 지점')+'까지 · 약 '+Math.ceil(length/10)+'m'};
+  cache.set(game,{from:{x:from.x,y:from.y},goal:{x:goal.x,y:goal.y},route});
+  return route;
+}

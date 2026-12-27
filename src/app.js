@@ -1,0 +1,857 @@
+import { HORN_RING, SUN_COURT } from './lands.js';
+import { voices } from './chronicle.js';
+import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance, inRect, regionAt } from './world.js';
+import { beginRevival, collectDrop, dropSpaceMessage, inCombat, selectedMonster } from './combat.js';
+import { cancelAttack, focusRisk, frameSeconds, manualFieldSkill, manualSkill, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
+import { describePlace, isPatrolDrop, nearbyPlace, objectives, performInteraction, questCategory, questMarkers, questNavigation, startAdventure, trackedQuest } from './quests.js';
+import { basicAction, basicRange, browserStorage, createGame, maxHealth, maxMana, notify, SAVE_KEY, xpToLevel } from './state.js';
+import { createRenderer } from './renderer.js';
+import { drawQuestMapIcon } from './quest-map-icons.js';
+import { createEngine } from './engine.js';
+import { createTouchStick } from './touch.js';
+import { DODGE, HUNT_REWARD, LOOT_RANGE, REVIVAL, TRAINING_RANGE } from './rules.js';
+import { createGameMenus } from './game-menus.js';
+import { toggleEquipment, useItem } from './inventory.js';
+import { gearComparison } from './equipment-view.js';
+import { createQuestInput, QUEST_READ_MS } from './quest-input.js';
+import { currentProvision, isProvisionDrop } from './provisions.js';
+import { FIELD_SKILLS } from './field-skills.js';
+import { forestOpen, isBoss } from './expansion.js';
+import { bagCapacity, ITEMS, canAddGear, ownsGear, ownedEquipmentSlots, isEquipped, itemAt, MAX_DURABILITY, bagSlotsUsed, durability, equipmentLabel, mostDamagedWornSlot } from './items.js';
+
+const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(element => [element.id, element]));
+const guide=ui['guide-dialog'];
+ui['open-guide'].addEventListener('click',()=>{
+  if(!ui['guide-frame'].hasAttribute('src'))ui['guide-frame'].src='/src/guide.html';
+  guide.showModal();
+  ui['guide-frame'].focus();
+});
+window.addEventListener('message',event=>{
+  if(event.origin===location.origin && event.source===ui['guide-frame'].contentWindow && event.data==='close-guide')guide.close();
+});
+ui['journal-dialog'].addEventListener('close',()=>guide.close());
+const profile = new URLSearchParams(window.location.search).get('profile');
+const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158'].includes(profile);
+const saveKey = levelOneProfile ? SAVE_KEY + '-' + profile : SAVE_KEY;
+const storage = browserStorage(saveKey);
+ui['profile-note'].hidden = !levelOneProfile;
+const canvas = ui.world;
+const engine = await createEngine(canvas);
+const renderer = await createRenderer(canvas, ui['mini-map'], engine.surface, ui['large-map']).catch(error => {
+  ui['scene-loading'].textContent = '마을 그림을 불러오지 못했습니다. 페이지를 새로고침하세요.';
+  throw error;
+});
+ui['scene-loading'].hidden = true;
+for (const icon of document.querySelectorAll('[data-map-action]')) {
+  drawQuestMapIcon(icon.getContext('2d'), icon.dataset.mapAction, 6, 6, 9, '#f9deb1');
+}
+const stick = createTouchStick(ui['touch-stick'], ui['stick-knob']);
+const soundKey = 'prototyper-sound-muted';
+const volumeKey = 'prototyper-sound-volume';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const touchInput = window.matchMedia('(pointer: coarse)');
+let muted = false;
+let volume = 85;
+try {
+  muted = window.localStorage.getItem(soundKey) === '1';
+  const saved = window.localStorage.getItem(volumeKey);
+  if (saved !== null && Number.isFinite(Number(saved))) volume = Math.max(0, Math.min(100, Number(saved)));
+} catch { /* Browser storage may be off. */ }
+
+function updateSoundToggle() {
+  engine.mute(muted);
+  engine.volume(volume / 100);
+  ui['sound-mute'].checked = muted;
+  ui['sound-volume'].value = volume;
+  ui['sound-volume-value'].value = volume + '%';
+  ui['sound-preview'].disabled = muted || volume === 0;
+  ui['sound-label'].textContent = muted || volume === 0 ? '음소거' : '음향';
+}
+updateSoundToggle();
+ui['sound-mute'].addEventListener('change', () => {
+  muted = ui['sound-mute'].checked;
+  updateSoundToggle();
+  try { window.localStorage.setItem(soundKey, muted ? '1' : '0'); } catch { /* Keep the current session preference. */ }
+});
+ui['sound-volume'].addEventListener('input', () => {
+  volume = Number(ui['sound-volume'].value);
+  updateSoundToggle();
+  try { window.localStorage.setItem(volumeKey, String(volume)); } catch { /* Keep the current session preference. */ }
+});
+ui['sound-preview'].addEventListener('click', () => engine.play([basicAction(game.player).sound]));
+const recovered = storage.read();
+let game = recovered ?? createGame('knight');
+let started = Boolean(recovered);
+let lastFrame = null;
+let lastUI = -Infinity;
+let lastSave = -Infinity;
+let savedRevision = -1;
+let savedMessage = -1;
+let messageAt = -Infinity;
+let savedObjectives = '';
+let paintedClass = '';
+let quickTonicColors;
+let superseded = false;
+let reopenPlaceAt = 0;
+let lastConfirmedPlace;
+const placeInput = createQuestInput(locked => {
+  ui['place-actions'].dataset.reading = String(locked);
+  ui['place-reading'].hidden = !locked;
+  for (const button of document.querySelectorAll('#place-actions button, #place-receipt button')) {
+    button.setAttribute('aria-disabled', String(locked || button.disabled));
+  }
+});
+const keys = new Set();
+const eliteWarningMargin = 44;
+const eliteWarningArea = { x: ELITE_AREA.x - eliteWarningMargin, y: ELITE_AREA.y - eliteWarningMargin,
+  width: ELITE_AREA.width + eliteWarningMargin * 2, height: ELITE_AREA.height + eliteWarningMargin * 2 };
+const movement = new Map([
+  ['KeyW', [0, -1]], ['ArrowUp', [0, -1]], ['KeyS', [0, 1]], ['ArrowDown', [0, 1]],
+  ['KeyA', [-1, 0]], ['ArrowLeft', [-1, 0]], ['KeyD', [1, 0]], ['ArrowRight', [1, 0]],
+]);
+
+const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
+for (const icon of document.querySelectorAll('canvas[data-icon]')) {
+  renderer.paintIcon(icon, icon.dataset.icon);
+}
+
+function resetInput() {
+  keys.clear();
+  stick.reset();
+}
+
+function paintObjectives() {
+  const entries = objectives(game).filter(entry => !entry.done);
+  const tracked = trackedQuest(game);
+  ui['quest-tracker'].hidden = tracked === null;
+  const active = entries.findIndex(entry => entry.id === tracked);
+  const mapGoal = ui['map-dialog'].open ? entries[active] : null;
+  const route = mapGoal && questNavigation(game, mapGoal.id);
+  const mapText = mapGoal ? route?.hint || (mapGoal.id === 'provision' ? mapGoal.text : mapGoal.next || mapGoal.text) : '';
+  ui['map-goal'].hidden = !mapText;
+  if (ui['map-goal-text'].textContent !== mapText) ui['map-goal-text'].textContent = mapText;
+  const mapCategory = questCategory(mapGoal?.id);
+  const mapBadge = ui['map-goal-type'];
+  mapBadge.hidden = !mapCategory;
+  if (mapCategory && mapBadge.dataset.category !== mapCategory.type) {
+    mapBadge.dataset.category = mapCategory.type;
+    mapBadge.textContent = mapCategory.label;
+  }
+  ui['map-goal'].dataset.category = mapCategory?.type ?? '';
+  if (active > 0) entries.unshift(entries.splice(active, 1)[0]);
+  const signature = JSON.stringify([tracked, entries]);
+  if (signature === savedObjectives) return;
+  savedObjectives = signature;
+  ui['quest-list'].replaceChildren(...entries.map(entry => {
+    const item = ui['objective-template'].content.firstElementChild.cloneNode(true);
+    item.dataset.quest = entry.id;
+    item.classList.toggle('tracked', entry.id === tracked);
+    const category = questCategory(entry.id);
+    if (category && entry.id === tracked) {
+      item.dataset.category = category.type;
+      const badge = item.querySelector('.quest-category');
+      badge.dataset.category = category.type;
+      badge.textContent = category.label;
+      badge.hidden = false;
+    }
+    item.querySelector('strong').textContent = entry.title;
+    const description = item.querySelector('p');
+    const counts = entry.id === 'hunt' ? entry.text.split(' · ') : [];
+    if (counts.length === 2) {
+      for (const [index, text] of counts.entries()) {
+        if (index) description.append(' · ');
+        const count = document.createElement('span');
+        count.className = 'quest-count';
+        count.textContent = text;
+        description.append(count);
+      }
+    } else description.textContent = entry.text;
+    const hint = item.querySelector('.objective-hint');
+    hint.textContent = (touchInput.matches && entry.touchHint) || entry.hint || '';
+    hint.hidden = !hint.textContent;
+    const next = item.querySelector('.objective-next');
+    next.textContent = entry.next ?? '';
+    next.hidden = !entry.next;
+    return item;
+  }));
+}
+
+function paintUI() {
+  const { player, auto } = game;
+  const restored = game.quests.well === 'restored';
+  renderer.setItemColors(restored);
+  if (restored !== quickTonicColors) {
+    renderer.paintIcon(ui['quick-tonic-art'], 'loot-tonic');
+    quickTonicColors = restored;
+  }
+  const kit = CLASSES[player.classId];
+  const region = regionAt(player);
+  const health = maxHealth(player);
+  const mana = maxMana(player);
+  const tonics = player.materials.filter(item => item === 'tonic').length;
+  ui['quick-tonic'].hidden = !tonics || game.fallen;
+  ui['quick-tonic'].disabled = player.health >= health;
+  const tonicLabel = '회복 물약 ' + tonics + '개 사용';
+  if (ui['quick-tonic'].getAttribute('aria-label') !== tonicLabel) {
+    ui['quick-tonic'].setAttribute('aria-label', tonicLabel);
+    ui['quick-tonic-count'].textContent = '회복 물약 ×' + tonics;
+  }
+  const { place: nearby, drop: nearbyDrop } = currentInteraction();
+  const target = selectedMonster(game);
+  const fighting = inCombat(game);
+  const localTraining = distance(player, PLACES.trainer) < TRAINING_RANGE;
+  const trainingReminder = !localTraining || trackedQuest(game) === 'training' ? '' : game.quests.training === 'report'
+    ? '실습 완료 · 단에게 대화해 기술 습득' : game.training.active
+      ? (touchInput.matches ? '직업 실습 · 첫 기술 슬롯을 탭' : '직업 실습 · 1로 기술 사용') : '';
+  ui['training-reminder'].hidden = !trainingReminder || game.fallen;
+  if (ui['training-reminder'].textContent !== trainingReminder) ui['training-reminder'].textContent = trainingReminder;
+  ui.region.textContent = region;
+  const eliteWarning = inRect(player,HORN_RING)||inRect(player,SUN_COURT)||isBoss(target?.kind) || inRect(player, eliteWarningArea) || inRect(player, FOREST_BOSS_AREA);
+  ui['zone-danger'].hidden = !eliteWarning;
+  const dangerLabel = region === '정예 구역' || inRect(player,SUN_COURT) || inRect(player, FOREST_BOSS_AREA) ? '위험 구역' : '정예 접근';
+  const band = region==='해시계 회랑' ? '6–10' : region === '겹빛 숲' ? (player.y >= -255 ? '5–6' : player.y >= -451 ? '7–8' : '9–10') :
+    ['회색 들판', '동쪽 샘터','갈대 물길','바람목 초지'].includes(region) ? '1–3' : '';
+  ui['zone-level'].hidden = !band;
+  ui['zone-level'].textContent = band ? 'Lv. ' + band : '';
+  ui['map-title'].textContent = forestOpen(game) ? '여덟 물길의 땅' : '우물가와 회색 들판 · 물길 지도';
+  if (ui['zone-danger'].textContent !== dangerLabel) ui['zone-danger'].textContent = dangerLabel;
+  ui.zone.classList.toggle('zone-danger', eliteWarning);
+  ui.zone.classList.toggle('beside-stairs', !eliteWarning && player.x>=245 && player.x<=350 &&
+    player.y>=0 && player.y<=345);
+  ui['target-banner'].classList.toggle('target-elite', isBoss(target?.kind));
+  canvas.dataset.positionX = String(player.x);
+  canvas.dataset.positionY = String(player.y);
+  canvas.dataset.wellState = game.quests.well;
+  ui['character-name'].textContent = started ? kit.name + ' · ' + kit.role : '직업 선택';
+  const portraitKey = player.classId + '-' + forestOpen(game);
+  if (paintedClass !== portraitKey) {
+    paintedClass = portraitKey;
+    renderer.paintPortrait(ui['hud-portrait'], player.classId, forestOpen(game));
+    renderer.paintPortrait(ui['menu-portrait'], player.classId, forestOpen(game));
+    renderer.paintIcon(ui['skill-two-icon'], FIELD_SKILLS[player.classId].icon === 'bow' ? 'sword' : FIELD_SKILLS[player.classId].icon);
+    renderer.paintIcon(ui['skill-icon'], kit.role === '탱커' ? 'shield' : kit.role === '힐러' ? 'wand' : 'sword');
+  }
+  ui['health-meter'].max = health;
+  ui['health-meter'].value = player.health;
+  ui['health-number'].textContent = Math.ceil(player.health) + ' / ' + health;
+  ui['mana-meter'].max = mana;
+  ui['mana-meter'].value = player.mana;
+  ui['mana-number'].textContent = Math.floor(player.mana) + ' / ' + mana;
+  ui['combat-status'].textContent = fighting ? '전투 중' : '';
+  ui['level-info'].textContent = 'Lv. ' + player.level;
+  ui['xp-meter'].max = xpToLevel(player.level);
+  ui['xp-meter'].value = player.xp;
+  const xpGain = game.xpGain?.until > game.time;
+  ui['xp-label'].textContent = '경험치 ' + player.xp + ' / ' + xpToLevel(player.level);
+  ui['xp-delta'].hidden = !xpGain;
+  if (xpGain) ui['xp-delta'].textContent = '+' + game.xpGain.amount + ' 획득';
+  const story = game.storyBeat?.until > game.time ? game.storyBeat : null;
+  ui['story-result'].hidden = !story;
+  ui['story-result'].classList.toggle('departing',Boolean(story && game.walking));
+  if (story && ui['story-result-title'].textContent !== story.title) {
+    ui['story-result-title'].textContent = story.title;
+    ui['story-result-text'].textContent = story.text;
+  }
+  const levelUp = game.levelUp?.until > game.time;
+  ui['level-up'].hidden = !levelUp;
+  if (levelUp) {
+    const text = '레벨 ' + game.levelUp.level + ' 달성';
+    if (ui['level-up'].textContent !== text) ui['level-up'].textContent = text;
+  }
+  const capacityLabel = '가방 ' + bagSlotsUsed(player) + ' / ' + bagCapacity(player) + '칸';
+  if (ui['loot-info'].textContent !== capacityLabel) ui['loot-info'].textContent = capacityLabel;
+  ui['coin-info'].textContent = '동전 ' + player.coins;
+  ui['manual-count'].textContent = '일반 처치 ' + player.manualKills;
+  ui['auto-count'].textContent = '집중 사냥 처치 ' + player.autoKills;
+  ui['target-banner'].hidden = !target;
+  ui['combat-status'].hidden = !fighting;
+  ui['quest-tracker'].classList.toggle('in-battle',Boolean(fighting && game.monsters.some(m=>m.health>0 && (m.target==='player'||m.casting))));
+  const cast=target?.casting;
+  ui['target-state'].style.color=cast?.color??'';
+  if (target) {
+    ui['target-info'].textContent = 'Lv. ' + target.level + ' ' + target.name + ' · ' + Math.ceil(target.health) + ' / ' + target.hp;
+    ui['target-health'].max = target.hp;
+    ui['target-health'].value = target.health;
+    ui['target-state'].textContent = cast ? cast.name+' · '+(Math.ceil(cast.remaining*10)/10).toFixed(1)+'초' : target.target === 'trainer' ? '훈련관 주시' :
+      (isBoss(target.kind) ? '정예 · ' : '') + (target.target === 'player' ? '나를 주시 · ' : '') +
+      (distance(player, target) <= basicRange(player) ? '기본 공격 범위' : '기본 공격 범위 밖');
+  }
+  const paused = auto.state === 'paused';
+  const recovered = paused && !focusRisk(game);
+  ui['auto-button'].setAttribute('aria-pressed', String(auto.state === 'hunting'));
+  ui['auto-button'].classList.toggle('auto-paused', paused);
+  ui['auto-label'].textContent = auto.state === 'hunting' ? '집중 해제' : paused ? '집중 재개' : '집중 사냥';
+  const pauseHelp = paused ? fighting ? '적의 공격은 계속돼요. 이동해 거리를 벌리세요.' : recovered
+    ? (touchInput.matches ? '집중 재개를 탭하면 다시 시작해요.' : 'R로 집중 사냥 재개 · Esc로 종료') : {
+    '체력 부족': '체력이 회복되면 집중 사냥을 다시 켤 수 있어요.',
+    '가방 가득': '가방을 정리한 뒤 집중 사냥을 다시 켤 수 있어요.',
+    '정예 접근': '정예와 멀어진 일반 사냥터에서 다시 시작하세요.',
+  }[auto.pause] : '';
+  ui['auto-help'].hidden = !pauseHelp;
+  if (ui['auto-help'].textContent !== (pauseHelp ?? '')) ui['auto-help'].textContent = pauseHelp ?? '';
+  ui['auto-status'].textContent = auto.state === 'hunting' ? '집중 사냥 중' : '집중 정지 · ' + auto.pause;
+  ui['auto-status'].classList.toggle('paused', auto.state === 'paused');
+  ui['auto-status'].hidden = auto.state === 'off';
+  ui['auto-skills'].checked = auto.skills;
+  ui['attack-label'].textContent = basicAction(player).name;
+  ui['skill-label'].textContent = kit.skill;
+  ui['skill-cooldown'].textContent = game.quests.training === 'report' ? '보고 대기' :
+    player.skillCooldown > 0 ? player.skillCooldown.toFixed(1) :
+      game.quests.training === 'learned' || game.training.active ? '' : '훈련 필요';
+  const second = FIELD_SKILLS[player.classId];
+  ui['skill-two-button'].hidden = !game.quests.secondSkill;
+  ui['skill-two-label'].textContent = second.name;
+  ui['skill-two-cooldown'].textContent = player.secondCooldown > 0 ? player.secondCooldown.toFixed(1) : '';
+  ui['skill-two-button'].title = second.description + ' 마나 ' + second.mana + ' · 재사용 ' + second.cooldown + '초';
+  ui['dodge-cooldown'].textContent = player.dodgeCooldown > 0 ? player.dodgeCooldown.toFixed(1) : '';
+  ui['skill-button'].title = player.skillCooldown > 0 ? Math.ceil(player.skillCooldown) + '초 뒤 사용 가능' : kit.skillDescription;
+  ui['skill-detail'].textContent = game.quests.training === 'report'
+    ? '훈련관 단에게 실습을 보고해 기술을 배우세요.'
+    : game.quests.training === 'learned' || game.training.active ? kit.skillDescription + ' 마나 ' + kit.manaCost
+    : '마을 남쪽의 훈련관 단에게 기술을 배울 수 있습니다. 일지의 직업 기술을 추적하세요.';
+  ui['interaction-hint'].hidden = !nearby && !nearbyDrop;
+  const patrolLoot = isPatrolDrop(game, nearbyDrop);
+  const supplyLoot = isProvisionDrop(game, nearbyDrop);
+  const echoLoot = nearbyDrop?.echo && game.quests.restore === 'loot';
+  ui['interaction-hint'].classList.toggle('patrol-loot', Boolean(patrolLoot || supplyLoot || echoLoot));
+  ui['interaction-name'].textContent = nearby ? PLACES[nearby].name : echoLoot ? (game.quests.echoCount<7?'빛실 회수':'빛실 씨앗 조사') : patrolLoot ? '순찰 시체 조사' : supplyLoot ? '보급 재료 조사' : '시체 조사';
+  const markerLabels = { offer: '받을 수 있는 퀘스트', pending: '퀘스트 진행 중', ready: '완료 보고 가능' };
+  const description = [ui['interaction-name'].textContent, ...questMarkers(game, nearby).map(mark => markerLabels[mark])];
+  if (ui['interaction-hint'].getAttribute('aria-label') !== description.join(' · ')) {
+    ui['interaction-hint'].setAttribute('aria-label', description.join(' · '));
+  }
+  ui['interact-label'].textContent = nearby === 'merchant' ? '상점' : nearby === 'smith' ? '대장간' : nearby ? '대화·조사' : echoLoot ? (game.quests.echoCount<7?'빛실 회수':'씨앗 조사') : nearbyDrop ? '시체 조사' : '상호작용';
+  const damaged = mostDamagedWornSlot(player);
+  ui['condition-hint'].hidden = !damaged || game.fallen;
+  ui['map-repair-note'].hidden = !damaged || game.fallen;
+  if (damaged) {
+    const remaining = durability(player, damaged);
+    const label = equipmentLabel(damaged) + (remaining ? ' 내구도 ' + remaining + '/' + MAX_DURABILITY : ' 파손');
+    ui['condition-hint'].textContent = label + ' · 대장간 찾기';
+  }
+  paintObjectives();
+  menus.refresh(game);
+  paintDeath();
+  if (game.message.id !== savedMessage) {
+    savedMessage = game.message.id;
+    messageAt = game.time;
+    ui.toast.textContent = game.message.text;
+  }
+  ui.toast.hidden = (paused && game.message.text.startsWith('집중 사냥 일시 정지')) || !game.message.text || (!superseded && game.time - messageAt > 4.6);
+}
+
+function paintDeath() {
+  const dialog = ui['death-dialog'];
+  const waiting = game.fallen && !game.revival && (game.fallElapsed === null || game.fallElapsed >= REVIVAL.fallDuration);
+  if (waiting && !dialog.open) {
+    for (const open of document.querySelectorAll('dialog[open]')) open.close();
+    resetInput();
+    const loss = Object.entries(game.deathWear).filter(([, amount]) => amount > 0);
+    ui['death-penalty'].hidden = loss.length === 0;
+    ui['death-repair'].hidden = !mostDamagedWornSlot(game.player);
+    ui['death-penalty'].textContent = '내구도 ' + loss.map(([slot, amount]) => equipmentLabel(slot) + ' −' + amount).join(' · ');
+    dialog.showModal();
+  } else if (!waiting && dialog.open) {
+    dialog.close();
+  }
+}
+
+function save() {
+  if (!started || superseded) return;
+  const written = storage.write(game);
+  ui['save-status'].textContent = written ? '이 브라우저에 저장됨' : '저장 공간을 확인하세요';
+  savedRevision = game.revision;
+  lastSave = game.time;
+}
+
+function userAction(action) {
+  if (!started || superseded || game.revival) return;
+  const wasPracticing = game.quests.training === 'practice';
+  action();
+  if (wasPracticing && game.quests.training === 'report') reopenPlaceAt = 0;
+  paintUI();
+  if (game.revision !== savedRevision) save();
+}
+
+function openPlace(id, patrolReport = false, supplyReward = null, preferred = null) {
+  if (!id || distance(game.player, PLACES[id]) > INTERACTION_RANGE) return;
+  const dialog = ui['place-dialog'];
+  if (!dialog.open && id === lastConfirmedPlace && performance.now() < reopenPlaceAt) return;
+  if (id === 'merchant') {
+    menus.toggle('shop', game);
+    return;
+  }
+  if (id === 'smith') {
+    menus.toggle('forge', game);
+    return;
+  }
+  const recap = patrolReport || supplyReward;
+  const nextSupply = currentProvision(game);
+  const info = supplyReward ? {
+    text: nextSupply ? nextSupply.story : '순찰복에 붙은 한 올의 빛이 동쪽을 가리킵니다. 샘터를 지나 동쪽 갈대 물길의 물레방아를 살펴보세요. 가방이 36칸으로 늘었습니다.',
+    actions: [{ id: 'close-report', label: '계속하기', detail: nextSupply ? '다음 의뢰는 나중에 받기' : '갈대 물길의 물레방아 추적' }],
+  } : patrolReport ? {
+    text: voices.patrolReceipt,
+    actions: [{ id: 'close-report', label: '계속하기', emphasis: 'primary' }],
+  } : describePlace(game, id, preferred);
+  if (nextSupply && patrolReport) {
+    info.actions.push({ id: 'hear-provision', label: '기초 장비 보급 시작하기', detail: '첫 보급 · ' + ITEMS[nextSupply.item].name });
+  }
+  if (nextSupply && supplyReward && nextSupply.giver === id) {
+    const offer = describePlace(game,id).actions.find(option => option.id === 'provision-accept');
+    if (offer) info.actions.unshift({ ...offer, detail: nextSupply.goal + ' · ' + offer.detail });
+  }
+  if (patrolReport && game.quests.training !== 'learned') {
+    info.actions.push({ id: 'track-trainer', label: '훈련관 단 추적', detail: '일지와 미니맵에서 첫 직업 기술 안내' });
+  }
+  if (patrolReport && game.quests.well === 'available') {
+    info.actions.push({ id: 'hear-well', label: '우물 고장 이야기 듣기', detail: '모아의 선택 의뢰를 읽고 수락 여부 결정' });
+  }
+  ui['place-title'].textContent = supplyReward ? '보급 보상' : patrolReport ? '들판 순찰 완료' : PLACES[id].name;
+  if (supplyReward) renderer.paintIcon(ui['place-icon'], ITEMS[supplyReward].icon, supplyReward);
+  else if (PLACES[id].kind === 'person') renderer.paintPortrait(ui['place-icon'], id);
+  else renderer.paintIcon(ui['place-icon'], 'hand');
+  const receipt = ui['place-receipt'];
+  receipt.hidden = !recap;
+  receipt.textContent = supplyReward ? ITEMS[supplyReward].name + ' 획득 · 경험치\u00a0+6' :
+    patrolReport ? '순찰 보상 · 동전 +' + HUNT_REWARD.coins + ' · 경험치 +' + HUNT_REWARD.xp : '';
+  if (supplyReward) {
+    const slot = ownedEquipmentSlots(game.player).find(key => itemAt(game.player,key) === supplyReward);
+    const wornSlot = ITEMS[supplyReward].gearSlot;
+    if (slot && !isEquipped(game.player,slot)) {
+      const exchange = isEquipped(game.player,wornSlot) ? ITEMS[itemAt(game.player,wornSlot)] : null;
+      const compare = document.createElement('small');
+      compare.textContent = (exchange ? exchange.name + ' 교체 · ' : '') + gearComparison(game.player,slot);
+      const equip = document.createElement('button');
+      equip.type = 'button';
+      equip.className = 'text-button';
+      equip.textContent = exchange ? '교체' : '장착';
+      equip.setAttribute('aria-label', ITEMS[supplyReward].name + ' ' + equip.textContent);
+      equip.setAttribute('aria-disabled','true');
+      equip.addEventListener('click', () => userAction(() => {
+        if (!dialog.open || !placeInput.ready() || !equip.isConnected || equip.disabled) return;
+        if (toggleEquipment(game,slot,supplyReward)) {
+          compare.textContent = '장착 완료 · ' + equipmentLabel(wornSlot);
+          equip.setAttribute('aria-label',ITEMS[supplyReward].name + ' 착용 중');
+          equip.textContent = '착용 중';
+          equip.disabled = true;
+          ui['place-actions'].querySelector('button')?.focus({preventScroll:true});
+          placeInput.lock();
+        }
+      }));
+      receipt.append(compare,equip);
+    }
+  }
+  ui['place-alert'].hidden = true;
+  const chapter = ui['place-chapter'];
+  function showStory(option) {
+    const heading = supplyReward ? nextSupply ? '다음 의뢰 · ' + PLACES[id].name + '의 ' + nextSupply.title : '새로운 단서 · 빛실 담비'
+      : option?.topic ?? ({ 'accept-hunt': '첫 순찰 · 동쪽 짐수레 길', 'accept-well': '돌 틈의 색 · 광장 우물',
+        'finish-hunt': '들판 순찰 · 보고', 'begin-training': '직업 훈련 · 첫 기술', 'learn-skill': '직업 훈련 · 실습 완료' })[option?.id];
+    chapter.hidden = !heading;
+    chapter.textContent = heading ?? '';
+    ui['place-text'].textContent = option?.story ?? info.text;
+    for (const row of ui['place-actions'].children) {
+      row.dataset.emphasis = row.dataset.placeAction === option?.id ? 'primary' : 'secondary';
+    }
+  }
+  showStory(info.actions[0]);
+  ui['place-actions'].replaceChildren(...info.actions.map(option => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.placeAction = option.id;
+    button.addEventListener('focus', () => showStory(option));
+    button.addEventListener('mousedown', event => event.preventDefault());
+    const label = document.createElement('span');
+    const needsRoom = option.gear && !canAddGear(game.player, option.gear);
+    label.textContent = needsRoom ? '가방 정리하고 돌아오기' : option.label;
+    button.append(label);
+    if (!recap && info.actions.length>1 && option.story && !option.id.startsWith('horn-')) {
+      const preview=document.createElement('span');
+      preview.className='choice-story';
+      preview.textContent = ({
+        'accept-hunt':'나루가 짐수레를 놓고 도망쳐 왔어요. 아이가 돌아갈 길을 열어 주세요.',
+        'accept-well':'신탁의 날부터 우물이 멎었어요. 큰물에도 버틴 손잡이인데, 물은 오늘치뿐이에요.',
+        'begin-training':'수레를 막다 다친 제 손 때문입니다. 한이 만든 골렘으로 연습해 봅시다.',
+      })[option.id] ?? option.story;
+      button.append(preview);
+    }
+    if (option.detail || needsRoom) {
+      const detail = document.createElement('small');
+      detail.id = 'place-detail-' + option.id;
+      detail.textContent = needsRoom ? ('가방 한 칸 필요 · ' + (option.id === 'exp-boots' ? option.detail : ITEMS[option.gear].name + ' 보관')) : option.detail;
+      button.append(detail);
+      button.setAttribute('aria-label', label.textContent);
+      button.setAttribute('aria-describedby', detail.id);
+    }
+    button.addEventListener('click', () => userAction(() => {
+      if (!dialog.open || !placeInput.ready()) return;
+      if (needsRoom) {
+        dialog.close();
+        reopenPlaceAt = 0;
+        ui['bag-dialog'].addEventListener('close', () => {
+          if (!menus.isOpen() && !game.fallen && !game.revival) openPlace(id, false, null, option.id);
+        }, { once: true });
+        menus.toggle('bag',game);
+        return;
+      }
+      if (recap && option.id !== 'provision-accept') {
+        lastConfirmedPlace = id;
+        reopenPlaceAt = performance.now() + QUEST_READ_MS;
+        game.soundEvents.push('quest-next');
+        if (option.id === 'hear-provision') {
+          openPlace(id, false, null, 'provision-accept');
+          return;
+        }
+        if (option.id === 'hear-well') {
+          openPlace(id, false, null, 'accept-well');
+          return;
+        }
+        if (option.id === 'track-trainer') {
+          game.pinnedQuest = 'training';
+          game.revision++;
+        }
+        dialog.close();
+        return;
+      }
+      const reward = option.id === 'provision-complete' ? nextSupply?.item : null;
+      if (!performInteraction(game, id, option.id)) {
+        ui['place-alert'].textContent = game.message.text || '진행 조건을 확인해 주세요.';
+        ui['place-alert'].hidden = false;
+        return;
+      }
+      lastConfirmedPlace = id;
+      reopenPlaceAt = performance.now() + QUEST_READ_MS;
+      const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'horn-accept'].includes(option.id);
+      const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish'].includes(option.id);
+      if (!option.id.startsWith('exp-')) game.soundEvents.push(accept ? 'quest-accept' : complete ? 'quest-complete' : 'quest-next');
+      if (option.id === 'finish-hunt') openPlace(id, true);
+      else if (reward) openPlace(id, false, reward);
+      else dialog.close();
+    }));
+    return button;
+  }));
+  resetInput();
+  if (!dialog.open) dialog.showModal();
+  ui['place-scroll'].scrollTop = 0;
+  if (!reducedMotion.matches) ui['place-scroll'].animate(
+    [{ opacity: .65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+    { duration: 155, easing: 'ease-out' });
+  ui['place-cancel'].querySelector('span').textContent = recap || !info.actions.length ? '닫기' : '취소';
+  ui['place-key-help'].hidden = !info.actions.length;
+  if (info.actions.length) placeInput.lock();
+  else placeInput.clear();
+  (ui['place-actions'].querySelector('button') ?? ui['place-cancel']).focus({ preventScroll: true });
+}
+
+function currentInteraction() {
+  const player = game.player;
+  const place = nearbyPlace(game);
+  let drop;
+  let patrolDrop;
+  let bestPatrol = LOOT_RANGE;
+  let best = place ? Math.min(LOOT_RANGE, distance(player, PLACES[place])) : LOOT_RANGE;
+  for (const item of game.drops) {
+    const gap = distance(player, item);
+    if ((item.echo || isPatrolDrop(game, item) || isProvisionDrop(game, item)) && gap <= bestPatrol) {
+      patrolDrop = item;
+      bestPatrol = gap;
+    }
+    if (gap <= best) {
+      drop = item;
+      best = gap;
+    }
+  }
+  if (patrolDrop) return { drop: patrolDrop };
+  return drop ? { drop } : { place };
+}
+
+function interact() {
+  const { place, drop } = currentInteraction();
+  if (place) openPlace(place);
+  else if (drop) {
+    if (!collectDrop(game, drop)) notify(game, dropSpaceMessage(game.player,drop));
+  } else notify(game, '주민이나 조사할 물건에 가까이 가세요.');
+}
+
+function drinkTonic() {
+  if (game.fallen) return;
+  const slot = game.player.materials.indexOf('tonic');
+  if (slot === -1) notify(game, '가방에 회복 물약이 없습니다.');
+  else if (useItem(game, slot, 'tonic')) focusWorld();
+}
+
+function focusWorld() {
+  canvas.focus({ preventScroll: true });
+}
+
+function buildClassChoices() {
+  for (const role of ['탱커', '힐러', '딜러']) {
+    const group = document.createElement('section');
+    group.className = 'class-group';
+    const title = document.createElement('h3');
+    title.textContent = role;
+    const row = document.createElement('div');
+    row.className = 'class-row';
+    for (const [id, kit] of Object.entries(CLASSES).filter(([, definition]) => definition.role === role)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'class-choice';
+      button.setAttribute('aria-label', kit.name);
+      const name = document.createElement('strong');
+      name.textContent = kit.name;
+      const detail = document.createElement('span');
+      detail.textContent = kit.description;
+      const preview = document.createElement('small');
+      preview.className = 'class-preview';
+      preview.id = 'class-preview-' + id;
+      preview.textContent = (kit.range >= 100 ? '원거리' : '근접') + ' · ' + kit.skill;
+      button.setAttribute('aria-describedby', preview.id);
+      button.append(name, detail, preview);
+      button.addEventListener('click', () => {
+        game = createGame(id);
+        started = true;
+        startAdventure(game);
+        ui['character-dialog'].close();
+        paintUI();
+        save();
+        focusWorld();
+      });
+      row.append(button);
+    }
+    group.append(title, row);
+    ui['class-list'].append(group);
+  }
+}
+
+function handleKey(event) {
+  if (!started || superseded || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (game.revival) return;
+  if (game.fallen) {
+    if (event.code === 'KeyE' && !event.repeat) {
+      event.preventDefault();
+      userAction(() => beginRevival(game, reducedMotion.matches));
+    }
+    return;
+  }
+  if (ui['place-dialog'].open) {
+    if (!['KeyE', 'Escape', 'ArrowUp', 'ArrowDown'].includes(event.code)) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (event.code === 'Escape') {
+      ui['place-dialog'].close();
+    } else {
+      const actions = [...ui['place-actions'].querySelectorAll('button'), ...ui['place-receipt'].querySelectorAll('button:enabled')];
+      const focused = document.activeElement;
+      if (event.code === 'KeyE') {
+        const action = actions.includes(focused) || focused === ui['place-cancel'] || focused === ui['close-dialog']
+          ? focused : actions[0] ?? ui['place-cancel'];
+        action.click();
+      } else if (actions.length) {
+        const index = actions.indexOf(focused);
+        const next = index < 0 ? 0 : (index + (event.code === 'ArrowDown' ? 1 : -1) + actions.length) % actions.length;
+        actions[next].focus();
+      }
+    }
+    return;
+  }
+  if (event.code === 'KeyJ' || event.code === 'KeyB' || event.code === 'KeyI' || event.code === 'KeyC' || event.code === 'KeyM' || event.code === 'KeyV') {
+    event.preventDefault();
+    if (!event.repeat) {
+      const shortcut = { KeyJ: 'journal', KeyC: 'equipment', KeyM: 'map', KeyV: 'sound' };
+      menus.toggle(shortcut[event.code] ?? 'bag', game);
+    }
+    return;
+  }
+  if (menus.isOpen()) {
+    if (event.code === 'KeyE' && !event.repeat && menus.confirmLesson()) event.preventDefault();
+    return;
+  }
+  if (!movement.has(event.code) && !['Digit1', 'Digit2', 'KeyF', 'KeyE', 'KeyR', 'KeyH', 'ShiftLeft', 'ShiftRight', 'Escape'].includes(event.code)) return;
+  event.preventDefault();
+  if (movement.has(event.code)) {
+    keys.add(event.code);
+    return;
+  }
+  if (event.repeat) return;
+  const actions = {
+    Digit1() { manualSkill(game); },
+    Digit2() { manualFieldSkill(game); },
+    KeyF() { requestBasicAttack(game, readMovement()); },
+    KeyE: interact,
+    KeyR() { toggleAuto(game); },
+    KeyH: drinkTonic,
+    Escape() { cancelAttack(game); },
+    ShiftLeft() { startDodge(game, readMovement()); },
+    ShiftRight() { startDodge(game, readMovement()); },
+  };
+  userAction(actions[event.code]);
+}
+
+function readMovement() {
+  let { x, y } = stick.read();
+  for (const key of keys) {
+    const vector = movement.get(key);
+    if (vector) {
+      x += vector[0];
+      y += vector[1];
+    }
+  }
+  return { x, y, modal: Boolean(ui['place-dialog'].open || menus.isOpen() || ui['character-dialog'].open) };
+}
+
+ui['quick-tonic'].addEventListener('click', () => userAction(drinkTonic));
+ui['attack-button'].addEventListener('click', () => userAction(() => requestBasicAttack(game, readMovement())));
+ui['death-dialog'].addEventListener('cancel', event => event.preventDefault());
+ui['resurrect-button'].addEventListener('click', () => userAction(() => beginRevival(game, reducedMotion.matches)));
+ui['skill-button'].addEventListener('click', () => userAction(() => manualSkill(game)));
+ui['skill-two-button'].addEventListener('click', () => userAction(() => manualFieldSkill(game)));
+ui['dodge-button'].addEventListener('click', () => userAction(() => startDodge(game, readMovement())));
+ui['interact-button'].addEventListener('click', () => userAction(interact));
+ui['interaction-hint'].addEventListener('click', () => userAction(interact));
+ui['condition-hint'].addEventListener('click', () => userAction(() => menus.toggle('map', game)));
+ui['auto-button'].addEventListener('click', () => userAction(() => toggleAuto(game)));
+ui['cancel-action'].addEventListener('click', () => userAction(() => cancelAttack(game)));
+ui['equipment-toggle'].addEventListener('click', () => userAction(() => menus.toggle('equipment', game)));
+ui['character-info-toggle'].addEventListener('click', () => userAction(() => menus.toggle('equipment', game, 'stats')));
+ui['gear-menu-toggle'].addEventListener('click', () => userAction(() => menus.toggle('equipment', game, 'gear')));
+ui['bag-equipment'].addEventListener('click', () => userAction(() => menus.toggle('equipment', game, 'gear', 'bag')));
+ui['journal-toggle'].addEventListener('click', () => userAction(() => menus.toggle('journal', game)));
+ui['bag-toggle'].addEventListener('click', () => userAction(() => menus.toggle('bag', game)));
+ui['map-toggle'].addEventListener('click', () => userAction(() => menus.toggle('map', game)));
+ui['sound-button'].addEventListener('click', () => userAction(() => menus.toggle('sound', game)));
+ui['auto-skills'].addEventListener('change', () => userAction(() => {
+  game.auto.skills = ui['auto-skills'].checked;
+  game.revision++;
+}));
+ui['close-dialog'].addEventListener('click', () => ui['place-dialog'].close());
+ui['place-cancel'].addEventListener('click', () => ui['place-dialog'].close());
+ui['place-dialog'].addEventListener('close', () => {
+  if (!ui['place-dialog'].open) placeInput.clear();
+  if (!ui['place-dialog'].open && !menus.isOpen() && !game.fallen) focusWorld();
+});
+ui['character-dialog'].addEventListener('cancel', event => event.preventDefault());
+function tapWorld(clientX, clientY) {
+  userAction(() => {
+    if (game.fallen || ui['place-dialog'].open || menus.isOpen() || ui['character-dialog'].open) return;
+    focusWorld();
+    const point = renderer.worldPoint(clientX, clientY);
+    let drop;
+    let nearest = 28;
+    for (const candidate of game.drops) {
+      // A visible loot badge is also a target, including its outer rim.
+      const badge = ITEMS[candidate.gear]?.rarity && !ownsGear(game.player,candidate.gear) &&
+        Math.abs(point.x-candidate.x-24)<=14 && Math.abs(point.y-candidate.y+13)<=14;
+      const gap = badge ? 0 : distance(point, { x: candidate.x, y: candidate.y - 6 });
+      if (gap >= nearest) continue;
+      nearest = gap;
+      drop = candidate;
+    }
+    if (drop) {
+      if (!collectDrop(game, drop)) notify(game, distance(game.player, drop) > LOOT_RANGE ?
+        '시체에 가까이 다가가서 다시 조사하세요.' : dropSpaceMessage(game.player,drop));
+      return;
+    }
+    const place = renderer.placeAt(game, point, nearbyPlace(game));
+    if (place) openPlace(place);
+  });
+}
+
+window.addEventListener('keydown', handleKey);
+window.addEventListener('keyup', event => keys.delete(event.code));
+window.addEventListener('blur', resetInput);
+window.addEventListener('pagehide', save);
+window.addEventListener('storage', event => {
+  if (event.key !== saveKey || !started || event.storageArea !== window.localStorage) return;
+  superseded = true;
+  keys.clear();
+  notify(game, '다른 탭에서 플레이가 저장되었습니다. 이어 하려면 이 탭을 새로고침하세요.');
+  ui['save-status'].textContent = '다른 탭에서 저장됨';
+  paintUI();
+});
+document.addEventListener('visibilitychange', () => {
+  lastFrame = null;
+  keys.clear();
+  if (document.hidden) { stick.reset(); save(); }
+});
+
+function paintClock(clock, remaining, duration) {
+  clock.hidden = remaining <= 0;
+  if (remaining > 0) clock.style.setProperty('--remaining', (remaining / duration).toFixed(3));
+}
+
+function paintTiming() {
+  const { player, swing } = game;
+  const target = selectedMonster(game);
+  const armed = Boolean(game.attackIntent || game.auto.state === 'hunting');
+  const recovering = swing?.remaining > 0;
+  ui['attack-progress'].value = (armed || recovering) && swing ? 1 - swing.remaining / swing.duration : 0;
+  ui['attack-timing'].classList.toggle('swinging', Boolean(swing && armed));
+  let label = '대상 없음';
+  if (game.auto.state === 'paused') label = '집중 정지';
+  else if (recovering) label = (armed ? '' : '재사용 ') + swing.remaining.toFixed(1) + '초' + (game.movementActive ? ' · 이동' : '');
+  else if (game.movementActive) label = swing && armed ? '준비 완료 · 이동' :
+    target && game.attackIntent === target.id ? '정지 시 첫 공격' : '이동 중';
+  else if (target?.kind === 'training') label = '기술 실습';
+  else if (target && distance(player, target) > basicRange(player)) label = '사거리 밖';
+  else if (target) label = '공격 가능';
+  if (ui['attack-time'].textContent !== label) ui['attack-time'].textContent = label;
+  paintClock(ui['skill-clock'], player.skillCooldown, CLASSES[player.classId].cooldown);
+  paintClock(ui['skill-two-clock'], player.secondCooldown, FIELD_SKILLS[player.classId].cooldown);
+  paintClock(ui['dodge-clock'], player.dodgeCooldown, DODGE.cooldown);
+}
+
+function paintRevival() {
+  const overlay = ui['revive-overlay'];
+  if (!game.revival) {
+    if (!overlay.hidden) {
+      overlay.hidden = true;
+      ui['game-hud'].inert = false;
+      focusWorld();
+    }
+    return;
+  }
+  if (overlay.hidden) {
+    overlay.hidden = false;
+    ui['game-hud'].inert = true;
+    resetInput();
+  }
+  const { elapsed, arrival, darkStart, darkDuration, revealAt, revealDuration } = game.revival;
+  const arrived = elapsed >= arrival;
+  const rise = Math.max(0, Math.min(1, (elapsed - darkStart) / darkDuration));
+  const reveal = Math.max(0, Math.min(1, (elapsed - revealAt) / revealDuration));
+  overlay.style.setProperty('--veil', (rise * (1 - reveal)).toFixed(3));
+  overlay.dataset.phase = arrived ? 'arrival' : 'departure';
+  const caption = arrived ? '우물가 마을' : '마을로 돌아가는 중';
+  if (ui['revive-caption'].textContent !== caption) ui['revive-caption'].textContent = caption;
+}
+
+function frame(timestamp) {
+  const dt = frameSeconds(lastFrame, timestamp, !document.hidden && !superseded);
+  lastFrame = timestamp;
+  if (started && dt > 0) {
+    const origin = { x: game.player.x, y: game.player.y };
+    step(game, dt, readMovement());
+    game.walking = distance(origin, game.player) > 0.1;
+    if (game.revision !== savedRevision || game.time - lastSave >= 1) save();
+  }
+  if (!document.hidden) {
+    renderer.render(game, nearbyPlace(game));
+    paintRevival();
+    paintTiming();
+    if (timestamp - lastUI > 83) {
+      paintUI();
+      lastUI = timestamp;
+    }
+  }
+  const sounds = game.soundEvents.splice(0);
+  if (!document.hidden && sounds.length) engine.play(sounds);
+}
+
+paintUI();
+if (started) focusWorld();
+else {
+  buildClassChoices();
+  ui['character-dialog'].showModal();
+}
+engine.run(frame, tapWorld);

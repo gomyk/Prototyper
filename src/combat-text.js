@@ -1,0 +1,52 @@
+const HEAD_HEIGHT = { wolf: 43, boar: 46, elite: 74, training: 53 };
+
+export function showCombatText(game, target, value, tone) {
+  if (!(value > 0)) return;
+  const nearby = game.effects.filter(effect => effect.type === 'damage' &&
+    Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26).length;
+  const duration = tone === 'skill' ? 1.05 : 0.92;
+  game.effects.push({
+    type: 'damage', id: ++game.effectSerial, tone, value: Math.ceil(value), x: target.x, y: target.y,
+    lane: nearby % 3, head: HEAD_HEIGHT[target.kind] ?? 62, life: duration, duration,
+  });
+}
+
+export function createCombatTextLayer(layer) {
+  const nodes = new Map();
+
+  return function paint(effects, camera) {
+    const active = new Set();
+    const width = layer.clientWidth;
+    const height = layer.clientHeight;
+    for (const effect of effects) {
+      if (effect.type !== 'damage') continue;
+      const screenX = (effect.x - camera.x) * camera.zoom;
+      const screenY = (effect.y - camera.y) * camera.zoom;
+      if (screenX < -12 || screenX > width + 12 || screenY < -12 || screenY > height + 12) continue;
+      let node = nodes.get(effect.id);
+      if (!node) {
+        node = document.createElement('span');
+        node.className = 'combat-number';
+        node.dataset.tone = effect.tone;
+        const prefix = effect.tone === 'heal' ? '+' : effect.tone === 'hurt' ? '−' : '';
+        node.textContent = prefix + effect.value;
+        layer.append(node);
+        nodes.set(effect.id, node);
+      }
+      const p = 1 - effect.life / effect.duration;
+      const laneShift = [0, 18, -18][effect.lane];
+      const targetX = Math.max(18, Math.min(width - 18, screenX + laneShift + p * laneShift * 0.55));
+      const targetY = Math.max(29, screenY - effect.head * camera.zoom - 35 - 25 * p - effect.lane * 8);
+      const pop = 1 + 0.37 * Math.max(0, 1 - Math.abs(p - 0.13) * 5);
+      node.style.transform = 'translate(' + Math.round(targetX) + 'px,' + Math.round(targetY) + 'px) translate(-50%,-50%) scale(' + pop.toFixed(2) + ')';
+      node.style.opacity = String(Math.min(1, effect.life / 0.23));
+      active.add(effect.id);
+    }
+    for (const [id, node] of nodes) {
+      if (!active.has(id)) {
+        node.remove();
+        nodes.delete(id);
+      }
+    }
+  };
+}

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>우물가 · Prototyper RPG</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/src/art/panorama.png" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <main class="app" aria-label="우물가">
+    <section class="scene" id="scene" aria-label="우물가 게임 화면">
+      <canvas id="world" aria-label="흑백 마을과 회색 들판" tabindex="0"></canvas>
+      <div class="scene-loading" id="scene-loading" role="status">마을을 불러오는 중…</div>
+      <div id="combat-text" class="combat-text" aria-hidden="true"></div>
+      <div class="hud" id="game-hud">
+        <section class="vitals" aria-label="내 캐릭터">
+          <button type="button" class="portrait-frame" id="equipment-toggle" aria-label="캐릭터와 장비" title="캐릭터와 장비 · C"><canvas id="hud-portrait" width="64" height="64" aria-hidden="true"></canvas><span id="level-info">Lv. 1</span></button><span class="combat-player-status" id="combat-status" hidden></span>
+          <div class="vital-bars">
+            <strong id="character-name">직업 선택</strong>
+            <div class="resource-line health"><meter id="health-meter" min="0" max="100" value="100" aria-label="체력"></meter><span id="health-number">100 / 100</span></div>
+            <div class="resource-line mana"><meter id="mana-meter" min="0" max="100" value="100" aria-label="마나"></meter><span id="mana-number">100 / 100</span></div>
+            <meter class="experience" id="xp-meter" min="0" max="58" value="0" aria-label="경험치"></meter>
+            <div class="xp-line"><small id="xp-label" class="xp-label">경험치 0 / 58</small><small id="xp-delta" class="xp-delta" hidden></small></div>
+          </div>
+        </section>
+        <div id="zone" class="zone"><span aria-hidden="true">◆</span><span id="region">우물가 마을</span><small id="zone-level" hidden></small><span aria-hidden="true">◆</span><small id="zone-danger" role="status" hidden></small></div>
+        <div class="target-banner" id="target-banner" hidden>
+          <strong id="target-info"></strong>
+          <meter id="target-health" min="0" max="100" value="100" aria-label="대상 체력"></meter>
+          <div class="target-meta"><span id="target-state"></span></div>
+        </div>
+        <div class="hud-east">
+          <button type="button" class="map-card" id="map-toggle" aria-label="큰 지도 열기" aria-haspopup="dialog"><canvas id="mini-map" aria-label="우물가와 회색 들판의 2D 지도 · 흰 마름모 내 위치 · 금색 마름모 메인 퀘스트 · 하늘색 삼각형 튜토리얼 · 보자기 전리품 · 검 처치 · 돋보기 조사 · 톱니 상호작용 · 화살표 이동 · 청록 네모 상점 · 주황 점 대장간"></canvas></button>
+          <nav class="quick-menu" aria-label="게임 메뉴">
+            <div class="character-menu">
+              <button type="button" id="character-info-toggle" class="menu-sigil" aria-haspopup="dialog" aria-controls="equipment-dialog">
+                <canvas id="menu-portrait" aria-hidden="true"></canvas><span>캐릭터 정보</span>
+              </button>
+              <button type="button" id="gear-menu-toggle" class="menu-sigil" aria-haspopup="dialog" aria-controls="equipment-dialog" title="장비 · C">
+                <canvas data-icon="charm" aria-hidden="true"></canvas><span>장비</span><kbd aria-hidden="true">C</kbd>
+              </button>
+            </div>
+            <div class="quick-links">
+              <button type="button" id="journal-toggle" class="menu-sigil" aria-label="퀘스트 일지" title="퀘스트 일지 · J">
+                <canvas data-icon="journal" aria-hidden="true"></canvas><span>일지</span><kbd>J</kbd>
+              </button>
+              <button type="button" id="bag-toggle" class="menu-sigil" aria-label="가방" title="가방 · B">
+                <canvas data-icon="bag" aria-hidden="true"></canvas><span>가방</span><kbd>B</kbd>
+              </button>
+              <button type="button" id="sound-button" class="menu-sigil sound" aria-label="효과음 설정" aria-haspopup="dialog" title="효과음 설정 · V">
+                <canvas data-icon="sound" aria-hidden="true"></canvas><span id="sound-label">음향</span>
+              </button>
+            </div>
+          </nav>
+          <section class="quest-tracker" id="quest-tracker" aria-label="퀘스트 추적">
+            <h1>퀘스트 추적</h1>
+            <ul id="quest-list"></ul>
+          </section>
+        </div>
+        <div class="scene-bottom">
+          <p id="auto-help" class="toast auto-help" role="status" hidden></p>
+          <p id="training-reminder" class="toast training-reminder" role="status" hidden></p>
+          <div id="toast" class="toast" role="status" hidden></div>
+          <button type="button" class="interaction-hint" id="interaction-hint" hidden>
+            <kbd id="hint-key">E</kbd><span id="interaction-name"></span>
+          </button>
+          <button type="button" id="quick-tonic" class="quick-tonic" title="회복 물약 사용 · H" hidden><canvas id="quick-tonic-art" data-icon="loot-tonic" aria-hidden="true"></canvas><span id="quick-tonic-count"></span><kbd class="pointer-copy">H</kbd></button>
+          <button type="button" id="condition-hint" class="condition-hint" hidden></button>
+        </div>
+        <div id="level-up" class="level-up" role="status" hidden></div>
+        <aside id="story-result" class="story-result" role="status" hidden><strong id="story-result-title"></strong><p id="story-result-text"></p></aside>
+        <div class="controls">
+          <div class="touch-pad">
+            <div id="touch-stick" class="touch-stick" role="group" aria-label="이동 스틱">
+              <span aria-hidden="true">▴</span><span aria-hidden="true">▾</span>
+              <span aria-hidden="true">◂</span><span aria-hidden="true">▸</span>
+              <i id="stick-knob"></i>
+            </div>
+          </div>
+          <div class="action-shell">
+            <div id="attack-timing" class="attack-timing">
+              <label id="attack-label" for="attack-progress">기본 공격</label>
+              <progress id="attack-progress" max="1" value="0" aria-label="기본 공격 준비" aria-describedby="attack-time"></progress>
+              <span id="attack-time">대기</span>
+            </div>
+            <div class="action-rail">
+            <div class="toolbar" aria-label="게임 조작">
+              <button type="button" id="attack-button" class="action attack-slot" aria-label="기본 공격" aria-describedby="attack-time"><canvas data-icon="sword" aria-hidden="true"></canvas><kbd>F</kbd><span>기본 공격</span></button>
+              <button type="button" id="skill-button" class="action skill-slot" aria-describedby="skill-detail"><canvas id="skill-icon" data-icon="shield" aria-hidden="true"></canvas><span id="skill-clock" class="cooldown-clock" hidden aria-hidden="true"></span><kbd>1</kbd><span id="skill-label">직업 기술</span><small id="skill-cooldown"></small></button>
+              <button type="button" id="skill-two-button" class="action skill-slot second-skill" hidden><canvas id="skill-two-icon" data-icon="wand" aria-hidden="true"></canvas><span id="skill-two-clock" class="cooldown-clock" hidden aria-hidden="true"></span><kbd>2</kbd><span id="skill-two-label"></span><small id="skill-two-cooldown"></small></button>
+              <button type="button" id="dodge-button" class="action dodge-slot" aria-label="회피"><canvas data-icon="boot" aria-hidden="true"></canvas><span id="dodge-clock" class="cooldown-clock" hidden aria-hidden="true"></span><kbd>⇧</kbd><span>회피</span><small id="dodge-cooldown"></small></button>
+              <button type="button" id="interact-button" class="action interact-slot"><canvas data-icon="hand" aria-hidden="true"></canvas><kbd>E</kbd><span id="interact-label">상호작용</span></button>
+              <button type="button" id="auto-button" class="action auto-slot" aria-pressed="false"><canvas data-icon="auto" aria-hidden="true"></canvas><kbd>R</kbd><span id="auto-label">집중 사냥</span></button>
+              <button type="button" id="cancel-action" class="action cancel-slot" aria-label="취소"><i aria-hidden="true">×</i><kbd>Esc</kbd><span>취소</span></button>
+            </div>
+            </div>
+            <span id="auto-status" class="auto-indicator" hidden>대기</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="revive-overlay" class="revive-overlay" hidden>
+        <div class="revive-veil" aria-hidden="true"></div>
+        <div id="revive-caption" class="revive-caption" role="status"></div>
+      </div>
+      <dialog id="character-dialog" class="new-character game-window" aria-labelledby="start-title">
+        <div class="start-image" aria-hidden="true"></div>
+        <div class="start-body">
+          <p class="start-brand">PROTOTYPER</p>
+          <h2 id="start-title">우물가</h2>
+          <p class="start-note">동쪽에서 짐수레가 돌아오지 않았습니다. 직업을 고르고 광장의 우물지기 모아에게 말을 걸어 보세요.</p>
+          <p class="start-controls"><span class="pointer-copy">WASD·방향키로 이동 · E로 대화</span><span class="touch-copy">왼쪽 스틱으로 이동 · 주민 이름을 탭해 대화</span></p>
+          <p id="profile-note" class="profile-note" hidden>레벨 1 검증용 저장 공간에서 시작합니다.</p>
+          <div id="class-list" class="class-list" aria-label="직업별 기본 공격 거리와 첫 기술"></div>
+        </div>
+      </dialog>
+      <dialog id="death-dialog" class="game-window death-window" aria-labelledby="death-title" aria-describedby="death-place">
+        <header class="dialog-top">
+          <canvas data-icon="shield" aria-hidden="true"></canvas><h2 id="death-title">쓰러졌습니다</h2>
+        </header>
+        <p id="death-place">가까운 우물가 마을에서 부활하시겠습니까?</p>
+        <p id="death-penalty" hidden></p>
+        <p id="death-repair" class="repair-note" hidden>부활 후 장비 내구도 안내를 눌러 마을 대장간을 찾을 수 있어요.</p>
+        <button type="button" class="text-button" id="resurrect-button"><span>우물가 마을에서 부활</span><kbd>E</kbd></button>
+      </dialog>
+      <dialog id="sound-dialog" class="game-window sound-window" aria-labelledby="sound-title">
+        <header class="dialog-top">
+          <canvas data-icon="sound" aria-hidden="true"></canvas><h2 id="sound-title">효과음 설정</h2>
+          <button type="button" class="close" id="close-sound" aria-label="효과음 설정 닫기">×</button>
+        </header>
+        <label class="sound-mute"><input id="sound-mute" type="checkbox"> 음소거</label>
+        <label for="sound-volume" class="sound-volume-label">효과음 음량 <output id="sound-volume-value" for="sound-volume">85%</output></label>
+        <input id="sound-volume" type="range" min="0" max="100" step="5" value="85">
+        <button type="button" class="text-button" id="sound-preview">공격음 들어보기</button>
+      </dialog>
+      <dialog id="map-dialog" class="game-window map-window" aria-labelledby="map-title">
+        <header class="dialog-top">
+          <canvas data-icon="journal" aria-hidden="true"></canvas><h2 id="map-title">우물가와 회색 들판</h2>
+          <button type="button" class="close" id="close-map" aria-label="큰 지도 닫기">×</button>
+        </header>
+        <canvas id="large-map" aria-label="확대 지도"></canvas>
+        <div class="map-info">
+        <div class="map-zoom-row">
+          <span id="map-scale">전체 지도</span>
+          <button type="button" id="map-zoom" aria-controls="large-map">주변 확대</button>
+        </div>
+        <div class="map-notes">
+        <p id="map-goal" class="map-goal" hidden><span id="map-goal-type" class="quest-category"></span> <span id="map-goal-text"></span></p>
+        <p id="map-repair-note" class="repair-note" hidden>수리는 광장 북쪽 작업장 앞 대장장이 한에게 맡길 수 있어요. 지도에서 주황 고리로 표시돼요.</p>
+        <ul class="map-legend" aria-label="지도 범례">
+          <li><i class="map-you"></i>내 위치</li><li><i class="map-main"></i>메인 퀘스트</li>
+          <li><i class="map-tutorial"></i>튜토리얼</li>
+          <li><i class="map-shop"></i>상점</li><li><i class="map-forge"></i>대장간</li>
+          <li><i class="map-elite"></i>정예 위험 구역</li>
+        </ul>
+        <ul class="map-legend map-actions" aria-label="퀘스트 목표 범례">
+          <li><canvas data-map-action="loot" width="12" height="12" aria-hidden="true"></canvas>전리품 획득</li>
+          <li><canvas data-map-action="kill" width="12" height="12" aria-hidden="true"></canvas>처치</li>
+          <li><canvas data-map-action="search" width="12" height="12" aria-hidden="true"></canvas>찾기·조사</li>
+          <li><canvas data-map-action="interact" width="12" height="12" aria-hidden="true"></canvas>상호작용</li>
+          <li><canvas data-map-action="travel" width="12" height="12" aria-hidden="true"></canvas>길 안내</li>
+        </ul>
+        </div>
+        </div>
+      </dialog>
+      <dialog id="place-dialog" class="conversation game-window" aria-labelledby="place-title" aria-describedby="place-text">
+        <header class="dialog-top">
+          <canvas id="place-icon" width="52" height="52" aria-hidden="true"></canvas>
+          <h2 id="place-title"></h2>
+          <button type="button" class="close" id="close-dialog" aria-label="닫기">×</button>
+        </header>
+        <div id="place-scroll" class="place-scroll">
+          <div id="place-receipt" hidden></div>
+          <div id="place-chapter" hidden></div>
+          <p id="place-text" aria-live="polite"></p>
+          <div id="place-alert" role="alert" hidden></div>
+          <div id="place-actions" class="place-actions"></div>
+        </div>
+        <footer class="conversation-controls">
+          <div><span id="place-key-help"><kbd>↑↓</kbd> 선택 · <kbd>E</kbd> 확인</span>
+          <p id="place-reading" class="reading-hint" hidden>잠시 후 선택할 수 있어요.</p></div>
+          <button type="button" class="text-button" id="place-cancel"><span>취소</span><kbd>Esc</kbd></button>
+        </footer>
+      </dialog>
+      <dialog id="journal-dialog" class="journal-window game-window" aria-labelledby="journal-title">
+        <header class="dialog-top">
+          <canvas data-icon="journal" aria-hidden="true"></canvas><div class="journal-heading"><h2 id="journal-title">퀘스트 일지</h2><button type="button" id="open-guide" aria-haspopup="dialog">도감</button><button type="button" id="toggle-memory" aria-controls="memory-pages" aria-expanded="false">마을 기록</button></div>
+          <button type="button" class="close" id="close-journal" aria-label="일지 닫기">×</button>
+        </header>
+        <section id="memory-pages" aria-label="마을 기록" hidden></section>
+        <p class="journal-empty" id="journal-empty" hidden>진행하거나 받을 퀘스트가 없습니다.</p>
+        <div class="journal-pages" id="journal-pages">
+          <nav id="journal-tabs" aria-label="퀘스트 선택"></nav>
+          <div><article class="journal-page" id="journal-page"></article><p class="journal-track-state" id="journal-track-state" hidden></p><button type="button" class="text-button" id="track-quest">퀘스트 추적</button></div>
+        </div>
+      </dialog>
+      <dialog id="bag-dialog" class="bag-window game-window" aria-labelledby="bag-title">
+        <header class="dialog-top">
+          <canvas data-icon="bag" aria-hidden="true"></canvas><h2 id="bag-title">가방</h2>
+          <button type="button" class="close" id="close-bag" aria-label="가방 닫기">×</button>
+        </header>
+        <div class="bag-meta"><span id="loot-info">가방 0 / 18칸</span><button type="button" class="text-button bag-equipment" id="bag-equipment">장비 보기</button><span class="money"><canvas data-icon="coin" aria-hidden="true"></canvas><strong id="coin-info">동전 0</strong></span></div>
+        <div class="bag-contents">
+          <section class="bag-grid" id="bag-grid" aria-label="가방 아이템"></section>
+          <article class="item-page">
+            <div class="item-description">
+              <strong id="item-title">가방</strong><p id="item-detail">전리품 또는 보유 장비를 고르세요.</p>
+              <p id="item-count" hidden></p>
+              <p id="item-grade" hidden></p>
+              <p id="bag-gear-meta" hidden></p>
+              <p id="bag-gear-compare" hidden></p>
+              <div class="item-actions">
+                <button type="button" class="text-button" id="bag-gear-action" hidden>장착</button>
+                <button type="button" class="text-button" id="use-item" aria-describedby="item-use-note" hidden>사용</button>
+                <button type="button" class="text-button destroy-button" id="destroy-item" hidden>파괴</button>
+              </div>
+              <div id="destroy-confirm" class="destroy-confirm" role="group" aria-label="아이템 파괴 확인" hidden>
+                <p id="destroy-note"></p>
+                <div class="item-actions">
+                  <button type="button" class="text-button" id="destroy-cancel">취소</button>
+                  <button type="button" class="text-button destroy-button" id="destroy-accept">파괴 확정</button>
+                </div>
+              </div>
+              <p id="item-use-note" hidden></p>
+              <p id="bag-sale-note" hidden></p>
+              <p id="bag-feedback" role="status" hidden></p>
+            </div>
+          </article>
+        </div>
+        <section id="echo-pocket" class="item-page" hidden>
+          <strong>빛실 씨앗</strong><p id="echo-pocket-note">광장 우물의 물길에 심는 퀘스트 아이템</p>
+          <button type="button" class="text-button" id="use-echo-seed">우물에 빛실 씨앗 심기</button>
+        </section>
+        <div class="bag-foot">
+          <div class="hunt-count"><span id="manual-count">일반 처치 0</span><span id="auto-count">집중 사냥 처치 0</span></div>
+          <label class="auto-option"><input id="auto-skills" type="checkbox"> 집중 사냥에서 배운 기술 사용</label>
+          <p id="skill-detail"></p>
+          <span id="save-status">이 브라우저에 저장</span>
+        </div>
+      </dialog>
+      <dialog id="equipment-dialog" class="equipment-window game-window" aria-labelledby="equipment-title">
+        <header class="dialog-top">
+          <canvas data-icon="charm" aria-hidden="true"></canvas><h2 id="equipment-title">캐릭터와 장비</h2>
+          <button type="button" class="text-button" id="equipment-back-bag" hidden>가방으로 돌아가기</button>
+          <button type="button" class="close" id="close-equipment" aria-label="장비 창 닫기">×</button>
+        </header>
+        <div class="sheet-identity">
+          <canvas id="sheet-portrait" aria-hidden="true"></canvas>
+          <div><h3 id="sheet-name"></h3><p id="sheet-xp"></p><p id="sheet-level-gain">레벨업 · 공격력 +2, 체력 +8, 마나 +5, 공격 속도 +2.5%p</p></div>
+        </div>
+        <div class="sheet-tabs" role="group" aria-label="캐릭터 창 보기">
+          <button type="button" class="text-button" id="stats-pane-tab" aria-controls="stats-pane" aria-pressed="false">캐릭터 정보</button>
+          <button type="button" class="text-button" id="gear-pane-tab" aria-controls="gear-pane" aria-pressed="true">장비</button>
+        </div>
+        <div class="equipment-pages" id="equipment-pages" data-pane="gear">
+          <section class="sheet-panel" id="stats-pane">
+            <div class="sheet-resources"><span id="sheet-health"></span><span id="sheet-mana"></span></div>
+            <dl id="sheet-stats" class="stat-rows"></dl>
+          </section>
+          <section class="sheet-panel" id="gear-pane">
+            <div class="equipment-list">
+              <div class="equipment-slot weapon-slot">
+                <canvas id="weapon-icon" aria-hidden="true"></canvas>
+                <span><strong id="weapon-name"></strong><small id="weapon-base"></small><small id="weapon-rate"></small><small id="weapon-condition"></small></span>
+              </div>
+              <div id="equipment-slots" class="equipment-slots"></div>
+            </div>
+            <p class="equipment-detail" id="empty-gear" hidden>획득한 방어구가 없습니다.</p>
+            <div class="equipment-detail" id="owned-gear-detail" hidden>
+              <strong id="equipment-name"></strong>
+              <p id="equipment-grade"></p>
+              <p id="equipment-effect"></p>
+              <p id="equipment-compare"></p>
+              <div class="item-actions">
+                <button type="button" class="text-button" id="equipment-state" hidden>장착</button>
+                <button type="button" class="text-button destroy-button" id="equipment-destroy" hidden>파괴</button>
+              </div>
+              <div id="equipment-confirm" class="destroy-confirm" role="group" aria-label="장비 파괴 확인" hidden>
+                <p id="equipment-confirm-note"></p>
+                <div class="item-actions">
+                  <button type="button" class="text-button" id="equipment-cancel">취소</button>
+                  <button type="button" class="text-button destroy-button" id="equipment-confirm-action">파괴 확정</button>
+                </div>
+              </div>
+            </div>
+            <p id="equipment-feedback" role="status" hidden></p>
+          </section>
+        </div>
+      </dialog>
+      <dialog id="forge-dialog" class="forge-window game-window" aria-labelledby="forge-title">
+        <header class="dialog-top">
+          <canvas data-icon="shield" aria-hidden="true"></canvas><h2 id="forge-title">한의 대장간</h2>
+          <button type="button" class="close" id="close-forge" aria-label="대장간 닫기">×</button>
+        </header>
+        <p class="forge-summary"><span>작업장 · 수리와 강화</span><strong class="money" id="forge-coins"></strong></p>
+        <div class="forge-lesson" id="forge-lesson" hidden>
+          <strong>연습용 장비 · 무료</strong><p id="forge-lesson-text"></p>
+          <p id="forge-lesson-result" class="forge-lesson-result" hidden></p>
+          <button type="button" class="text-button" id="forge-lesson-action"></button>
+          <p id="forge-reading" class="reading-hint" hidden>잠시 후 선택할 수 있어요.</p>
+        </div>
+        <h3 class="forge-services-title">내 장비 · 수리와 강화</h3>
+        <div class="forge-pages">
+          <section class="sheet-panel" aria-label="장비 선택"><div id="forge-slots" class="equipment-slots"></div></section>
+          <section class="sheet-panel">
+            <h3 id="forge-item"></h3>
+            <p id="forge-effect"></p>
+            <button type="button" class="text-button" id="forge-upgrade">강화</button>
+            <p id="forge-upgrade-note" class="forge-note"></p>
+            <div id="forge-confirm" class="forge-confirm" role="group" aria-label="강화 확인" hidden>
+              <p id="forge-confirm-note"></p>
+              <div class="item-actions">
+                <button type="button" class="text-button" id="forge-cancel">취소</button>
+                <button type="button" class="text-button" id="forge-confirm-action">강화 확정</button>
+              </div>
+            </div>
+            <button type="button" class="text-button" id="forge-repair-selected" hidden>선택 장비 수리</button>
+            <button type="button" class="text-button" id="forge-repair">모두 수리</button>
+            <p id="forge-repair-note" class="forge-note"></p>
+          </section>
+        </div>
+        <p id="forge-feedback" role="status"></p>
+      </dialog>
+      <dialog id="shop-dialog" class="shop-window game-window" aria-labelledby="shop-title">
+        <header class="dialog-top">
+          <canvas data-icon="bag" aria-hidden="true"></canvas><h2 id="shop-title">상인 류의 상점</h2>
+          <button type="button" class="close" id="close-shop" aria-label="상점 닫기">×</button>
+        </header>
+        <div class="shop-summary">
+          <p>들판에서 가져온 전리품을 삽니다.</p>
+          <span class="money"><canvas data-icon="coin" aria-hidden="true"></canvas><strong id="shop-coins"></strong></span>
+        </div>
+        <div class="shop-body">
+          <div class="shop-stalls">
+            <section aria-labelledby="shop-buy-title">
+              <h3 id="shop-buy-title">구매</h3>
+              <div id="shop-buy" class="shop-goods"></div>
+            </section>
+            <section aria-labelledby="shop-sell-title">
+              <h3 id="shop-sell-title">판매</h3>
+              <div id="shop-sell" class="shop-goods"></div>
+            </section>
+          </div>
+        </div>
+        <div id="shop-sale-confirm" class="forge-confirm" role="group" aria-label="장비 판매 확인" hidden>
+          <p id="shop-sale-note"></p>
+          <div class="item-actions"><button type="button" id="shop-sale-cancel" class="text-button">취소</button>
+          <button type="button" id="shop-sale-accept" class="text-button">판매 확정</button></div>
+        </div>
+        <div class="shop-footer">
+          <p id="shop-feedback" role="status"></p>
+          <button type="button" class="text-button" id="shop-equipment" hidden>구매한 장비 보기</button>
+        </div>
+      </dialog>
+    </section>
+  </main>
+  <template id="objective-template">
+    <li class="objective">
+      <span class="objective-icon" aria-hidden="true"></span>
+      <div><span class="quest-category" hidden></span> <strong></strong><p></p><small class="objective-next" hidden></small><small class="objective-hint" hidden></small></div>
+    </li>
+  </template>
+  <dialog id="guide-dialog" aria-label="여덟 집의 기록"><iframe id="guide-frame" title="장비 도감과 다음 지역"></iframe></dialog>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

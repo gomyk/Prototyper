@@ -1,0 +1,27 @@
+{
+  "name": "prototyper-rpg",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "build:sets": "node docs/lore/pack-sets.mjs docs/lore/set-sources",
+    "build:field": "node docs/lore/pack-field.mjs",
+    "build:guide": "node docs/lore/build-guide.mjs",
+    "test:campaign": "node tests/playthrough.mjs",
+    "build:items": "node docs/lore/pack-items.mjs",
+    "build:terrain": "node docs/lore/pack-map.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test:travel": "playwright test --config=tests/travel/playwright.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  },
+  "dependencies": {
+    "phaser": "4.3.0"
+  }
+}

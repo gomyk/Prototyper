@@ -1,0 +1,632 @@
+import { drawWarning,drawIncantation } from './enemy-spells.js';
+import { mapLabels } from './map-labels.js';
+import { watercourse } from './watercourse.js';
+import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
+import { detailBounds, edgeWaypoint, overviewBounds, travelCamera } from './travel-camera.js';
+import { ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance } from './world.js';
+import { isVisibleEnemy } from './combat.js';
+import { basicRange, maxHealth } from './state.js';
+import { isProvisionDrop, provisionPlace } from './provisions.js';
+import { ITEMS, itemRarity, mostDamagedWornSlot, ownsGear } from './items.js';
+import { questPlace, trackedQuest, isPatrolDrop, questCategory, questMapMarkers, questMarkers, questMonsterAction } from './quests.js';
+import { drawQuestMapIcon } from './quest-map-icons.js';
+import { LOOT_RANGE, MONSTER_RULES, REVIVAL } from './rules.js';
+import { loadSceneArt } from './scene-art.js';
+import { createCombatTextLayer } from './combat-text.js';
+import { drawSkillEffect } from './skill-effects.js';
+import { drawRevivalLight } from './revival-fx.js';
+
+import { forestOpen, isBoss } from './expansion.js';
+
+function ellipse(ctx, x, y, rx, ry, style, stroke = false) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  if (stroke) {
+    ctx.strokeStyle = style;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = style;
+    ctx.fill();
+  }
+}
+
+function line(ctx, x1, y1, x2, y2, color, width) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function diamond(ctx, x, y, size, fill) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.lineTo(x + size, y);
+  ctx.lineTo(x, y + size);
+  ctx.lineTo(x - size, y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#222';
+  ctx.stroke();
+}
+
+const markerOffsets = [[0, 0], [0, -20], [20, 0], [-20, 0], [0, 20], [16, -16], [-16, -16], [16, 16], [-16, 16],
+  [0, -34], [34, 0], [-34, 0], [0, 34], [25, -25], [-25, -25], [25, 25], [-25, 25]];
+
+function mapQuestMarker(ctx, x, y, marker, angle) {
+  const tutorial = questCategory(marker.id)?.type === 'tutorial';
+  const color = tutorial ? '#8ee5ff' : '#ffdf55';
+  const size = marker.tracked ? 11 : 9;
+  ctx.save();
+  if (!marker.tracked) ctx.globalAlpha = 0.78;
+  if (tutorial) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - size);
+    ctx.lineTo(x + size, y + size * 0.73);
+    ctx.lineTo(x - size, y + size * 0.73);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#222';
+    ctx.stroke();
+  } else {
+    diamond(ctx, x, y, size, color);
+  }
+  drawQuestMapIcon(ctx, marker.action, x, y + (tutorial ? 2 : 0), marker.tracked ? 8 : 7, '#20242f', angle);
+  ctx.restore();
+}
+
+function paintMapQuests(ctx, markers, width, height, mapPoint, playerX, playerY) {
+  const occupied = [{ x: playerX, y: playerY, gap: 13 }];
+  const placed = [];
+  for (const marker of markers) {
+    const { x: anchorX, y: anchorY } = mapPoint(marker.point);
+    if (anchorX < 0 || anchorY < 0 || anchorX > width || anchorY > height) continue;
+    const candidates = markerOffsets.map(([dx, dy]) => ({
+      x: Math.max(11, Math.min(width - 11, anchorX + dx)),
+      y: Math.max(11, Math.min(height - 11, anchorY + dy)),
+    }));
+    const gap = candidate => Math.min(...occupied.map(other =>
+      Math.hypot(candidate.x - other.x, candidate.y - other.y) - other.gap));
+    const { x, y } = candidates.find(candidate => gap(candidate) >= 0) ?? candidates.reduce((best, candidate) =>
+      gap(candidate) > gap(best) ? candidate : best);
+    occupied.push({ x, y, gap: 19 });
+    placed.push({ x, y, anchorX, anchorY, marker });
+  }
+  for (const { x, y, anchorX, anchorY } of placed) {
+    if (Math.hypot(x - anchorX, y - anchorY) > 2) line(ctx, anchorX, anchorY, x, y, '#eee4cf', 1);
+  }
+  for (const { x, y, anchorX, anchorY, marker } of placed) {
+    const angle = marker.action === 'travel' ? Math.atan2(anchorY - playerY, anchorX - playerX) : 0;
+    mapQuestMarker(ctx, x, y, marker, angle);
+  }
+  return placed;
+}
+
+function label(ctx, text, x, y, color = '#f4f4f4', background = true, size = 12) {
+  ctx.font = '700 ' + size + 'px "Malgun Gothic", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (background) {
+    const width = ctx.measureText(text).width + 14;
+    ctx.fillStyle = '#202020e9';
+    ctx.beginPath();
+    ctx.roundRect(x - width / 2, y - 9, width, 18, 4);
+    ctx.fill();
+  }
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false) {
+  const width = Math.round(canvas.clientWidth * ratio);
+  const height = Math.round(canvas.clientHeight * ratio);
+  if (!width || !height) return;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(width / canvas.clientWidth, 0, 0, height / canvas.clientHeight, 0, 0);
+  const open = forestOpen(game);
+  const detail=!local && canvas.dataset.detail==='true';
+  const mapBounds=detail ? detailBounds(game.player,open,canvas.clientWidth/canvas.clientHeight)
+    : overviewBounds(game.player,open,local);
+  if (!local && !detail) {
+    const units=Math.max(mapBounds.width/canvas.clientWidth,mapBounds.height/canvas.clientHeight);
+    const w=units*canvas.clientWidth,h=units*canvas.clientHeight;
+    mapBounds.x-=(w-mapBounds.width)/2;
+    mapBounds.y-=(h-mapBounds.height)/2;
+    mapBounds.width=w; mapBounds.height=h;
+  }
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality=local?'low':'high';
+  ctx.fillStyle='#242328';
+  ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  ctx.drawImage(backdrop, (mapBounds.x-WIDE.x)*.32, (mapBounds.y-WIDE.y)*.32, mapBounds.width*.32, mapBounds.height*.32,
+    0, 0, canvas.clientWidth, canvas.clientHeight);
+  const scaleX = canvas.clientWidth / mapBounds.width;
+  const scaleY = canvas.clientHeight / mapBounds.height;
+  const mapPoint = point => ({ x: (point.x - mapBounds.x) * scaleX, y: (point.y - mapBounds.y) * scaleY });
+  for (const area of open ? [ELITE_AREA, FOREST_BOSS_AREA,HORN_RING,SUN_COURT] : [ELITE_AREA,HORN_RING]) {
+    const at = mapPoint(area);
+    const dangerArea = [at.x, at.y, area.width * scaleX, area.height * scaleY];
+    ctx.fillStyle = '#983b5180';
+    ctx.fillRect(...dangerArea);
+    ctx.save();
+    ctx.strokeStyle = '#f4a6a4';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 2]);
+    ctx.strokeRect(...dangerArea);
+    ctx.restore();
+  }
+  const merchant = PLACES.merchant;
+  const { x: shopX, y: shopY } = mapPoint(merchant);
+  ctx.fillStyle = '#263139';
+  ctx.fillRect(Math.round(shopX) - 4, Math.round(shopY) - 4, 8, 8);
+  ctx.fillStyle = '#83d0c3';
+  ctx.fillRect(Math.round(shopX) - 2, Math.round(shopY) - 2, 4, 4);
+  const smith = PLACES.smith;
+  const { x: smithX, y: smithY } = mapPoint(smith);
+  ellipse(ctx, smithX, smithY, 3.5, 3.5, '#30252e');
+  ellipse(ctx, smithX, smithY, 2.25, 2.25, '#efb280');
+  if (mostDamagedWornSlot(game.player)) {
+    ctx.lineWidth = 2;
+    ellipse(ctx, smithX, smithY, 6, 6, '#efb280', true);
+  }
+  let edgeIcon;
+  const { x: playerX, y: playerY } = mapPoint(game.player);
+  const waypoint=markers.find(m=>m.tracked && m.active);
+  if(waypoint){
+    const start={x:playerX,y:playerY};
+    const target=mapPoint(waypoint.point);
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const end=edgeWaypoint(start,target,w,h);
+    const angle=Math.atan2(target.y-playerY,target.x-playerX);
+    const outside=target.x<0||target.y<0||target.x>w||target.y>h;
+    if(waypoint.path?.length){
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(playerX,playerY);
+      for(const p of waypoint.path){const {x,y}=mapPoint(p);ctx.lineTo(x,y);}
+      ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.strokeStyle='#352436b0';ctx.lineWidth=4;ctx.stroke();
+      ctx.strokeStyle='#ffdc80';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.restore();
+    } else if(waypoint.action==='travel' && distance(start,end)>24){
+      ctx.save();
+      ctx.setLineDash([2,4]);
+      ctx.lineCap='round';
+      line(ctx,playerX,playerY,end.x,end.y,'#382b2a',4);
+      line(ctx,playerX,playerY,end.x,end.y,'#fff1c7',1.8);
+      ctx.restore();
+    }
+    if((local||detail) && outside){
+      edgeIcon={...end,radius:13};
+      mapQuestMarker(ctx,end.x,end.y,{...waypoint,action:'travel'},angle);
+    }
+  }
+  const pins=paintMapQuests(ctx, markers, canvas.clientWidth, canvas.clientHeight, mapPoint, playerX, playerY);
+  if (!local) {
+    const icons=[...pins.map(({x,y})=>({x,y,radius:12})),{x:playerX,y:playerY,radius:7},
+      {x:shopX,y:shopY,radius:5},{x:smithX,y:smithY,radius:6}];
+    if(edgeIcon)icons.push(edgeIcon);
+    const names=[];
+    const name=(point,text,tint,side=0)=>{
+      ctx.font='700 11px "Malgun Gothic", sans-serif';
+      names.push({...mapPoint(point),text,tint,side,width:ctx.measureText(text).width+14});
+    };
+    for(const m of markers) if(m.tracked && [PLACES.well,PLACES.workshop].includes(m.point))
+      name(m.point,m.point.name,'#ffdf88',1);
+    if(!detail) for(const [key,l] of Object.entries(LANDS)){
+      if(key==='north'&&!open)continue;
+      name({x:l.x+l.w*.5,y:l.y+l.h*.5},l.name,'#f5e4bf');
+    }
+    if(detail||canvas.clientWidth>470) name({x:292,y:-62},open?'방울다리':'끊어진 다리','#f9e4ac');
+    if(detail||canvas.clientWidth>470) name({x:1495,y:504},'흰꽃나무','#f9e4ac');
+    if(detail)name(smith,'대장간','#ffd1a5',-1);
+    if(detail)name(merchant,'상점','#b9ebdf',1);
+    for (const box of mapLabels(canvas.clientWidth,canvas.clientHeight,names,icons))
+      label(ctx,box.text,box.x,box.y,box.tint,true,11);
+  }
+  diamond(ctx, playerX, playerY, 4.5, '#fff');
+}
+
+function drawQuestMarkers(ctx, game, id, place, nameY) {
+  const marks = questMarkers(game, id);
+  ctx.save();
+  ctx.font = '900 22px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#242424';
+  for (const [index, mark] of marks.entries()) {
+    const x = place.x + (index - (marks.length - 1) / 2) * 17;
+    const y = nameY - 20;
+    const glyph = mark === 'offer' ? '!' : '?';
+    ctx.fillStyle = mark === 'pending' ? '#bcbcbc' : '#ffdf55';
+    ctx.strokeText(glyph, x, y);
+    ctx.fillText(glyph, x, y);
+  }
+  ctx.restore();
+}
+
+function drawAttackWarning(ctx, monster) {
+  const aim = Math.atan2(monster.facing.y, monster.facing.x);
+  const radius = isBoss(monster.kind) ? 82 : 53;
+  ctx.beginPath();
+  ctx.moveTo(monster.x, monster.y);
+  ctx.arc(monster.x, monster.y, radius, aim - Math.PI * 0.53, aim + Math.PI * 0.53);
+  ctx.closePath();
+  ctx.fillStyle = '#25252579';
+  ctx.fill();
+  ctx.strokeStyle = '#f0f0f0da';
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 1.7;
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawEffects(ctx, effects) {
+  for (const effect of effects) {
+    if (effect.type === 'damage') continue;
+    const progress = 1 - effect.life / effect.duration;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, 1.2 - progress);
+    if (effect.type.startsWith('skill-')) {
+      drawSkillEffect(ctx, effect, progress);
+    } else if (effect.type === 'projectile') {
+      const x = effect.x + (effect.tx - effect.x) * progress;
+      const y = effect.y + (effect.ty - effect.y) * progress - 24;
+      const next = Math.min(1, progress + 0.14);
+      line(ctx, x, y, effect.x + (effect.tx - effect.x) * next, effect.y + (effect.ty - effect.y) * next - 24, '#f6f6f6', 2.4);
+    } else if (effect.type === 'slash') {
+      const angle = Math.atan2(effect.ty - effect.y, effect.tx - effect.x);
+      const reach = Math.max(32, Math.min(67, distance({ x: effect.x, y: effect.y }, { x: effect.tx, y: effect.ty })));
+      const from = angle - 1.2 + progress * 0.66;
+      const to = from + 1.48;
+      ctx.beginPath();
+      ctx.arc(effect.x, effect.y - 23, reach, from, to);
+      ctx.arc(effect.x, effect.y - 23, reach - 12 * (1 - progress), to, from + 0.35, true);
+      ctx.closePath();
+      ctx.fillStyle = progress < 0.35 ? '#f7efde' : '#bbb6ae';
+      ctx.fill();
+      ctx.globalAlpha *= 0.58;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(effect.x, effect.y - 23, reach + 5, from + 0.23, to - 0.14);
+      ctx.strokeStyle = '#f3e7cd';
+      ctx.stroke();
+    } else if (effect.type === 'weapon-impact') {
+      const angle = Math.atan2(effect.ty - effect.y, effect.tx - effect.x);
+      ctx.fillStyle = '#f6dea9';
+      for (let index = 0; index < 5; index++) {
+        const direction = angle + (index - 2) * 0.49;
+        const radius = 4 + (12 + index * 2) * progress;
+        const x = Math.round(effect.tx + Math.cos(direction) * radius);
+        const y = Math.round(effect.ty - 26 + Math.sin(direction) * radius);
+        ctx.fillRect(x, y, progress < 0.32 ? 3 : 2, 2);
+      }
+    } else if (effect.type === 'impact') {
+      const x = effect.tx;
+      const y = effect.ty - 25;
+      for (let i = 0; i < 5; i++) {
+        const angle = 0.4 + i * 1.26;
+        const radius = 3 + progress * 23;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+        line(ctx, px, py, px + Math.cos(angle) * 6, py + Math.sin(angle) * 6, '#f1e4d3', 2);
+      }
+    } else {
+      const tone = effect.type === 'restore' ? '#a5b58c' : '#f0f0f0';
+      ctx.lineWidth = 2.2;
+      ellipse(ctx, effect.tx ?? effect.x, effect.ty ?? effect.y, 7 + 37 * progress, 5 + 20 * progress, tone, true);
+    }
+    ctx.restore();
+  }
+}
+
+function placeLabelPoint(art, game, id, nearby) {
+  const place = PLACES[id];
+  if (place.kind === 'person') return { x: place.x, y: place.y - art.actorHeight(id) - 10 };
+  if (id === 'well' && (nearby === id || provisionPlace(game) === id || ['inspect', 'repair'].includes(game.quests.well))) {
+    return { x: place.x, y: place.y + 40 };
+  }
+  if(place.kind==='site' && (nearby===id || provisionPlace(game)===id || questPlace(game,trackedQuest(game))===id))
+    return {x:place.x,y:nearby===id?Math.min(place.y-22,game.player.y-art.actorHeight(game.player.classId)-18):place.y-22};
+  if (id === 'graytree' && forestOpen(game) && (nearby === id || game.quests.forest === 'inspect')) {
+    return { x: place.x, y: place.y + 23 };
+  }
+  if (id === 'workshop' && (nearby === id || provisionPlace(game) === id || game.quests.well === 'workshop')) {
+    return { x: place.x, y: place.y + 25 };
+  }
+  return null;
+}
+
+function worldQuestIcon(ctx, action, x, y, color, angle = 0) {
+  ctx.beginPath();
+  ctx.roundRect(x - 10, y - 10, 20, 20, 4);
+  ctx.fillStyle = '#22202e';
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  drawQuestMapIcon(ctx, action, x, y, 13, color, angle);
+}
+
+function worldPlaceQuests(ctx, art, game, id, nearby, markers) {
+  const place = PLACES[id];
+  const labelPoint = placeLabelPoint(art, game, id, nearby);
+  if (!labelPoint) return;
+  ctx.font = '700 12px "Malgun Gothic", sans-serif';
+  const start = labelPoint.x + ctx.measureText(place.name).width / 2 + 18;
+  const goals = markers.filter(marker => marker.point === place);
+  const actions = new Map();
+  for (const marker of goals) if (!actions.has(marker.action)) actions.set(marker.action, marker);
+  [...actions.values()].forEach((marker, index) => {
+    const color = questCategory(marker.id)?.type === 'main' ? '#ffdf55' : '#8ee5ff';
+    worldQuestIcon(ctx, marker.action, start + index * 24, labelPoint.y, color);
+  });
+}
+
+function directionArrow(ctx, player, marker) {
+  const angle = Math.atan2(marker.point.y - player.y, marker.point.x - player.x);
+  const tint = questCategory(marker.id)?.type === 'main' ? '#ffda78' : '#92e2ff';
+  ctx.save();
+  ctx.translate(player.x,player.y - 24);
+  ctx.rotate(angle);
+  ctx.translate(52 + 17 * Math.max(0,-Math.sin(angle)),0);
+  ctx.beginPath();
+  ctx.moveTo(10,0);
+  ctx.lineTo(-6,-9);
+  ctx.lineTo(-2,0);
+  ctx.lineTo(-6,9);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#2b2230';
+  ctx.stroke();
+  ctx.fillStyle = tint;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
+  const activeMarkers = markers.filter(marker => marker.active);
+  const player = game.player;
+  const bloom = phase === 'color' && !reducedMotion && game.effects.find(e=>e.type==='restore' && e.restoresWorld);
+  const wave = bloom && { x:bloom.x, y:bloom.y-42, radius: 36 + 1700 * (1-bloom.life/bloom.duration)**1.65 };
+  art.landscape(ctx, phase, wave);
+  watercourse(ctx,game,phase,reducedMotion,wave);
+  if (wave) {
+    ctx.save();
+    ctx.lineWidth=3;
+    ellipse(ctx,wave.x,wave.y,wave.radius,wave.radius*.76,'#fff1b891',true);
+    for(let i=0;i<48;i++) {
+      const t=i*Math.PI/24;
+      const r=wave.radius - 14*(i%5);
+      if(r<12) continue;
+      ctx.fillStyle=i%3===0?'#fff4b6':'#caeac5';
+      ctx.fillRect(Math.round(wave.x+Math.cos(t)*r),Math.round(wave.y+Math.sin(t)*r*.76),3,3);
+    }
+    ctx.restore();
+  }
+  if (phase!=='color' && player.y<190 && Math.abs(player.x-292)<75) {
+    label(ctx,'방울다리 · 통행 불가',292,-90,'#f6dfad',true,14);
+  }
+  const actors = art.foreground(ctx, phase, player);
+  const floating = [];
+  for (const drop of game.drops) {
+    const patrol = isPatrolDrop(game, drop);
+    const supply = isProvisionDrop(game, drop);
+    const questCorpse = patrol || supply || drop.echo;
+    const gear = ITEMS[drop.gear];
+    const newGear = gear && !ownsGear(player, drop.gear);
+    const special = newGear && gear.rarity;
+    const marker = questCorpse ? '#f8d384' : newGear ? itemRarity(gear).color : '#e8e8e8';
+    actors.push({ y: drop.y - 1, draw() {
+      ellipse(ctx, drop.x, drop.y + 2, 14, 5, '#242424a8');
+      art.corpse(ctx, drop);
+      if (special) {
+        const tint = itemRarity(gear).color;
+        const x = Math.round(drop.x) + 24;
+        const y = Math.round(drop.y) - 13;
+        ctx.save();
+        ctx.fillStyle = '#181623ef';
+        ctx.fillRect(x-14,y-14,28,28);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = tint;
+        ctx.strokeRect(x-13,y-13,26,26);
+        art.fieldItem(ctx,gear.icon,x-12,y-12,24);
+        ctx.restore();
+      } else if (!questCorpse) diamond(ctx, drop.x, drop.y - 12, 4, marker);
+    } });
+    const withinReach = distance(player, drop) <= LOOT_RANGE && game.auto.state === 'off';
+    if (withinReach || questCorpse) {
+      floating.push(() => {
+        const text = drop.echo ? (game.quests.echoCount<7?'빛실 회수':'빛실 씨앗 조사') : patrol ? '순찰 시체 조사' : supply ? '보급 재료 조사' :
+          special ? itemRarity(gear).label + ' · ' + gear.name : newGear ? itemRarity(gear).label + ' 장비 조사' : '시체 조사';
+        if (withinReach) label(ctx, text, drop.x, drop.y - 30, marker, true, 10);
+        if (questCorpse) {
+          const x = withinReach ? drop.x - ctx.measureText(text).width / 2 - 18 : drop.x;
+          worldQuestIcon(ctx, 'loot', x, drop.y - (withinReach ? 30 : 16), marker);
+        }
+      });
+    }
+  }
+  for (const id of ['caretaker', 'trainer', 'merchant', 'smith', ...(forestOpen(game) ? ['ranger'] : [])]) {
+    const place = PLACES[id];
+    actors.push({ y: place.y, draw() {
+      ctx.save();
+      const overlap = Math.hypot((place.x-player.x)/36, (place.y-player.y)/51);
+      ctx.globalAlpha = Math.max(.28,Math.min(1,overlap));
+      art.actor(ctx, id, { ...place, facing: { x: id === 'trainer' ? -1 : 1, y: 0 } }, false, game.time);
+      ctx.restore();
+    } });
+    floating.push(() => {
+      const { y } = placeLabelPoint(art, game, id, nearby);
+      label(ctx, place.name, place.x, y, nearby === id ? '#fff' : '#ddd');
+      if (id === 'merchant') label(ctx, '◈ 상점', place.x, y - 17, '#f2cb81', true, 11);
+      else if (id === 'smith' && !questMarkers(game, id).length) label(ctx, '◆ 대장간', place.x, y - 17, '#efb280', true, 11);
+      else drawQuestMarkers(ctx, game, id, place, y);
+      worldPlaceQuests(ctx, art, game, id, nearby, activeMarkers);
+    });
+  }
+  for (const monster of game.monsters.filter(enemy => enemy.health > 0 && (isVisibleEnemy(game, enemy) ||
+    (enemy.returning && (enemy.x >= 0 && enemy.y >= 0 || forestOpen(game)) && enemy.kind !== 'echo')))) {
+    if(Math.abs(monster.x-player.x)>930||Math.abs(monster.y-player.y)>740)continue;
+    if(monster.casting) drawWarning(ctx,monster.casting,reducedMotion);
+    if (monster.returning) {
+      floating.push(() => label(ctx, '귀환 중', monster.x, monster.y - art.actorHeight(monster.kind) - 10, '#cbd6db'));
+    }
+    const selected = monster.id === game.selectedId;
+    if (monster.kind === 'echo') ellipse(ctx, monster.x, monster.y + 1, 21, 8, '#46e6db54');
+    if (monster.windup > 0) drawAttackWarning(ctx, monster);
+    if (selected && !monster.target && MONSTER_RULES[monster.kind]) {
+      ctx.setLineDash([4, 7]);
+      ctx.lineWidth = 1.15;
+      const radius = MONSTER_RULES[monster.kind].notice;
+      ellipse(ctx, monster.x, monster.y, radius, radius, '#f2f2f2ae', true);
+      ctx.setLineDash([]);
+    }
+    actors.push({ y: monster.y, draw() {
+      if (selected) {
+        ctx.lineWidth = 2;
+        const ready = distance(player, monster) <= basicRange(player);
+        ellipse(ctx, monster.x, monster.y + 2, 24, 10, ready ? '#f7d392' : '#f4f4f4', true);
+      }
+      const walking = monster.moving && !monster.windup;
+      art.actor(ctx, monster.kind, monster, walking, game.time);
+    } });
+    const objective = activeMarkers.find(marker => marker.point === monster);
+    const action = questMonsterAction(game, monster) ?? objective?.action;
+    const nearbyObjective = action && (objective || distance(player, monster) <= 245);
+    if (!monster.returning && (selected || monster.target || isBoss(monster.kind) || nearbyObjective)) {
+      floating.push(() => {
+        const barY = monster.y - art.actorHeight(monster.kind) + 1;
+        if(monster.casting)drawIncantation(ctx,monster.casting,monster.x,barY-41);
+        const life = monster.health / monster.hp;
+        label(ctx, 'Lv. ' + monster.level + ' ' + monster.name, monster.x, barY - 18);
+        ctx.fillStyle = '#272727';
+        ctx.fillRect(monster.x - 20, barY, 40, 3);
+        ctx.fillStyle = '#d5d5d5';
+        ctx.fillRect(monster.x - 20, barY, 40 * life, 3);
+        if (action) worldQuestIcon(ctx, action, monster.x - 33, barY + 1.5, '#8ee5ff');
+      });
+    }
+  }
+  actors.push({ y: player.y, draw() {
+    const elapsed = game.revival?.elapsed;
+    const arrived = game.revival && elapsed >= game.revival.arrival;
+    const rise = arrived && !game.revival.reducedMotion ? Math.min(1, Math.max(0, (elapsed - game.revival.arrival - 0.12) / 0.46)) : 1;
+    const fallen = game.fallen ? (game.fallElapsed ?? REVIVAL.fallDuration) / REVIVAL.fallDuration : 1 - rise;
+    if (game.revival) drawRevivalLight(ctx, player, game.revival);
+    if (!game.fallen && !game.revival) {
+      ctx.lineWidth = 1.5;
+      ellipse(ctx, player.x, player.y + 2, 19, 8, '#edededcc', true);
+    }
+    ctx.save();
+    if (fallen > 0 && !reducedMotion) {
+      const fall = fallen * (2 - fallen);
+      ctx.translate(player.x, player.y);
+      ctx.scale(1, 1 - fall * 0.36);
+      ctx.rotate(fall * (player.facing.x < 0 ? -1.36 : 1.36));
+      ctx.translate(-player.x, -player.y);
+    }
+    if (game.revival && !game.fallen) ctx.globalAlpha = 0.25 + 0.75 * rise;
+    art.actor(ctx, player.classId, player, !game.revival && !game.fallen && game.walking, game.time);
+    ctx.restore();
+  } });
+  if (!game.fallen && !game.revival && player.health < maxHealth(player)) {
+    floating.push(() => {
+      const y = player.y - art.actorHeight(player.classId) - 7;
+      ctx.fillStyle = '#292929';
+      ctx.fillRect(player.x - 15, y, 30, 3);
+      ctx.fillStyle = '#ededed';
+      ctx.fillRect(player.x - 15, y, 30 * player.health / maxHealth(player), 3);
+    });
+  }
+
+  actors.sort((first, second) => first.y - second.y);
+  for (const actor of actors) actor.draw();
+  const guide = activeMarkers.find(marker => marker.tracked);
+  if (guide && guide.point !== PLACES[nearby] && !game.fallen && !game.revival && !player.lastHit && !game.attackIntent &&
+      game.auto.state === 'off' && distance(player,guide.point)>(guide.path?24:110)) {
+    directionArrow(ctx,player,guide);
+  }
+  drawEffects(ctx, game.effects);
+  for (const draw of floating) draw();
+  for (const id of ['well', 'workshop', 'graytree', ...Object.keys(PLACES).filter(id=>PLACES[id].kind==='site')]) {
+    const point = placeLabelPoint(art, game, id, nearby);
+    if (point) {
+      const supply = provisionPlace(game) === id;
+      label(ctx, PLACES[id].name, point.x, point.y, supply ? '#f8d384' : '#f4f4f4');
+      worldPlaceQuests(ctx, art, game, id, nearby, activeMarkers);
+    }
+  }
+  for (const { action, point } of activeMarkers) {
+    if (action !== 'travel' && (action !== 'search' || Object.values(PLACES).includes(point))) continue;
+    if (action==='travel' && (distance(point,player)<58 ||
+        Math.hypot(point.x-player.x,point.y-player.y+28)<48)) continue;
+    const angle = action === 'travel' ? Math.atan2(point.y - player.y, point.x - player.x) : 0;
+    worldQuestIcon(ctx, action, point.x, point.y - 14, '#e7cf90', angle);
+  }
+}
+
+export async function createRenderer(canvas, miniMap, surface, largeMap) {
+  const art = await loadSceneArt();
+  const ctx = surface.getContext('2d');
+  const combatText = createCombatTextLayer(document.getElementById('combat-text'));
+  let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function render(game, nearby) {
+    const rect = canvas.getBoundingClientRect();
+    const ratioX = surface.width / rect.width;
+    const ratioY = surface.height / rect.height;
+    const { x, y, zoom } = travelCamera(game.player, rect.width, rect.height, forestOpen(game));
+    camera = { x, y, zoom, left: rect.left, top: rect.top };
+    canvas.dataset.camera = [x, y, zoom].join(',');
+    ctx.setTransform(ratioX * zoom, 0, 0, ratioY * zoom, -x * ratioX * zoom, -y * ratioY * zoom);
+    ctx.imageSmoothingEnabled = false;
+    const questGoals = questMapMarkers(game);
+    const phase = forestOpen(game) ? 'color' : game.quests.well === 'restored' ? 'moss' : 'gray';
+    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase);
+    const cast=game.monsters.find(m=>m.casting)?.casting?.name??'';
+    if(canvas.dataset.enemyCast!==cast)canvas.dataset.enemyCast=cast;
+    canvas.dataset.skillEffect = game.effects.findLast(effect => effect.type.startsWith('skill-'))?.type ?? '';
+    combatText(game.effects, camera);
+    const mapRatio = Math.min(2, window.devicePixelRatio || 1);
+    const mapArt = art.minimapView(phase);
+    paintMapOverview(miniMap, mapArt, game, questGoals, mapRatio, true);
+    if (largeMap.closest('dialog').open) paintMapOverview(largeMap, mapArt, game, questGoals, mapRatio);
+  }
+
+  function worldPoint(clientX, clientY) {
+    return { x: (clientX - camera.left) / camera.zoom + camera.x, y: (clientY - camera.top) / camera.zoom + camera.y };
+  }
+
+  function placeAt(game, point, nearby) {
+    const reachable = Object.keys(PLACES).filter(id => distance(game.player, PLACES[id]) <= INTERACTION_RANGE);
+    ctx.save();
+    ctx.font = '700 12px "Malgun Gothic", sans-serif';
+    const named = reachable.find(id => {
+      const text = placeLabelPoint(art, game, id, nearby);
+      return text && Math.abs(point.y - text.y) <= 12 &&
+        Math.abs(point.x - text.x) <= ctx.measureText(PLACES[id].name).width / 2 + 10;
+    });
+    ctx.restore();
+    if (named) return named;
+    return reachable.find(id => {
+      const place = PLACES[id];
+      const body = { x: place.x, y: place.y - (place.kind === 'person' ? 26 : 0) };
+      return distance(point, body) < 34;
+    });
+  }
+
+  return { render, worldPoint, placeAt, paintIcon: art.paintIcon, paintPortrait: art.paintPortrait,
+    setItemColors: art.setItemColors, itemColors: art.itemColors };
+}
