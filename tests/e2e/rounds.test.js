@@ -115,3 +115,16 @@ test('169 주문에 맞는 사냥터 찾기', async ({page}) => {
   await expect(el('#pack')).toContainText('꽃가루');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('170 작은 지도 핀을 누르기 어려울 때 무리 탐색', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/src/guide.html');
+  await el('#field').click();
+  await el('#spell-filter').selectOption('frost');
+  await el('#prev-pack').click();
+  await expect(el('#pack')).toContainText('무리 9 ·');
+  await el('#next-pack').click();
+  await expect(el('#pack')).toContainText('무리 2 ·');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

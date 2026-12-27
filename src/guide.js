@@ -242,6 +242,13 @@ function showRange(land){
       $(key).append(b);
     }
   });
+  function step(delta){
+    const pos=visible.indexOf(selectedPacks.get(land.key));
+    choose(visible[(pos+delta+visible.length)%visible.length]);
+  }
+  $('prev-pack').disabled=$('next-pack').disabled=visible.length<2;
+  $('prev-pack').onclick=()=>step(-1);
+  $('next-pack').onclick=()=>step(1);
   if(!visible.length){
     $('pack').textContent='이 지역에는 해당 무리가 없습니다. 다른 지역이나 모든 무리를 선택하세요.';
     return;
