@@ -120,7 +120,9 @@ function page(harbor){
   window.scrollTo(0,0);
 }
 for(const [id,grade] of Object.entries(RARITIES))if(id!=='common')$('grade').add(new Option(grade.label,id));
-for(const k of ['search','role','grade','live'])$(k).oninput=refresh;
+$('filters').onsubmit=e=>e.preventDefault();
+$('filters').oninput=refresh;
+$('reset-filters').onclick=e=>{e.preventDefault();$('filters').reset();refresh();};
 $('tint').onclick=()=>{
   const gray=$('sets').classList.toggle('gray');
   pressed($('tint'),gray);$('tint').textContent=gray?'컬러로 보기':'흑백으로 보기';

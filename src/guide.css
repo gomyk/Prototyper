@@ -96,3 +96,6 @@ footer{font-size:12px;margin-top:10px;color:var(--faint)}
 #speaker summary{cursor:pointer;color:#95e1d6;padding:5px 0}
 .portrait{display:block;width:72px;aspect-ratio:1/2;background:url(art/harbor-cast.png) no-repeat;background-size:400% 100%}
 @media(max-width:760px){#speaker{grid-template-columns:56px 1fr}.portrait{width:56px}}
+.filters #reset-filters{font-size:12px;min-height:34px;margin-top:5px;padding:3px 9px}
+#count{line-height:32px}
+@media(max-width:760px){.filters label{width:auto}.filters #reset-filters{margin:0}.filters>div{min-width:150px}}
