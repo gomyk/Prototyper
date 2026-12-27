@@ -71,6 +71,17 @@ function piece(set,c){
 }
 function showSet(set){
   selected=set.row;
+  const kind=['moss','briar'][set.row];
+  $('find-pack').hidden=!kind;
+  $('find-pack').onclick=()=>{
+    const land=FIELD_NOTES.find(z=>z.packs.some(p=>p.kind===kind));
+    if(!land)return;
+    const last=selectedPacks.get(land.key);
+    if(land.packs[last]?.kind!==kind)selectedPacks.set(land.key,land.packs.findIndex(p=>p.kind===kind));
+    $('spell-filter').value='';
+    $('field').click();
+    showRange(land);
+  };
   const starred=favorites.has(set.id);
   pressed($('favorite'),starred);
   $('favorite').textContent=starred?'★ 즐겨찾기 해제':'☆ 즐겨찾기';

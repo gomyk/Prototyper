@@ -141,3 +141,17 @@ test('171 무리별 획득 장비 상세 연결', async ({page}) => {
   await expect(el('#title')).toHaveText('엇갈린 등끈');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('172 장비 획득처에서 지도 열기', async ({page}) => {
+  const el = selector => page.locator(selector);
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/src/guide.html');
+  await el('.row').nth(1).click();
+  await el('#find-pack').click();
+  await expect(el('[data-zone=north]')).toHaveAttribute('aria-pressed','true');
+  await expect(el('#pack')).toContainText('가시등');
+  await el('#gear').click();
+  await el('#grade').selectOption('legendary');
+  await expect(el('#find-pack')).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
