@@ -141,3 +141,30 @@ test('308 사격 불꽃은 명중한 화살이 도착할 때만 나타난다',as
   });
   expect(result).toEqual([[false,true,false],[false,false,false]]);
 });
+
+test('309 직업별 기본 사격 실루엣과 모션 감소 성광탄',async({page})=>{
+  await page.goto('/src/renderer.js');
+  const shapes=await page.evaluate(async()=>{
+    const {drawEffects}=await import('/src/renderer.js');
+    const {basicAttack}=await import('/src/combat.js');
+    const {createGame}=await import('/src/state.js');
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    return ['hunter','herbalist','priest'].map(role=>{
+      const g=createGame(role),m=g.monsters[0];
+      Object.assign(g.player,{x:m.x-110,y:m.y});
+      basicAttack(g,m);
+      return [false,true].map(reduce=>{
+        ctx.clearRect(0,0,300,150);
+        ctx.save();
+        ctx.translate(220-m.x,100-m.y);
+        drawEffects(ctx,g.effects.map(e=>({...e,life:e.life-.08})),reduce);
+        ctx.restore();
+        return ctx.getImageData(130,30,70,60).data.filter((v,i)=>i%4===3&&v>0).length;
+      });
+    });
+  });
+  expect(new Set(shapes.map(([size])=>size)).size).toBe(3);
+  for(const [size,quiet] of shapes)expect(Math.min(size,quiet)).toBeGreaterThan(0);
+  expect(shapes[2][1]).toBeLessThan(shapes[2][0]);
+});

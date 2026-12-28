@@ -1,3 +1,4 @@
+import {contactPhase} from './projectile.js';
 import {threadClue} from './stitches.js';
 import { logLoot } from './loot-log.js';
 import { known, lessonById, remaining, firstValues, techniqueValues } from './techniques.js';
@@ -57,7 +58,9 @@ function face(entity, target) {
 }
 
 function effect(game, type, origin, target, time = 0.35, delay = 0) {
-  game.effects.push({ type, x: origin.x, y: origin.y, tx: target.x, ty: target.y, life: time + delay, duration: time });
+  const visual={ type, x: origin.x, y: origin.y, tx: target.x, ty: target.y, life: time + delay, duration: time };
+  if(type==='projectile' && origin===game.player)visual.role=origin.classId;
+  game.effects.push(visual);
 }
 
 export function rollGearDrop(monster, random = Math.random) {
@@ -152,8 +155,7 @@ export function basicAttack(game, monster, source = 'manual') {
   effect(game, attack.effect, player, monster, flight || 0.35);
   game.soundEvents.push(attack.sound);
   if (strike(game, monster, attackPower(player), source)) {
-    // The leading tip is 14% ahead of the projectile's tail.
-    effect(game, 'weapon-impact', player, monster, 0.24, flight * 0.86);
+    effect(game, 'weapon-impact', player, monster, 0.24, flight * contactPhase);
   }
   return true;
 }

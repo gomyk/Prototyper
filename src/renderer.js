@@ -1,3 +1,4 @@
+import {drawBolt} from './projectile.js';
 import {speakingFace,shadeConversation} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera} from './arrival.js';
@@ -258,7 +259,7 @@ function drawQuestMarkers(ctx, game, id, place, nameY) {
   ctx.restore();
 }
 
-export function drawEffects(ctx, effects) {
+export function drawEffects(ctx, effects, reducedMotion=false) {
   for (const effect of effects) {
     if (effect.type === 'damage' || effect.life > effect.duration) continue;
     const progress = 1 - effect.life / effect.duration;
@@ -266,6 +267,8 @@ export function drawEffects(ctx, effects) {
     ctx.globalAlpha = Math.min(1, 1.2 - progress);
     if (effect.type.startsWith('skill-')) {
       drawSkillEffect(ctx, effect, progress);
+    } else if (effect.type === 'projectile' && effect.role) {
+      drawBolt(ctx,effect,progress,reducedMotion);
     } else if (effect.type === 'projectile') {
       const x = effect.x + (effect.tx - effect.x) * progress;
       const y = effect.y + (effect.ty - effect.y) * progress - 24;
@@ -600,7 +603,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       game.auto.state === 'off' && distance(player, guide.point) > (guide.action === 'travel' || guide.path ? 24 : 110)) {
     directionArrow(ctx,player,guide);
   }
-  drawEffects(ctx, game.effects);
+  drawEffects(ctx, game.effects, reducedMotion);
   for (const draw of floating) draw();
   for (const id of ['well', 'workshop', 'graytree', ...Object.keys(PLACES).filter(id=>PLACES[id].kind==='site')]) {
     const point = placeLabelPoint(art, game, id, nearby);

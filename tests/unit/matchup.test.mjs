@@ -60,3 +60,18 @@ test('308 빗나간 공격은 무기만 휘두르고 적중하면 화살촉 도�
     assert.ok(Math.abs(hit.life-hit.duration-delay)<1e-6);
   }
 });
+
+test('309 원거리 무기는 손에서 출발해 방향과 무관하게 같은 시점에 적에게 닿는다',async()=>{
+  const {boltPath,contactPhase}=await import('../../src/projectile.js');
+  for(const role of ['hunter','priest','herbalist']){
+    for(const [tx,ty] of [[-135,0],[135,0],[0,105],[0,-90],[2,0],[0,0]]){
+      const e={x:0,y:0,tx,ty,role};
+      const start=boltPath(e,0),end=boltPath(e,contactPhase);
+      assert.ok(start.y<=-35);
+      assert.ok(Number.isFinite(start.angle));
+      assert.equal(end.x,tx);
+      assert.equal(end.y,ty-26);
+      assert.ok(Math.abs(start.x)<=Math.abs(tx));
+    }
+  }
+});
