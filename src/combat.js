@@ -7,6 +7,7 @@ import { attackPower, basicAction, basicRange, damageTakenScale, gainXp, maxHeal
 import { completePractice, huntReady, isPatrolDrop } from './quests.js';
 import { checkProvisionGoal, tagProvisionDrop } from './provisions.js';
 import { impact, pose } from './motion.js';
+import { combatStats, rollStrike } from './stats.js';
 import { showCombatText } from './combat-text.js';
 import {hornDefeated,HORN_ID} from './horns.js';
 import { rollSetDrop } from './sets.js';
@@ -71,11 +72,12 @@ export function rollGearDrop(monster, random = Math.random) {
   }
 }
 
-function strike(game, monster, damage, source, skill = false) {
-  const actualDamage = Math.min(monster.health, damage);
+function strike(game, monster, damage, source, skill = false, periodic = false) {
+  const hit = periodic ? { damage } : rollStrike(damage, combatStats(game.player), game.combatRandom?.());
+  const actualDamage = Math.min(monster.health, hit.damage);
   monster.health -= actualDamage;
   impact(monster, game.player, game.time);
-  showCombatText(game, monster, actualDamage, skill ? 'skill' : 'hit');
+  showCombatText(game, monster, actualDamage, skill ? 'skill' : 'hit', hit.outcome);
   addThreat(monster, 'player', actualDamage);
   monster.target = threatTarget(monster);
   const player = game.player;
@@ -482,7 +484,7 @@ export function updateCombat(game, dt) {
   for (const bleed of game.bleeding) {
     bleed.next -= dt;
     if (bleed.next <= 0 && bleed.ticks > 0 && isTargetable(game, bleed.target)) {
-      strike(game, bleed.target, bleed.amount, 'manual', true);
+      strike(game, bleed.target, bleed.amount, 'manual', true, true);
       bleed.next += 1;
       bleed.ticks--;
     }

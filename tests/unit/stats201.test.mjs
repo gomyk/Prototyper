@@ -32,3 +32,9 @@ test('성장과 직업별 방어·저항·공격 판정',()=>{
   assert.ok(at('knight',5).armor>at('priest',5).armor);
   assert.ok(at('priest',5).resistance>at('knight',5).resistance);
 });
+
+import {rollStrike} from '../../src/stats.js';
+test('직접 타격은 한 판정만 적용',()=>{
+  const s={critChance:.125,crushChance:.125};
+  assert.deepEqual([0,.125,.25].map(r=>rollStrike(12,s,r).damage),[24,18,12]);
+});

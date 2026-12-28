@@ -35,6 +35,7 @@ test('movement takes time, slides along barriers, and crosses the village gate',
 
 test('basic attacks obey range and cooldown', () => {
   const game = createGame('knight');
+  game.combatRandom = () => .99;
   const wolf = game.monsters[0];
   assert.equal(basicAttack(game, wolf), false);
   approach(game, wolf.x - 38, wolf.y);
@@ -88,6 +89,7 @@ test('only effective healing builds threat on enemies participating in the fight
 
 test('focus does not move the player and a ready attack waits for movement to stop', () => {
   const game = createGame('knight');
+  game.combatRandom = () => .99;
   const wolf = game.monsters[0];
   approach(game, wolf.home.x - 92, wolf.home.y);
   const start = game.player.x;

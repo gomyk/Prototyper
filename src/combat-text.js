@@ -1,12 +1,12 @@
 const HEAD_HEIGHT = { wolf: 43, boar: 46, elite: 74, training: 53 };
 
-export function showCombatText(game, target, value, tone) {
+export function showCombatText(game, target, value, tone, outcome = null) {
   if (!(value > 0)) return;
   const nearby = game.effects.filter(effect => effect.type === 'damage' &&
     Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26).length;
   const duration = tone === 'skill' ? 1.05 : 0.92;
   game.effects.push({
-    type: 'damage', id: ++game.effectSerial, tone, value: Math.ceil(value), x: target.x, y: target.y,
+    type: 'damage', id: ++game.effectSerial, tone, outcome, value: Math.ceil(value), x: target.x, y: target.y,
     lane: nearby % 3, head: HEAD_HEIGHT[target.kind] ?? 62, life: duration, duration,
   });
 }

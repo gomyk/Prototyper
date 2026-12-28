@@ -116,7 +116,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await walkAxis(page,'y',362);
   await page.keyboard.press('f');
   await expect(page.locator('#attack-timing')).toHaveClass(/swinging/);
-  await expect(page.locator('.combat-number[data-tone="hit"]').getByText('12', { exact: true })).toBeVisible();
+  await expect(page.locator('.combat-number[data-tone="hit"]').getByText(/^(12|(치명타 )?24|(강타 )?18)$/)).toBeVisible();
   const stopped = await page.locator('#world').getAttribute('data-position-x');
   await expect(page.locator('#world')).toHaveAttribute('data-last-sound', 'hit');
   await expect(page.locator('#manual-count')).toHaveText('일반 처치 1');

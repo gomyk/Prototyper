@@ -50,3 +50,10 @@ export function combatStats(player) {
     resistChance:Math.min(.35,resistance/(resistance+125+10*level)),
   };
 }
+
+export function rollStrike(damage, stats, roll = Math.random()) {
+  const outcome = roll < stats.critChance ? 'crit' :
+    roll < stats.critChance + stats.crushChance ? 'crush' : null;
+  const multiplier = outcome === 'crit' ? 2 : outcome === 'crush' ? 1.5 : 1;
+  return { damage: outcome ? Math.round(damage * multiplier) : damage, outcome };
+}

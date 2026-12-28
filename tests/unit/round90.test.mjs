@@ -134,6 +134,7 @@ test('71 원거리의 최대 유효 사거리에서 첫 타격과 위협이 유�
     assert.equal(wolf.returning, false);
   }
   const game = createGame('hunter');
+  game.combatRandom = () => .99;
   game.quests.training = 'learned';
   const boar = game.monsters.find(monster => monster.kind === 'boar');
   boar.x += 24;

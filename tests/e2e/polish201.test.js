@@ -137,3 +137,17 @@ test('196 캐릭터 정보에서 성장 폭과 전투 확률 확인', async ({pa
   await page.locator('#stat-help summary').click();
   await expect(page.locator('#primary-effect')).toContainText('힘');
 });
+
+test('197 일반 몬스터에게 치명타와 강타 적용', async ({page}) => {
+  await field(page);
+  expect(await page.evaluate(async()=>{
+    const {createGame}=await import('/src/state.js'), {basicAttack}=await import('/src/combat.js');
+    return [0,.07,.99].map(r=>{
+      const g=createGame('knight'),m=g.monsters.find(m=>m.kind==='wolf');
+      g.combatRandom=()=>r;
+      Object.assign(g.player,{x:m.x+12,y:m.y});
+      basicAttack(g,m);
+      return m.hp-m.health;
+    });
+  })).toEqual([24,18,12]);
+});
