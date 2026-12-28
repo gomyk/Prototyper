@@ -154,7 +154,7 @@ test.describe('320px 세로 가방', () => {
     await expect(page.locator('#attack-label')).toHaveText('맨손 공격');
     await page.locator('#bag-toggle').tap();
     await page.getByRole('button', { name: /수습 기사의 검 \+2.*보관 중/ }).tap();
-    await expect(page.locator('#bag-gear-meta')).toHaveText('보관 중 · 내구도 83/100');
+    await expect(page.locator('#bag-gear-meta')).toHaveText('보관 중 · 내구도 83/100 · 광장 북쪽 대장장이 한에게 수리');
     await page.getByRole('button', { name: '장착', exact: true }).tap();
     await expect(page.locator('#attack-label')).toHaveText('방패 베기');
   });

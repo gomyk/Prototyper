@@ -1,3 +1,4 @@
+import {indexBounds} from './spatial-index.js';
 import { at } from './lands.js';
 
 const path=(key,points)=>points.map(([x,y])=>key?at(key,x,y):{x,y});
@@ -22,9 +23,12 @@ const segments=ROADS.flatMap(road=>road.slice(1).map((b,i)=>{
   const a=road[i],dx=b.x-a.x,dy=b.y-a.y;
   return {x:a.x,y:a.y,dx,dy,n:dx*dx+dy*dy};
 }));
-export function roadDistance(p) {
-  let best=Infinity;
-  for(const {x,y,dx,dy,n} of segments) {
+const roadsNear=indexBounds(segments,({x,y,dx,dy})=>({
+  left:Math.min(x,x+dx),top:Math.min(y,y+dy),right:Math.max(x,x+dx),bottom:Math.max(y,y+dy)
+}),126);
+export function roadDistance(p,limit=Infinity) {
+  let best=limit*limit;
+  for(const {x,y,dx,dy,n} of roadsNear(p,limit)) {
     const t=Math.max(0,Math.min(1,((p.x-x)*dx+(p.y-y)*dy)/n));
     const ax=p.x-x-t*dx,ay=p.y-y-t*dy;
     best=Math.min(best,ax*ax+ay*ay);
@@ -50,7 +54,7 @@ const camps=[
 // Find space for the whole group before placing any member. One home at
 // the centre and three around it keep the caster, guide and route aligned.
 function formation(origin,blocks,others) {
-  const clear=p=>!blocks(p,30) && roadDistance(p)>=126 &&
+  const clear=p=>!blocks(p,30) && roadDistance(p,126)>=126 &&
     others.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>=111);
   const offset=(p,r,a)=>({x:Math.round(p.x+r*Math.cos(a)),y:Math.round(p.y+r*Math.sin(a))});
   for(let i=0;i<640;i++){

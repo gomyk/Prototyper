@@ -1,3 +1,4 @@
+import {indexBounds} from './spatial-index.js';
 import { populate, assignHabitats } from './habitats.js';
 import { at, district, LAND_WALLS, insideLand, WIDE, HORN_RING, SUN_COURT } from './lands.js';
 export const STARTER_MAP = { x: 0, y: 0, width: 1536, height: 900 };
@@ -92,6 +93,12 @@ export const BLOCKERS = [
   { x: 161, y: -596, width: 110, height: 72 },
 ];
 
+// Static obstacles, expanded for the largest normal probe. A wider query
+// falls back to the full list, with the same rounded-corner collision test.
+const obstaclesNear=indexBounds(BLOCKERS,b=>({
+  left:b.x,top:b.y,right:b.x+b.width,bottom:b.y+b.height
+}),32);
+
 export const CREATURES = [
   { id: 'wolf-west', name: '잿빛 들짐승', kind: 'wolf', x: 836, y: 351, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
   { id: 'wolf-north', name: '잿빛 들짐승', kind: 'wolf', x: 927, y: 307, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
@@ -152,7 +159,7 @@ export function distance(first, second) {
 
 export function blocks(point, radius = PLAYER_RADIUS, forestOpen = true) {
   if(!insideLand(point, radius, forestOpen)) return true;
-  return BLOCKERS.some(box => {
+  return obstaclesNear(point,radius).some(box => {
     if (point.x <= box.x-radius || point.x >= box.x+box.width+radius ||
         point.y <= box.y-radius || point.y >= box.y+box.height+radius) return false;
     const x = Math.max(box.x, Math.min(point.x, box.x + box.width));

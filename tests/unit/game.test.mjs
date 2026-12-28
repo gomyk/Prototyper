@@ -448,3 +448,24 @@ test('each class can complete its training through its actual first skill', () =
     assert.equal(game.quests.training, 'learned', id);
   }
 });
+
+test('231 성문 기둥에 스친 수평 이동은 문 쪽으로 미끄러지고 벽을 통과하지 않는다',async()=>{
+  const {blocks,PLAYER_SPEED}=await import('../../src/world.js');
+  for(const x of [618,810])for(const y of [435,445,465,480,489]){
+    const game=createGame('knight'),p=game.player;
+    Object.assign(p,{x,y});
+    const dir=x<700?1:-1;
+    for(let i=0;i<70;i++){
+      const {x:prevX,y:prevY}=p;
+      step(game,.025,{x:dir,y:0});
+      assert.ok(!blocks(p));
+      assert.ok(Math.hypot(p.x-prevX,p.y-prevY)<=PLAYER_SPEED*.025+.001);
+    }
+    assert.ok(dir>0?p.x>800:p.x<627,[x,y,p.x,p.y].join(','));
+  }
+  const g=createGame('knight');
+  Object.assign(g.player,{x:810,y:505});
+  for(let i=0;i<70;i++)step(g,.025,{x:-1,y:0});
+  assert.ok(g.player.x>785);
+  assert.equal(g.player.y,505);
+});

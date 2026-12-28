@@ -150,7 +150,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await expect(page.locator('#auto-status')).toBeHidden();
   // Rotate among three wolf homes with real movement. Wait for respawns if needed.
   for(let i=2;i<16;i++){
-    const [x,y]=[[819,607],[836,351],[961,308]][(i-1)%3];
+    const [x,y]=[[819,607],[836,351],[927,307]][(i-1)%3];
     if(i%2===0){
       await walkAxis(page,'x',846);
       await walkAxis(page,'y',465);
@@ -275,7 +275,7 @@ test('마을 상인과 거래하고 가방에서 확인한 아이템만 파괴�
   await expect(potion).toBeEnabled();
   await bag.getByRole('button', { name: '파괴', exact: true }).click();
   await bag.getByRole('button', { name: '파괴 확정' }).click();
-  await expect(bag.getByRole('status')).toHaveText('회복 물약 파괴');
+  await expect(bag.locator('#bag-feedback')).toHaveText('회복 물약 파괴');
   await expect(potion).toHaveCount(0);
   await page.reload();
   await expect(page.locator('#character-name')).toHaveText('기사 · 탱커');

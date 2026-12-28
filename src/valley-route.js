@@ -12,7 +12,7 @@ function cell(x,y){
     const p={x,y};
     if(blocks(p,PLAYER_RADIUS+2))cells.set(key,null);
     else{
-      const road=roadDistance(p);
+      const road=roadDistance(p,76);
       cells.set(key,{x,y,cost:road<=33?1:road<76?1.32:1.86});
     }
   }
@@ -53,7 +53,7 @@ function push(heap,item){
   let i=heap.length;
   while(i>0){
     const parent=(i-1)>>1;
-    if(heap[parent].d<=item.d)break;
+    if(heap[parent].priority<=item.priority)break;
     heap[i]=heap[parent];i=parent;
   }
   heap[i]=item;
@@ -64,21 +64,28 @@ function pop(heap){
     let i=0;
     while(i*2+1<heap.length){
       let j=i*2+1;
-      if(j+1<heap.length&&heap[j+1].d<heap[j].d)j++;
-      if(heap[j].d>=last.d)break;
+      if(j+1<heap.length&&heap[j+1].priority<heap[j].priority)j++;
+      if(heap[j].priority>=last.priority)break;
       heap[i]=heap[j];i=j;
     }
     heap[i]=last;
   }
   return first;
 }
+// A fixed octile lower bound biases a reverse search toward the first
+// request. Keep that anchor for the lifetime of the heap. Every move costs
+// at least its grid length, so settled distances remain exact on later walks.
+function estimate(a,b){
+  const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
+  return (Math.max(dx,dy)+(Math.SQRT2-1)*Math.min(dx,dy))/stride;
+}
 function field(goal,start){
   if(!fields.has(goal)){
     if(fields.size>=3)fields.delete(fields.keys().next().value);
-    const end={p:goal,d:0};
-    fields.set(goal,{heap:[end],visited:new Map([[goal,end]])});
+    const end={p:goal,d:0,priority:estimate(goal,start)};
+    fields.set(goal,{anchor:start,heap:[end],visited:new Map([[goal,end]])});
   }
-  const {heap,visited}=fields.get(goal);
+  const {anchor,heap,visited}=fields.get(goal);
   while(heap.length&&!visited.get(start)?.done){
     const here=pop(heap);
     if(visited.get(here.p)!==here)continue;
@@ -86,7 +93,7 @@ function field(goal,start){
     for(const [p,weight] of adjacent(here.p)){
       const d=here.d+weight;
       if(d>=(visited.get(p)?.d??Infinity))continue;
-      const next={p,d,next:here};
+      const next={p,d,priority:d+estimate(p,anchor),next:here};
       visited.set(p,next);push(heap,next);
     }
   }

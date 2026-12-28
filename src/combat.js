@@ -571,7 +571,7 @@ function roam(monster, rule, dt) {
       x: monster.home.x + Math.cos(angle) * rule.wander * strength,
       y: monster.home.y + Math.sin(angle) * rule.wander * strength,
     };
-    if (blocks(point, 12) || roadDistance(point) < 67) {
+    if (blocks(point, 12) || roadDistance(point,67) < 67) {
       monster.roamWait = rule.pause;
       return;
     }
@@ -649,7 +649,7 @@ export function updateCombat(game, dt) {
     const elite = isBoss(monster.kind);
     const overLeash = (isForestMonster(monster.kind) && player.y >= 0) || distance(monster.home, player) > rule.leash || distance(monster.home, monster) > rule.leash;
     if (overLeash && monster.target) startReturn(game, monster);
-    if (!(monster.id===HORN_ID && (game.quests.hornPeace>0||['listen','answer'].includes(game.quests.horn))) && !monster.returning && !overLeash && range <= rule.notice && (range<32 || roadDistance(player)>37 || monster.target)) addThreat(monster, 'player', Math.max(0, 1 - (monster.threat.player ?? 0)));
+    if (!(monster.id===HORN_ID && (game.quests.hornPeace>0||['listen','answer'].includes(game.quests.horn))) && !monster.returning && !overLeash && range <= rule.notice && (range<32 || roadDistance(player,38)>37 || monster.target)) addThreat(monster, 'player', Math.max(0, 1 - (monster.threat.player ?? 0)));
     monster.target = threatTarget(monster);
 
     if (monster.target === 'player') {

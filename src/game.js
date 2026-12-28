@@ -181,7 +181,16 @@ function moveInDirection(player, dx, dy, dt, topSpeed, canEnterForest) {
   if (length === 0) return;
   player.facing = { x: dx / length, y: dy / length };
   const amount = topSpeed * dt;
+  const before=player.x;
   move(player, player.facing.x * amount, player.facing.y * amount, undefined, canEnterForest);
+  // Slide along the post only when horizontal input is blocked within one
+  // body radius of the open lane. Never steer a dodge or override vertical input.
+  if(player.x===before && dy===0 && topSpeed<=PLAYER_SPEED &&
+     before>=624 && before<=810 && player.y>=434 && player.y<=491) {
+    const edge=Math.max(447,Math.min(478,player.y));
+    const offset=edge-player.y;
+    if(offset)move(player,0,Math.sign(offset)*Math.min(Math.abs(offset),amount),undefined,canEnterForest);
+  }
 }
 
 function pauseHunt(game, risk) {
