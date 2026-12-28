@@ -77,3 +77,7 @@ test('213 기술 슬롯 마나 부족 안내',()=>{
 test('214 방어 기술 지속시간',()=>{
   assert.equal(feedback.guardText({time:4,guarding:{until:4}}),'');
 });
+
+test('215 지속 회복 횟수 안내',()=>{
+  assert.equal(feedback.healingText({healing:[{target:'trainer',ticks:3}]}),'');
+});

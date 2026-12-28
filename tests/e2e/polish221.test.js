@@ -114,3 +114,11 @@ test('214회 방어 기술 지속시간', async ({page}) => {
     return f.guardText({time:1.5,guarding:{until:5,reduction:.22}});
   })).toEqual("방어 22% · 3.5초");
 });
+
+test('215회 지속 회복 횟수 안내', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const f=await import('/src/feedback.js');
+    return f.healingText({healing:[{target:'player',ticks:3},{target:'player',ticks:1}]});
+  })).toEqual("회복 4회");
+});

@@ -1,5 +1,5 @@
 import { enemyLabels } from './enemy-audio.js';
-import { cooldownText, skillHint, guardText } from './feedback.js';
+import { cooldownText, skillHint, guardText, healingText } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
@@ -308,7 +308,7 @@ function paintUI() {
   ui['xp-meter'].max = xpToLevel(player.level);
   ui['xp-meter'].value = player.xp;
   const xpGain = game.xpGain?.until > game.time;
-  const activeBuff = guardText(game);
+  const activeBuff = guardText(game) || healingText(game);
   ui['xp-label'].classList.toggle('buff', Boolean(activeBuff));
   ui['xp-label'].textContent = activeBuff || '경험치 ' + player.xp + ' / ' + xpToLevel(player.level);
   ui['xp-delta'].hidden = !xpGain;

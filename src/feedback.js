@@ -10,3 +10,8 @@ export function guardText({guarding, time}) {
   if (!guarding || guarding.until <= time) return '';
   return '방어 ' + Math.round(guarding.reduction * 100) + '% · ' + cooldownText(guarding.until - time) + '초';
 }
+
+export function healingText({healing}) {
+  const count = healing.reduce((sum, effect) => sum + (effect.target === 'player' ? effect.ticks : 0), 0);
+  return count > 0 ? '회복 ' + count + '회' : '';
+}
