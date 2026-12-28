@@ -87,3 +87,26 @@ export function monsterBar(monster,above,hud,face,marked){
   }
   return {below,barY:below?lower:above};
 }
+
+// A second attacker can share the first attacker's preferred side. Keep its
+// icon, life and name together and put the whole group on a free row.
+export function reserveMonsterBar(monster,above,hud,face,marked,bars){
+  const preferred=monsterBar(monster,above,hud,face,marked);
+  const left=monster.x-(marked?45:24),right=monster.x+24;
+  const ascent=marked?10:4,descent=marked?14:7;
+  const hits=(y,b)=>left<b.right && right>b.left && y-ascent<b.bottom && y+descent>b.top;
+  const reserve=(below,barY)=>{
+    bars.push({left,right,top:barY-ascent,bottom:barY+descent});
+    return {below,barY};
+  };
+  if(!hits(preferred.barY,face) && !bars.some(b=>hits(preferred.barY,b)))return reserve(preferred.below,preferred.barY);
+  const top=hits(above,face)?face.top-descent-9:above;
+  const bottom=monster.y+18;
+  const free=y=>!hits(y,face) && !bars.some(b=>hits(y,b)) && !hud.some(b=>hits(y,b));
+  for(let i=0;i<3;i++){
+    const shift=i*(ascent+descent+2);
+    if(free(top-shift))return reserve(false,top-shift);
+    if(free(bottom+shift))return reserve(true,bottom+shift);
+  }
+  return reserve(preferred.below,preferred.barY);
+}

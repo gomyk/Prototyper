@@ -95,3 +95,30 @@ test('321 근접전의 적 체력바와 퀘스트 표식이 주인공 얼굴을 
   assert.equal(monsterBar(m,321,hud,face,true).below,false);
   assert.equal(monsterBar({x:945,y:362},320,[],face,true).below,false);
 });
+
+import {reserveMonsterBar} from '../../src/map-labels.js';
+test('324 두 마리가 붙어도 바와 실밥 표식이 다른 줄에 놓인다',()=>{
+  const face=faceBounds({x:815,y:362},63);
+  for(const [dx,dy] of [[21,-11],[4,8],[43,1],[0,0]]){
+    for(const hud of [[],[{left:600,right:870,top:180,bottom:292}]]){
+      const bars=[];
+      const a=reserveMonsterBar({x:815+dx,y:362+dy},320+dy,hud,face,true,bars);
+      const b=reserveMonsterBar({x:805,y:365+dy},323+dy,hud,face,true,bars);
+      assert.ok(a.below);
+      assert.ok(Math.abs(b.barY-a.barY)>=24);
+      assert.ok(bars[1].bottom<=face.top || bars[1].top>=face.bottom);
+      assert.ok(hud.every(box=>bars[1].top>=box.bottom));
+    }
+  }
+});
+
+test('324 가로 기술 바가 아래쪽을 막아도 두 적의 표식은 얼굴 위 빈 줄을 찾는다',()=>{
+  const face=faceBounds({x:815,y:362},63);
+  const hud=[{left:500,right:1200,top:370,bottom:600}];
+  const bars=[];
+  for(const m of [{x:836,y:351},{x:805,y:354}]){
+    reserveMonsterBar(m,m.y-42,hud,face,true,bars);
+    assert.ok(bars.at(-1).bottom<=face.top);
+  }
+  assert.ok(bars[1].bottom<bars[0].top);
+});
