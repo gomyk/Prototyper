@@ -6,7 +6,7 @@ import { ROADS,roadDistance } from '../../src/habitats.js';
 import { inSpell,INCANTATIONS } from '../../src/enemy-spells.js';
 import { updateCombat, performSkill } from '../../src/combat.js';
 
-test('같은 종류끼리 네 마리씩 모이며 새 서식지는 길에서 126 이상 벗어난다',()=>{
+test('같은 종류끼리 세 마리씩 모이며 새 서식지는 길에서 126 이상 벗어난다',()=>{
   const packs=new Map();
   for(const m of CREATURES){
     if(m.kind==='training')continue;
@@ -19,7 +19,7 @@ test('같은 종류끼리 네 마리씩 모이며 새 서식지는 길에서 126
   }
   assert.ok(packs.size>=30);
   for(const list of packs.values()){
-    assert.equal(list.length,4);assert.equal(new Set(list).size,1);
+    assert.equal(list.length,3);assert.equal(new Set(list).size,1);
   }
 });
 
@@ -89,15 +89,15 @@ test('꽃가루는 자기 무리만 치유하고 네 가지 공격 기술은 시
 
 
 import {FIELD_NOTES} from '../../src/field-notes.js';
-test('서식지 도감은 실제 무리의 모든 시전자와 30개 위치를 가리킨다',()=>{
+test('서식지 도감은 실제 무리의 모든 시전자와 34개 위치를 가리킨다',()=>{
   const packs=FIELD_NOTES.flatMap(l=>l.packs);
-  assert.equal(packs.length,30);
-  assert.equal(packs.filter(p=>p.spell).length,20);
+  assert.equal(packs.length,34);
+  assert.equal(packs.filter(p=>p.spell).length,22);
   for(const land of FIELD_NOTES){
     assert.ok(land.roads.length>0);
     for(const p of land.packs){
       assert.ok(p.left>0 && p.top>0 && p.left<100 && p.top<100);
-      assert.equal(p.size,4);
+      assert.equal(p.size,3);
       if(p.spell)assert.equal(p.spell.cast,INCANTATIONS[p.spell.key].cast);
     }
   }
@@ -112,12 +112,12 @@ import {fromSnapshot,snapshot} from '../../src/state.js';
 
 test('227 일반 몬스터는 통행 가능한 같은 종 군집의 중앙에서 113 이내에 생성',()=>{
   const ordinary=CREATURES.filter(m=>['wolf','boar','briar','moss'].includes(m.kind)&&m.seal===undefined);
-  assert.equal(new Set(ordinary.map(m=>m.habitat)).size,38);
+  assert.equal(new Set(ordinary.map(m=>m.habitat)).size,42);
   for(const m of ordinary){
     const center=m.habitat;
     assert.ok(center && !blocks(center),m.id);
     const group=ordinary.filter(n=>n.habitat===center);
-    assert.equal(group.length,m.pack?4:2);
+    assert.equal(group.length,m.pack?3:2);
     assert.ok(group.every(n=>n.kind===center.kind));
     for(const k of ['x','y'])assert.equal(center[k],Math.round(group.reduce((s,n)=>s+n[k],0)/group.length));
     assert.ok(Math.hypot(center.x-m.x,center.y-m.y)<113);

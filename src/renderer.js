@@ -11,7 +11,7 @@ import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
 import { mapLabels, placeMonsterLabel, hudBox, faceBounds, reserveMonsterBar, fitCast } from './map-labels.js';
 import { watercourse } from './watercourse.js';
-import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
+import { WIDE,HORN_RING,SUN_COURT,REGIONS } from './lands.js';
 import { shakeOffset } from './impact.js';
 import { detailBounds, edgeWaypoint, overviewBounds, travelCamera, travelFocus, heroOffset } from './travel-camera.js';
 import { ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance } from './world.js';
@@ -230,7 +230,7 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
     };
     for(const m of markers) if(m.tracked && [PLACES.well,PLACES.workshop].includes(m.point))
       name(m.point,m.point.name,'#ffdf88',1);
-    if(!detail) for(const [key,l] of Object.entries(LANDS)){
+    if(!detail) for(const [key,l] of Object.entries(REGIONS)){
       if(key==='north'&&!open)continue;
       name({x:l.x+l.w*.5,y:l.y+l.h*.5},l.name,'#f5e4bf');
     }
@@ -335,6 +335,10 @@ function placeLabelPoint(art, game, id, nearby) {
   if (id === 'well' && (nearby === id || provisionPlace(game) === id || ['inspect', 'repair'].includes(game.quests.well))) {
     return { x: place.x, y: place.y + 40 };
   }
+  if(id==='apiary' && game.quests.apiary!=='done' && distance(game.player,place)<325)
+    return {x:place.x,y:place.y-177};
+  if(id==='hive' && game.quests.apiary==='water')
+    return {x:place.x,y:place.y-146};
   if(place.kind==='site' && (nearby===id || provisionPlace(game)===id || questPlace(game,trackedQuest(game))===id))
     return {x:place.x,y:nearby===id?Math.min(place.y-22,game.player.y-art.actorHeight(game.player.classId)-18):place.y-22};
   if (id === 'graytree' && forestOpen(game) && (nearby === id || game.quests.forest === 'inspect')) {
@@ -712,6 +716,9 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     if (named) return named;
     return reachable.find(id => {
       const place = PLACES[id];
+      // The navigation point is the clear space in front of the prop.
+      if((id==='apiary'||id==='hive') && Math.abs(point.x-place.x)<(id==='apiary'?65:52)
+          && point.y<place.y && point.y>place.y-(id==='apiary'?170:140))return true;
       const body = { x: place.x, y: place.y - (place.kind === 'person' ? 26 : 0) };
       return distance(point, body) < 34;
     });

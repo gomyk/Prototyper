@@ -1,20 +1,23 @@
 // Geometry in source-art coordinates. The project uses a continuous world;
 // only the texture resolution changes between the old village and the valleys.
+import {MEADOW,MEADOW_BOUNDS,meadowWalls} from './meadow.js';
 export const LANDS = {
   west:  { x:-2812, y:-127, w:2812, h:2465, scale:2.1,  name:'사과향 마을' },
   south: { x:0, y:900, w:2458, h:3686, scale:2.4, name:'바람목 초지' },
   east:  { x:2240, y:-155, w:2954, h:2464, scale:2.15, name:'갈대 물길' },
   north: { x:-929, y:-3188, w:2508, h:2508, scale:2, name:'해시계 회랑' },
 };
+export const REGIONS={...LANDS,meadow:MEADOW};
 export const WIDE = { x:-2812, y:-3188, width:8006, height:7774, right:5194, bottom:4586 };
 export const LINKS = {
   west:{x:0,y:496}, south:{x:910,y:900}, east:{x:2240,y:433}, north:{x:292,y:-680},
 };
 export function at(key,x,y) {
-  const land=LANDS[key];
+  const land=REGIONS[key];
   return {x:Math.round(land.x+x*land.scale),y:Math.round(land.y+y*land.scale)};
 }
 export function district(p) {
+  if(p.x>=2300 && p.y>=2180)return 'meadow';
   if(p.y<-680)return 'north';
   if(p.x<0)return 'west';
   if(p.x>=2240 && p.y<2309)return 'east';
@@ -55,12 +58,14 @@ export const LAND_WALLS = Object.entries(boxes).flatMap(([key,list])=>list.map((
   ...at(key,x,y),width:Math.round(w*LANDS[key].scale),height:Math.round(h*LANDS[key].scale)
 })));
 // The old map and all four additional valleys are linked by actual paths.
+LAND_WALLS.push(...meadowWalls);
 const rects=[
   [19,26,2221,874], [0,-654,600,27],
   [-2620,58,-170,2060],[-220,458,95,529],
   [132,1030,2185,4140],[8,2440,270,3480],[856,685,986,1085],
   [2396,64,4960,2040],[2040,365,2480,476],
   [-704,-2984,1370,-815],[255,-885,351,-596],
+  ...MEADOW_BOUNDS,
 ];
 export function insideLand(p,r,open){
   if(!open && p.y<26+r)return false;

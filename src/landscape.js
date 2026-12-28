@@ -1,3 +1,4 @@
+import {meadowArt} from './meadow-art.js';
 import { terrainCache } from './terrain-cache.js';
 import { PANORAMA } from './crossings.js';
 import { LANDS,WIDE } from './lands.js';
@@ -34,6 +35,7 @@ export const valleyImages = Object.fromEntries(
 );
 
 export function buildValleys(images, color, gray) {
+  const meadow=meadowArt(images);
   const woods=make(640,600);
   woods.getContext('2d').drawImage(color,1600,0,640,600,0,0,640,600);
   const backdrop=[tinted(woods,'grayscale(1)'),woods];
@@ -86,6 +88,7 @@ export function buildValleys(images, color, gray) {
       if(!visible(layer,v))continue;
       ctx.drawImage(layer.art[i],layer.x,layer.y,layer.w,layer.h);
     }
+    meadow.floor(ctx,v,lit,isMap);
   };
   const cache=[];
   function mini(lit) {
@@ -117,5 +120,5 @@ export function buildValleys(images, color, gray) {
       if(visible(layer,box))ctx.drawImage(layer.art[Number(lit)],layer.x,layer.y,layer.w,layer.h);
     }
   }
-  return {fill:terrainCache(fill),original:fill,mini,patch,cover};
+  return {meadow,fill:terrainCache(fill),original:fill,mini,patch,cover};
 }

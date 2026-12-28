@@ -69,7 +69,7 @@ export function toggleAuto(game) {
     return false;
   }
   const area=district(game.player);
-  const normal=inRect(game.player,FIELD)||area==='south'||area==='east'||
+  const normal=inRect(game.player,FIELD)||area==='south'||area==='east'||area==='meadow'||
     (forestOpen(game)&&(inRect(game.player,FOREST)||area==='north'));
   if (!normal || [ELITE_AREA,FOREST_BOSS_AREA,HORN_RING,SUN_COURT].some(zone=>inRect(game.player,zone))) {
     notify(game, '일반 사냥터에서 집중 사냥을 켤 수 있습니다.');
@@ -183,8 +183,16 @@ function moveInDirection(player, dx, dy, dt, topSpeed, canEnterForest) {
   if (length === 0) return;
   player.facing = { x: dx / length, y: dy / length };
   const amount = topSpeed * dt;
-  const before=player.x;
+  const before=player.x,priorY=player.y;
   move(player, player.facing.x * amount, player.facing.y * amount, undefined, canEnterForest);
+  // The bridge is wider than the lane between the two houses. If a
+  // straight walk catches a corner, slide at walking speed into the lane.
+  // Never steer a diagonal, a dash or a player walking into a solid wall.
+  if(player.y===priorY && dx===0 && topSpeed<=PLAYER_SPEED &&
+      before>=262 && before<=324 && priorY>=88 && priorY<=380){
+    const offset=Math.max(275,Math.min(311,before))-before;
+    if(offset)move(player,Math.sign(offset)*Math.min(Math.abs(offset),amount),0,undefined,canEnterForest);
+  }
   // Slide along the post only when horizontal input is blocked within one
   // body radius of the open lane. Never steer a dodge or override vertical input.
   if(player.x===before && dy===0 && topSpeed<=PLAYER_SPEED &&

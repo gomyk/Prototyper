@@ -1,3 +1,4 @@
+import {apiaryObjective,apiarySite,apiaryDialogue,performApiary} from './apiary.js';
 import {patrolVisit} from './stitches.js';
 import { patrolGround, roadDistance } from './habitats.js';
 import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective, lessonPoint, lessonTarget, nextLesson } from './lessons.js';
@@ -19,7 +20,7 @@ const tutorialQuest = { type: 'tutorial', label: '튜토리얼' };
 
 export function questCategory(id) {
   if(id==='lesson')return {type:'side',label:'기술 수련'};
-  if(id==='horn')return {type:'side',label:'선택 의뢰'};
+  if(id==='apiary'||id==='horn')return {type:'side',label:'선택 의뢰'};
   if (['well', 'restore', 'forest'].includes(id)) return mainQuest;
   if (['hunt', 'training', 'provision', 'forge'].includes(id)) return tutorialQuest;
   return null;
@@ -56,6 +57,7 @@ export function questPlace(game, id) {
     case 'lesson': return activeLesson(game)?.ready ? 'trainer' : null;
     case 'forge': return 'smith';
     case 'provision': return provisionPlace(game);
+    case 'apiary': return apiarySite(game);
     case 'horn': return hornSite(game);
     case 'restore': return quests.restore === 'seed' ? 'well' : quests.restore==='trace'?traceSite(game):null;
     case 'forest': return ['intro', 'report', 'final'].includes(quests.forest) ? 'ranger' : quests.forest === 'inspect' ? (quests.towerRead?'graytree':'tower') : null;
@@ -99,6 +101,7 @@ const completedStage = { hunt: 'done', training: 'learned', well: 'restored', fo
 
 export function canTrackQuest(game, id) {
   if(id==='lesson')return Boolean(activeLesson(game));
+  if(id==='apiary')return Boolean(apiaryObjective(game));
   if(id==='horn')return Boolean(hornStage(game));
   if (id === 'provision') return Boolean(currentProvision(game));
   if (id === 'restore' || id === 'forest') return Boolean(expansionObjective(game, id));
@@ -116,6 +119,7 @@ export function trackedQuest(game) {
   if (quests.hunt === 'hunt') return 'hunt';
   if (currentProvision(game) && quests.provisionStage !== 'offer') return 'provision';
   if (quests.well !== 'available' && quests.well !== 'restored') return 'well';
+  if(quests.apiary!=='offer'&&apiaryObjective(game))return 'apiary';
   if(hornStage(game)&&hornStage(game)!=='offer')return 'horn';
   return ['hunt', 'provision', 'well', 'training', 'forge'].find(id => canTrackQuest(game, id)) ?? null;
 }
@@ -291,6 +295,7 @@ export function questMapMarkers(game) {
     ['practice', 'report'].includes(quests.training) && 'training',
     ['repair', 'upgrade', 'report'].includes(quests.forge) && 'forge',
     quests.provisionStage !== 'offer' && currentProvision(game) && 'provision',
+    apiaryObjective(game) && 'apiary',
     hornStage(game) && (hornStage(game)!=='offer'||tracked==='horn') && 'horn',
     canTrackQuest(game, 'restore') && 'restore',
     canTrackQuest(game, 'forest') && 'forest',
@@ -422,7 +427,7 @@ function caretakerStory(game, topic) {
 }
 
 export function describePlace(game, id, preferred) {
-  const original = hornDialogue(game,id) ?? expansionPlace(game, id) ?? originalPlace(game, id);
+  const original = apiaryDialogue(game,id) ?? hornDialogue(game,id) ?? expansionPlace(game, id) ?? originalPlace(game, id);
   const provision = provisionDialogue(game, id);
   const actions = original.actions.map(action => ({
     ...action,
@@ -542,6 +547,7 @@ export function performInteraction(game, place, action) {
     notify(game,skill.name+' 습득 · '+(index<0?'기술서에서 등록':(index+1)+'번 칸 등록'));
     return true;
   }
+  if(action.startsWith('apiary-'))return performApiary(game,action);
   if(action.startsWith('horn-'))return performHorn(game,action);
   if (action.startsWith('exp-')) return performExpansion(game, action);
   const escort=action==='provision-escort';
@@ -708,6 +714,7 @@ export function objectives(game) {
       done: quests.forge === 'done' },
     ...(activeLesson(game) ? [lessonObjective(game)] : []),
     ...(supply ? [supply] : []),
+    ...(apiaryObjective(game)?[apiaryObjective(game)]:[]),
     ...(hornStage(game)?[hornObjective(game)]:[]),
     ...['restore', 'forest'].map(id => expansionObjective(game, id)).filter(Boolean).map(({ point, ...entry }) => entry),
   ];

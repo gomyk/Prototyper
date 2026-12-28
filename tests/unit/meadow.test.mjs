@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame,snapshot,fromSnapshot} from '../../src/state.js';
+import {meadowRoads,meadowObjects} from '../../src/meadow.js';
+import {meadowOpacity} from '../../src/meadow-art.js';
+import {blocks,PLACES,distance,CREATURES} from '../../src/world.js';
+import {objectives,performInteraction,questNavigation,questPlace,trackedQuest,nearbyPlace} from '../../src/quests.js';
+import {FIELD_NOTES} from '../../src/field-notes.js';
+
+test('들꽃 고개의 진입로 두 곳과 모든 갈림길에 반경 24 통행 공간이 있다',()=>{
+  for(const road of meadowRoads)for(let i=1;i<road.length;i++){
+    const a=road[i-1],b=road[i];
+    const n=Math.ceil(distance(a,b)/3);
+    for(let j=0;j<=n;j++){
+      const p={x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n};
+      assert.equal(blocks(p,24),false,JSON.stringify(p));
+    }
+  }
+  for(const site of ['apiary','hive'])assert.equal(blocks(PLACES[site]),false);
+});
+
+test('도로 안쪽 꽃나무는 줄기만 막고, 뒤에 있는 플레이어만 비쳐 보인다',()=>{
+  const tree=meadowObjects.find(o=>o.x===3460&&o.y===2990);
+  assert.ok(blocks(tree));
+  for(const [dx,dy,alpha] of [[0,-40,.38],[0,40,1],[145,-40,1]]){
+    const p={x:tree.x+dx,y:tree.y+dy};
+    assert.equal(blocks(p),false);
+    assert.equal(meadowOpacity(tree,p),alpha);
+  }
+});
+
+test('들꽃 고개의 네 무리는 각각 세 마리이며 도감 좌표는 실제 무리의 중심이다',()=>{
+  const zone=FIELD_NOTES.find(z=>z.key==='meadow');
+  assert.equal(zone.packs.length,4);
+  const all=CREATURES.filter(m=>m.pack?.startsWith('meadow-'));
+  assert.equal(all.length,12);
+  for(const m of all){
+    assert.equal(blocks(m),false);
+    for(const n of all)if(n!==m)assert.ok(distance(m,n)>189);
+    const p=zone.packs.find(p=>Math.abs(p.left*zone.w/100+2440-m.habitat.x)<1 &&
+      Math.abs(p.top*zone.h/100+2360-m.habitat.y)<1);
+    assert.equal(p.size,3);
+  }
+});
+
+test('가판대 의뢰는 현장에서 발견하고, 왕복·재접속 후 한 번만 정산한다',()=>{
+  let game=createGame('knight');
+  const visible=()=>objectives(game).some(o=>o.id==='apiary');
+  const arrive=id=>{
+    const {x,y}=PLACES[id];
+    Object.assign(game.player,{x,y});
+    assert.equal(nearbyPlace(game),id);
+  };
+  const use=(site,action)=>performInteraction(game,site,'apiary-'+action);
+  const reload=()=>game=fromSnapshot(snapshot(game));
+  assert.equal(visible(),false);
+  assert.equal(use('apiary','accept'),false);
+  arrive('apiary');
+  assert.ok(visible());
+  assert.equal(use('apiary','finish'),false);
+  assert.ok(use('apiary','accept'));
+  assert.equal(use('hive','water'),false);
+  for(const [site,action] of [['hive','water'],['apiary','finish']]){
+    reload();
+    assert.equal(trackedQuest(game),'apiary');
+    assert.equal(questPlace(game,'apiary'),site);
+    const route=questNavigation(game);
+    assert.ok(route.path.length>10);
+    for(const p of route.path)assert.equal(blocks(p),false);
+    arrive(site);
+    const {coins,xp}=game.player;
+    assert.ok(use(site,action));
+    assert.equal(game.player.coins,coins+(action==='finish'?12:0));
+    assert.equal(game.player.xp,xp+(action==='finish'?20:0));
+  }
+  reload();
+  assert.equal(visible(),false);
+  assert.equal(use('apiary','finish'),false);
+  assert.equal(game.quests.apiary,'done');
+});
+
+test('이전 네 마리 저장의 남은 개체와 잘못된 필드 단계는 복구를 방해하지 않는다',()=>{
+  const saved=snapshot(createGame('hunter'));
+  saved.monsters.push({...saved.monsters[0],id:'south-0-3'});
+  saved.monsters=saved.monsters.filter(m=>!m.id.startsWith('meadow-'));
+  saved.pinnedQuest='apiary';
+  for(const value of [undefined,'__proto__',{}]){
+    saved.quests.apiary=value;
+    const game=fromSnapshot(saved);
+    assert.equal(game.quests.apiary,'offer');
+    assert.notEqual(game.pinnedQuest,'apiary');
+    assert.equal(game.monsters.filter(m=>m.id.startsWith('meadow-')).length,12);
+    assert.ok(!game.monsters.some(m=>m.id==='south-0-3'));
+  }
+});

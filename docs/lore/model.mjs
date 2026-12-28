@@ -22,13 +22,13 @@ for(const lesson of LESSONS) {
   quests.push(['lesson.'+lesson.id,lesson.title,'town plain',lessonCast,lesson.story,
     'Lv. '+lesson.level+' · '+lessonGoal(lesson)+' → 단에게 보고',reward]);
 }
-const sourceFile=id=>id.startsWith('lesson.')?'techniques':id==='horn'?'horns':id.startsWith('provision')?'provisions':id.startsWith('forest')||id==='restore'?'expansion':id==='forge'?'forge':'quests';
+const sourceFile=id=>id==='apiary'?'apiary':id.startsWith('lesson.')?'techniques':id==='horn'?'horns':id.startsWith('provision')?'provisions':id.startsWith('forest')||id==='restore'?'expansion':id==='forge'?'forge':'quests';
 export const steps=quests.map(([id,name,zones,cast,why,action,result,reply])=>({
- id,name,zones:zones.split(' '),cast:cast.split(' '),why,action,result,reply,source:'src/'+sourceFile(id)+'.js'
+ id,name,zones:zones.split(' '),cast:cast.split(' ').filter(Boolean),why,action,result,reply,source:'src/'+sourceFile(id)+'.js'
 }));
 const locations={
  caretaker:'town',trainer:'town',merchant:'town',smith:'town',ranger:'gate',
- child:'town spring',maker:'grove ridge',agent:'grove',training:'town',wolf:'plain spring south east',boar:'plain spring south east',elite:'fold south',echo:'spring east',moss:'gate grove ridge north',briar:'gate grove north',forestboss:'ridge',
+ child:'town spring',maker:'grove ridge',agent:'grove',training:'town',wolf:'plain spring south east meadow',boar:'plain spring south east meadow',elite:'fold south',echo:'spring east',moss:'gate grove ridge north',briar:'gate grove north',forestboss:'ridge',
 };
 const drops = { wolf:'샘터와 갈대 물길 · 샘터 가죽 손목띠 18%',boar:'샘터와 갈대 물길 · 샘터 가죽 손목띠 18%',elite:'회색뿔 고리 35%',echo:'빛실 씨앗 · 조사로 획득',moss:'이끼실 장갑 18%',briar:'이끼실 장갑 18%',forestboss:'그늘뿔 수호갑 32%',training:'훈련 중에만 활성화' };
 export const entries = Object.entries(actors).map(([id,[title,look,past,purpose,voice]])=>{

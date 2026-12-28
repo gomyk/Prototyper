@@ -1,9 +1,11 @@
 import {indexBounds} from './spatial-index.js';
+import {meadowRoads} from './meadow.js';
 import { at } from './lands.js';
 
 const path=(key,points)=>points.map(([x,y])=>key?at(key,x,y):{x,y});
 // Trail centre lines traced on the source plates, in draw order.
 export const ROADS=[
+  ...meadowRoads,
   path(null,[[709,465],[1015,465],[1160,335],[1260,308],[1430,274],[1600,241],[1760,215],[1880,290],[1923,314],[2038,356],[2107,432],[2240,433]]),
   path(null,[[1015,465],[1190,515],[1360,568],[1550,587],[1665,570],[1790,505],[1820,403],[1870,341],[1923,314]]),
   path(null,[[2107,432],[2070,489],[2015,547],[2002,599],[2042,625]]),
@@ -48,11 +50,13 @@ const camps=[
   ['north','moss',433,865],['north','briar',740,719],['north','briar',141,592],
   ['north','moss',736,548],['north','briar',1032,444],['north','moss',324,362],
   ['north','briar',836,245],['north','moss',220,187],
+  ['meadow','wolf',430,360],['meadow','boar',910,1120],
+  ['meadow','wolf',1780,605],['meadow','boar',2060,1490],
 ];
 
 
 // Find space for the whole group before placing any member. One home at
-// the centre and three around it keep the caster, guide and route aligned.
+// each corner of an equilateral triangle leaves the centre empty.
 function formation(origin,blocks,others) {
   const clear=p=>!blocks(p,30) && roadDistance(p,126)>=126 &&
     others.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>=111);
@@ -62,7 +66,7 @@ function formation(origin,blocks,others) {
     if(!clear(center))continue;
     for(let k=0;k<12;k++){
       const ring=[0,1,2].map(j=>offset(center,112,k*Math.PI/18+j*2*Math.PI/3));
-      if(ring.every(clear))return [center,...ring];
+      if(ring.every(clear))return ring;
     }
   }
   throw Error('군집 중심을 찾지 못했습니다 '+JSON.stringify(origin));

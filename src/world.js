@@ -1,3 +1,4 @@
+import {meadowSites} from './meadow.js';
 import {indexBounds} from './spatial-index.js';
 import { populate, assignHabitats } from './habitats.js';
 import { at, district, LAND_WALLS, insideLand, WIDE, HORN_RING, SUN_COURT } from './lands.js';
@@ -25,6 +26,7 @@ export const CLASSES = {
 };
 
 export const PLACES = {
+  ...meadowSites,
   hornWest:{name:'서쪽 바람뿔',kind:'site',...at('south',563,1128)},
   hornEast:{name:'동쪽 바람뿔',kind:'site',...at('south',873,1118)},
   market:{name:'장터의 물금',kind:'site',...at('west',667,345)},
@@ -144,6 +146,7 @@ export function inRect(point, rectangle) {
 
 export function regionAt(point) {
   const land = district(point);
+  if (land==='meadow') return '들꽃 고개';
   if (land==='north') return '해시계 회랑';
   if (land==='west') return '사과향 마을';
   if (land==='south') return inRect(point,HORN_RING) ? '정예 구역' : '바람목 초지';

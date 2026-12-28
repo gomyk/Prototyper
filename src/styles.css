@@ -1192,11 +1192,11 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 
 /* The reward card has an equip button. Share the header's close slot on compact screens. */
 @media (max-height:650px), (max-width:480px) {
-  #place-dialog:has(#place-receipt button) .conversation-controls { position:absolute; top:8px; right:9px; margin:0; }
-  #place-dialog:has(#place-receipt button) .conversation-controls > div,
-  #place-dialog:has(#place-receipt button) #close-dialog,
-  #place-dialog:has(#place-receipt button) #place-cancel kbd { display:none; }
-  #place-dialog:has(#place-receipt button) .dialog-top { min-height:47px; }
+  #place-dialog:has(#place-receipt button,[data-place-action^="apiary-"]) .conversation-controls { position:absolute; top:8px; right:9px; margin:0; }
+  #place-dialog:has(#place-receipt button,[data-place-action^="apiary-"]) .conversation-controls > div,
+  #place-dialog:has(#place-receipt button,[data-place-action^="apiary-"]) #close-dialog,
+  #place-dialog:has(#place-receipt button,[data-place-action^="apiary-"]) #place-cancel kbd { display:none; }
+  #place-dialog:has(#place-receipt button,[data-place-action^="apiary-"]) .dialog-top { min-height:47px; }
 }
 
 /* Character selection and save transfer */
@@ -1480,5 +1480,13 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
     #place-actions:not(:has([data-place-action="provision-escort"])) {grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px;}
     #place-actions button {padding:2px 5px;font-size:13px;line-height:1.2;word-break:keep-all;}
     #place-actions small {font-size:11px;line-height:1.1;}
+  }
+}
+
+@media (max-height:380px) and (orientation:landscape) {
+  #place-dialog:has([data-place-action^="apiary-"]) {
+    #place-chapter {margin:2px 0;}
+    #place-text {line-height:1.4;margin:3px 0;}
+    #place-actions button {padding-block:3px;}
   }
 }

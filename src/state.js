@@ -1,3 +1,4 @@
+import { APIARY_STAGES } from './apiary.js';
 import {arrivalLines,QUESTION_PAGE} from './arrival.js';
 import { initialSlots, known, skillRank, restoreTechniques, catalogue } from './techniques.js';
 import { restoreLesson } from './lessons.js';
@@ -90,7 +91,7 @@ export function createGame(classId) {
       facing: { x: 1, y: 0 },
     },
     quests: { lesson:null, pausedLessons:{}, well: 'available', hunt: 'available', huntKills: 0, huntLoot: 0, training: 'available', forge: 'available', provisionIndex: 0, provisionStage: 'offer',
-      horn:'quiet', hornPeace:0, provisionStep: 0, provisionLoot: 0, echoCount: 0, seals: 0, traceStep: 0, towerRead: false,
+      apiary:'offer', horn:'quiet', hornPeace:0, provisionStep: 0, provisionLoot: 0, echoCount: 0, seals: 0, traceStep: 0, towerRead: false,
       restore: 'locked', forest: 'enter', forestKills: 0, mantleClaimed: false, secondSkill: false },
     monsters: CREATURES.map(createCreature),
     drops: [],
@@ -321,6 +322,7 @@ export function fromSnapshot(data) {
     game.quests[key]=Math.trunc(number(savedQuests?.[key],0,0,max));
   if(game.quests.forest==='done' && savedQuests?.homecomingRead===true)game.quests.homecomingRead=true;
   game.quests.towerRead=savedQuests?.towerRead===true;
+  game.quests.apiary=APIARY_STAGES.includes(savedQuests?.apiary)?savedQuests.apiary:'offer';
   game.quests.hornPeace=number(savedQuests?.hornPeace,0,0,60);
   if(HORN_STAGES.includes(savedQuests?.horn))game.quests.horn=savedQuests.horn;
   if(data.campaign!==2){

@@ -1,0 +1,102 @@
+import {test,expect} from '@playwright/test';
+import {createGame,SAVE_KEY,snapshot} from '../../src/state.js';
+
+async function start(page,x,y,stage='offer'){
+  const g=createGame('hunter');
+  Object.assign(g.player,{x,y,level:10});
+  Object.assign(g.quests,{hunt:'done',provisionIndex:8,well:'restored',restore:'restored',forest:'done',apiary:stage});
+  if(stage!=='offer')g.pinnedQuest='apiary';
+  await page.addInitScript(([key,data])=>{if(!localStorage[key])localStorage[key]=JSON.stringify(data)},[SAVE_KEY,snapshot(g)]);
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+}
+
+for(const [from,x,y,axis,key,goal] of [['바람목 초지',2110,3200,'x','ArrowRight',2570],['갈대 물길',3810,1980,'y','ArrowDown',2480]]){
+  test(from+'에서 걸어서 들꽃 고개에 진입하고 위치를 저장한다',async({page})=>{
+    test.setTimeout(110000);
+    await page.setViewportSize({width:740,height:480});
+    await start(page,x,y);
+    await expect(page.locator('#region')).toContainText(from);
+    await page.keyboard.down(key);
+    try{
+      await page.waitForFunction(({axis,goal})=>Number(document.querySelector('#world').getAttribute('data-position-'+axis))>=goal,{axis,goal},{timeout:30000});
+    }finally{await page.keyboard.up(key)}
+    await expect(page.locator('#region')).toContainText('들꽃 고개');
+    await page.reload();
+    await expect(page.locator('#world')).toBeFocused();
+    await expect(page.locator('#region')).toContainText('들꽃 고개');
+    await expect(page.locator('[data-quest="apiary"]').first()).toBeAttached();
+  });
+}
+
+test('가판대 그림 클릭으로 시작하고 568×320에서도 의뢰 버튼 전체가 보인다',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  await start(page,3250,3152);
+  const world=page.locator('#world');
+  const [x,y,zoom]=(await world.getAttribute('data-camera')).split(',').map(Number);
+  const box=await world.boundingBox();
+  await page.mouse.click(box.x+(3250-x)*zoom,box.y+(3020-y)*zoom);
+  const button=page.locator('[data-place-action="apiary-accept"]');
+  await expect(button).toBeVisible();
+  await expect(button).toBeInViewport({ratio:.99});
+  await button.click();
+  await expect(page.locator('#quest-list .tracked strong')).toHaveText('벌들의 물그릇');
+  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage[key]).quests.apiary,SAVE_KEY)).toBe('water');
+});
+
+test('세로 도감에 들꽃 고개 지도와 네 무리의 정보가 있다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/src/guide.html#field');
+  await page.locator('[data-zone="meadow"]').click();
+  await expect(page.locator('#pins button')).toHaveCount(4);
+  await expect.poll(()=>page.locator('#plate').evaluate(img=>img.naturalWidth)).toBe(756);
+  await page.locator('#pack-list button').last().click();
+  await expect(page.locator('#pack')).toContainText('무리 4');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('들꽃 고개 타일의 접합, 회색 변환, 넓은 화면 재사용을 확인한다',async({page})=>{
+  await page.goto('/src/meadow-art.js');
+  const result=await page.evaluate(async()=>{
+    const {meadowImages,meadowArt}=await import('/src/meadow-art.js');
+    const images={};
+    await Promise.all(Object.entries(meadowImages).map(async([key,src])=>{
+      const img=images[key]=new Image();
+      img.src=src;await img.decode();
+    }));
+    const art=meadowArt(images);
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    let made=0;
+    const create=document.createElement.bind(document);
+    document.createElement=(tag,...args)=>{
+      if(tag==='canvas')made++;
+      return create(tag,...args);
+    };
+    function draw(w,h,zoom,lit,dx=0){
+      canvas.width=w;canvas.height=h;
+      const left=Math.round(2600*zoom)+dx,top=Math.round(2680*zoom);
+      ctx.setTransform(zoom,0,0,zoom,-left,-top);
+      art.floor(ctx,{left:left/zoom,top:top/zoom,right:(left+w)/zoom,bottom:(top+h)/zoom},lit,false);
+      return ctx.getImageData(0,0,w,h).data;
+    }
+    const base=draw(1920,1080,.91,true);
+    const before=made;
+    const shifted=draw(1920,1080,.91,true,1);
+    const redraws=made-before;
+    let holes=0,changes=0,grayColor=0;
+    for(let i=0;i<base.length;i+=4){
+      if(base[i+3]<255)holes++;
+      if(i%(1920*4)!==0 && Math.abs(base[i]-shifted[i-4])>2)changes++;
+    }
+    for(const scale of [1.3,1.75]){
+      const gray=draw(940,800,scale,false);
+      for(let i=0;i<gray.length;i+=4){
+        if(gray[i+3]<255)holes++;
+        if(Math.abs(gray[i]-gray[i+1])+Math.abs(gray[i]-gray[i+2])>2)grayColor++;
+      }
+    }
+    return {redraws,holes,changes,grayColor};
+  });
+  expect(result).toEqual({redraws:0,holes:0,changes:0,grayColor:0});
+});

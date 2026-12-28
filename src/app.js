@@ -703,8 +703,8 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       }
       lastConfirmedPlace = id;
       reopenPlaceAt = performance.now() + QUEST_READ_MS;
-      const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'provision-escort', 'horn-accept','lesson-start'].includes(option.id);
-      const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish','lesson-report'].includes(option.id);
+      const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'provision-escort', 'horn-accept','apiary-accept','lesson-start'].includes(option.id);
+      const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish','apiary-finish','lesson-report'].includes(option.id);
       if(game.message.crank===option.id){
         const chimes=['quest-complete'];
         const promotion=game.soundEvents.indexOf('level-up');

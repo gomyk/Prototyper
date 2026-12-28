@@ -10,7 +10,9 @@ export default defineConfig({
   outputDir: './test-results/' + (process.env.PROTOTYPER_TEST_CHANNEL ?? 'chrome'),
   use: {
     baseURL,
-    channel: process.env.PROTOTYPER_TEST_CHANNEL ?? 'chrome',
+    ...process.env.PROTOTYPER_BROWSER_PATH
+      ? {launchOptions:{executablePath:process.env.PROTOTYPER_BROWSER_PATH}}
+      : {channel:process.env.PROTOTYPER_TEST_CHANNEL ?? 'chrome'},
     viewport: { width: 1280, height: 800 },
     trace: 'retain-on-failure',
   },

@@ -1,7 +1,11 @@
 // Run at the repository root. Retain layered source art for future revisions.
 import { readFileSync,writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-const browser=await chromium.launch({channel:process.env.PROTOTYPER_TEST_CHANNEL||'chrome'});
+if(process.argv.includes('--meadow')){
+  await import('./pack-field.mjs');
+  process.exit(0);
+}
+const browser=await chromium.launch(process.env.PROTOTYPER_BROWSER_PATH?{executablePath:process.env.PROTOTYPER_BROWSER_PATH}:{channel:process.env.PROTOTYPER_TEST_CHANNEL||'chrome'});
 const files=['bellwood','bell-closed','whiteflower-path','well-bank','old-wood','horn-stake'];
 try {
   const page=await browser.newPage();

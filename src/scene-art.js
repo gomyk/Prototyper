@@ -1,3 +1,4 @@
+import {meadowImages} from './meadow-art.js';
 import {impactProgress,anchorActor} from './motion.js';
 import {coverTerrain} from './terrain-cache.js';
 import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
@@ -130,6 +131,7 @@ const sceneImages = {
   setsColor: './art/sets-live-color.png',
   cartTurn: './art/cart-turn.png',
   ...valleyImages,
+  ...meadowImages,
 };
 
 export async function loadSceneArt(onProgress) {
@@ -192,7 +194,7 @@ export async function loadSceneArt(onProgress) {
 
   function foreground(ctx, phase, player) {
     const view=terrainView(ctx);
-    return layers.filter(layer=>visible(layer,view)).map(layer => ({
+    const actors=layers.filter(layer=>visible(layer,view)).map(layer => ({
       y: layer.depth,
       draw() {
         ctx.save();
@@ -238,6 +240,8 @@ export async function loadSceneArt(onProgress) {
         ctx.restore();
       },
     }));
+    terrain.meadow.depth(ctx,view,phase==='color',player,actors);
+    return actors;
   }
 
   const shadowMap=makeSurface(128,128);
