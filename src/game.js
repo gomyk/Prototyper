@@ -168,12 +168,13 @@ export function startDodge(game, input = {}) {
     return false;
   }
   stopAuto(game);
-  game.dodge = { x: direction.x ?? 0, y: direction.y ?? 0, remaining: DODGE.duration };
+  const dust = { type: 'dodge', x: player.x, y: player.y, life: .28, duration: .28, trail: [] };
+  game.dodge = { dust, x: direction.x ?? 0, y: direction.y ?? 0, remaining: DODGE.duration };
   if(inCombat(game))recordLesson(game,'dodge');
   player.dodgeCooldown = DODGE.cooldown;
   if (game.message.text === blockedDodgeMessage) notify(game, '');
   pose(player, 'evade', { x: player.x + direction.x, y: player.y + direction.y }, game.time, 0.26);
-  game.effects.push({ type: 'dodge', x: game.player.x, y: game.player.y, life: 0.28, duration: 0.28 });
+  game.effects.push(dust);
   return true;
 }
 
@@ -280,6 +281,14 @@ export function step(game, dt, input = {}) {
     const dash = game.dodge;
     const elapsed = Math.min(dt, dash.remaining);
     moveInDirection(game.player, dash.x, dash.y, elapsed, DODGE.speed, forestOpen(game));
+    // Sample by travelled distance, including slides along collision edges.
+    let last = dash.dust.trail.at(-1) ?? dash.dust;
+    let gap = distance(last, game.player);
+    while (gap >= 10) {
+      last = { x: last.x + (game.player.x-last.x)*10/gap, y: last.y + (game.player.y-last.y)*10/gap };
+      dash.dust.trail.push(last);
+      gap -= 10;
+    }
     dash.remaining -= elapsed;
     if (dash.remaining <= 0) game.dodge = null;
   } else if (input.x || input.y) {

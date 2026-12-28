@@ -264,6 +264,23 @@ function drawQuestMarkers(ctx, game, id, place, nameY) {
   ctx.restore();
 }
 
+function dodgeDust(ctx,effect,progress) {
+  const trail=effect.trail;
+  const alpha=ctx.globalAlpha;
+  for(let i=Math.max(0,trail.length-5);i<trail.length;i++){
+    const a=trail[i-1] ?? effect,b=trail[i],age=trail.length-1-i;
+    const lift=(i%2?3:0)+age*1.6;
+    ctx.globalAlpha=alpha*(1-age*.17)*Math.min(1,4*(1-progress));
+    const x=Math.round(a.x),y=Math.round(a.y-lift);
+    ctx.fillStyle='#574f4a';
+    ctx.fillRect(x-2,y-2,5,4);
+    ctx.fillStyle='#ece4d7';
+    ctx.fillRect(x-2,y-3,4,3);
+    ctx.fillRect(x+3,y-5,2,2);
+    if(age<2)line(ctx,x,y,b.x,b.y-lift,'#e0d9cb',1.5);
+  }
+}
+
 export function drawEffects(ctx, effects, reducedMotion=false) {
   for (const effect of effects) {
     if (effect.type === 'damage' || effect.life > effect.duration) continue;
@@ -279,6 +296,8 @@ export function drawEffects(ctx, effects, reducedMotion=false) {
       const y = effect.y + (effect.ty - effect.y) * progress - 24;
       const next = Math.min(1, progress + 0.14);
       line(ctx, x, y, effect.x + (effect.tx - effect.x) * next, effect.y + (effect.ty - effect.y) * next - 24, '#f6f6f6', 2.4);
+    } else if (effect.type === 'dodge') {
+      if(!reducedMotion)dodgeDust(ctx,effect,progress);
     } else if (effect.type === 'slash') {
       drawSlash(ctx,effect,progress,reducedMotion);
     } else if (effect.type === 'weapon-impact') {

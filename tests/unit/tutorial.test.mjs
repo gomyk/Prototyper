@@ -77,3 +77,26 @@ test('53 순찰 양쪽 성벽에서 모서리를 피해 성문으로 안내한�
     assert.equal(blocks(expected), false);
   }
 });
+
+test('327 회피 먼지는 프레임 수와 무관하게 실제 이동 거리만 따른다',()=>{
+  for(const dt of [.01,.03,.07]){
+    const g=createGame('knight');
+    const {x,y}=g.player;
+    startDodge(g,{x:1});
+    for(let i=0;i<Math.round(.21/dt);i++)step(g,dt);
+    const dust=g.effects.find(e=>e.type==='dodge');
+    assert.equal(dust.trail.length,8);
+    for(const [i,p] of dust.trail.entries()){
+      assert.ok(Math.abs(p.x-x-(i+1)*10)<.01);
+      assert.equal(p.y,y);
+    }
+    step(g,.08);
+    assert.ok(!g.effects.includes(dust));
+  }
+  const g=createGame('knight');
+  Object.assign(g.player,{x:662,y:566});
+  assert.ok(startDodge(g,{x:1}));
+  for(let i=0;i<21;i++)step(g,.01);
+  assert.ok(g.player.x<690);
+  assert.ok(g.effects.find(e=>e.type==='dodge').trail.every(p=>p.x<=g.player.x));
+});

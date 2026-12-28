@@ -413,3 +413,21 @@ test('326 근접 궤적 세 종류와 정지 모션을 픽셀로 구분한다',a
     expect(r.still && r.moves).toBeTruthy();
   }
 });
+
+test('327 회피하는 발을 따르는 먼지는 모션 감소에서 사라진다',async({page})=>{
+  await page.goto('/src/renderer.js');
+  const frames=await page.evaluate(async()=>{
+    const {createGame}=await import('/src/state.js');
+    const {startDodge,step}=await import('/src/game.js');
+    const {drawEffects}=await import('/src/renderer.js');
+    const game=createGame('knight'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    ctx.translate(40-game.player.x,70-game.player.y);
+    startDodge(game,{x:1});
+    for(let i=0;i<10;i++)step(game,.02);
+    return [true,false].map(reduced=>{
+      drawEffects(ctx,game.effects,reduced);
+      return [0,68].map(x=>ctx.getImageData(x,0,68,150).data.some(Boolean));
+    });
+  });
+  expect(frames).toEqual([[false,false],[false,true]]);
+});
