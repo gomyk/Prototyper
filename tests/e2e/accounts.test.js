@@ -54,3 +54,43 @@ test('기존 저장 유지하고 새 캐릭터 생성',async({page})=>{
   await page.locator('#hero-list button').filter({hasText:'사냥꾼'}).click();
   await expect(page.locator('#character-name')).toContainText('사냥꾼');
 });
+
+test('283 다른 캐릭터로 바꾸면 앞선 가방 선택과 마을 기록이 남지 않는다',async({page})=>{
+  const first=createGame('knight'),second=createGame('hunter');
+  Object.assign(first.quests,{hunt:'done',provisionIndex:6,horn:'done'});
+  await page.addInitScript(([prefix,slots])=>{
+    for(const s of slots)if(!localStorage.getItem(prefix+s.heroName))localStorage.setItem(prefix+s.heroName,JSON.stringify(s));
+  },[SAVE_KEY+':hero:',[{...snapshot(first),heroName:'바다'},{...snapshot(second),heroName:'하늘'}]]);
+  await page.goto('/');
+  const choose=async name=>{
+    await page.locator('#hero-list button').filter({hasText:name}).click();
+    await expect(page.locator('#character-name')).toContainText(name);
+  };
+  await choose('바다');
+  await page.locator('#journal-toggle').click();
+  await page.locator('#toggle-memory').click();
+  await page.locator('#memory-search').fill('내가 늦으면');
+  await expect(page.locator('#memory-pages blockquote')).toBeVisible();
+  await page.locator('#close-journal').click();
+  await page.locator('#bag-toggle').click();
+  await page.locator('#bag-filter').selectOption('gear');
+  await page.locator('#bag-grid .filled').first().click();
+  await expect(page.locator('#item-title')).not.toHaveText('가방');
+  await page.locator('#close-bag').click();
+  await page.locator('#bag-toggle').click();
+  await expect(page.locator('#bag-filter')).toHaveValue('gear');
+  await expect(page.locator('#item-title')).not.toHaveText('가방');
+  await page.locator('#close-bag').click();
+  await page.locator('#sound-button').click();
+  await page.locator('#switch-hero').click();
+  await choose('하늘');
+  await page.locator('#bag-toggle').click();
+  expect(await page.locator('#bag-filter').inputValue()).toBe('');
+  await expect(page.locator('#item-title')).toHaveText('가방');
+  await page.locator('#close-bag').click();
+  await page.locator('#journal-toggle').click();
+  await page.locator('#toggle-memory').click();
+  await expect(page.locator('#memory-search')).toHaveValue('');
+  await expect(page.locator('#memory-pages blockquote')).toHaveCount(0);
+  await expect(page.locator('#memory-pages')).toContainText('우물가의 사냥꾼');
+});

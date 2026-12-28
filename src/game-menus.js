@@ -627,5 +627,15 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     });
   }
 
-  return { refresh, toggle, isOpen, confirmLesson };
+  // Closing a bag preserves its selection for this hero. A new hero can own
+  // entirely different equipment in the same slot.
+  function clearCharacter(){
+    selectedSlot=pendingDestroy=null;
+    bagSignature=shopSignature=journalSignature='';
+    bagStacks.clear();
+    ui['bag-filter'].value='';
+    ui['memory-search'].value='';
+    memories.replaceChildren();
+  }
+  return { refresh, toggle, isOpen, confirmLesson, clearCharacter };
 }

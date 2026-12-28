@@ -1103,6 +1103,7 @@ function enterCharacter(next,slot,key,title){
 const characters=roster(ui,enterCharacter);
 ui['switch-hero'].onclick=()=>{
   engine.cancelSignal();
+  menus.clearCharacter();
   save();
   started=false;
   resetInput();
