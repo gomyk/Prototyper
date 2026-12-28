@@ -9,6 +9,7 @@
   <link rel="preload" href="/src/art/panorama.png" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/src/styles.css">
   <link rel="stylesheet" href="/src/skills.css">
+  <link rel="stylesheet" href="/src/opening.css">
 </head>
 <body>
   <main class="app" aria-label="나루">
@@ -131,10 +132,12 @@
         </div>
       </dialog>
       <dialog id="character-dialog" class="new-character game-window" aria-labelledby="start-title">
-        <div class="start-image" aria-hidden="true"></div>
+        <header class="start-image">
+          <img src="/src/art/first-delivery.png" alt="동문 앞, 장작 수레 옆에서 길을 살피는 나루">
+          <div class="start-mark"><p class="start-brand">NARU</p><h2 id="start-title">나루</h2></div>
+          <p class="start-quote">“할머니, 다녀올게요!”</p>
+        </header>
         <div class="start-body">
-          <p class="start-brand">N A R U</p>
-          <h2 id="start-title">나루</h2>
           <section id="hero-controls">
             <div class="hero-tools">
               <button type="button" id="google-login">Google로 로그인</button>

@@ -1,0 +1,57 @@
+/* The opening plate and the next scene share the same east gate. */
+.new-character[open] {
+  display:grid;
+  grid-template-columns: 1.2fr 1fr;
+  width:min(980px,calc(100vw - 28px));
+  padding:0;
+  background:linear-gradient(135deg,#332c36,#1c1924);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.new-character::backdrop {background:radial-gradient(ellipse at 45% 40%,#322d38,#0e0e17 82%);}
+.start-image {
+  position:relative;
+  isolation:isolate;
+  min-height:440px;
+  overflow:hidden;
+  background:#1b1923;
+}
+.start-image img,.start-image::after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:61% 47%;
+  z-index:-1;
+}
+.start-image::after {
+  content:"";
+  background:linear-gradient(90deg,#0e0d19b3,transparent 54%),linear-gradient(0deg,#11101bef,transparent 31%);
+}
+.start-mark {position:absolute; top:10%;left:8%;text-align:center;color:#ffedc9;text-shadow:0 2px 4px #100d16;}
+.start-brand {font:600 13px/1.4 Georgia,serif;letter-spacing:.54em;padding-left:.54em;color:#ffd48a;}
+.start-mark h2 {font:800 clamp(46px,6vw,72px)/1.24 serif;letter-spacing:-.06em;}
+.start-mark::after {content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,#d7b778,transparent);margin:6px auto;}
+.start-quote {position:absolute;bottom:6%;left:8%;color:#fff1da;font:600 18px/1.55 serif;text-shadow:0 2px 5px #060410;}
+.start-body {min-width:0;padding:18px 21px;align-self:center;}
+@media(max-width:760px){
+  .new-character[open]{grid-template-columns:1fr;width:min(480px,calc(100vw - 28px));}
+  .start-image {min-height:clamp(110px,21vh,205px);}
+  .start-image img{object-position:50% 41%;}
+  .start-body{padding:10px 13px;}
+  .start-mark{top:13%;left:7%;}
+  .start-mark h2{font-size:clamp(32px,10vw,50px);}
+  .start-brand{font-size:10px;}
+  .start-quote{font-size:clamp(12px,3.3vw,15px);left:5%;bottom:7%;}
+}
+@media(min-width:520px) and (max-height:510px) {
+  .new-character[open]{grid-template-columns:36% 64%;width:calc(100vw - 28px);align-items:start;}
+  .start-image{position:sticky;top:0;height:calc(100dvh - 40px);min-height:180px;}
+  .start-image img{object-position:82% 50%;}
+  .start-mark{top:5%;left:6%;}
+  .start-mark h2{font-size:30px;}
+  .start-brand{font-size:8px;}
+  .start-quote{font-size:12px;left:5%;}
+  .start-body{padding:6px 10px;}
+}
