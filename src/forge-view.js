@@ -1,3 +1,4 @@
+import {createReader} from './dialogue-reader.js';
 import { MAX_DURABILITY, equipmentLabel } from './items.js';
 import { createQuestInput } from './quest-input.js';
 import { enhanceGear, forgeLesson, forgeRows, practiceForge, repairAll, repairQuote } from './forge.js';
@@ -9,6 +10,12 @@ export function createForgeView(ui, renderer, applyAction) {
   let confirmation = null;
   let feedback = '';
   let lessonStage;
+  const reader=createReader(ui['forge-lesson-text'],'forge-talk');
+  ui['forge-dialog'].addEventListener('keydown',event=>{
+    if(ui['forge-lesson'].hidden || !['ArrowLeft','ArrowRight'].includes(event.code))return;
+    event.preventDefault();
+    if(!event.repeat)reader.move(event.code==='ArrowLeft'?-1:1);
+  });
   const lessonInput = createQuestInput(locked => {
     ui['forge-lesson-action'].setAttribute('aria-disabled', String(locked));
     ui['forge-reading'].hidden = !locked;
@@ -33,7 +40,7 @@ export function createForgeView(ui, renderer, applyAction) {
       else lessonInput.clear();
     }
     if (lesson) {
-      ui['forge-lesson-text'].textContent = lesson.text;
+      reader.show(lesson.text);
       ui['forge-lesson-result'].hidden = !lesson.result;
       ui['forge-lesson-result'].textContent = lesson.result ?? '';
       ui['forge-lesson-action'].textContent = lesson.title;
@@ -93,6 +100,7 @@ export function createForgeView(ui, renderer, applyAction) {
     feedback = '';
     signature = '';
     lessonStage = undefined;
+    reader.reset();
     lessonInput.clear();
   }
 

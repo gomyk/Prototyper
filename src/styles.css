@@ -1196,3 +1196,6 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 @media (max-height:420px){
   .arrival-pager { grid-column:3; flex-direction:column-reverse; gap:4px; align-items:stretch; }
 }
+
+#forge-lesson-text { font-size:15px; line-height:1.55; word-break:keep-all; }
+#forge-lesson .talk-controls { grid-column:1/-1; }
