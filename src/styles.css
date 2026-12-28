@@ -1070,3 +1070,35 @@ html,body { overscroll-behavior:none; }
 .hud, .hud button, .touch-stick { touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
 dialog { touch-action:pan-y; overscroll-behavior:contain; }
 dialog input, dialog textarea { -webkit-user-select:text; user-select:text; }
+
+#loot-log {
+  position:absolute; left:16px; top:max(158px,32%); margin:0; padding:0;
+  display:grid; justify-items:start; gap:3px; pointer-events:none;
+  max-width:min(235px,43%); list-style:none;
+}
+#loot-log li {
+  display:flex; align-items:center; gap:5px; padding:3px 8px 3px 4px;
+  max-width:100%; min-width:0; border-radius:4px;
+  background:linear-gradient(90deg,#191624ed,#251d2ada 85%,#251d2a95);
+  font-size:12px; font-weight:600; line-height:1.25;
+  animation:loot-arrival 4s ease-out both;
+}
+#loot-log canvas { width:22px; height:22px; image-rendering:pixelated; flex:none; }
+#loot-log strong { color:#ffe19b; white-space:nowrap; }
+@keyframes loot-arrival {
+  0% { opacity:0; transform:translateX(-12px); }
+  7%,80% { opacity:1; transform:none; }
+  100% { opacity:0; transform:translateY(-5px); }
+}
+@media(max-width:600px),(max-height:500px) {
+  #loot-log { left:8px; top:155px; gap:2px; }
+  #loot-log li { font-size:10px; padding:2px 5px; gap:3px; }
+  #loot-log canvas { width:17px; height:17px; }
+}
+@media(max-height:500px) {
+  #loot-log { top:100px; max-width:30%; }
+  #loot-log li { padding-block:1px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #loot-log li { animation:none; }
+}

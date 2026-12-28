@@ -1,3 +1,4 @@
+import { createLootLog } from './loot-log.js';
 import { resourceName } from './resource.js';
 import { enemyLabels } from './enemy-audio.js';
 import { cooldownText, guardText, healingText, ailments, lowHealth } from './feedback.js';
@@ -24,6 +25,7 @@ import { forestOpen, isBoss } from './expansion.js';
 import { bagCapacity, ITEMS, canAddGear, ownsGear, ownedEquipmentSlots, isEquipped, itemAt, MAX_DURABILITY, bagSlotsUsed, durability, equipmentLabel, mostDamagedWornSlot } from './items.js';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(element => [element.id, element]));
+const paintLootLog=createLootLog(ui['loot-log']);
 const guide=ui['guide-dialog'];
 const guideFrame=ui['guide-frame'];
 let pendingGuideItem;
@@ -929,6 +931,7 @@ function frame(timestamp) {
     renderer.render(game, nearbyPlace(game), shakeStrength);
     paintRevival();
     paintTiming();
+    paintLootLog(game,renderer.paintIcon);
     if (timestamp - lastUI > 83) {
       paintUI();
       lastUI = timestamp;

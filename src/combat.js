@@ -1,3 +1,4 @@
+import { logLoot } from './loot-log.js';
 import { known, lessonById, remaining, firstValues, techniqueValues } from './techniques.js';
 import { recordLesson } from './lessons.js';
 import { resourceSubject } from './resource.js';
@@ -493,6 +494,7 @@ export function collectDrop(game, drop) {
   if (index < 0) return false;
   if (drop.echo) {
     if (!collectEchoSeed(game)) return false;
+    logLoot(game,[['thread',1]]);
     game.drops.splice(index, 1);
     effect(game, 'loot', drop, drop, 0.36);
     return true;
@@ -502,6 +504,7 @@ export function collectDrop(game, drop) {
   game.player.materials.push(lootMaterial(drop.kind));
   game.player.scraps = game.player.materials.length;
   game.player.coins += drop.coins;
+  logLoot(game,[[lootMaterial(drop.kind),1],...gear.map(key=>[key,1]),['coin',drop.coins]]);
   const patrol = isPatrolDrop(game, drop);
   const provision = checkProvisionGoal(game, drop);
   if (patrol) game.quests.huntLoot++;
