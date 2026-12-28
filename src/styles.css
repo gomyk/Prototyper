@@ -1005,3 +1005,7 @@ input { accent-color: #c99f64; }
 .combat-number[data-outcome="crush"] { color:#ffab69; }
 .combat-number[data-outcome="resist"] { color:#99ecff; }
 .combat-number[data-tone="hurt"][data-outcome] { color:#ff9288; }
+
+.sound-window input[type="range"] { display:block; width:100%; height:34px; margin:0; accent-color:var(--gold); }
+.sound-window .sound-volume-label output { font-variant-numeric:tabular-nums; }
+.sound-window { max-height:90dvh; overflow-y:auto; }

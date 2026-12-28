@@ -139,6 +139,8 @@
         <label class="sound-mute"><input id="sound-mute" type="checkbox"> 음소거</label>
         <label for="sound-volume" class="sound-volume-label">효과음 음량 <output id="sound-volume-value" for="sound-volume">85%</output></label>
         <input id="sound-volume" type="range" min="0" max="100" step="5" value="85">
+        <label class="sound-volume-label" for="shake-strength">피격 흔들림<output id="shake-strength-value" for="shake-strength">100%</output></label>
+        <input type="range" min="0" max="100" step="5" value="100" id="shake-strength">
         <button type="button" class="text-button" id="sound-preview">공격음 들어보기</button>
       </dialog>
       <dialog id="map-dialog" class="game-window map-window" aria-labelledby="map-title">

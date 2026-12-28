@@ -4,10 +4,10 @@ export function registerImpact(game, kind) {
   game.hitShake = {start:game.time, strength};
 }
 
-export function shakeOffset(shake, now, reducedMotion) {
+export function shakeOffset(shake, now, reducedMotion, scale = 1) {
   const t = shake ? (now - shake.start) / .16 : 1;
   if (reducedMotion || t < 0 || t >= 1) return {x:0, y:0};
-  const amplitude = shake.strength * (1 - t);
+  const amplitude = shake.strength * scale * (1 - t);
   return {
     x: Math.round(amplitude * Math.cos(t * Math.PI * 5)) || 0,
     y: Math.round(amplitude * .6 * Math.sin(t * Math.PI * 4)) || 0,

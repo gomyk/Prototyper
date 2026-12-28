@@ -112,6 +112,26 @@ ui['sound-volume'].addEventListener('input', () => {
   try { window.localStorage.setItem(volumeKey, String(volume)); } catch { /* Keep the current session preference. */ }
 });
 ui['sound-preview'].addEventListener('click', () => engine.play([basicAction(game.player).sound]));
+function preference(id, apply) {
+  const input = ui[id], key = 'prototyper-' + id;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved !== null && Number.isFinite(+saved)) input.value = saved;
+  } catch { /* Session only. */ }
+  function update() {
+    ui[id + '-value'].value = input.value + '%';
+    apply(input.valueAsNumber / 100);
+  }
+  input.addEventListener('input', () => {
+    update();
+    try { localStorage.setItem(key, input.value); } catch { /* Session only. */ }
+  });
+  update();
+}
+let shakeStrength = 1;
+preference('shake-strength', value => { shakeStrength = value; });
+ui['shake-strength'].disabled = reducedMotion.matches;
+reducedMotion.addEventListener('change', e => { ui['shake-strength'].disabled = e.matches; });
 const recovered = storage.read();
 let game = recovered ?? createGame('knight');
 let started = Boolean(recovered);
@@ -869,7 +889,7 @@ function frame(timestamp) {
     if (game.revision !== savedRevision || game.time - lastSave >= 1) save();
   }
   if (!document.hidden) {
-    renderer.render(game, nearbyPlace(game));
+    renderer.render(game, nearbyPlace(game), shakeStrength);
     paintRevival();
     paintTiming();
     if (timestamp - lastUI > 83) {

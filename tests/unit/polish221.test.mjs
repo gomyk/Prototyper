@@ -37,3 +37,7 @@ test('206 연속 피격 흔들림 완화',()=>{
   registerImpact(g,'crit');g.time=.06;registerImpact(g,'crush');
   assert.equal(g.hitShake.start,0);
 });
+
+test('207 피격 흔들림 강도 설정',()=>{
+  assert.deepEqual(shakeOffset({start:0,strength:3},0,false,0),{x:0,y:0});
+});

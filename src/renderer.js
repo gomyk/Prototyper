@@ -579,13 +579,13 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function render(game, nearby) {
+  function render(game, nearby, shakeStrength = 1) {
     const rect = canvas.getBoundingClientRect();
     const ratioX = surface.width / rect.width;
     const ratioY = surface.height / rect.height;
     const view = travelCamera(game.player, rect.width, rect.height, forestOpen(game), ratioX, ratioY);
     const { zoom } = view;
-    const shift = shakeOffset(game.hitShake, game.time, prefersReducedMotion.matches);
+    const shift = shakeOffset(game.hitShake, game.time, prefersReducedMotion.matches, shakeStrength);
     const x = view.x - shift.x / zoom, y = view.y - shift.y / zoom;
     camera = { x, y, zoom, left: rect.left, top: rect.top };
     canvas.dataset.camera = [x, y, zoom].join(',');

@@ -51,3 +51,11 @@ test('206회 연속 피격 흔들림 완화', async ({page}) => {
     return g.hitShake.strength;
   })).toBe(3);
 });
+
+test('207회 피격 흔들림 강도 설정', async ({page}) => {
+  await openSettings(page);
+  await page.locator('#shake-strength').fill('40');
+  await expect(page.locator('#shake-strength-value')).toHaveText('40%');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('#shake-strength')).toBeDisabled();
+});
