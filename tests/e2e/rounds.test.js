@@ -202,7 +202,8 @@ test('176 마을 기록에서 단서 다시 찾기', async ({page}) => {
   await el('#toggle-memory').click();
   await el('#memory-search').pressSequentially('jbm');
   await expect(el('#memory-count')).toHaveText('결과 없음');
-  await el('#memory-search').fill('길표지');
+  await el('#memory-search').fill('동쪽 문');
+  await expect(el('#memory-pages article:visible')).toContainText('광장에 들어서자');
   await expect(el('#memory-pages article:visible')).toHaveCount(1);
   await el('#toggle-memory').click();
   await expect(el('#journal-page')).toBeVisible();

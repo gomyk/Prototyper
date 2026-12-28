@@ -1228,7 +1228,7 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 #character-name { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 #sound-dialog .hero-tools { padding-bottom:8px; }
 #google-login:disabled { background:#423644; color:#ccbda8; cursor:default; }
-#arrival-speaker { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#arrival-speaker { min-width:0; overflow-wrap:anywhere; text-wrap:balance; line-height:1.35; }
 #arrival-page { flex:none; margin-left:6px; }
 .talk-body .hero-speaker { overflow-wrap:anywhere; }
 .arrival-words { min-width:0; }
@@ -1314,4 +1314,15 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   .quest-tracker.in-battle .objective:not(.tracked),
   .quest-tracker.in-battle .tracked div > :not(p) {display:none;}
   .quest-tracker.in-battle .tracked p {margin:0; line-height:1.35;}
+}
+@media (max-width:370px), (max-height:420px) {
+  #arrival-speaker { font-size:14px; }
+  .arrival-heading {align-items:flex-start;}
+  #arrival-page {line-height:19px;}
+  .talk-body .hero-speaker {display:block; line-height:1.4; margin-bottom:3px;}
+}
+@media (max-height:380px) and (orientation:landscape) {
+  #place-dialog:has(#place-topics:not([hidden])):not(:has(#place-receipt button)) .conversation-controls {display:none;}
+  #place-dialog:has(#place-topics:not([hidden])) #place-chapter {margin:3px 0;}
+  #place-dialog:has(#place-topics:not([hidden])) #place-text {margin:4px 0;}
 }
