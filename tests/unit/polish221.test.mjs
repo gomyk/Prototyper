@@ -68,3 +68,8 @@ import * as feedback from '../../src/feedback.js';
 test('212 재사용 대기 종료 시점 정정',()=>{
   assert.deepEqual([0,.001,.2,.21].map(feedback.cooldownText),['','0.1','0.2','0.3']);
 });
+
+test('213 기술 슬롯 마나 부족 안내',()=>{
+  assert.equal(feedback.skillHint(0,5,5),'');
+  assert.equal(feedback.skillHint(.1,1,5),'0.1');
+});

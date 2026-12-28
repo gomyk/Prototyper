@@ -1,5 +1,5 @@
 import { enemyLabels } from './enemy-audio.js';
-import { cooldownText } from './feedback.js';
+import { cooldownText, skillHint } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
@@ -362,12 +362,15 @@ function paintUI() {
   ui['attack-label'].textContent = basicAction(player).name;
   ui['skill-label'].textContent = kit.skill;
   ui['skill-cooldown'].textContent = game.quests.training === 'report' ? '보고 대기' :
-    player.skillCooldown > 0 ? cooldownText(player.skillCooldown) :
-      game.quests.training === 'learned' || game.training.active ? '' : '훈련 필요';
+    game.quests.training === 'learned' || game.training.active
+      ? skillHint(player.skillCooldown, player.mana, kit.manaCost) : '훈련 필요';
   const second = FIELD_SKILLS[player.classId];
   ui['skill-two-button'].hidden = !game.quests.secondSkill;
   ui['skill-two-label'].textContent = second.name;
-  ui['skill-two-cooldown'].textContent = player.secondCooldown > 0 ? cooldownText(player.secondCooldown) : '';
+  ui['skill-two-cooldown'].textContent = skillHint(player.secondCooldown, player.mana, second.mana);
+  for (const label of [ui['skill-cooldown'], ui['skill-two-cooldown']]) {
+    label.classList.toggle('low-mana', label.textContent === '마나 부족');
+  }
   ui['skill-two-button'].title = second.description + ' 마나 ' + second.mana + ' · 재사용 ' + second.cooldown + '초';
   ui['dodge-cooldown'].textContent = player.dodgeCooldown > 0 ? cooldownText(player.dodgeCooldown) : '';
   ui['skill-button'].title = player.skillCooldown > 0 ? Math.ceil(player.skillCooldown) + '초 뒤 사용 가능' : kit.skillDescription;

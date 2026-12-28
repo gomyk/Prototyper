@@ -98,3 +98,11 @@ test('212회 재사용 대기 종료 시점 정정', async ({page}) => {
     return [0,.049,2.31].map(f.cooldownText);
   })).toEqual(["","0.1","2.4"]);
 });
+
+test('213회 기술 슬롯 마나 부족 안내', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const f=await import('/src/feedback.js');
+    return [4,5,6].map(m=>f.skillHint(0,m,5));
+  })).toEqual(["마나 부족","",""]);
+});
