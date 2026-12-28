@@ -43,3 +43,4 @@ chapterRound(254,'기술 수련별 서로 다른 문답',/뒤꿈치/);
 chapterRound(255,'앞발 두 개와 작은 한 쌍',/새끼/);
 chapterRound(256,'물금과 손도장',/엄지/);
 chapterRound(257,'반대로 감은 여덟째 매듭',/짧게 둘/);
+chapterRound(258,'창을 닫은 뒤에만 보이는 실',/바늘귀/);
