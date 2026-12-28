@@ -7,7 +7,7 @@ import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
-import { mapLabels, placeMonsterLabel, hudBox, plateBelow } from './map-labels.js';
+import { mapLabels, placeMonsterLabel, hudBox, faceBounds, monsterBar } from './map-labels.js';
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
 import { shakeOffset } from './impact.js';
@@ -421,6 +421,8 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     label(ctx,'방울다리 · 통행 불가',292,-90,'#f6dfad',true,14);
   }
   const bounds=terrainView(ctx);
+  const face=faceBounds(player,art.actorHeight(player.classId));
+  if(!game.fallen)obstacles.push(face);
   const actors = art.foreground(ctx, phase, player);
   const floating = [];
   const plates = [];
@@ -531,8 +533,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     const nearbyObjective = action && (objective || distance(player, monster) <= 245);
     if (!monster.returning && (selected || monster.target || isBoss(monster.kind) || nearbyObjective)) {
       const above = monster.y - art.actorHeight(monster.kind) + 1;
-      const below = plateBelow(monster,above,hud);
-      const barY = below ? monster.y + 18 : above;
+      const {below,barY}=monsterBar(monster,above,hud,face,action);
       obstacles.push({left:monster.x-(action?45:24), right:monster.x+24,
         top:barY-(action?10:4), bottom:barY+(action?14:7)});
       const priority = selected || monster.target || isBoss(monster.kind);

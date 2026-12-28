@@ -82,3 +82,16 @@ test('278 이름표는 카메라 여백과 배율을 반영해 메뉴 아래로 
   assert.equal(plateBelow({x:450,y:565},520,[box]),false);
   assert.equal(plateBelow({x:280,y:660},610,[box]),false);
 });
+
+import {faceBounds,monsterBar} from '../../src/map-labels.js';
+test('321 근접전의 적 체력바와 퀘스트 표식이 주인공 얼굴을 피한다',()=>{
+  const face=faceBounds({x:815,y:362},63);
+  for(const [x,y] of [[836,351],[819,370],[858,363]]){
+    assert.deepEqual(monsterBar({x,y},y-42,[],face,true),{below:true,barY:y+18});
+  }
+  const m={x:858,y:363};
+  assert.equal(monsterBar(m,321,[],face,false).below,false);
+  const hud=[{left:800,right:900,top:371,bottom:401}];
+  assert.equal(monsterBar(m,321,hud,face,true).below,false);
+  assert.equal(monsterBar({x:945,y:362},320,[],face,true).below,false);
+});

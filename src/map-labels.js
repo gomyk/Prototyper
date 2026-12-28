@@ -68,3 +68,22 @@ export function plateBelow(monster,above,hud) {
   return hud.some(box=>above < box.bottom+32 && monster.y>=box.bottom-4 &&
     monster.x+28>box.left && monster.x-45<box.right);
 }
+
+export function faceBounds(player,height){
+  return {left:player.x-18,right:player.x+18,top:player.y-height-3,bottom:player.y-height*.48};
+}
+
+// Prefer the normal side unless the bar or the attached quest icon crosses
+// the hero's face. Keep the name and the cast on the same side as the bar.
+export function monsterBar(monster,above,hud,face,marked){
+  const lower=monster.y+18;
+  const left=monster.x-(marked?45:24),right=monster.x+24;
+  const hits=(y,box)=>left<box.right && right>box.left &&
+    y-(marked?10:4)<box.bottom && y+(marked?14:7)>box.top;
+  let below=plateBelow(monster,above,hud);
+  if(hits(below?lower:above,face)){
+    const other=below?above:lower;
+    if(!hits(other,face) && !hud.some(box=>hits(other,box)))below=!below;
+  }
+  return {below,barY:below?lower:above};
+}
