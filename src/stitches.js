@@ -58,3 +58,10 @@ export function patrolVisit({hunt,huntLoot,huntKills,askedNaru}){
     : '나루　이리 좀 줘 보세요. 실 끝을 여기다 대면…\n나　여기서 바로 건너가면 되는데 왜 길을 휘어 놨어?\n나루　그 자리는 비워 둬야 해요. 짧은 실까지 찾아오시면 제가 보여 드릴게요.';
   return visit+'\n'+reminder;
 }
+
+export function keptThread({hunt,huntLoot,huntKills}){
+  if(hunt!=='hunt' || !huntLoot)return '';
+  const count=huntLoot+'/'+HUNT_GOAL;
+  if(huntLoot>=HUNT_GOAL && huntKills>=HUNT_GOAL)return '실밥 '+count+' · 이제 모아에게 돌아가자.';
+  return '나루에게 줄 실밥은 무사하다 · '+count;
+}

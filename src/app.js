@@ -1,3 +1,4 @@
+import {keptThread} from './stitches.js';
 import {castTime} from './enemy-spells.js';
 import {advanceWalk} from './walk-cycle.js';
 import {wellPulses,showWellClicks} from './well-sound.js';
@@ -471,6 +472,9 @@ function paintDeath() {
     for (const open of document.querySelectorAll('dialog[open]')) open.close();
     resetInput();
     const loss = Object.entries(game.deathWear).filter(([, amount]) => amount > 0);
+    const thread=keptThread(game.quests);
+    ui['death-thread'].textContent=thread;
+    ui['death-thread'].hidden=!thread;
     ui['death-penalty'].hidden = loss.length === 0;
     ui['death-repair'].hidden = !mostDamagedWornSlot(game.player);
     ui['death-penalty'].textContent = '내구도 ' + loss.map(([slot, amount]) => equipmentLabel(slot) + ' −' + amount).join(' · ');

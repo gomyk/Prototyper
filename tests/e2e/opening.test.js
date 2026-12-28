@@ -275,3 +275,21 @@ test('360 마을로 바로 복귀하면 캐릭터를 바꿀 때 시작 그림을
   await expect.poll(()=>art.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
   expect(images).toHaveLength(1);
 });
+
+test('361 실밥 네 개를 챙기고 쓰러지면 부활 전후로 수량을 보존한다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:835,y:368,health:1});
+  Object.assign(g.quests,{hunt:'hunt',huntKills:5,huntLoot:4,askedNaru:true});
+  await resume(page,g);
+  const note=page.locator('#death-thread');
+  await expect(note).toContainText('4/16');
+  await page.reload();
+  await expect(note).toContainText('4/16');
+  await page.setViewportSize({width:568,height:320});
+  await expect(page.locator('#resurrect-button')).toBeInViewport({ratio:1});
+  await page.locator('#resurrect-button').tap();
+  await expect(page.locator('#death-dialog')).toBeHidden();
+  await expect(page.locator('#region')).toHaveText('우물가 마을');
+  await expect(page.locator('#revive-overlay')).toBeHidden();
+  expect(await page.evaluate(key=>JSON.parse(localStorage[key]).quests,SAVE_KEY)).toMatchObject({huntLoot:4,askedNaru:true});
+});

@@ -199,11 +199,12 @@
           </section>
         </div>
       </dialog>
-      <dialog id="death-dialog" class="game-window death-window" aria-labelledby="death-title" aria-describedby="death-place">
+      <dialog id="death-dialog" class="game-window death-window" aria-labelledby="death-title" aria-describedby="death-place death-thread">
         <header class="dialog-top">
           <canvas data-icon="shield" aria-hidden="true"></canvas><h2 id="death-title">쓰러졌습니다</h2>
         </header>
         <p id="death-place">가까운 우물가 마을에서 부활하시겠습니까?</p>
+        <p id="death-thread" hidden></p>
         <p id="death-penalty" hidden></p>
         <p id="death-repair" class="repair-note" hidden>부활 후 장비 내구도 안내를 눌러 마을 대장간을 찾을 수 있어요.</p>
         <button type="button" class="text-button" id="resurrect-button"><span>우물가 마을에서 부활</span><kbd>E</kbd></button>

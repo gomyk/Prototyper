@@ -1440,3 +1440,8 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
     max-height:calc(70svh - 18px);
   }
 }
+
+#death-thread {color:#ffe4a4;font-size:14px;}
+@media (max-height:360px){
+  .death-window:has(#death-thread:not([hidden])) p {margin:6px 0;font-size:13px;}
+}

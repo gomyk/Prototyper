@@ -137,3 +137,15 @@ test('359 순찰 보고 뒤에만 나루가 실에 묻은 흙을 씻으려 한�
   assert.match(line(resumed),/작업장/);
   assert.equal(resumed.quests.well,'available');
 });
+
+import {keptThread} from '../../src/stitches.js';
+test('361 순찰이 끝나거나 실밥을 아직 못 찾았다면 부활 창에 헛된 약속을 남기지 않는다',()=>{
+  const q={hunt:'hunt',huntLoot:0,huntKills:16};
+  assert.equal(keptThread(q),'');
+  q.huntLoot=4;
+  assert.match(keptThread(q),/4\/16/);
+  q.huntLoot=16;
+  assert.match(keptThread(q),/모아/);
+  q.hunt='done';
+  assert.equal(keptThread(q),'');
+});
