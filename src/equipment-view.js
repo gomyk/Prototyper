@@ -56,6 +56,9 @@ function paintGrowth(ui, player){
     ' · 생명력 +'+growth.health+' · 마나 +'+growth.mana;
   ui['primary-effect'].textContent='주 능력치는 '+STAT_NAMES[growth.primary]+'입니다. '+
     (growth.primary==='intellect'?'지능':'민첩')+'이 치명타 확률을 높입니다.';
+  ui['growth-detail'].textContent = '레벨마다 ' + STAT_NAMES[growth.primary] + ' +' +
+    (after[growth.primary] - now[growth.primary]) + ' · 공격력 +' + growth.power +
+    ' (누적 후 소수점 버림). 생명력은 2 + 체력 증가량의 두 배, 마나는 1 + 지능 증가량의 두 배만큼 늘어납니다.';
   const projected = combatStats(next);
   const rating = (name, key, percentage = false) => {
     const cell = row(name, percentage ? percent(stats[key]) : stats[key]);

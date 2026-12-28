@@ -155,3 +155,11 @@ test('219회 다음 레벨 전투 수치 비교', async ({page}) => {
   await expect(page.locator('#combat-ratings small')).toHaveCount(6);
   await expect(page.locator('#combat-ratings small').first()).toHaveText('+17');
 });
+
+test('220회 직업별 성장 산식 설명', async ({page}) => {
+  await page.goto('/');
+  await page.locator('.class-choice').first().click();
+  await page.locator('#character-info-toggle').click();
+  await page.locator('#stat-help summary').click();
+  await expect(page.locator('#growth-detail')).toContainText('힘 +3 · 공격력 +2');
+});

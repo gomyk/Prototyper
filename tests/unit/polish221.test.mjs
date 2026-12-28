@@ -101,3 +101,8 @@ test('219 다음 레벨 전투 수치 비교',()=>{
   assert.equal(ratingChange(.2,.18,true),'−2%p');
   assert.equal(ratingChange(12,17),'+5');
 });
+import {growthOf} from '../../src/stats.js';
+
+test('220 직업별 성장 산식 설명',()=>{
+  assert.equal(growthOf(createGame('rogue').player).power,2.5);
+});
