@@ -7,7 +7,7 @@ import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
 import { enemyLabels } from './enemy-audio.js';
-import { cooldownText, guardText, healingText, ailments, lowHealth } from './feedback.js';
+import { cooldownText, guardText, healingText, ailments, lowHealth, recoverySeconds } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
@@ -319,7 +319,14 @@ function paintUI() {
   const fill = ui['resource-fill'];
   if (fill.style.getPropertyValue('--remaining') !== ratio) fill.style.setProperty('--remaining', ratio);
   ui['mana-number'].textContent = resource + ' ' + Math.floor(player.mana) + ' / ' + mana;
-  ui['combat-status'].textContent = fighting ? '전투 중' : '';
+  const seconds=recoverySeconds(player,fighting);
+  const status=ui['combat-status'];
+  const caption=fighting?'전투 중':seconds?'회복 '+seconds+'초':'';
+  if(status.textContent!==caption){
+    status.textContent=caption;
+    status.classList.toggle('recovering',seconds>0);
+    status.title=seconds?'자연 회복으로 체력이 가득 찰 때까지 약 '+seconds+'초':'';
+  }
   ui['level-info'].textContent = 'Lv. ' + player.level;
   ui['xp-meter'].max = xpToLevel(player.level);
   ui['xp-meter'].value = player.xp;
@@ -356,7 +363,7 @@ function paintUI() {
   ui['target-banner'].hidden = !target;
   const danger = !game.fallen && lowHealth(player);
   ui['health-warning'].hidden = !danger;
-  ui['combat-status'].hidden = !fighting || danger;
+  status.hidden = !caption || danger;
   ui['quest-tracker'].classList.toggle('in-battle',Boolean(fighting && game.monsters.some(m=>m.health>0 && (m.target==='player'||m.casting))));
   const cast=target?.casting;
   ui['target-state'].style.color=cast?.color??'';

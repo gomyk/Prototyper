@@ -1,4 +1,4 @@
-import {maxHealth} from './state.js';
+import {maxHealth,recoveryRates} from './state.js';
 
 export function lowHealth(player) {
   return player.health > 0 && player.health <= maxHealth(player) / 4;
@@ -26,4 +26,12 @@ export function ailments({bleeding}, target) {
   const ticks = bleeding.reduce((sum, effect) => sum + (effect.target === target ? effect.ticks : 0), 0);
   return [target.slow > 0 && '둔화 ' + cooldownText(target.slow) + '초',
     ticks > 0 && '출혈 ' + ticks + '회'].filter(Boolean).join(' · ');
+}
+
+// Estimate natural recovery only. A fresh hit or healing spell changes the
+// estimate on the next HUD update. The critical warning owns the same space.
+export function recoverySeconds(player,fighting){
+  if(fighting || player.health<=0 || lowHealth(player))return 0;
+  const missing=maxHealth(player)-player.health;
+  return missing>0 ? Math.ceil(missing/recoveryRates(player).health) : 0;
 }

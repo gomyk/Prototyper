@@ -89,3 +89,19 @@ test('278 작은 세로 화면에서 그린 몬스터 이름 전체가 대상창
   await page.waitForFunction(()=>window.plates.length>=8);
   expect(await page.evaluate(()=>window.plates.filter(p=>p.cover.length))).toEqual([]);
 });
+
+test('285 포석길에서 자연 회복 시간이 줄어들고 체력이 가득 차면 사라진다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{health:79,x:846,y:465});
+  g.quests.hunt='hunt';
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  const tag=page.locator('#combat-status');
+  await expect(tag).toHaveText(/^회복 [1-7]초$/);
+  await expect(tag).toBeInViewport({ratio:1});
+  const initial=await tag.textContent();
+  await expect(tag).not.toHaveText(initial);
+  await expect(tag).toBeHidden({timeout:16000});
+  await expect(page.locator('#health-meter')).toHaveAttribute('value','120');
+});

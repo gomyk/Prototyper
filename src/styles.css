@@ -1326,3 +1326,7 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #place-dialog:has(#place-topics:not([hidden])) #place-chapter {margin:3px 0;}
   #place-dialog:has(#place-topics:not([hidden])) #place-text {margin:4px 0;}
 }
+#combat-status.recovering {
+  left:4px; padding-inline:2px; color:#caffde; background:#1a433c;
+  border-color:#7bc39d; font-variant-numeric:tabular-nums;
+}
