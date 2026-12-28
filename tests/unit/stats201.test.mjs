@@ -57,3 +57,12 @@ test('특수 판정 문자와 방향',()=>{
   assert.equal(combatLabel({tone:'hurt',outcome:'crush',value:8}),'강타 −8');
   assert.equal(combatLabel({outcome:'resist',value:0}),'저항');
 });
+
+import {registerImpact,shakeOffset} from '../../src/impact.js';
+test('강한 피격은 겹치지 않고 160ms 내 끝나며 동작 줄이기에서 비활성',()=>{
+  const g={time:1};
+  for(let i=0;i<5;i++)registerImpact(g,'spell');
+  assert.deepEqual(shakeOffset(g.hitShake,1,false),{x:3,y:0});
+  assert.deepEqual(shakeOffset(g.hitShake,1,true),{x:0,y:0});
+  assert.deepEqual(shakeOffset(g.hitShake,1.17,false),{x:0,y:0});
+});

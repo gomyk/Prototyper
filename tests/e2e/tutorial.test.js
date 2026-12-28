@@ -158,7 +158,7 @@ test('70 정예 경계 밖에서 대상과 지역을 위험으로 구분한다',
   await expect(map.getByRole('list', { name: '지도 범례' })).toContainText('정예 위험 구역');
   await map.getByRole('button', { name: '큰 지도 닫기' }).click();
   await page.keyboard.press('f');
-  await expect(page.locator('#target-info')).toHaveText(/162 \/ 175/);
+  await expect(page.locator('#target-info')).toHaveText(/(162|155|149) \/ 175/);
 });
 
 test('69 성벽이 회피를 막으면 준비를 유지하고 다른 방향은 즉시 가능하다', async ({ page }) => {

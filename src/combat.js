@@ -8,6 +8,7 @@ import { completePractice, huntReady, isPatrolDrop } from './quests.js';
 import { checkProvisionGoal, tagProvisionDrop } from './provisions.js';
 import { impact, pose } from './motion.js';
 import { combatStats, rollStrike, enemyStrike, incomingSpell } from './stats.js';
+import { registerImpact } from './impact.js';
 import { showCombatText } from './combat-text.js';
 import {hornDefeated,HORN_ID} from './horns.js';
 import { rollSetDrop } from './sets.js';
@@ -552,6 +553,7 @@ export function updateCombat(game, dt) {
           player.health-=damage;
           player.lastHit=3;
           impact(player,monster,game.time);
+          registerImpact(game, 'spell');
           showCombatText(game,player,damage,'hurt');
           game.soundEvents.push('hurt');
           if(player.health<=0){defeat(game);return;}
@@ -572,6 +574,7 @@ export function updateCombat(game, dt) {
           showCombatText(game, player, received, 'hurt', hit.outcome);
           player.lastHit = 3;
           impact(player, monster, game.time);
+          if (received > 0 && (hit.outcome || elite)) registerImpact(game, hit.outcome || 'boss');
           effect(game, 'impact', monster, player);
           if (player.health <= 0) {
             defeat(game);

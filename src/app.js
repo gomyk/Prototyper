@@ -5,7 +5,7 @@ import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, dista
 import { beginRevival, collectDrop, dropSpaceMessage, inCombat, selectedMonster } from './combat.js';
 import { cancelAttack, focusRisk, frameSeconds, manualFieldSkill, manualSkill, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
 import { describePlace, isPatrolDrop, nearbyPlace, objectives, performInteraction, questCategory, questMarkers, questNavigation, startAdventure, trackedQuest } from './quests.js';
-import { basicAction, basicRange, browserStorage, createGame, maxHealth, maxMana, notify, SAVE_KEY, xpToLevel } from './state.js';
+import { basicAction, browserStorage, createGame, maxHealth, maxMana, notify, SAVE_KEY, xpToLevel } from './state.js';
 import { createRenderer } from './renderer.js';
 import { drawQuestMapIcon } from './quest-map-icons.js';
 import { createEngine } from './engine.js';
@@ -827,8 +827,7 @@ function paintTiming() {
   else if (game.movementActive) label = swing && armed ? '준비 완료 · 이동' :
     target && game.attackIntent === target.id ? '정지 시 첫 공격' : '이동 중';
   else if (target?.kind === 'training') label = '기술 실습';
-  else if (target && distance(player, target) > basicRange(player)) label = '사거리 밖';
-  else if (target) label = '공격 가능';
+  else if (target) label = '조준 중';
   if (ui['attack-time'].textContent !== label) ui['attack-time'].textContent = label;
   paintClock(ui['skill-clock'], player.skillCooldown, CLASSES[player.classId].cooldown);
   paintClock(ui['skill-two-clock'], player.secondCooldown, FIELD_SKILLS[player.classId].cooldown);

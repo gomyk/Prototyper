@@ -163,7 +163,7 @@ test.describe('320px 세로 가방', () => {
     await setup(page, game => Object.assign(game.player, { gear: { body: 'equipped' }, upgrades: { body: 2 }, durability: { body: 70 } }));
     await page.locator('#bag-toggle').tap();
     await page.getByRole('button', { name: /순찰 조끼 \+2.*장착 중/ }).tap();
-    await expect(page.locator('#bag-gear-meta')).toHaveText('장착 중 · 내구도 70/100');
+    await expect(page.locator('#bag-gear-meta')).toHaveText('장착 중 · 내구도 70/100 · 광장 북쪽 대장장이 한에게 수리');
     await expect(page.locator('#bag-gear-compare')).toHaveText(/최대 체력 142 → 120/);
     await page.getByRole('button', { name: '파괴', exact: true }).tap();
     const confirm = page.getByRole('group', { name: '아이템 파괴 확인' });

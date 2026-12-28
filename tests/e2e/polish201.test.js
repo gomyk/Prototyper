@@ -200,3 +200,20 @@ test('200 전투 결과를 글자와 색으로 구분', async ({page}) => {
     return el.firstChild.textContent;
   })).toBe('치명타 24');
 });
+
+test('201 강한 피격에만 짧은 화면 흔들림', async ({page}) => {
+  await field(page);
+  const result=await page.evaluate(async spell=>{
+    const {createGame}=await import('/src/state.js'),{updateCombat}=await import('/src/combat.js'),{INCANTATIONS}=await import('/src/enemy-spells.js');
+    return [0,.05,.99].map(r=>{
+      const g=createGame('knight'),m=g.monsters.find(m=>m.kind==='wolf');
+      g.monsters=[m];g.combatRandom=()=>r;
+      Object.assign(g.player,{x:m.x+15,y:m.y});
+      Object.assign(m,{threat:{player:2},target:'player',spell:null,facing:{x:1,y:0},windup:.01});
+      if(spell)m.casting={...INCANTATIONS.frost,key:'frost',remaining:.01,x:m.x,y:m.y};
+      updateCombat(g,.02);
+      return [g.effects.find(e=>e.type==='damage')?.outcome,120-g.player.health,!!g.hitShake];
+    });
+  },false);
+  expect(result.map(r=>r[2])).toEqual([true,true,false]);
+});
