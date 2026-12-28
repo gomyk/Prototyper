@@ -8,7 +8,7 @@ import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
-import { mapLabels, placeMonsterLabel, hudBox, faceBounds, reserveMonsterBar } from './map-labels.js';
+import { mapLabels, placeMonsterLabel, hudBox, faceBounds, reserveMonsterBar, fitCast } from './map-labels.js';
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
 import { shakeOffset } from './impact.js';
@@ -549,17 +549,18 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
         ctx.save();
         ctx.font = '700 13px "Malgun Gothic", sans-serif';
         const casting=monster.casting;
-        const width=Math.max(ctx.measureText(text).width+18,
-          casting?Math.max(108,ctx.measureText(casting.name+' 0.0초').width+18):0)*scale;
+        const spellWidth=casting?Math.max(108,ctx.measureText(casting.name+' 0.0초').width+18)*scale:0;
+        const width=Math.max((ctx.measureText(text).width+18)*scale,spellWidth);
         const anchor=below ? barY+14+10*scale : barY-10-10*scale;
-        const point=placeMonsterLabel(monster.x,anchor,width,scale,obstacles,{below,casting,priority});
+        const point=placeMonsterLabel(monster.x,anchor,width,scale,obstacles,{below,casting,priority}) ??
+          (casting && fitCast(monster,above,width,spellWidth,scale,obstacles,bounds));
         if(point) {
           const {x,y,castY}=point;
           if(casting)drawIncantation(ctx,casting,x,castY,zoom);
           const t = ctx.getTransform();
           ctx.setTransform(t.a * scale, 0, 0, t.d * scale,
             Math.round(t.a * x + t.e), Math.round(t.d * y + t.f));
-          monsterTitle(ctx,text,style);
+          if(!point.compact)monsterTitle(ctx,text,style);
         }
         ctx.restore();
         monsterHealth(ctx,monster.x,barY,life,style);

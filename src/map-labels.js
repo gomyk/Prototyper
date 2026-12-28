@@ -24,14 +24,14 @@ export function mapLabels(width,height,names,icons) {
 
 // Keep each name near its own health bar. Try the nearest free horizontal
 // gap before letting a secondary name cover an action icon or the HUD.
-export function nameplateX(x, y, width, height, obstacles, priority) {
+export function nameplateX(x, y, width, height, obstacles, priority, reach=width/2) {
   const half = width / 2;
   const blocked = obstacles.filter(b => y + height/2 > b.top && y - height/2 < b.bottom);
   const candidates = [x];
   for (const b of blocked) candidates.push(b.left - half, b.right + half);
   candidates.sort((a,b) => Math.abs(a-x) - Math.abs(b-x));
   for (const center of candidates) {
-    if (Math.abs(center-x) > half) break;
+    if (Math.abs(center-x) > reach) break;
     if (blocked.every(b => center+half <= b.left || center-half >= b.right)) return center;
   }
   return priority ? x : null;
@@ -109,4 +109,34 @@ export function reserveMonsterBar(monster,above,hud,face,marked,bars){
     if(free(bottom+shift))return reserve(true,bottom+shift);
   }
   return reserve(preferred.below,preferred.barY);
+}
+
+// When a HUD panel blocks the casting side, use the nearest free space
+// along the opposite edge or either flank. Keep offscreen casters offscreen.
+export function fitCast(monster,head,width,spellWidth,scale,obstacles,view){
+  const {x,y}=monster;
+  if(x<view.left || x>view.right || y<view.top || head>view.bottom)return null;
+  const body={left:x-35,right:x+35,top:head,bottom:y+8};
+  const avoid=[...obstacles,body];
+  const mid=(head+y)/2;
+  for(const compact of [false,true]){
+    const w=compact?spellWidth:width;
+    const h=(compact?26:48)*scale;
+    const rows=[body.bottom+h/2,head-h/2,mid];
+    for(const b of avoid){
+      if(b.right<x-w || b.left>x+w)continue;
+      if(Number.isFinite(b.bottom))rows.push(b.bottom+h/2);
+      if(Number.isFinite(b.top))rows.push(b.top-h/2);
+    }
+    rows.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
+    for(const cy of rows){
+      if(Math.abs(cy-mid)>130*scale || cy-h/2<view.top || cy+h/2>view.bottom)continue;
+      const cx=nameplateX(x,cy,w,h,avoid,false,w/2+45*scale);
+      if(cx===null)continue;
+      obstacles.push({left:cx-w/2,right:cx+w/2,top:cy-h/2,bottom:cy+h/2});
+      const side=cy>mid?1:-1;
+      return {x:cx,y:cy-side*14*scale,castY:compact?cy:cy+side*11*scale,compact};
+    }
+  }
+  return null;
 }

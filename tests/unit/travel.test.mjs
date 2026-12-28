@@ -122,3 +122,18 @@ test('324 가로 기술 바가 아래쪽을 막아도 두 적의 표식은 얼�
   }
   assert.ok(bars[1].bottom<bars[0].top);
 });
+
+import {fitCast} from '../../src/map-labels.js';
+test('325 상단이 막힌 시전은 옆으로 배치하고 제한된 공간에서는 주문만 유지한다',()=>{
+  const view={left:0,top:0,right:568,bottom:320};
+  const m={x:266,y:170};
+  const occupied=[{left:0,right:568,top:0,bottom:85},{left:0,right:568,top:195,bottom:320}];
+  const p=fitCast(m,90,150,114,1,occupied,view);
+  assert.ok(p && !p.compact);
+  const box=occupied.at(-1);
+  assert.ok(box.left>=301||box.right<=231);
+  assert.ok(box.top>=85 && box.bottom<=195);
+  const tight=[{left:0,right:568,top:0,bottom:178},{left:0,right:568,top:209,bottom:320}];
+  assert.ok(fitCast(m,90,150,114,1,tight,view).compact);
+  assert.equal(fitCast({x:-50,y:100},20,150,114,1,[],view),null);
+});
