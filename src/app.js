@@ -1,3 +1,4 @@
+import {hornPulses,drawPulses} from './horn-signal.js';
 import {roster} from './roster.js';
 import {snapshot} from './state.js';
 import {createReader,speakerLabel} from './dialogue-reader.js';
@@ -420,6 +421,7 @@ function paintUI() {
     savedMessage = game.message.id;
     messageAt = game.time;
     ui.toast.textContent = game.message.text;
+    if(game.message.signal)drawPulses(ui.toast,hornPulses(game.message.signal));
   }
   ui.toast.hidden = (paused && game.message.text.startsWith('집중 사냥 일시 정지')) || !game.message.text || (!superseded && game.time - messageAt > 4.6);
 }
@@ -653,7 +655,8 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       reopenPlaceAt = performance.now() + QUEST_READ_MS;
       const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'horn-accept','lesson-start'].includes(option.id);
       const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish','lesson-report'].includes(option.id);
-      if (!option.id.startsWith('exp-')) game.soundEvents.push(accept ? 'quest-accept' : complete ? 'quest-complete' : 'quest-next');
+      if (game.message.signal===option.id)engine.signal(hornPulses(option.id));
+      else if (!option.id.startsWith('exp-')) game.soundEvents.push(accept ? 'quest-accept' : complete ? 'quest-complete' : 'quest-next');
       if (option.id === 'finish-hunt') openPlace(id, true);
       else if (reward) openPlace(id, false, reward);
       else dialog.close();
@@ -981,7 +984,7 @@ window.addEventListener('storage', event => {
 document.addEventListener('visibilitychange', () => {
   lastFrame = null;
   resetInput();
-  if (document.hidden) saveOnExit();
+  if (document.hidden) {engine.cancelSignal(); saveOnExit();}
 });
 
 function paintClock(clock, remaining, duration) {
@@ -1099,6 +1102,7 @@ function enterCharacter(next,slot,key,title){
 }
 const characters=roster(ui,enterCharacter);
 ui['switch-hero'].onclick=()=>{
+  engine.cancelSignal();
   save();
   started=false;
   resetInput();

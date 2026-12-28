@@ -83,3 +83,14 @@ test('277 수레 옆판 두 곳의 글씨와 답장 해금 순서',()=>{
   g.quests.horn='done';
   assert.ok(villageMemories(fromSnapshot(snapshot(g))).some(m=>m.signal));
 });
+
+import {hornPulses} from '../../src/horn-signal.js';
+test('279 보낸 신호의 순서에 맞춰 줄이 떨리고 매번 같은 간격을 둔다',()=>{
+  for(const [action,pattern] of [['horn-right',[230,230,460]],['horn-wrong',[460,230,230]]]){
+    const pulses=hornPulses(action);
+    assert.deepEqual(pulses.map(p=>p.duration),pattern);
+    assert.equal(pulses[0].delay,0);
+    for(let i=1;i<pulses.length;i++)assert.equal(pulses[i].delay-pulses[i-1].delay-pattern[i-1],85);
+  }
+  assert.deepEqual(hornPulses('horn-finish'),[]);
+});

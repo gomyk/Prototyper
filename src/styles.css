@@ -1284,3 +1284,23 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   /* The header already has a full-size close control. Keep the reply and reward together. */
   #place-dialog:has([data-place-action="horn-finish"]) .conversation-controls {display:none;}
 }
+
+.horn-cord {display:inline-flex; vertical-align:middle; align-items:center; gap:4px; margin-right:7px;}
+.horn-cord i {width:7px; height:7px; border-radius:6px; background:#f3cc94; animation:pull-cord ease-out both;}
+.horn-cord .long {width:23px;}
+@keyframes pull-cord {
+  from {opacity:.45;}
+  20%,80% {opacity:1; background:#fff3cc; box-shadow:0 0 6px #ffbe64;}
+  to {opacity:1;}
+}
+@media(prefers-reduced-motion:reduce){.horn-cord i {animation:none;}}
+@media (orientation:landscape) and (max-height:420px) {
+  #place-actions:has([data-place-action="horn-right"]) {grid-template-columns:repeat(2,minmax(0,1fr));}
+  #place-dialog:has([data-place-action="horn-right"]) .conversation-controls {display:none;}
+  #place-actions [data-place-action^="horn-"] {font-size:13px;}
+  .hud:has(#toast:not([hidden]) .horn-cord) .quest-tracker {visibility:hidden;}
+}
+@media (max-width:370px), (orientation:landscape) and (max-height:420px) {
+  #sound-button canvas {display:none;}
+  #sound-label {white-space:nowrap;}
+}

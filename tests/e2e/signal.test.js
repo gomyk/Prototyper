@@ -42,3 +42,40 @@ test('277 가로 수레 답장과 보상이 스크롤 없이 보인다',async({p
   await page.locator('#close-dialog').click();
   await expect(page.locator('#place-dialog')).toBeHidden();
 });
+
+test('279 보낸 순서로 울린 뒤 오답을 다시 보낼 수 있다',async({page})=>{
+  await page.addInitScript(()=>{
+    window.pulls=[];
+    new MutationObserver(changes=>{
+      for(const change of changes){
+        const name=change.target.dataset.lastSound;
+        if(name?.startsWith('horn-'))window.pulls.push(name);
+      }
+    }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-last-sound']});
+  });
+  await atSite(page,'hornEast',{provisionIndex:6,horn:'answer'});
+  await page.locator('[data-place-action=horn-wrong]').click();
+  const cord=page.locator('#toast .horn-cord');
+  await expect(cord).toHaveAccessibleName('보낸 신호 · 길게, 짧게, 짧게');
+  await expect.poll(()=>page.evaluate(()=>window.pulls)).toEqual(['horn-long','horn-short','horn-short']);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action=horn-right]').click();
+  await expect(cord).toHaveAccessibleName('보낸 신호 · 짧게, 짧게, 길게');
+  await expect(cord.locator('i').first()).toHaveCSS('animation-name','none');
+  await expect.poll(()=>page.evaluate(()=>window.pulls.slice(3))).toEqual(['horn-short','horn-short','horn-long']);
+});
+
+test.describe('가로 터치',()=>{
+  test.use({viewport:{width:568,height:320},isMobile:true,hasTouch:true});
+  test('279 짧은 가로 화면의 두 신호 선택지가 함께 보인다',async({page})=>{
+    await atSite(page,'hornEast',{provisionIndex:6,horn:'answer'});
+    for(const answer of ['wrong','right']){
+      await expect(page.locator('[data-place-action=horn-'+answer+']')).toBeInViewport({ratio:1});
+    }
+    await page.locator('[data-place-action=horn-wrong]').tap();
+    await expect(page.locator('#toast .horn-cord')).toBeInViewport();
+    await expect(page.locator('#quest-tracker')).toBeHidden();
+    await expect(page.locator('#quest-tracker')).toBeVisible();
+  });
+});

@@ -49,7 +49,8 @@ export function performHorn(game,action){
   if(action==='horn-accept'){q.horn='listen';game.pinnedQuest='horn';}
   else if(action==='horn-listen')q.horn='answer';
   else if(action==='horn-wrong'){
-    notify(game,'메아리가 돌아오지 않습니다. 수레의 표시는 · · ━ 였습니다.');
+    notify(game,'메아리가 돌아오지 않습니다. 수레의 표시를 떠올려 보세요. · · ━');
+    game.message.signal=action;
     return true;
   }else if(action==='horn-right'){
     q.horn='report';
@@ -65,6 +66,7 @@ export function performHorn(game,action){
     if(game.pinnedQuest==='horn')game.pinnedQuest=null;
   }else return false;
   notify(game,action==='horn-right'?'낮은뿔이 60초간 진정됩니다. 수레 옆판에 답장이 왔습니다.':(hornObjective(game)?.text??'구조 신호 복구 · 동전 18개 · 경험치 26'));
+  if(action==='horn-right')game.message.signal=action;
   game.revision++;
   return true;
 }

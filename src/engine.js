@@ -26,6 +26,8 @@ export function createEngine(canvas) {
     let tap = () => {};
     const mix = createEnemyMixer();
     let cue = 0;
+    let signalId=0;
+    function cancelSignal(){signalId++;}
     let volume = 1, enemyVolume = 1;
 
     class Wellside extends Phaser.Scene {
@@ -64,7 +66,22 @@ export function createEngine(canvas) {
         resolve({
           surface: view.getCanvas(),
           run(frame, onTap) { update = frame; tap = onTap; },
-          mute: value => this.sound.setMute(value),
+          mute: value => {if(value)cancelSignal();this.sound.setMute(value);},
+          cancelSignal,
+          signal: pulses => {
+            const id=++signalId;
+            const key='quest-next';
+            if(document.hidden || this.sound.mute || !volume || !this.cache.audio.exists(key))return;
+            for(const {delay,duration} of pulses){
+              this.time.delayedCall(delay,()=>{
+                if(id!==signalId || document.hidden || this.sound.mute || !volume)return;
+                const rate=385/duration; // length of the existing switch click in ms
+                if(this.sound.play(key,{rate,volume:volume*MIX[key]})){
+                  canvas.dataset.lastSound=duration>230?'horn-long':'horn-short';
+                }
+              });
+            }
+          },
           volume: value => { volume = Math.max(0, Math.min(1, value)); },
           enemyVolume: value => { enemyVolume = value; },
           play: effects => {

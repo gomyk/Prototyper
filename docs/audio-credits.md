@@ -1,5 +1,9 @@
 # 우물가 효과음 크레디트
 
+## 279 · 구조 신호
+
+동쪽 뿔의 줄을 당길 때에는 90회차의 Kenney `quest-next.wav` 클릭을 230ms와 460ms로 재생한다. 원본 파일은 바꾸지 않고 선택한 순서대로 재생 속도를 조절한다.
+
 ## 빌드 91
 
 - `src/audio/quest-accept.wav`는 Kenney **Interface Sounds 1.0** `confirmation_002`의 CC0 WAV 변환본이다. [Kenney 원본 팩](https://kenney.nl/assets/interface-sounds) · [WAV 배포본 라이선스](https://github.com/Calinou/kenney-interface-sounds/blob/master/addons/kenney_interface_sounds/LICENSE.txt)
