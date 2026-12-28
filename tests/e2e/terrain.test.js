@@ -35,3 +35,41 @@ test('228 복원 전후 경계 타일을 이동해도 같은 지점은 같은 �
   });
   expect(result).toEqual([{equal:true,color:false},{equal:true,color:true}]);
 });
+
+test('298 마을과 동문 길의 축소 타일이 이동 중 같은 픽셀을 유지한다',async({page})=>{
+  await page.goto('/src/landscape.js');
+  const results=await page.evaluate(async()=>{
+    const {terrainCache}=await import('/src/terrain-cache.js');
+    const image=new Image();
+    image.src='/src/art/panorama.png';
+    await image.decode();
+    const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+    ctx.canvas.width=320;
+    ctx.canvas.height=320;
+    let paints=0;
+    const draw=terrainCache(g=>{
+      if(g===ctx)paints++;
+      g.drawImage(image,-300,-1000);
+    });
+    const out=[];
+    for(const scale of [.6,1.2]){
+      for(const x of [308,807]){
+        const tx=160-Math.round(x*scale),ty=160-Math.round(460*scale);
+        async function move(offset){
+          ctx.setTransform(scale,0,0,scale,tx+offset,ty);
+          for(let i=0;i<240;i++){
+            const start=paints;
+            draw(ctx,false);
+            if(paints===start)return ctx.getImageData(offset,0,292,320).data;
+            await new Promise(resolve=>setTimeout(resolve,25));
+          }
+          throw Error('배경 타일 준비 실패');
+        }
+        const base=await move(0),shifted=await move(28);
+        out.push(base.some(v=>v>0) && base.every((v,i)=>v===shifted[i]));
+      }
+    }
+    return out;
+  });
+  expect(results).toEqual([true,true,true,true]);
+});

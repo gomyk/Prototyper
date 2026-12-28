@@ -15,13 +15,18 @@ test('94 퀘스트 몬스터의 이동하는 체력바 왼쪽에 아이콘을 �
     const bars = new WeakMap();
     window.questBarPositions = [];
     context.fillRect = function (x, y, width, height) {
-      if (this.fillStyle === '#d5d5d5' && height === 3) bars.set(this, { x, y });
+      // The health strip is now drawn in physical pixels, the quest icon in world units.
+      if (this.fillStyle === '#c6bbad' && width>0) {
+        const t=this.getTransform();
+        bars.set(this,{x:t.a*x+t.e,y:t.d*y+t.f});
+      }
       return fillRect.apply(this, arguments);
     };
     context.roundRect = function (x, y, width, height, radius) {
       const bar = bars.get(this);
+      const t=this.getTransform();
       if (width === 20 && height === 20 && radius === 4 && bar &&
-          Math.abs(bar.x - x - 23) < 0.1 && Math.abs(bar.y - y - 8.5) < 0.1) {
+          Math.abs(bar.x - ((x+23)*t.a+t.e)) <= .8 && Math.abs(bar.y - ((y+8.5)*t.d+t.f)) <= .51) {
         if (window.questBarPositions.length < 200) window.questBarPositions.push(bar.x);
       }
       return roundRect.apply(this, arguments);

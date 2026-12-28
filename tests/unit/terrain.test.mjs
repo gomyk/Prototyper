@@ -44,3 +44,25 @@ test('228 오프스크린 캔버스를 지원하지 않으면 기존 지형을 �
   const draw=()=>true;
   assert.equal(terrainCache(draw),draw);
 });
+
+test('298 작은 화면의 교차 무늬만 억제하고 담장 경계와 원색은 유지한다',()=>{
+  const image=new Uint8ClampedArray(SIZE*SIZE*4);
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+    const v=x<140?100+(x+y)%2*40:x<240?90:160;
+    image.set([v+5,v,v-6,255],(y*SIZE+x)*4);
+  }
+  const pixel=(arr,x)=>arr[(100*SIZE+x)*4+1];
+  for(const scale of [.6,.9,1,1.2]){
+    const src=image.slice();
+    resolveTerrain(src,scale);
+    assert.ok(pixel(src,101)-pixel(src,100)<40);
+    assert.ok(pixel(src,240)-pixel(src,239)>70);
+    const start=100*SIZE*4;
+    for(let x=70;x<265;x++){
+      const k=start+x*4;
+      assert.equal(src[k]-src[k+1],5);
+      assert.equal(src[k+1]-src[k+2],6);
+      assert.equal(src[k+3],255);
+    }
+  }
+});
