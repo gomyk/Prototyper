@@ -7,7 +7,7 @@ import { attackPower, basicAction, basicRange, damageTakenScale, gainXp, maxHeal
 import { completePractice, huntReady, isPatrolDrop } from './quests.js';
 import { checkProvisionGoal, tagProvisionDrop } from './provisions.js';
 import { impact, pose } from './motion.js';
-import { combatStats, rollStrike } from './stats.js';
+import { combatStats, rollStrike, enemyStrike } from './stats.js';
 import { showCombatText } from './combat-text.js';
 import {hornDefeated,HORN_ID} from './horns.js';
 import { rollSetDrop } from './sets.js';
@@ -561,9 +561,10 @@ export function updateCombat(game, dt) {
         if(sound)game.soundEvents.push(sound);
         const forward = (player.x - monster.x) * monster.facing.x + (player.y - monster.y) * monster.facing.y;
         if (range <= (elite ? 82 : 53) && forward >= -8) {
-          const received = Math.min(player.health, monster.damage * damageScale);
+          const hit = enemyStrike(monster.damage, elite, game.combatRandom?.());
+          const received = Math.min(player.health, hit.damage * damageScale);
           player.health -= received;
-          showCombatText(game, player, received, 'hurt');
+          showCombatText(game, player, received, 'hurt', hit.outcome);
           player.lastHit = 3;
           impact(player, monster, game.time);
           effect(game, 'impact', monster, player);

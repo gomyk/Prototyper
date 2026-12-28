@@ -38,3 +38,9 @@ test('직접 타격은 한 판정만 적용',()=>{
   const s={critChance:.125,crushChance:.125};
   assert.deepEqual([0,.125,.25].map(r=>rollStrike(12,s,r).damage),[24,18,12]);
 });
+
+import {enemyStrike} from '../../src/stats.js';
+test('일반 적과 우두머리의 공격 범주',()=>{
+  assert.deepEqual([0,.05,.08].map(r=>enemyStrike(6,false,r).damage),[12,9,6]);
+  assert.equal(enemyStrike(6,true,.08).outcome,'crush');
+});

@@ -151,3 +151,22 @@ test('197 일반 몬스터에게 치명타와 강타 적용', async ({page}) => 
     });
   })).toEqual([24,18,12]);
 });
+
+test('198 일반 몬스터의 치명타와 강타', async ({page}) => {
+  await field(page);
+  const result=await page.evaluate(async spell=>{
+    const {createGame}=await import('/src/state.js'),{updateCombat}=await import('/src/combat.js'),{INCANTATIONS}=await import('/src/enemy-spells.js');
+    return [0,.05,.99].map(r=>{
+      const g=createGame('knight'),m=g.monsters.find(m=>m.kind==='wolf');
+      g.monsters=[m];g.combatRandom=()=>r;
+      Object.assign(g.player,{x:m.x+15,y:m.y});
+      Object.assign(m,{threat:{player:2},target:'player',spell:null,facing:{x:1,y:0},windup:.01});
+      if(spell)m.casting={...INCANTATIONS.frost,key:'frost',remaining:.01,x:m.x,y:m.y};
+      updateCombat(g,.02);
+      return [g.effects.find(e=>e.type==='damage')?.outcome,120-g.player.health,!!g.hitShake];
+    });
+  },false);
+  expect(result.map(r=>r[0])).toEqual(['crit','crush',null]);
+  expect(result[0][1]).toBeGreaterThan(result[1][1]);
+  expect(result[1][1]).toBeGreaterThan(result[2][1]);
+});

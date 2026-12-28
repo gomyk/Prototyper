@@ -57,3 +57,7 @@ export function rollStrike(damage, stats, roll = Math.random()) {
   const multiplier = outcome === 'crit' ? 2 : outcome === 'crush' ? 1.5 : 1;
   return { damage: outcome ? Math.round(damage * multiplier) : damage, outcome };
 }
+
+export const enemyStrike = (damage, boss, roll) => rollStrike(damage, boss
+  ? {critChance:.06, crushChance:.04}
+  : {critChance:.04, crushChance:.02}, roll);
