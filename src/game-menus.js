@@ -21,7 +21,14 @@ import { canPlantEchoSeed, plantEchoSeed } from './expansion.js';
 
 function questNotes(game, entry) {
   if(entry.id==='lesson')return [activeLesson(game).story,'훈련관 단에게 보고 · '+entry.next];
-  if(entry.id==='apiary')return ['들꽃 고개 길가에 꿀을 파는 가판대가 있습니다. 남동쪽 꽃밭에는 벌통이 있고요.','선택 보상 · 동전 12개와 경험치 20'];
+  if(entry.id==='apiary'){
+    const notes={
+      offer:'꿀을 파는 분이 자리를 비웠다. 단지에 쪽지 한 장이 붙어 있다.',
+      water:'“바람만 불면 물그릇이 뒤집혀서요. 옆에 물 한 병 놔뒀어요.”',
+      report:'물을 채우자마자 벌 한 마리가 돌 위에 앉았다. 그 돌은 빼지 말라고 적어 둬야지.',
+    };
+    return [notes[game.quests.apiary],'동전 12개 · 경험치 20'];
+  }
   if(entry.id==='horn')return ['나루가 수레에 그린 신호는 짧게 두 번, 길게 한 번이다. 남쪽 뿔 제단을 돌아 동쪽 뿔로 응답하거나 제단 안에서 낮은뿔과 싸울 수 있다.', '선택 보상 · 동전 18개와 경험치 26'];
   if (entry.id === 'restore') return [trailNotes[game.quests.restore], '샘터 조사 · 겹빛 숲길 개방'];
   if (entry.id === 'forest') return [groveNotes[game.quests.forest], '숲 보상 · 직업 기술 · 희귀 장비 · 레벨 5~10'];
@@ -181,7 +188,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     }
     const route = document.createElement('p');
     route.className = 'journal-route';
-    route.textContent = [active.id !== 'provision' && (active.id !== 'horn' || game.quests.horn==='answer') && active.next, (touchInput.matches && active.touchHint) || active.hint].filter(Boolean).join(' · ');
+    route.textContent = [active.id !== 'provision' && active.id !== 'apiary' && (active.id !== 'horn' || game.quests.horn==='answer') && active.next, (touchInput.matches && active.touchHint) || active.hint].filter(Boolean).join(' · ');
     route.hidden = !route.textContent;
     const category = questCategory(active.id);
     const badge = document.createElement('span');

@@ -208,13 +208,13 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
       for(const p of waypoint.path){const {x,y}=mapPoint(p);ctx.lineTo(x,y);}
       ctx.lineJoin='round';ctx.lineCap='round';
       ctx.strokeStyle='#352436b0';ctx.lineWidth=4;ctx.stroke();
-      ctx.strokeStyle='#ffdc80';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.restore();
+      ctx.strokeStyle=local?'#96dbff':'#ffdc80';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.restore();
     } else if((local || waypoint.action==='travel') && distance(start,end)>(local?5:24)){
       ctx.save();
       ctx.setLineDash([2,4]);
       ctx.lineCap='round';
       line(ctx,playerX,playerY,end.x,end.y,'#382b2a',4);
-      line(ctx,playerX,playerY,end.x,end.y,'#fff1c7',1.8);
+      line(ctx,playerX,playerY,end.x,end.y,local?'#96dbff':'#fff1c7',1.8);
       ctx.restore();
     }
     if(!local && detail && outside){
@@ -245,7 +245,16 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
     for (const box of mapLabels(canvas.clientWidth,canvas.clientHeight,names,icons))
       label(ctx,box.text,box.x,box.y,box.tint,true,11);
   }
-  diamond(ctx, playerX, playerY, 4.5, '#fff');
+  if(local){
+    // The compass points north. The centre arrow follows the last heading.
+    const facing=game.player.facing;
+    ctx.save();
+    ctx.translate(playerX,playerY);
+    ctx.rotate(Math.atan2(facing.y,facing.x)+Math.PI/2);
+    ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,5);ctx.lineTo(0,3);ctx.lineTo(-4,5);ctx.closePath();
+    ctx.lineJoin='round';ctx.lineWidth=2;ctx.strokeStyle='#fffae7';ctx.stroke();
+    ctx.fillStyle='#292a29';ctx.fill();ctx.restore();
+  }else diamond(ctx, playerX, playerY, 4.5, '#fff');
 }
 
 function drawQuestMarkers(ctx, game, id, place, nameY) {

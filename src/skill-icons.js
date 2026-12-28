@@ -9,7 +9,8 @@ const symbols = {
   hunter: ['M3 5L9 3L16 5L19 9L20 16L18 21L16 14L13 9L9 7Z','M4 20L20 4M15 4H20V9M4 17V20H7'],
   field: ['M12 2L20 8L18 18L12 22L6 18L4 8Z','M8 9L12 6L16 9L12 17Z'],
   burst: ['M2 13L10 9L14 2L14 8L22 5L16 13L19 18L12 16L7 22L8 15Z','M7 15L16 9M4 8H6M19 14H21'],
-  leaf: ['M4 15V10L9 6L20 3L18 14L14 18H8Z','M4 21L15 9M10 14V10M10 14H15'],
+  leaf: ['M2 12H17C24 12 23 4 18 4Q14 4 14 7Q16 5 18 6C21 7 20 10 17 10Z',
+         'M3 7H8C12 7 11 2 8 3Q7 3 7 4M4 16H14C19 16 18 22 14 21Q12 21 12 19'],
   wave: ['M2 16Q10 1 18 5L22 11L16 9L14 13L21 16Q15 23 2 16Z','M4 16Q9 11 12 10M11 15L16 17'],
   vine: ['M4 12L10 4H17L20 7L18 14L12 20H5L3 17L7 12L10 14L8 16H11L16 10L15 8H12L7 15Z','M4 4L20 20M7 4L4 7M20 17L17 20'],
   ward: ['M12 2L21 7V15L12 22L3 15V7ZM12 6L7 9V13L12 17L17 13V9Z','M12 8V15M9 11H15'],
@@ -32,9 +33,17 @@ export function paintSkill(canvas,icon) {
   const ctx=canvas.getContext('2d');
   ctx.scale(4,4);
   ctx.lineJoin=ctx.lineCap='round';
+  const shapePath=new Path2D(shape);
+  const tone=({knight:'#86aabb',beast:'#c88049',priest:'#d1a24e',herbalist:'#79a78f',
+    rogue:'#9d88ad',hunter:'#64978a',field:'#72a7b4',ward:'#a3a5cf',silence:'#d58472',
+    drop:'#db806b',wave:'#7fb2c3',spring:'#7fb2c3',leaf:'#679887',book:'#e8cf9e'})[icon]??'#d1a875';
+  const wash=ctx.createLinearGradient(5,2,18,22);
+  wash.addColorStop(0,'#fffaf0');wash.addColorStop(.52,tone);wash.addColorStop(1,tone);
+  ctx.fillStyle=wash;
+  ctx.fill(shapePath,'evenodd');
   ctx.strokeStyle='#302c25';
   ctx.lineWidth=1.45;
-  ctx.stroke(new Path2D(shape));
+  ctx.stroke(shapePath);
   ctx.lineWidth=1.25;
   ctx.stroke(new Path2D(detail));
 }

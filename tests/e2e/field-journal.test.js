@@ -54,3 +54,19 @@ test('367 둥근 지도와 조작부는 화면 비율이 달라도 서로를 가
     expect.soft(issues,width+'x'+height).toEqual([]);
   }
 });
+
+test('368 추적 카드를 누르면 고정한 의뢰가 열리고 닫으면 이동으로 돌아간다',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  try{
+    await load(page,'rogue');
+    await expect(page.locator('#skill-two-label')).toBeVisible();
+    expect(await page.locator('#skill-two-label').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await page.getByRole('button',{name:'벌들의 물그릇 일지 열기'}).tap();
+    await expect(page.locator('#journal-dialog')).toBeVisible();
+    await expect(page.locator('[data-journal-quest=apiary]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#journal-page .journal-route')).not.toContainText('동전');
+    await expect(page.locator('#journal-page .reward')).toContainText('동전 12개');
+    await page.locator('#close-journal').tap();
+    await expect(page.locator('#world')).toBeFocused();
+  }finally{await page.close()}
+});

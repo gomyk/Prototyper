@@ -24,7 +24,7 @@ export function apiaryObjective(game){
   const stage=game.quests.apiary;
   if(stage==='offer'&&district(game.player)!=='meadow')return;
   const step=steps[stage];
-  if(step)return {id:'apiary',title,text:step.goal,stage:step.stage,next:'선택 · 동전 12개와 경험치 20',done:false};
+  if(step)return {id:'apiary',title,text:step.goal,stage:step.stage,next:stage==='water'?null:'동전 12개 · 경험치 20',done:false};
 }
 export function apiarySite(game){return steps[game.quests.apiary]?.place}
 export function apiaryDialogue(game,id){

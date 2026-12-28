@@ -211,7 +211,7 @@ const movement = new Map([
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
-  if(!icon.closest('#game-hud') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
+  if(!icon.closest('#game-hud,#journal-dialog') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
 }
 
 function resetInput() {
@@ -247,6 +247,12 @@ function paintObjectives() {
     item.classList.toggle('tracked', entry.id === tracked);
     const category = questCategory(entry.id);
     if (category && entry.id === tracked) {
+      const open=document.createElement('button');
+      open.className='objective-open';
+      open.type='button';
+      open.setAttribute('aria-label',entry.title+' 일지 열기');
+      open.addEventListener('click',()=>userAction(()=>menus.toggle('journal',game)));
+      item.append(open);
       item.dataset.category = category.type;
       const badge = item.querySelector('.quest-category');
       badge.dataset.category = category.type;
@@ -344,6 +350,9 @@ function paintUI() {
   }
   ui['health-meter'].max = health;
   ui['health-meter'].value = player.health;
+  const hpRatio=String(ui['health-meter'].value/health);
+  const hpTrack=ui['health-meter'].parentElement;
+  if(hpTrack.style.getPropertyValue('--hp')!==hpRatio)hpTrack.style.setProperty('--hp',hpRatio);
   ui['health-number'].textContent = Math.ceil(player.health) + ' / ' + health;
   ui['mana-meter'].max = mana;
   ui['mana-meter'].value = player.mana;

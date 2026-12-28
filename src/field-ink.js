@@ -1,5 +1,5 @@
 // One stroke weight across class badges, shortcuts and the action rail.
-// The book and equipment panels still use the full-colour inventory sprites.
+// Inventory art remains independent of the field controls.
 const glyphs={
   knight:'M4 13Q4 4 12 4T20 13V18L15 21V14L19 11L12 13L5 11L9 14V21L4 18ZM12 4C12 1 6 1 4 4Q8 3 9 5M12 16V21',
   hunter:'M4 5Q18 2 20 19ZM4 20L20 4M15 4H20V9M5 16V19H8',
@@ -21,9 +21,33 @@ export function ink(canvas,key){
   canvas.width=canvas.height=96;
   const g=canvas.getContext('2d');
   g.scale(4,4);
-  g.strokeStyle='#302c25';
   g.lineJoin=g.lineCap='round';
-  g.lineWidth=1.55;
-  g.stroke(new Path2D(glyphs[key]));
+  const paint=(shape,fill,stroke='#312a23',width=1.25)=>{
+    const path=new Path2D(shape);
+    if(fill){g.fillStyle=fill;g.fill(path,'evenodd')}
+    g.lineWidth=width;g.strokeStyle=stroke;g.stroke(path);
+  };
+  if(key==='knight'){
+    paint('M10 5C6 0 2 4 1 8Q4 5 7 7L10 9L14 6Q13 1 6 2Z','#ab5639');
+    paint('M5 14Q3 5 11 5Q19 4 21 13L19 18L13 22L6 19Z','#d4bc8f');
+    paint('M5 13Q5 5 13 6L10 13L8 19L5 17Z','#fff1d2');
+    paint('M7 12L13 10L21 12L20 15L14 13L9 15Z','#473c2e');
+    paint('M9 15L14 13L20 15V18L14 22L9 19Z','#f6e3b8');
+    paint('M12 16V19M14 15V20M16 16V19M18 16V18',null,'#684a2e',.8);
+    paint('M6 10L8 8L10 7',null,'#fffdf0',1);
+  }else if(key==='sword'){
+    paint('M7 14L17 4L22 2L20 8L10 17Z','#b2c6ca');
+    paint('M9 14L20 4',null,'#fff',1.2);
+    paint('M7 16L9 18L5 22L2 20Z','#885630');
+    paint('M4 13L6 12L12 18L11 20Z','#dcb26a');
+    paint('M2 19L5 22',null,'#382719',2);
+  }else if(key==='boot'){
+    paint('M12 5L20 7L17 15L18 19L6 21L5 18L11 14L13 8Z','#bc8757');
+    paint('M12 5L21 7L20 10L11 8Z','#efe0bf');
+    paint('M2 11H8M4 14H7M12 11L15 12M11 13L14 14M6 19L17 17',null);
+  }else{
+    const tint={hunter:'#b6d1c1',rogue:'#d1c2da',priest:'#e3bc6c',herbalist:'#a8c8ad',beast:'#d99e65',hand:'#f4d2a7'};
+    paint(glyphs[key],tint[key],key==='auto'?'#29534c':'#362f26',key==='hand'?1.35:1.55);
+  }
   return true;
 }
