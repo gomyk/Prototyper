@@ -105,3 +105,14 @@ test('192 그늘뿔 수호수 공격음', async ({page}) => {
 test('193 시전과 발동의 소리 구분', async ({page}) => {
   for(const k of ['frost','crack','bloom'])await verifyClip(page,k);
 });
+
+test('194 직업별 레벨 자동 성장', async ({page}) => {
+  await field(page);
+  const points=await page.evaluate(async()=>{
+    const {attributes}=await import('/src/stats.js');
+    return ['knight','beast','priest','herbalist','rogue','hunter'].map(classId=>attributes({classId,level:10}));
+  });
+  expect(points[0].stamina).toBeGreaterThan(points[4].stamina);
+  expect(points[2].intellect).toBeGreaterThan(points[0].intellect);
+  expect(points[4].agility).toBeGreaterThan(points[5].agility);
+});

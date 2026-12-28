@@ -1,3 +1,4 @@
+import { growthOf } from './stats.js';
 import { HORN_STAGES } from './horns.js';
 import { CLASSES, CREATURES, PLACES, SPAWN, blocks, distance } from './world.js';
 import { BASIC_SKILLS, DODGE, HUNT_GOAL, LOOT_LIFETIME, MONSTER_RULES, STACK_LIMIT, TRAINING_RANGE } from './rules.js';
@@ -122,17 +123,17 @@ export function activatePractice(game) {
 }
 
 export function maxHealth(player) {
-  return CLASSES[player.classId].hp + (player.level - 1) * 8 + gearBonus(player, 'health');
+  return CLASSES[player.classId].hp + (player.level - 1) * growthOf(player).health + gearBonus(player, 'health');
 }
 
 export function maxMana(player) {
-  return CLASSES[player.classId].mana + (player.level - 1) * 5 + gearBonus(player, 'mana');
+  return CLASSES[player.classId].mana + (player.level - 1) * growthOf(player).mana + gearBonus(player, 'mana');
 }
 
 export function attackPower(player) {
   const equipped = isEquipped(player, 'weapon');
   const base = (equipped ? CLASSES[player.classId].damage + upgradeLevel(player, 'weapon') * WEAPON_UPGRADE_POWER : 6) +
-    (player.level - 1) * 2;
+    Math.floor((player.level - 1) * growthOf(player).power);
   const weaponPower = !equipped || durability(player, 'weapon') > 0 ? base : Math.ceil(base / 2);
   return weaponPower + gearBonus(player, 'power');
 }
@@ -152,7 +153,7 @@ export function basicAction(player) {
 }
 
 export function attackInterval(player) {
-  const speed = 1 + (player.level - 1) * 0.025 + gearBonus(player, 'haste');
+  const speed = 1 + (player.level - 1) * growthOf(player).haste + gearBonus(player, 'haste');
   return Math.max(0.25, equippedWeapon(player).interval / speed);
 }
 
@@ -162,8 +163,9 @@ export function damageTakenScale(player) {
 
 export function recoveryRates(player) {
   const kit = CLASSES[player.classId];
-  const levelBonus = (player.level - 1) * 2;
-  return { health: (kit.recovery + levelBonus) * 0.4, mana: (kit.spirit + levelBonus) * 0.5 };
+  const growth=growthOf(player);
+  return { health:kit.recovery*.4 + (player.level-1)*growth.recovery,
+    mana:kit.spirit*.5 + (player.level-1)*growth.spirit };
 }
 
 export function xpToLevel(level) {
