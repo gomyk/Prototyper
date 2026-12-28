@@ -743,9 +743,9 @@ const arrival=ui.arrival;
 let nextLineAt=0;
 function paintArrival() {
   const [who,text]=arrivalLines[game.arrival];
-  const npc=who==='caretaker';
-  renderer.paintPortrait(ui['arrival-face'],npc?'caretaker':game.player.classId,false);
-  ui['arrival-speaker'].textContent=npc?'우물지기 모아':'나 · '+CLASSES[game.player.classId].name;
+  renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false);
+  ui['arrival-speaker'].textContent=who==='child'?'나루':who==='caretaker'?'우물지기 모아':'나 · '+CLASSES[game.player.classId].name;
+  arrival.dataset.speaker=who;
   ui['arrival-line'].closest('.arrival-panel').scrollTop=0;
   ui['arrival-line'].textContent=text;
   ui['arrival-page'].textContent=(game.arrival+1)+' / '+arrivalLines.length;

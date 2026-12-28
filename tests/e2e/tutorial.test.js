@@ -347,7 +347,7 @@ test.describe('320px에서 새 캐릭터', () => {
 
   test('51 각 직업의 사거리와 기술을 시작 전에 비교한다', async ({ page }) => {
     await page.goto('/');
-    const selection = page.getByRole('dialog', { name: '우물가' });
+    const selection = page.getByRole('dialog', { name: '나루' });
     await expect(selection.locator('.class-preview')).toHaveCount(6);
     await expect(selection.getByRole('button', { name: '기사', exact: true })).toHaveAccessibleDescription('근접 · 방패 도발');
     const hunter = selection.getByRole('button', { name: '사냥꾼', exact: true });

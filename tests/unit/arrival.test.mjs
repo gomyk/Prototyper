@@ -31,6 +31,11 @@ test('245 첫 배달과 장작 수레 이야기만으로 순찰에 나선다',as
   const text=arrivalLines.map(([,line])=>line).join(' ');
   assert.match(text,/빵집 화덕/);
   assert.match(text,/열여섯 마리/);
-  assert.ok(arrivalLines.every(([who])=>['caretaker','player'].includes(who)));
+  assert.ok(arrivalLines.every(([who])=>['caretaker','player','child'].includes(who)));
   assert.doesNotMatch(text+prologue+voices.water+voices.patrolReport,/복원|신탁|색|흑백|버그|패치|초록/);
+});
+test('267 나루가 직접 짧은 실을 부탁하고 여행자가 답을 약속한다',()=>{
+  assert.equal(arrivalLines.length,10);
+  assert.match(arrivalLines.filter(([id])=>id==='child').flat().join(' '),/짧은 실/);
+  assert.match(arrivalLines.at(-1)[1],/누가 사는지/);
 });

@@ -12,7 +12,7 @@ export function villageMemories(game) {
   add(hero,'우물가의 '+CLASSES[hero].name,
     q.hunt==='available' ? '동쪽 문을 지나 광장에 들어서자 우물가에서 누군가 나를 불렀다.' : prologue);
   if(q.hunt!=='available') add('caretaker','모아와 손자 나루',
-    '장작 수레를 몰던 나루가 빈손으로 돌아왔다. 모아는 수레 덮개의 매듭만 보면 손자가 묶은 걸 알아본다. 풀리지 말라고 언제나 두 번씩 묶는단다.');
+    '장작 수레를 몰던 나루가 빈손으로 돌아왔다. 집이 있는 자리에는 실을 두 번 묶었단다. “아주 짧은 실이 나와도 버리지 마세요. 거기에도 누가 살아요.”');
   if(q.well!=='available' && q.well!=='restored') add('caretaker','큰물에도 버틴 우물',
     '열두 해 전 큰물에도 버티던 우물이 멎었다. 모아는 아침마다 물동이를 세어 오지 않은 집의 안부를 묻는다.');
   if(q.training!=='available') add('trainer','단의 감긴 손목',

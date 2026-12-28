@@ -45,7 +45,7 @@ export const entries = Object.entries(actors).map(([id,[title,look,past,purpose,
       '단의 훈련 / '+role.skill+' · '+role.skillDescription,
       '솔의 전수 / '+second.name+' · '+second.description);
   } else if(npc) notes.push('상호작용 위치 ('+npc.x+', '+npc.y+') · '+({caretaker:'순찰·우물·보급과 복원 보상',trainer:'실습·보고·장비 보급',merchant:'물약 및 장비 매매',smith:'수리·강화·무료 실습',ranger:'두 번째 기술·숲 조사·장화·최종 보고'})[id]);
-  else if(only) notes.push(id==='child'?'1장 대사에만 등장 · 필드 배치 없음':'제작자 전용 설정 · 필드 배치와 정체 공개는 보류');
+  else if(only) notes.push(id==='child'?'우물가 도입 연출에 등장 · 상시 필드 배치 없음':'제작자 전용 설정 · 필드 배치와 정체 공개는 보류');
   else {
     notes.push(drops[id]);
     const rules=MONSTER_RULES[id]??{};

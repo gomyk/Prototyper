@@ -6,6 +6,7 @@ export const SPRITES = {
   herbalist: { atlas: 'people', source: [1401, 63, 243, 341], height: 61 },
   rogue: { atlas: 'people', source: [127, 499, 224, 343], height: 62 },
   hunter: { atlas: 'people', source: [544, 495, 259, 349], height: 63 },
+  child: { atlas:'cast', source:[128,540,278,460], height:45 },
   caretaker: { atlas: 'people', source: [994, 489, 209, 361], height: 62 },
   trainer: { atlas: 'people', source: [1414, 480, 289, 367], height: 66 },
   merchant: { atlas: 'cast', source: [118, 40, 284, 441], height: 62 },

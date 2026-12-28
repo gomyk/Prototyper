@@ -453,6 +453,15 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       });
     }
   }
+  if(game.arrival!==undefined || game.arrivalZoom>0){
+    const child={x:427,y:565,facing:{x:1,y:0}};
+    actors.push({y:child.y,draw(){
+      ctx.save();
+      ctx.globalAlpha=game.arrival!==undefined?1:game.arrivalZoom;
+      art.actor(ctx,'child',child,false,game.time);
+      ctx.restore();
+    }});
+  }
   for (const id of ['caretaker', 'trainer', 'merchant', 'smith', ...(forestOpen(game) ? ['ranger'] : [])]) {
     const place = PLACES[id];
     actors.push({ y: place.y, draw() {
@@ -460,6 +469,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       const overlap = Math.hypot((place.x-player.x)/36, (place.y-player.y)/51);
       const talk=game.talkZoom && game.talkPlace===id;
       ctx.globalAlpha = talk ? 1 : Math.max(.28,Math.min(1,overlap));
+      if(id==='caretaker' && game.arrivalZoom)ctx.translate(-6*game.arrivalZoom,0);
       if(talk)ctx.translate(-conversationOffset(player,place,game.talkZoom),0);
       const facing=talk ? (player.x<place.x?-1:1) : (id==='trainer'?-1:1);
       art.actor(ctx, id, { ...place, facing: { x:facing, y:0 } }, false, game.time);
@@ -551,6 +561,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       ctx.translate(-player.x, -player.y);
     }
     if (game.revival && !game.fallen) ctx.globalAlpha = 0.25 + 0.75 * rise;
+    if(game.arrivalZoom)ctx.translate(6*game.arrivalZoom,0);
     const partner=game.talkZoom && PLACES[game.talkPlace];
     if(partner?.kind==='person')ctx.translate(conversationOffset(player,partner,game.talkZoom),0);
     const actor=partner ? {...player,pose:null,facing:{x:player.x<partner.x?1:-1,y:0}} : player;
