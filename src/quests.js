@@ -1,3 +1,4 @@
+import { resourceName } from './resource.js';
 import {hornStage,hornSite,hornObjective,hornDialogue,performHorn,HORN_ID} from './horns.js';
 import { voices } from './chronicle.js';
 import { detour } from './trail.js';
@@ -431,7 +432,7 @@ function originalPlace(game, id) {
     case 'trainer':
       if (quests.training === 'available' || (quests.training === 'practice' && !game.training.active)) return {
         text: voices.drill + ' ' + skill + '부터 익혀요.\n' + trainingTasks[game.player.classId],
-        actions: [{ id: 'begin-training', label: quests.training === 'practice' ? '실습 이어하기' : '직업 훈련 시작', detail: skill + ' · 마나 ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초' }],
+        actions: [{ id: 'begin-training', label: quests.training === 'practice' ? '실습 이어하기' : '직업 훈련 시작', detail: skill + ' · ' + resourceName(game.player) + ' ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초' }],
       };
       if (quests.training === 'report') return {
         text: '실습을 마쳤어요. 기술을 배우면 마을 밖에서도 사용할 수 있습니다.',

@@ -1054,3 +1054,12 @@ input { accent-color: #c99f64; }
   .xp-line { white-space:nowrap; }
   .target-banner { max-width:49%; }
 }
+
+/* Class resource bars */
+body { --resource-light:#55caff; --resource-fill:#2677e3; --resource-dark:#103984; }
+body[data-resource="energy"] { --resource-light:#fff687; --resource-fill:#ffc724; --resource-dark:#bc7511; }
+.mana meter::-webkit-meter-optimum-value { background:linear-gradient(var(--resource-light),var(--resource-fill) 45%,var(--resource-dark)); }
+.mana meter::-moz-meter-bar { background:var(--resource-fill); }
+#mana-number { text-shadow:0 1px 2px #131121,1px 0 #131121,-1px 0 #131121,0 -1px #131121; }
+body[data-resource="energy"] .sheet-resources #sheet-mana,
+body[data-resource="energy"] .action small.low-mana { color:#ffe480; background:#483721; }

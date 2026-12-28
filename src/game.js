@@ -1,3 +1,4 @@
+import { resourceSubject } from './resource.js';
 import { district, HORN_RING, SUN_COURT } from './lands.js';
 import { CLASSES, ELITE_AREA, FIELD, FOREST, FOREST_BOSS_AREA, PLACES, PLAYER_SPEED, blocks, distance, inRect, move } from './world.js';
 import { basicAttack, canCollectDrop, collectDrop, lootMaterial, performFieldSkill, isTargetable, performSkill, resurrect, selectedMonster, updateCombat } from './combat.js';
@@ -129,7 +130,7 @@ export function manualSkill(game) {
   if (performSkill(game, target)) return;
   if (game.message.id !== before) return;
   if (game.quests.training !== 'learned' && !game.training.active) notify(game, '마을 남쪽의 훈련관 단에게서 ' + kit.skill + ' 기술을 배울 수 있습니다.');
-  else if (game.player.mana < kit.manaCost) notify(game, '마나가 부족합니다.');
+  else if (game.player.mana < kit.manaCost) notify(game, resourceSubject(game.player) + ' 부족합니다.');
   else if (game.player.skillCooldown > 0) notify(game, '기술이 다시 준비되는 중입니다.');
   else if (!game.training.active && kit.role === '힐러' && game.player.health >= maxHealth(game.player) - 1) {
     notify(game, '체력이 가득 차 치유 기술을 쓸 필요가 없습니다.');

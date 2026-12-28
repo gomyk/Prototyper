@@ -1,3 +1,4 @@
+import { resourceName, resourceSubject } from './resource.js';
 import { villageMemories } from './memories.js';
 import { currentProvision } from './provisions.js';
 import { trailNotes, groveNotes } from './chronicle.js';
@@ -25,7 +26,7 @@ function questNotes(game, entry) {
   }
   if (entry.id === 'training') {
     const kit = CLASSES[game.player.classId];
-    return [kit.skillDescription, '익히는 기술 · ' + kit.skill + ' · 마나 ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초 · 경험치 ' + QUEST_XP.training];
+    return [kit.skillDescription, '익히는 기술 · ' + kit.skill + ' · ' + resourceName(game.player) + ' ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초 · 경험치 ' + QUEST_XP.training];
   }
   if (entry.id === 'provision') return [currentProvision(game)?.story ?? '여덟 집이 함께 순찰복을 지었습니다.', entry.done ? '기초 장비 8부위' : entry.next];
   if (entry.id === 'forge') return ['작업장 앞 대장장이 한의 연습용 장비로 수리와 강화를 익히세요.', '보상 · 무료 수리권 1장과 경험치 8'];
@@ -193,8 +194,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     ui['use-item'].disabled = restore <= 0;
     ui['item-use-note'].hidden = !info?.resource || Boolean(pendingDestroy);
     if (info?.resource) {
-      const resource = info.resource === 'health' ? '체력' : '마나';
-      ui['item-use-note'].textContent = restore > 0 ? resource + ' +' + Math.ceil(restore) + ' 회복 가능' : (info.resource === 'health' ? '체력이' : '마나가') + ' 가득 찼습니다.';
+      const resource = info.resource === 'health' ? '체력' : resourceName(player);
+      ui['item-use-note'].textContent = restore > 0 ? resource + ' +' + Math.ceil(restore) + ' 회복 가능' : (info.resource === 'health' ? '체력이' : resourceSubject(player)) + ' 가득 찼습니다.';
     }
     const equipped = gear && isEquipped(player, slot);
     ui['bag-guide'].hidden=!gear||info.setRow==null||Boolean(pendingDestroy);

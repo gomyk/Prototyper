@@ -1,3 +1,4 @@
+import { resourceSubject, resourceName } from './resource.js';
 import { PLACES, INTERACTION_RANGE, distance } from './world.js';
 import { GEAR_SLOTS, ITEMS, SHOP_STOCK, WEAPONS, canAddGear, canAddMaterial, equipReservedGear, grantGear, isEquipped, itemAt, ownsGear, reservedItem } from './items.js';
 import { maxHealth, maxMana, notify } from './state.js';
@@ -113,10 +114,10 @@ export function useItem(game, slot, expected) {
   if (key !== expected || !Object.hasOwn(ITEMS, key) || !ITEMS[key].resource) return false;
   const item = ITEMS[key];
   const amount = consumableRestore(player, item);
-  if (amount <= 0) return reject(game, item.resource === 'health' ? '체력이 가득 차 있습니다.' : '마나가 가득 차 있습니다.');
+  if (amount <= 0) return reject(game, item.resource === 'health' ? '체력이 가득 차 있습니다.' : resourceSubject(game.player) + ' 가득 차 있습니다.');
   player[item.resource] += amount;
   removeInventoryItem(game, slot);
   if (item.resource === 'health') showCombatText(game, player, amount, 'heal');
   game.soundEvents.push('spell');
-  return commit(game, item.name + ' 사용 · ' + (item.resource === 'health' ? '체력 ' : '마나 ') + Math.ceil(amount) + ' 회복');
+  return commit(game, item.name + ' 사용 · ' + (item.resource === 'health' ? '체력 ' : resourceName(game.player) + ' ') + Math.ceil(amount) + ' 회복');
 }

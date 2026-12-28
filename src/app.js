@@ -1,3 +1,4 @@
+import { resourceName } from './resource.js';
 import { enemyLabels } from './enemy-audio.js';
 import { cooldownText, skillHint, guardText, healingText, ailments, lowHealth } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
@@ -254,6 +255,7 @@ function paintUI() {
   const region = regionAt(player);
   const health = maxHealth(player);
   const mana = maxMana(player);
+  const resource = resourceName(player);
   const tonics = player.materials.filter(item => item === 'tonic').length;
   ui['quick-tonic'].hidden = !tonics || game.fallen;
   ui['quick-tonic'].disabled = player.health >= health;
@@ -292,6 +294,8 @@ function paintUI() {
   const portraitKey = player.classId + '-' + forestOpen(game);
   if (paintedClass !== portraitKey) {
     paintedClass = portraitKey;
+    ui['mana-meter'].setAttribute('aria-label', resource);
+    document.body.dataset.resource = resource === '기력' ? 'energy' : 'mana';
     renderer.paintPortrait(ui['hud-portrait'], player.classId, forestOpen(game));
     renderer.paintPortrait(ui['menu-portrait'], player.classId, forestOpen(game));
     renderer.paintIcon(ui['skill-two-icon'], FIELD_SKILLS[player.classId].icon === 'bow' ? 'sword' : FIELD_SKILLS[player.classId].icon);
@@ -302,7 +306,7 @@ function paintUI() {
   ui['health-number'].textContent = Math.ceil(player.health) + ' / ' + health;
   ui['mana-meter'].max = mana;
   ui['mana-meter'].value = player.mana;
-  ui['mana-number'].textContent = Math.floor(player.mana) + ' / ' + mana;
+  ui['mana-number'].textContent = resource + ' ' + Math.floor(player.mana) + ' / ' + mana;
   ui['combat-status'].textContent = fighting ? '전투 중' : '';
   ui['level-info'].textContent = 'Lv. ' + player.level;
   ui['xp-meter'].max = xpToLevel(player.level);
@@ -324,7 +328,7 @@ function paintUI() {
   ui['level-up'].hidden = !levelUp;
   if (levelUp) {
     const {health, mana, power} = game.levelUp.gains;
-    const text = '레벨 ' + game.levelUp.level + ' 달성\n생명력 +' + health + ' · 마나 +' + mana + ' · 공격력 +' + power;
+    const text = '레벨 ' + game.levelUp.level + ' 달성\n생명력 +' + health + ' · ' + resource + ' +' + mana + ' · 공격력 +' + power;
     if (ui['level-up'].textContent !== text) ui['level-up'].textContent = text;
   }
   const capacityLabel = '가방 ' + bagSlotsUsed(player) + ' / ' + bagCapacity(player) + '칸';
@@ -369,20 +373,20 @@ function paintUI() {
   ui['skill-label'].textContent = kit.skill;
   ui['skill-cooldown'].textContent = game.quests.training === 'report' ? '보고 대기' :
     game.quests.training === 'learned' || game.training.active
-      ? skillHint(player.skillCooldown, player.mana, kit.manaCost) : '훈련 필요';
+      ? skillHint(player.skillCooldown, player.mana, kit.manaCost, resource) : '훈련 필요';
   const second = FIELD_SKILLS[player.classId];
   ui['skill-two-button'].hidden = !game.quests.secondSkill;
   ui['skill-two-label'].textContent = second.name;
-  ui['skill-two-cooldown'].textContent = skillHint(player.secondCooldown, player.mana, second.mana);
+  ui['skill-two-cooldown'].textContent = skillHint(player.secondCooldown, player.mana, second.mana, resource);
   for (const label of [ui['skill-cooldown'], ui['skill-two-cooldown']]) {
-    label.classList.toggle('low-mana', label.textContent === '마나 부족');
+    label.classList.toggle('low-mana', label.textContent === resource + ' 부족');
   }
-  ui['skill-two-button'].title = second.description + ' 마나 ' + second.mana + ' · 재사용 ' + second.cooldown + '초';
+  ui['skill-two-button'].title = second.description + ' ' + resource + ' ' + second.mana + ' · 재사용 ' + second.cooldown + '초';
   ui['dodge-cooldown'].textContent = player.dodgeCooldown > 0 ? cooldownText(player.dodgeCooldown) : '';
   ui['skill-button'].title = player.skillCooldown > 0 ? Math.ceil(player.skillCooldown) + '초 뒤 사용 가능' : kit.skillDescription;
   ui['skill-detail'].textContent = game.quests.training === 'report'
     ? '훈련관 단에게 실습을 보고해 기술을 배우세요.'
-    : game.quests.training === 'learned' || game.training.active ? kit.skillDescription + ' 마나 ' + kit.manaCost
+    : game.quests.training === 'learned' || game.training.active ? kit.skillDescription + ' ' + resource + ' ' + kit.manaCost
     : '마을 남쪽의 훈련관 단에게 기술을 배울 수 있습니다. 일지의 직업 기술을 추적하세요.';
   ui['interaction-hint'].hidden = !nearby && !nearbyDrop;
   const patrolLoot = isPatrolDrop(game, nearbyDrop);

@@ -1,3 +1,4 @@
+import { resourceSubject } from './resource.js';
 import { enemySound } from './enemy-audio.js';
 import { beginSpell, inSpell, interruptSpell } from './enemy-spells.js';
 import { district } from './lands.js';
@@ -248,7 +249,7 @@ export function performFieldSkill(game, target) {
   const skill = FIELD_SKILLS[classId];
   if (!game.quests.secondSkill) return '겹빛 숲의 솔에게서 두 번째 직업 기술을 배울 수 있습니다.';
   if (player.secondCooldown > 0) return skill.name + ' 재사용 대기 중';
-  if (player.mana < skill.mana) return '마나가 부족합니다.';
+  if (player.mana < skill.mana) return resourceSubject(game.player) + ' 부족합니다.';
   const power = gearBonus(player, 'skill');
   const skillEffect = FIRST_SKILL_SOUND[classId];
   const valid = monster => monster && monster.kind !== 'training' && isTargetable(game, monster);

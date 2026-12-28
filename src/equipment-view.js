@@ -1,3 +1,4 @@
+import { resourceName, resourceLabel } from './resource.js';
 import {STAT_NAMES, attributes, growthOf, combatStats, ratingChange} from './stats.js';
 import { CLASSES } from './world.js';
 import { setDescription, GEAR_SLOTS, ITEMS, MAX_DURABILITY, WEAPONS, durability, equipReservedGear, gearBonus, isEquipped, itemAt, itemRarity, itemStat, ownedEquipmentSlots, reservedItem, upgradeLevel } from './items.js';
@@ -29,7 +30,7 @@ export function gearComparison(player, slot) {
   const stats = slot === 'weapon' ? [...statRows.slice(0, 2), ['기본 사거리', basicRange]] :
     statRows.filter(([, read, key]) => key && (read(player)!==read(alternate)||Object.hasOwn(definition.stats, key) || (spare && Object.hasOwn(equippedItem?.stats ?? {}, key))));
   return (equipped ? '해제 시 ' : '장착 시 ') +
-    stats.map(([label, read]) => label + ' ' + read(player) + ' → ' + read(alternate)).join(' · ');
+    stats.map(([label, read]) => resourceLabel(label, player) + ' ' + read(player) + ' → ' + read(alternate)).join(' · ');
 }
 
 function paintGrowth(ui, player){
@@ -53,12 +54,12 @@ function paintGrowth(ui, player){
     return cell;
   }));
   ui['sheet-level-gain'].textContent='다음 레벨 · 공격력 +'+(attackPower(next)-attackPower(player))+
-    ' · 생명력\u00a0+'+growth.health+' · 마나\u00a0+'+growth.mana;
+    ' · 생명력\u00a0+'+growth.health+' · '+resourceName(player)+'\u00a0+'+growth.mana;
   ui['primary-effect'].textContent='주 능력치는 '+STAT_NAMES[growth.primary]+'입니다. '+
     (growth.primary==='intellect'?'지능':'민첩')+'이 치명타 확률을 높입니다.';
   ui['growth-detail'].textContent = '레벨마다 ' + STAT_NAMES[growth.primary] + ' +' +
     (after[growth.primary] - now[growth.primary]) + ' · 공격력 +' + growth.power +
-    ' (누적 후 소수점 버림). 생명력은 2 + 체력 증가량의 두 배, 마나는 1 + 지능 증가량의 두 배만큼 늘어납니다.';
+    ' (누적 후 소수점 버림). 생명력은 2 + 체력 증가량의 두 배, ' + (resourceName(player) === '기력' ? '기력은' : '마나는') + ' 1 + 지능 증가량의 두 배만큼 늘어납니다.';
   const projected = combatStats(next);
   const rating = (name, key, percentage = false) => {
     const cell = row(name, percentage ? percent(stats[key]) : stats[key]);
@@ -79,7 +80,7 @@ function statList(container, player) {
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const value = document.createElement('dd');
-    term.textContent = label;
+    term.textContent = resourceLabel(label,player);
     value.textContent = getValue(player);
     if (key && gearBonus(player, key)) value.className = 'has-gear-bonus';
     row.append(term, value);
@@ -139,7 +140,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
     currentGame = game;
     const player = game.player;
     const health = '체력 ' + Math.ceil(player.health) + ' / ' + maxHealth(player);
-    const mana = '마나 ' + Math.floor(player.mana) + ' / ' + maxMana(player);
+    const mana = resourceName(player) + ' ' + Math.floor(player.mana) + ' / ' + maxMana(player);
     if (ui['sheet-health'].textContent !== health) ui['sheet-health'].textContent = health;
     if (ui['sheet-mana'].textContent !== mana) ui['sheet-mana'].textContent = mana;
     const ownedSlots = ownedEquipmentSlots(player).filter(slot => slot !== 'weapon');
@@ -198,7 +199,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
     const rank = upgradeLevel(player, selected);
     ui['equipment-name'].textContent = item.name + (rank ? ' +' + rank : '');
     ui['equipment-name'].style.color = itemRarity(item).color;
-    const statText = { power: '기본 공격력 +', haste: '공격 속도 +', health: '최대 체력 +', mana: '최대 마나 +', mitigation: '피해 감소 +', skill: '기술 위력 +' };
+    const statText = { power: '기본 공격력 +', haste: '공격 속도 +', health: '최대 체력 +', mana: '최대 ' + resourceName(player) + ' +', mitigation: '피해 감소 +', skill: '기술 위력 +' };
     const benefits = Object.keys(item.stats).map(key => {
       const bonus = itemStat(player, selected, key);
       const percentage = key === 'haste' || key === 'mitigation';
