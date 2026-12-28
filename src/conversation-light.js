@@ -41,3 +41,10 @@ export function shadeConversation(ctx,face){
   ctx.fillRect(-e/a,-f/d,ctx.canvas.width/a,ctx.canvas.height/d);
   ctx.restore();
 }
+
+// The opening suspends simulation. Keep the existing canvas until framing changes.
+export function openingFrame(game,rect,surface,reduced){
+  if(game.arrival===undefined || game.arrivalZoom!==1)return null;
+  return [game.arrival,rect.left,rect.top,rect.width,rect.height,
+    surface.width,surface.height,reduced].join('/');
+}

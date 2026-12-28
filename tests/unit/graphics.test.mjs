@@ -67,3 +67,18 @@ test('304 다리 확대 중에도 발밑 중심과 피격 흔들림이 물리 �
     }
   }
 });
+
+import {openingFrame} from '../../src/conversation-light.js';
+test('310 확대가 끝난 도입에서만 그림을 유지하고 줄·화면·해상도·모션 설정은 구분한다',()=>{
+  const g={arrival:0,arrivalZoom:1};
+  const box={left:0,top:0,width:320,height:568};
+  const surface={width:640,height:1136};
+  const a=openingFrame(g,box,surface,false);
+  assert.ok(a);
+  assert.equal(openingFrame({...g,arrivalZoom:.99},box,surface,false),null);
+  assert.equal(openingFrame({arrivalZoom:1},box,surface,false),null);
+  assert.notEqual(openingFrame({...g,arrival:1},box,surface,false),a);
+  assert.notEqual(openingFrame(g,{...box,width:568},surface,false),a);
+  assert.notEqual(openingFrame(g,box,{...surface,width:960},false),a);
+  assert.notEqual(openingFrame(g,box,surface,true),a);
+});

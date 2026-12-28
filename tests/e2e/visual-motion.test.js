@@ -168,3 +168,29 @@ test('309 직업별 기본 사격 실루엣과 모션 감소 성광탄',async({p
   for(const [size,quiet] of shapes)expect(Math.min(size,quiet)).toBeGreaterThan(0);
   expect(shapes[2][1]).toBeLessThan(shapes[2][0]);
 });
+
+test('310 첫 대화를 읽을 때만 월드 그림을 재사용하고 화자와 회전에 맞춰 갱신한다',async({page})=>{
+  await page.addInitScript(()=>{
+    window.worldPaints=0;
+    new MutationObserver(records=>{
+      for(const change of records)if(change.target.id==='world')window.worldPaints++;
+    }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-camera']});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'기사',exact:true}).click();
+  await expect(page.locator('#arrival')).toBeVisible();
+  const paints=()=>page.evaluate(()=>window.worldPaints);
+  await page.waitForTimeout(2200);
+  const before=await paints();
+  await page.waitForTimeout(1000);
+  const after=await paints();
+  console.log('settled world paints per second',after-before);
+  expect(after).toBe(before);
+  await page.locator('#arrival-next').click();
+  await expect.poll(paints).toBeGreaterThan(after);
+  const world=page.locator('#world');
+  const old=await world.getAttribute('data-camera');
+  await page.setViewportSize({width:568,height:320});
+  await expect.poll(()=>world.getAttribute('data-camera')).not.toBe(old);
+  await expect(page.locator('#arrival-page')).toHaveText('2 / 10');
+});

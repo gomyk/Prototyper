@@ -1,5 +1,5 @@
 import {drawBolt} from './projectile.js';
-import {speakingFace,shadeConversation} from './conversation-light.js';
+import {speakingFace,shadeConversation,openingFrame} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
@@ -628,8 +628,14 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  let heldFrame=null,heldGame=null;
+  surface.addEventListener('contextrestored',()=>{heldFrame=null;});
   function render(game, nearby, shakeStrength = 1) {
     const rect = canvas.getBoundingClientRect();
+    const frame=openingFrame(game,rect,surface,prefersReducedMotion.matches);
+    if(frame && heldGame===game && heldFrame===frame)return;
+    heldGame=frame?game:null;
+    heldFrame=frame;
     const ratioX = surface.width / rect.width;
     const ratioY = surface.height / rect.height;
     const base = travelCamera(game.player, rect.width, rect.height, forestOpen(game), ratioX, ratioY);
