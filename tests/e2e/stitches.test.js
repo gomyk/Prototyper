@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+import {createGame,SAVE_KEY,snapshot} from '../../src/state.js';
+
+async function enter(page,g){
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+}
+
+for(const auto of [false,true])test('271 '+(auto?'집중':'직접')+' 조사 후 실밥 수와 매듭 표시',async({page})=>{
+  await page.setViewportSize(auto?{width:568,height:320}:{width:320,height:568});
+  const g=createGame('knight');
+  Object.assign(g.player,{x:850,y:465});
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:auto?15:7});
+  g.drops.push({id:'wolf-1',kind:'wolf',x:853,y:466,coins:2,charm:true,questHunt:true,lifetime:60});
+  await enter(page,g);
+  await page.keyboard.press(auto?'r':'e');
+  const row=page.locator('#loot-log [data-item=stitch]');
+  await expect(row).toHaveText('덮개 실밥'+(auto?16:8)+'/16',{timeout:5000});
+  await expect(row.locator('canvas')).toBeInViewport();
+  if(auto){
+    const toast=await page.locator('#toast').boundingBox();
+    const log=await row.boundingBox();
+    expect(log.y+log.height<toast.y || log.x+log.width<toast.x,
+      JSON.stringify({log,toast})).toBe(true);
+  }
+  await expect(row).toHaveCount(0,{timeout:12000});
+});

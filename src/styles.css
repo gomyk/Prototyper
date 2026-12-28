@@ -1232,3 +1232,11 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 #arrival-page { flex:none; margin-left:6px; }
 .talk-body .hero-speaker { overflow-wrap:anywhere; }
 .arrival-words { min-width:0; }
+/* Keep the field notes above the stick and below the loot on short screens. */
+@media(max-height:380px) and (orientation:landscape) {
+  #loot-log {top:111px;gap:1px;}
+  #loot-log li {padding:0 4px;line-height:14px;}
+  #loot-log canvas {width:14px;height:14px;}
+  #loot-log:has(li:nth-child(5)) {grid-template-columns:auto auto;max-width:44%;}
+  .hud:has(#loot-log li) #toast {font-size:10px;line-height:14px;padding:4px 6px;}
+}

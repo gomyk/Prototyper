@@ -1,6 +1,9 @@
+import {paintKnot} from './stitches.js';
+import {HUNT_GOAL} from './rules.js';
 import {ITEMS,itemRarity} from './items.js';
 
 const extras={
+  stitch:{name:'덮개 실밥',color:'#f5dab2'},
   coin:{name:'동전',icon:'coin',color:'#ffdc89'},
   thread:{name:'빛실',icon:'charm',color:'#9de9ed'},
 };
@@ -12,7 +15,7 @@ export function logLoot(game, entries) {
     if(!count)continue;
     const i=recent.findIndex(row=>row.key===key);
     const previous=i<0?0:recent.splice(i,1)[0].count;
-    recent.push({key,count:previous+count,expires:game.time+4});
+    recent.push({key,count:key==='stitch'?count:previous+count,expires:game.time+4});
   }
   game.lootLog=recent.slice(-5);
 }
@@ -36,12 +39,13 @@ export function createLootLog(list) {
       row.dataset.item=key;
       const icon=document.createElement('canvas');
       icon.setAttribute('aria-hidden','true');
-      paintIcon(icon,item.icon,key);
+      if(key==='stitch')paintKnot(icon);
+      else paintIcon(icon,item.icon,key);
       const name=document.createElement('span');
       name.textContent=item.name;
       name.style.color=item.color??(item.gearSlot?itemRarity(item).color:'#f6ecd6');
       const amount=document.createElement('strong');
-      amount.textContent='+'+count;
+      amount.textContent=key==='stitch'?count+'/'+HUNT_GOAL:'+'+count;
       row.append(icon,name,amount);
       list.append(row);
       nodes.set(entry,row);

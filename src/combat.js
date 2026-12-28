@@ -1,3 +1,4 @@
+import {threadClue} from './stitches.js';
 import { logLoot } from './loot-log.js';
 import { known, lessonById, remaining, firstValues, techniqueValues } from './techniques.js';
 import { recordLesson } from './lessons.js';
@@ -517,11 +518,12 @@ export function collectDrop(game, drop) {
   logLoot(game,[[lootMaterial(drop.kind),1],...gear.map(key=>[key,1]),['coin',drop.coins]]);
   const patrol = isPatrolDrop(game, drop);
   const provision = checkProvisionGoal(game, drop);
-  if (patrol) game.quests.huntLoot++;
+  if (patrol) logLoot(game,[['stitch',++game.quests.huntLoot]]);
+  const clue=patrol && threadClue(game.quests.huntLoot);
   game.soundEvents.push('loot');
   effect(game, 'loot', drop, drop, 0.28);
-  notify(game, provision ? '보급 재료를 확보했습니다. 마을에서 의뢰를 보고하세요.' : drop.provision===game.quests.provisionIndex && game.quests.provisionStage==='active' ? '보급 재료 수집 · '+game.quests.provisionLoot+' / 8' : patrol && huntReady(game) ? '순찰 완료 · 광장의 모아에게 돌아가 보상을 받으세요.' :
-    patrol ? '덮개 실밥 발견 ' + game.quests.huntLoot + ' / ' + HUNT_GOAL + ' · 동전 ' + drop.coins + '개' :
+  notify(game, provision ? '보급 재료를 확보했습니다. 마을에서 의뢰를 보고하세요.' : drop.provision===game.quests.provisionIndex && game.quests.provisionStage==='active' ? '보급 재료 수집 · '+game.quests.provisionLoot+' / 8' : patrol && huntReady(game) ? '순찰 완료 · 짧은 실을 장갑에 넣고 모아에게 돌아가자.' :
+    patrol ? '덮개 실밥 발견 ' + game.quests.huntLoot + ' / ' + HUNT_GOAL + ' · ' + (clue || '동전 ' + drop.coins + '개') :
     gear.length ? gear.map(key => ITEMS[key].name).join(', ') + ' 획득 · 동전 ' + drop.coins + '개' : '시체 조사 · 동전 ' + drop.coins + '개');
   game.revision++;
   return true;
