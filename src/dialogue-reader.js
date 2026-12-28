@@ -6,7 +6,11 @@ export function dialogueLines(text) {
   });
 }
 
-export function createReader(body,prefix,portrait){
+export function speakerLabel(speaker,hero){
+  return speaker==='나' && hero ? '나 · '+hero : speaker;
+}
+
+export function createReader(body,prefix,portrait,heroName){
   const controls=document.createElement('nav');
   controls.className='talk-controls';
   controls.setAttribute('aria-label','대화 읽기');
@@ -54,7 +58,7 @@ export function createReader(body,prefix,portrait){
       if(speaker){
         const name=document.createElement('strong');
         name.className=speaker==='나'?'hero-speaker':'npc-speaker';
-        name.textContent=speaker+'　';
+        name.textContent=speakerLabel(speaker,heroName?.())+'　';
         span.append(name);
       }
       span.append(words+(i===lines.length-1?'':'\n'));

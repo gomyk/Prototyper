@@ -49,3 +49,17 @@ test('269 숲의 명부에 적힌 길을 우물가에서 나루가 알아본다'
   await expect(page.locator('#place-actions button')).toHaveCount(0);
   expect(await read()).toBe(true);
 });
+test('270 캐릭터의 이름을 도입과 주민 대화에 표시한다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await page.locator('#hero-name').fill('나루');
+  await page.getByRole('button',{name:'기사',exact:true}).click();
+  await expect(page.locator('#arrival')).toBeVisible();
+  await page.waitForTimeout(320);
+  await page.locator('#arrival-next').click();
+  await expect(page.locator('#arrival-speaker')).toHaveText('나 · 나루');
+  await readArrival(page,1);
+  await page.keyboard.press('e');
+  await page.locator('#talk-next').click();
+  await expect(page.locator('#place-text .hero-speaker:visible')).toHaveText('나 · 나루');
+});

@@ -1,6 +1,6 @@
 import {roster} from './roster.js';
 import {snapshot} from './state.js';
-import {createReader} from './dialogue-reader.js';
+import {createReader,speakerLabel} from './dialogue-reader.js';
 import { arrivalLines } from './arrival.js';
 import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
@@ -467,7 +467,7 @@ const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end)=>{
   if(PLACES[place]?.kind==='person' && ui['place-receipt'].hidden){
     renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:speaker==='나루'?'child':place);
   }
-});
+},()=>game.heroName);
 
 function openPlace(id, patrolReport = false, supplyReward = null, preferred = null) {
   if (!id || distance(game.player, PLACES[id]) > INTERACTION_RANGE) return;
@@ -752,7 +752,7 @@ let nextLineAt=0;
 function paintArrival() {
   const [who,text]=arrivalLines[game.arrival];
   renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false);
-  ui['arrival-speaker'].textContent=who==='child'?'나루':who==='caretaker'?'우물지기 모아':'나 · '+CLASSES[game.player.classId].name;
+  ui['arrival-speaker'].textContent=who==='child'?'나루':who==='caretaker'?'우물지기 모아':speakerLabel('나',game.heroName||CLASSES[game.player.classId].name);
   arrival.dataset.speaker=who;
   ui['arrival-line'].closest('.arrival-panel').scrollTop=0;
   ui['arrival-line'].textContent=text;
@@ -1078,6 +1078,7 @@ function enterCharacter(next,slot,key,title){
   storage=slot;
   saveKey=key;
   heroName=title;
+  game.heroName=title && title!==CLASSES[game.player.classId].name?title:'';
   started=true;
   superseded=false;
   savedObjectives='';

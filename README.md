@@ -6,7 +6,7 @@
 
 [클라우드 인수인계와 첫 실행](docs/handoff.md) · [작업 규칙](AGENTS.md) · [기획서](docs/game-design.md)
 
-## 265회차 · [1장 대화와 연출](docs/review-265.md)
+## [1장 대화와 연출](docs/review-265.md) · [캐릭터와 나루](docs/review-270.md)
 
 [이어하기](http://127.0.0.1:4173/?build=265) · [분리된 레벨 1 저장](http://127.0.0.1:4173/?build=265&profile=level1-265) · [서식지 지도](http://127.0.0.1:4173/src/guide.html#field) · [장비와 지역 설계](docs/valleys.md) · [검증 기록](docs/iterations.md) · [인수인계](docs/handoff.md)
 

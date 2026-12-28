@@ -2,7 +2,15 @@
 
 ## 클라우드에서 처음 이어받을 때
 
-**269회차 완료. 다음은 270회차 선택한 이름의 대화 반영이다. [운영과 Google 설정](naru-deploy.md) 참조. 배포 주소 https://naru-gomyk.vercel.app 의 실계정 로그인은 공개 웹 ID가 필요하다. 다음 정기 배포는 366회차다.** 158회차 이관 이후 도감에서 권역별로 마지막에 고른 무리를 기억한다. 도감을 새로 불러오면 초기화된다. 먼저 현재 사용자의 요청을 확인하고 [작업 규칙](../AGENTS.md), [확정 범위](game-design.md#158-확정-범위), [지역·장비](valleys.md), [검증 이력](iterations.md) 끝부분을 읽는다. 이전 대화와 로컬 파일이 없어도 이 저장소를 기준으로 작업한다. 과거 문서의 145회차 주소와 완료 수량보다 이 절과 158~265회차 기록을 우선한다.
+**270회차 완료. 다음은 271회차부터 진행한다. [운영과 Google 설정](naru-deploy.md) 참조. 배포 주소 https://naru-gomyk.vercel.app 의 실계정 로그인은 공개 웹 ID가 필요하다. 다음 정기 배포는 366회차다.** 158회차 이관 이후 도감에서 권역별로 마지막에 고른 무리를 기억한다. 도감을 새로 불러오면 초기화된다. 먼저 현재 사용자의 요청을 확인하고 [작업 규칙](../AGENTS.md), [확정 범위](game-design.md#158-확정-범위), [지역·장비](valleys.md), [검증 이력](iterations.md) 끝부분을 읽는다. 이전 대화와 로컬 파일이 없어도 이 저장소를 기준으로 작업한다. 과거 문서의 145회차 주소와 완료 수량보다 이 절과 158~270회차 기록을 우선한다.
+
+### 나루 266~270 · 운영과 개발 구분
+
+- 운영은 266이며 `https://naru-gomyk.vercel.app`로만 안내한다. 도메인마다 진행도가 분리된다. 이 작업 공간은 /workspace/Prototyper 브랜치 c222다. /workspace/release266은 별도 배포 디렉터리다. .vercel 설정과 인증 정보는 복사하거나 커밋하지 않는다. [배포 방법](naru-deploy.md)을 확인한다.
+- Vercel CLI는 /tmp/vdeploy265/node_modules/.bin/vercel 에 설치했다. 실제 계정의 Google 로그인을 위해 Drive API 활성화, 웹 OAuth 공개 클라이언트 ID, JS 원본이 필요하다. 실계정 로그인이 완료되기 전에는 모의 검증으로만 보고한다.
+- 원본 코드는 src/arrival.js, src/chronicle.js, src/expansion.js, src/memories.js를 참조한다. 테스트는 npm test, tests/e2e/accounts.test.js 및 naru.test.js. 현재 환경에서 `node_modules/.bin/playwright test --config ../qa245.config.mjs --workers=1 accounts.test.js naru.test.js --trace off`로 3000번 서버를 검사한다. 개별 검증은 별도 에이전트가 수행한다.
+- 267~270은 개발본에서만 확인한다. 모아·나루·플레이어의 위치, 첫 순찰에서 건진 짧은 실, 지도와 마을로 돌아오는 선택 대화, 캐릭터 이름에 집중했다. 나루에게 세계의 기술적인 비밀을 설명시키지 않는다.
+- 다음 제안은 이름이 긴 경우나 창 폭을 바꾼 뒤 대화가 밀리는 문제, 순찰 중간에 다시 만났을 때 나루의 반응, 실을 되찾는 감각, 단서가 생길 때의 소리와 움직임이다. 분량보다 첫 플레이에서 이해되는 원인과 결과를 우선한다. 배포는 100회차 간격을 유지한다.
 
 ### 245회차 · 나루의 첫 배달
 

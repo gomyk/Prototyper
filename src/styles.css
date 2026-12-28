@@ -1228,3 +1228,7 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 #character-name { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 #sound-dialog .hero-tools { padding-bottom:8px; }
 #google-login:disabled { background:#423644; color:#ccbda8; cursor:default; }
+#arrival-speaker { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#arrival-page { flex:none; margin-left:6px; }
+.talk-body .hero-speaker { overflow-wrap:anywhere; }
+.arrival-words { min-width:0; }

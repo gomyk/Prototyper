@@ -10,7 +10,7 @@ export function createForgeView(ui, renderer, applyAction) {
   let confirmation = null;
   let feedback = '';
   let lessonStage;
-  const reader=createReader(ui['forge-lesson-text'],'forge-talk');
+  const reader=createReader(ui['forge-lesson-text'],'forge-talk',null,()=>game?.heroName);
   ui['forge-dialog'].addEventListener('keydown',event=>{
     if(ui['forge-lesson'].hidden || !['ArrowLeft','ArrowRight'].includes(event.code))return;
     event.preventDefault();

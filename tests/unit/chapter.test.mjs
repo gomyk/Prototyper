@@ -94,3 +94,9 @@ test('269 명부 귀환 회상은 실제 귀환 대화를 연 캐릭터에만 �
   assert.equal(load().quests.homecomingRead,true);
   assert.equal(villageMemories(load())[0].title,'여덟째 집 옆의 이름');
 });
+import {speakerLabel} from '../../src/dialogue-reader.js';
+test('270 동명이인도 화자를 구분하고 이름 생략 시 원문을 유지한다',()=>{
+  assert.equal(speakerLabel('나','나루'),'나 · 나루');
+  assert.equal(speakerLabel('나루','모아'),'나루');
+  assert.equal(speakerLabel('나',''),'나');
+});
