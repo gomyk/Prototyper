@@ -868,6 +868,11 @@ function paintTiming() {
   const { player, swing } = game;
   const target = selectedMonster(game);
   const armed = Boolean(game.attackIntent || game.auto.state === 'hunting');
+  const attackButton = ui['attack-button'];
+  if (attackButton.getAttribute('aria-pressed') !== String(armed)) {
+    attackButton.setAttribute('aria-pressed', String(armed));
+    attackButton.querySelector('span').textContent = armed ? '공격 중' : '기본 공격';
+  }
   const recovering = swing?.remaining > 0;
   ui['attack-progress'].value = (armed || recovering) && swing ? 1 - swing.remaining / swing.duration : 0;
   ui['attack-timing'].classList.toggle('swinging', Boolean(swing && armed));

@@ -176,3 +176,9 @@ body[data-resource="energy"] #skill-bar .slot-cost { color:#ffdc65; }
   #skill-bar .slot-cost { font:700 9px/12px sans-serif; }
   .resource-line span { font-weight:800; }
 }
+
+#attack-button[aria-pressed="true"] {
+  color:#ffdfa0;
+  border-color:#ffc46b;
+  box-shadow:inset 0 0 9px #eaa34165;
+}

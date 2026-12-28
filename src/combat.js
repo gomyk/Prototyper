@@ -160,6 +160,25 @@ export function applyHeal(game, target, amount) {
   return healed;
 }
 
+// A skill only arms the normal swing loop. Never enable hunting or looting.
+function followAttack(game, victims) {
+  if (!victims.length || game.auto.state !== 'off') return;
+  let target;
+  for (const enemy of victims) {
+    if (enemy.kind === 'training' || !isTargetable(game, enemy) || !clearSight(game.player, enemy)) continue;
+    if (!target || distance(game.player, enemy) < distance(game.player, target)) target = enemy;
+    if (enemy.id === game.selectedId) {
+      target = enemy;
+      break;
+    }
+  }
+  game.attackIntent = target?.id ?? null;
+  if (!target) return;
+  game.selectedId = target.id;
+  const duration = game.player.pose.duration;
+  if (!(game.swing?.remaining >= duration)) game.swing = { remaining:duration, duration };
+}
+
 export function performSkill(game, monster, source = 'manual') {
   const player = game.player;
   const kit = CLASSES[player.classId];
@@ -175,10 +194,12 @@ export function performSkill(game, monster, source = 'manual') {
     return false;
   }
 
+  let victims = [];
   switch (player.classId) {
     case 'knight':
       if (!target || distance(player, target) > 132) return false;
       target.threat.player = Math.max(1, ...Object.values(target.threat)) + 1;
+      victims = [target];
       target.forced = values.seconds;
       target.target = 'player';
       pose(player, 'shield', target, game.time, 0.46);
@@ -188,6 +209,7 @@ export function performSkill(game, monster, source = 'manual') {
     case 'beast': {
       const targets = game.monsters.filter(enemy => isTargetable(game, enemy) && distance(player, enemy) <= 108);
       if (targets.length === 0) return false;
+      victims = targets;
       for (const enemy of targets) {
         addThreat(enemy, 'player', values.threat);
         enemy.target = threatTarget(enemy);
@@ -210,6 +232,7 @@ export function performSkill(game, monster, source = 'manual') {
     }
     case 'rogue': {
       if (!target || distance(player, target) > 72) return false;
+      victims = [target];
       const length = Math.max(1, distance(player, target));
       const position = ((player.x - target.x) * target.facing.x + (player.y - target.y) * target.facing.y) / length;
       if (onGolem && position > 0.25) {
@@ -224,6 +247,7 @@ export function performSkill(game, monster, source = 'manual') {
     }
     case 'hunter':
       if (!target || distance(player, target) > 222) return false;
+      victims = [target];
       pose(player, 'release', target, game.time, 0.38);
       effect(game, skillEffect, player, target, 0.65);
       if (onGolem) completePractice(game);
@@ -233,6 +257,7 @@ export function performSkill(game, monster, source = 'manual') {
       }
       break;
   }
+  if (source === 'manual' && !practicing) followAttack(game, victims);
   const stops = player.classId==='beast'
     ? game.monsters.filter(m=>m.casting && distance(player,m)<=108)
     : ['hunter','knight','rogue'].includes(player.classId) ? [target] : [];
@@ -261,6 +286,7 @@ export function performFieldSkill(game, target) {
   const skillEffect = FIRST_SKILL_SOUND[classId];
   const valid = monster => monster && monster.kind !== 'training' && isTargetable(game, monster);
   let aim = player;
+  const victims = [];
 
   if (classId === 'knight') {
     game.guarding = { reduction: 0.35, until: game.time + 5 };
@@ -274,6 +300,7 @@ export function performFieldSkill(game, target) {
     const nearby = game.monsters.filter(enemy => valid(enemy) && distance(player, enemy) <= 97);
     if (!nearby.length) return '적에게 더 가까이 다가가세요.';
     for (const enemy of nearby) {
+      victims.push(enemy);
       addThreat(enemy, 'player', 25);
       strike(game, enemy, 10 + Math.floor(attackPower(player) / 2) + power, 'manual', true);
     }
@@ -282,10 +309,12 @@ export function performFieldSkill(game, target) {
     if (hunter && !isEquipped(player, 'weapon')) return '가지 사이 사격에는 활이 필요합니다.';
     if (!valid(target) || distance(player, target) > (hunter ? 208 : 72)) return '기술 사거리 안에 적을 조준하세요.';
     aim = target;
+    victims.push(target);
     strike(game, target, attackPower(player) + (hunter ? 8 : 5) + power, 'manual', true);
     if (hunter) {
       const bounce = game.monsters.find(enemy => enemy !== target && valid(enemy) && distance(aim, enemy) <= 95);
       if (bounce) {
+        victims.push(bounce);
         strike(game, bounce, 8 + power + Math.floor(attackPower(player) / 2), 'manual', true);
         effect(game, 'projectile', aim, bounce, 0.32);
       }
@@ -298,6 +327,7 @@ export function performFieldSkill(game, target) {
   player.mana -= skill.mana;
   player.secondCooldown = skill.cooldown;
   pose(player, aim === player ? 'cast' : classId === 'hunter' ? 'release' : 'slash', aim, game.time, 0.42);
+  followAttack(game, victims);
   effect(game, skillEffect, player, aim, 0.63);
   game.soundEvents.push(skillEffect);
   game.revision++;
@@ -344,7 +374,11 @@ export function useTechnique(game,id,target) {
   const values=techniqueValues(player,id,attackPower(player),maxHealth(player),maxMana(player));
   const wasFighting=inCombat(game);
   const offensive=unit || id==='sweep';
-  const hit=(m,amount)=>strike(game,m,amount,'manual',true);
+  const victims = [];
+  const hit=(m,amount)=>{
+    victims.push(m);
+    strike(game,m,amount,'manual',true);
+  };
   let fx=ranged?'skill-snare':'skill-ambush';
   const aim=unit?target:player;
   switch(id) {
@@ -425,6 +459,7 @@ export function useTechnique(game,id,target) {
   player.techCooldowns[id]=spec.cooldown;
   player.techLock=.8;
   pose(player,unit?(ranged?'release':'slash'):'cast',aim,game.time,.4);
+  followAttack(game, victims);
   effect(game,fx,player,aim,.55);
   game.soundEvents.push(fx);
   if(wasFighting || offensive)recordLesson(game,'skill');
