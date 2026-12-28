@@ -4,7 +4,20 @@
 
 361회차 배포는 커밋 `b93d6e9`의 정적 빌드다. 운영 주소에서 시작 그림과 기사 선택 후 첫 대사를 Chromium으로 확인했다. index.html, arrival.js, stitches.js와 cart-wood.wav가 빌드와 일치했다. 소스의 레벨 1 테스트 프로필은 계정과 분리된다.
 
-## Google 설정
+## 361회차 이후 Google 로그인
+
+Google Cloud 프로젝트 `naru-519114`의 Naru Web을 사용한다. 외부 테스트 모드이며 테스트 사용자 한 명을 등록했다. 일반 공개 전에는 대상 설정을 검토한다. Drive API를 사용 설정하고 `drive.appdata`만 요청한다. 승인된 JavaScript 원본은 운영 주소 하나다.
+
+Vercel Production에 GOOGLE_CLIENT_ID를 등록했다. 로컬에서 사전 빌드할 때는 Vercel 환경 변수가 주입되지 않으므로 다음 명령을 사용한다. 웹 클라이언트 ID는 공개 값이다. 클라이언트 보안 비밀번호를 배포하지 않는다.
+
+```sh
+GOOGLE_CLIENT_ID=65479149113-2pgi3ij9pfohbaojj7d6du33rpum5rj5.apps.googleusercontent.com npm run build
+grep -q 'apps.googleusercontent.com' dist/wellside/src/google-config.js
+```
+
+운영본에서 모바일 Chromium 로그인 버튼과 Google 인증 창의 대상 도메인을 확인했다. 두 브라우저의 저장 복구는 모의 Drive로 검증했다.
+
+## Google 설정 재구성
 
 1. [Google Cloud](https://console.cloud.google.com/apis/library/drive.googleapis.com)에서 같은 프로젝트의 Google Drive API를 사용 설정한다.
 2. Google Auth Platform에서 앱 이름 Naru와 지원 메일, 사용자 범위를 정한다. 테스트 중에는 테스트 사용자에 계정을 추가한다. 데이터 액세스는 https://www.googleapis.com/auth/drive.appdata 만 사용한다.
