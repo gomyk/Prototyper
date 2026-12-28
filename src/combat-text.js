@@ -10,11 +10,12 @@ export function combatLabel({tone, outcome, value}) {
 export function showCombatText(game, target, value, tone, outcome = null) {
   if (!(value > 0) && tone !== 'resist') return;
   const nearby = game.effects.filter(effect => effect.type === 'damage' &&
-    Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26).length;
+    Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26);
+  const lane = [0,1,2,3].find(i => !nearby.some(e => e.lane === i)) ?? 0;
   const duration = tone === 'skill' ? 1.05 : 0.92;
   game.effects.push({
     type: 'damage', id: ++game.effectSerial, tone, outcome, value: Math.ceil(value), x: target.x, y: target.y,
-    lane: nearby % 3, head: SPRITES[target.kind ?? target.classId]?.height ?? (target.kind === 'training' ? 53 : 62), life: duration, duration,
+    lane, head: SPRITES[target.kind ?? target.classId]?.height ?? (target.kind === 'training' ? 53 : 62), life: duration, duration,
   });
 }
 
@@ -41,10 +42,10 @@ export function createCombatTextLayer(layer) {
         nodes.set(effect.id, node);
       }
       const p = 1 - effect.life / effect.duration;
-      const laneShift = [0, 18, -18][effect.lane];
+      const laneShift = [0, 12, -12, 6][effect.lane];
       const margin = effect.outcome ? Math.min(width/2, 88) : 18;
       const targetX = Math.max(margin, Math.min(width - margin, screenX + laneShift + p * laneShift * 0.55));
-      const targetY = Math.max(29, screenY - effect.head * camera.zoom - 35 - 25 * p - effect.lane * 8);
+      const targetY = Math.max(29, screenY - effect.head * camera.zoom - 35 - 25 * p - effect.lane * 34);
       const pop = 1 + 0.37 * Math.max(0, 1 - Math.abs(p - 0.13) * 5);
       node.style.transform = 'translate(' + Math.round(targetX) + 'px,' + Math.round(targetY) + 'px) translate(-50%,-50%) scale(' + pop.toFixed(2) + ')';
       node.style.opacity = String(Math.min(1, effect.life / 0.23));

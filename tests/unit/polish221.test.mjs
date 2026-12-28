@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {showCombatText, createCombatTextLayer} from '../../src/combat-text.js';
+import {registerImpact,shakeOffset} from '../../src/impact.js';
+import {createGame,gainXp,xpToLevel} from '../../src/state.js';
+const fixture=()=>({effects:[],effectSerial:0,time:0});
+const target={kind:'wolf',x:150,y:300};
+
+
+test('202 연타 피해 숫자 간격',()=>{
+  const g=fixture();
+  for(let i=0;i<3;i++)showCombatText(g,target,12,'hit');
+  g.effects.shift();
+  showCombatText(g,target,6,'hurt');
+  assert.deepEqual(g.effects.map(e=>e.lane),[1,2,0]);
+});

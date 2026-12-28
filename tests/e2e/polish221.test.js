@@ -1,0 +1,29 @@
+import {test,expect} from '@playwright/test';
+
+async function numbers(page,count,x=150,reduce=false) {
+  await page.goto('/src/guide.html');
+  await page.addStyleTag({url:'/src/styles.css'});
+  return page.evaluate(async ({count,x,reduce})=>{
+    const {showCombatText,createCombatTextLayer}=await import('/src/combat-text.js');
+    const el=document.createElement('div');
+    el.style='position:fixed;left:0;top:0;width:320px;height:600px;font: bold 23px sans-serif';
+    document.body.append(el);
+    const g={effects:[],effectSerial:0};
+    for(let i=0;i<count;i++)showCombatText(g,{x,y:360},12345,'hit',i===0?'crit':null);
+    for(const e of g.effects)e.life=e.duration*.87;
+    createCombatTextLayer(el)(g.effects,{x:0,y:0,zoom:1},reduce);
+    return [...el.children].map(c=>({y:c.getBoundingClientRect().top,left:c.getBoundingClientRect().left,right:c.getBoundingClientRect().right,style:c.style.transform,text:c.textContent}));
+  },{count,x,reduce});
+}
+
+async function openSettings(page){
+  await page.goto('/');
+  await page.locator('.class-choice').first().click();
+  await page.locator('#sound-button').click();
+}
+
+
+test('202회 연타 피해 숫자 간격', async ({page}) => {
+  const rows=await numbers(page,3);
+  expect(rows[0].y-rows[1].y).toBeGreaterThan(30);
+});
