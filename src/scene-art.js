@@ -194,6 +194,15 @@ export async function loadSceneArt(onProgress) {
     }));
   }
 
+  const shadowMap=makeSurface(128,128);
+  const shade=shadowMap.getContext('2d');
+  const shadow=shade.createRadialGradient(64,64,2,64,64,64);
+  shadow.addColorStop(0,'#101010b5');
+  shadow.addColorStop(.45,'#10101073');
+  shadow.addColorStop(1,'#10101000');
+  shade.fillStyle=shadow;
+  shade.fillRect(0,0,128,128);
+
   function actor(ctx, key, entity, walking, time) {
     const base = SPRITES[key];
     const p = entity.pose;
@@ -238,10 +247,8 @@ export async function loadSceneArt(onProgress) {
 
     ctx.save();
     ctx.translate(Math.round(entity.x + dx), Math.round(entity.y + dy));
-    ctx.beginPath();
-    ctx.ellipse(0, 0, Math.min(28, width * 0.38), Math.min(9, width * 0.17), 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#18181861';
-    ctx.fill();
+    const rx=Math.min(35,width*.52),ry=Math.min(12,width*.22);
+    ctx.drawImage(shadowMap,-rx,-ry,rx*2,ry*2);
     if (poseDirection.x * spriteFacing < 0) ctx.scale(-1, 1);
     if (impactAge < 0.34) ctx.filter = 'brightness(1.58)';
 

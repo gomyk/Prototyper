@@ -477,6 +477,7 @@ const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end)=>{
     save();
   }
   const place=ui['place-dialog'].dataset.place;
+  game.talkSpeaker=!speaker?null:speaker==='나'?'player':speaker==='나루'?'child':place;
   if(PLACES[place]?.kind==='person' && ui['place-receipt'].hidden){
     renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:speaker==='나루'?'child':place);
   }
@@ -1070,7 +1071,7 @@ function frame(timestamp) {
   }
   const smith=ui['forge-dialog'].open && !ui['forge-lesson'].hidden;
   const talking=ui['place-dialog'].open || smith;
-  if(smith)game.talkPlace='smith';
+  if(smith){game.talkPlace='smith';game.talkSpeaker=null;}
   if(talking || game.talkZoom>0){
     const amount=(game.talkZoom??0)+dt*(talking?2.1:-3.4);
     game.talkZoom=reducedMotion.matches?Number(talking):Math.max(0,Math.min(1,amount));

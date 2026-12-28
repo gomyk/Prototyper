@@ -87,3 +87,33 @@ test('299 모아와 주인공과 나루의 큰 초상화가 대화에 맞춰 바
   await expect(page.locator('#arrival-line')).toBeInViewport({ratio:1});
   await expect(page.locator('#arrival-next')).toBeInViewport({ratio:1});
 });
+
+test('300 귀환 대화의 조명은 나루와 플레이어를 따르고 전체 보기에선 걷힌다',async({page})=>{
+  const g=createGame('hunter');
+  g.player.level=10;
+  Object.assign(g.quests,{hunt:'done',well:'restored',provisionIndex:8,restore:'restored',forest:'done',mantleClaimed:true});
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>{
+    const proto=CanvasRenderingContext2D.prototype;
+    const radial=proto.createRadialGradient;
+    window.lights=[];
+    proto.createRadialGradient=function(x,y,r,a,b,c){
+      if(r===7 && c===110)window.lights.push(x);
+      return radial.call(this,x,y,r,a,b,c);
+    };
+  });
+  await savedScene(page,g);
+  await page.waitForFunction(()=>window.lights.length>1);
+  const x=await page.evaluate(()=>window.lights.at(-1));
+  await page.locator('#talk-next').click();
+  await page.waitForFunction(x=>Math.abs(window.lights.at(-1)-x)>20,x);
+  await page.locator('#talk-all').click();
+  expect(await page.evaluate(async()=>{
+    const wait=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    await wait();
+    const last=window.lights.length;
+    for(let i=0;i<5;i++)await wait();
+    return window.lights.length-last;
+  })).toBe(0);
+});

@@ -31,3 +31,23 @@ test('299 모든 화자의 초상화가 원본 칸 안에 정수 픽셀 정사�
     assert.ok(x>=left && y>=top && x+w<=left+width && y+h<=top+height,id);
   }
 });
+
+import {speakingFace} from '../../src/conversation-light.js';
+import {PLACES} from '../../src/world.js';
+test('300 빛의 중심은 대화 속 실제 화자를 따르고 지문·전체 보기·종료에는 사라진다',()=>{
+  const g={player:{x:446,y:550,classId:'knight'},arrival:0,arrivalZoom:1};
+  const spot=()=>speakingFace(g,PLACES.caretaker,6,id=>SPRITES[id].height);
+  assert.equal(spot().x,PLACES.caretaker.x-6);
+  g.arrival=1;
+  assert.equal(spot().x,452);
+  g.arrival=3;
+  assert.equal(spot().x,427);
+  delete g.arrival;
+  Object.assign(g,{talkPlace:'caretaker',talkChild:true,talkZoom:1,talkSpeaker:'child'});
+  assert.equal(spot().x,(446+PLACES.caretaker.x)/2);
+  g.talkSpeaker=null;
+  assert.equal(spot(),null);
+  g.talkSpeaker='player';
+  g.talkZoom=0;
+  assert.equal(spot(),null);
+});

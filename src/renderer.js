@@ -1,3 +1,4 @@
+import {speakingFace,shadeConversation} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
@@ -585,7 +586,13 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
 
   actors.sort((first, second) => first.y - second.y);
   for (const actor of actors) actor.draw();
-  if(game.arrival!==undefined || game.talkZoom>0)return;
+  if(game.arrival!==undefined || game.talkZoom>0){
+    const intro=game.arrival!==undefined;
+    const place=intro?PLACES.caretaker:PLACES[game.talkPlace];
+    const offset=intro?6*game.arrivalZoom:place?conversationOffset(player,place,game.talkZoom,trio):0;
+    shadeConversation(ctx,speakingFace(game,place,offset,art.actorHeight));
+    return;
+  }
   const guide = markers.find(marker => marker.active && marker.tracked);
   if (guide && guide.point !== PLACES[nearby] && !game.fallen && !game.revival && !player.lastHit && !game.attackIntent &&
       game.auto.state === 'off' && distance(player, guide.point) > (guide.action === 'travel' || guide.path ? 24 : 110)) {
