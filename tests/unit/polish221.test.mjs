@@ -31,3 +31,9 @@ test('205 난전에서 특수 판정 보존',()=>{
   for(let i=1;i<=6;i++)showCombatText(g,target,i,'hit');
   assert.deepEqual(g.effects.map(e=>e.value),[20,4,5,6]);
 });
+
+test('206 연속 피격 흔들림 완화',()=>{
+  const g=fixture();
+  registerImpact(g,'crit');g.time=.06;registerImpact(g,'crush');
+  assert.equal(g.hitShake.start,0);
+});

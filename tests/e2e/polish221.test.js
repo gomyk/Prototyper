@@ -42,3 +42,12 @@ test('205회 난전에서 특수 판정 보존', async ({page}) => {
   expect(rows).toHaveLength(4);
   expect(rows[0].text).toContain('치명타');
 });
+
+test('206회 연속 피격 흔들림 완화', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const {registerImpact}=await import('/src/impact.js');
+    const g={time:1};registerImpact(g,'crush');g.time+=.03;registerImpact(g,'crit');
+    return g.hitShake.strength;
+  })).toBe(3);
+});

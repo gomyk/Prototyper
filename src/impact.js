@@ -1,5 +1,7 @@
 export function registerImpact(game, kind) {
-  game.hitShake = {start:game.time, strength:kind === 'crit' || kind === 'spell' ? 3 : 2};
+  const strength = kind === 'crit' || kind === 'spell' ? 3 : 2;
+  if (game.hitShake && game.time - game.hitShake.start < .08 && game.hitShake.strength >= strength) return;
+  game.hitShake = {start:game.time, strength};
 }
 
 export function shakeOffset(shake, now, reducedMotion) {
