@@ -93,3 +93,7 @@ test('189 빛실 담비 잔상 공격음', async ({page}) => {
 test('190 이끼뿔 토끼 공격음', async ({page}) => {
   await verifyClip(page,'moss');
 });
+
+test('191 가시등 공격음', async ({page}) => {
+  await verifyClip(page,'briar');
+});
