@@ -75,3 +75,37 @@ test('309 원거리 무기는 손에서 출발해 방향과 무관하게 같은 
     }
   }
 });
+
+test('314 원거리 반동과 섬광은 화살이 닿는 프레임에서 시작하고 근접은 즉시 반응한다',async()=>{
+  const {impactProgress}=await import('../../src/motion.js');
+  for(const role of ['knight','hunter','priest','herbalist']){
+    const g=createGame(role),m=g.monsters[0],hp=m.health;
+    g.time=42;
+    Object.assign(g.player,{x:m.x-21,y:m.y});
+    g.accuracyRandom=()=>0;
+    assert.ok(basicAttack(g,m));
+    assert.ok(m.health<hp);
+    const hit=g.effects.find(e=>e.type==='weapon-impact');
+    assert.ok(Math.abs(m.impact.time-g.time-(hit.life-hit.duration))<1e-6);
+    assert.equal(impactProgress(m.impact,g.time),role==='knight'?0:1);
+    assert.equal(impactProgress(m.impact,m.impact.time),0);
+    assert.equal(impactProgress(m.impact,g.time+.45),1);
+  }
+});
+
+test('314 원거리 막타의 전리품은 바로 생성하고 쓰러진 모습만 도착까지 기다린다',async()=>{
+  const {awaitingContact}=await import('../../src/motion.js');
+  for(const role of ['knight','hunter','priest','herbalist']){
+    const g=createGame(role),m=g.monsters[0];
+    Object.assign(g.player,{x:m.x-21,y:m.y});
+    g.accuracyRandom=()=>0;
+    m.health=1;
+    assert.ok(basicAttack(g,m));
+    assert.equal(g.drops.length,1);
+    const drop=g.drops[0];
+    assert.equal(awaitingContact(g.effects,drop),role!=='knight');
+    assert.equal(awaitingContact(g.effects,{id:'other'}),false);
+    assert.equal(awaitingContact(g.effects.map(e=>({...e,life:e.life-.14})),drop),false);
+    assert.equal(snapshot(g).drops[0].fallingId,undefined);
+  }
+});

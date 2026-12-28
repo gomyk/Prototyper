@@ -1,3 +1,4 @@
+import {awaitingContact} from './motion.js';
 import {drawBolt} from './projectile.js';
 import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
@@ -421,6 +422,12 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
   const floating = [];
   const plates = [];
   for (const drop of game.drops) {
+    if(awaitingContact(game.effects,drop)){
+      actors.push({y:drop.y,draw(){
+        art.actor(ctx,drop.kind,{x:drop.x,y:drop.y,facing:{x:drop.facing,y:0}},false,game.time);
+      }});
+      continue;
+    }
     const patrol = isPatrolDrop(game, drop);
     const supply = isProvisionDrop(game, drop);
     const questCorpse = patrol || supply || drop.echo;

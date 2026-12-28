@@ -194,3 +194,30 @@ test('310 첫 대화를 읽을 때만 월드 그림을 재사용하고 화자와
   await expect.poll(()=>world.getAttribute('data-camera')).not.toBe(old);
   await expect(page.locator('#arrival-page')).toHaveText('2 / 10');
 });
+
+test('314 늑대는 화살이 날아오는 동안 중립, 닿은 순간 반동과 섬광',async({page})=>{
+  await page.goto('/src/scene-art.js');
+  const result=await page.evaluate(async()=>{
+    const art=await (await import('/src/scene-art.js')).loadSceneArt();
+    const {basicAttack}=await import('/src/combat.js');
+    const {createGame}=await import('/src/state.js');
+    const g=createGame('hunter'),m=g.monsters.find(m=>m.kind==='wolf');
+    Object.assign(g.player,{x:m.x-110,y:m.y});
+    g.accuracyRandom=()=>0;
+    const ctx=document.createElement('canvas').getContext('2d');
+    const frames=[];
+    ctx.translate(100-m.x,100-m.y);
+    const draw=ctx.drawImage;
+    ctx.drawImage=function(...args){
+      if(args.length===9)frames.push([this.getTransform().e,this.filter]);
+      return draw.apply(this,args);
+    };
+    basicAttack(g,m);
+    for(const t of [.06,.15,.4])art.actor(ctx,m.kind,m,false,g.time+t);
+    return frames;
+  });
+  expect(result[0]).toEqual([100,'none']);
+  expect(result[1][0]).toBeGreaterThan(100);
+  expect(result[1][1]).toContain('brightness');
+  expect(result[2]).toEqual(result[0]);
+});

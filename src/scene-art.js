@@ -1,3 +1,4 @@
+import {impactProgress} from './motion.js';
 import {coverTerrain} from './terrain-cache.js';
 import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
 import { buildValleys, valleyImages, terrainView, visible } from './landscape.js';
@@ -251,7 +252,7 @@ export async function loadSceneArt(onProgress) {
     const poseDirection = type ? p.facing : entity.facing;
     const push = type === 'lunge' || type === 'slash' || type === 'shield' ? action * (type === 'lunge' ? 9 : 4) : 0;
     const impact = entity.impact;
-    const impactAge = impact ? (time - impact.time) / impact.duration : 1;
+    const impactAge = impactProgress(impact,time);
     const recoil = impactAge < 1 ? (1 - impactAge) * 6 : 0;
     const spriteFacing = atlas === base.atlas ? (base.direction ?? 1) : 1;
     const dx = push * poseDirection.x + recoil * (impact?.facing.x ?? 0);

@@ -14,3 +14,14 @@ export function pose(entity, type, target, time, duration = 0.36) {
 export function impact(entity, source, time, duration = 0.22) {
   entity.impact = { facing: direction(source, entity), time, duration };
 }
+
+// A ranged hit is already resolved while the visible bolt is still in flight.
+export function impactProgress(impact,time){
+  if(!impact || time<impact.time)return 1;
+  return Math.min(1,(time-impact.time)/impact.duration);
+}
+
+// Only the visual pose waits for the arrow. Drops stay immediately lootable.
+export function awaitingContact(effects,drop){
+  return effects.some(e=>e.life>e.duration && e.fallingId===drop.id && e.fallingId);
+}
