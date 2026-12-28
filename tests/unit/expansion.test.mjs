@@ -402,3 +402,25 @@ test('344 숲 입구 멧돼지 두 마리를 잡으면 봉인 파수꾼과 별�
   game.quests.forest='boss';
   assert.equal(game.monsters.find(m=>isTargetable(game,m)&&m.seal!==undefined)?.seal,0);
 });
+
+import {scoutNote} from '../../src/chronicle.js';
+import {onExpansionKill} from '../../src/expansion.js';
+test('345 숲의 네 번째 소리마다 새 단서가 남고 나루의 답장을 읽은 경우에만 이름이 나온다',()=>{
+  const g=hero();
+  enterForest(g,6);
+  g.quests.forest='scout';
+  for(let i=1;i<=16;i++){
+    const message=onExpansionKill(g,byId(g,'forest-hare'));
+    const note=scoutNote(g.quests);
+    if(i%4===0)assert.ok(note && message.includes(note));
+    else assert.doesNotMatch(message,/방울|울림|발소리|답장/);
+    assert.doesNotMatch(note,/나루/);
+    if(i===12){
+      g.quests.horn='done';
+      assert.match(scoutNote(fromSnapshot(snapshot(g)).quests),/나루의 답장/);
+      g.quests.horn='quiet';
+    }
+  }
+  assert.match(scoutNote(g.quests),/시계탑/);
+  assert.equal(g.quests.forest,'inspect');
+});

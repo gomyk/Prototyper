@@ -8,7 +8,7 @@ import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject, resourceLabel } from './resource.js';
 import { villageMemories } from './memories.js';
 import { currentProvision, clothNote } from './provisions.js';
-import { trailNotes, groveNotes, prologue } from './chronicle.js';
+import { trailNotes, groveNotes, prologue, scoutNote } from './chronicle.js';
 import { HUNT_GOAL, HUNT_REWARD, QUEST_XP } from './rules.js';
 import { CLASSES } from './world.js';
 import { canTrackQuest, objectives, questCategory, trackedQuest } from './quests.js';
@@ -196,6 +196,12 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       patch.id='cloth-note';
       patch.textContent=clothNote(game);
       note.after(patch);
+    }
+    if(active.id==='forest' && ['scout','inspect'].includes(game.quests.forest) && scoutNote(game.quests)){
+      const bell=document.createElement('p');
+      bell.id='scout-note';
+      bell.textContent=scoutNote(game.quests);
+      note.after(bell);
     }
     if(active.id==='horn')note.after(signalMark());
     if(active.id==='hunt' && game.quests.hunt==='hunt'){

@@ -216,3 +216,13 @@ test('344 겹빛 숲의 가시등 무리가 비면 이끼뿔 쪽으로 길을 �
   await page.keyboard.press('r');
   await expect(tracker).toContainText('가시등 무리 · 재등장 대기');
 });
+
+test('345 열두 번째 숲 조사에서 나루의 답장을 떠올린다',async({page})=>{
+  const g=createGame('hunter');
+  Object.assign(g.player,{x:293,y:-121,level:6});
+  Object.assign(g.quests,{hunt:'done',training:'learned',well:'restored',provisionIndex:8,restore:'restored',forest:'scout',forestKills:12,horn:'done'});
+  g.pinnedQuest='forest';
+  await enter(page,g);
+  await page.keyboard.press('j');
+  await expect(page.locator('#scout-note')).toContainText('나루의 답장');
+});

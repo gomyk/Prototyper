@@ -33,3 +33,14 @@ export const groveNotes = {
   boss: '해시계의 일곱 파수꾼을 쓰러뜨리고 북동쪽 둔덕으로 가자. 그늘뿔이 지키던 끈을 살펴보자.',
   final: '그늘뿔이 놓아준 빛이 방울 끈으로 스며들었다. 숲 초입의 솔에게 돌아가자.',
 };
+
+// Reuse the hunt total so older saves reveal exactly the same observations.
+export function scoutNote(q){
+  if(q.forestKills>=16)return '시계탑 쪽에서 긴 울림이 뚝 끊겼다.';
+  if(q.forestKills>=12)return q.horn==='done'
+    ? '짧게 둘, 길게 하나. 나루의 답장에 적힌 신호다.'
+    : '짧게 둘, 길게 하나. 누가 답을 기다리나?';
+  if(q.forestKills>=8)return '북쪽에서 방울이 두 번 울렸다. 뒤에 긴 울림이 남았다.';
+  if(q.forestKills>=4)return '발소리가 멎은 뒤에도 방울 소리가 난다.';
+  return '';
+}

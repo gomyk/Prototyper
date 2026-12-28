@@ -1,6 +1,6 @@
 import { slotLearned } from './techniques.js';
 import { forestGround } from './habitats.js';
-import { voices } from './chronicle.js';
+import { voices, scoutNote } from './chronicle.js';
 import { FIELD_SKILLS } from './field-skills.js';
 import { FOREST_PASS, PLACES, INTERACTION_RANGE, distance } from './world.js';
 import { ITEMS, grantGear, ownsGear } from './items.js';
@@ -71,9 +71,9 @@ export function onExpansionKill(game, monster) {
     quests.forestKills = Math.min(16, quests.forestKills + 1);
     if (quests.forestKills === 16) {
       quests.forest = 'inspect';
-      return '숲의 짐승을 살폈습니다. 북쪽 해시계 회랑의 시계탑을 조사하세요.';
+      return scoutNote(quests)+' 북쪽 시계탑을 조사하자.';
     }
-    return '숲의 짐승 조사 · ' + quests.forestKills + ' / 16';
+    return '숲의 짐승 조사 · ' + quests.forestKills + ' / 16' + (quests.forestKills%4===0?' · '+scoutNote(quests):'');
   }
   if (quests.forest === 'boss' && quests.seals===7 && monster.kind === 'forestboss') {
     quests.forest = 'final';
