@@ -532,7 +532,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   const recap = patrolReport || supplyReward;
   const nextSupply = currentProvision(game);
   const info = supplyReward ? {
-    text: nextSupply ? nextSupply.story : '순찰복에 붙은 한 올의 빛이 동쪽을 가리킵니다. 샘터를 지나 동쪽 갈대 물길의 물레방아를 살펴보세요. 가방이 36칸으로 늘었습니다.',
+    text: nextSupply ? nextSupply.story : '나루가 담비를 만난 곳은 동쪽 물레방아다. 꼬리가 또 걸릴 만한 곳이 있는지 살펴보자. 가방이 36칸으로 늘었다.',
     actions: [{ id: 'close-report', label: '계속하기', detail: nextSupply ? '다음 의뢰는 나중에 받기' : '갈대 물길의 물레방아 추적' }],
   } : patrolReport ? {
     text: patrolReceiptFor(game.quests),

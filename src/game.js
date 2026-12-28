@@ -307,7 +307,7 @@ export function step(game, dt, input = {}) {
     moveInDirection(game.player, x, y, dt, PLAYER_SPEED * Math.min(1, Math.hypot(x, y)), forestOpen(game));
   }
   stepExpansion(game);
-  if (checkProvisionGoal(game)) notify(game, '동쪽 포석길 답사 완료 · 모아에게 보고');
+  if (checkProvisionGoal(game)) notify(game, '발밑의 돌이 덜컹거린다 · 모아에게 알리기');
   const target = updateFocus(game);
   const castSkill = !moving && !input.modal && updateHunt(game, target);
   updateSwing(game, target, dt, !moving && !input.modal && !castSkill && game.auto.state !== 'paused');

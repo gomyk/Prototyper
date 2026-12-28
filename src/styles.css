@@ -1471,3 +1471,14 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
     padding:3px 6px;font-size:13px;line-height:1.25;word-break:keep-all;white-space:normal;
   }
 }
+
+@media (max-height:380px) and (orientation:landscape) {
+  #place-dialog:has(#place-receipt button):has([data-place-action="provision-accept"]) {
+    #place-receipt {margin:1px 0;padding-block:2px;}
+    #place-chapter {margin:2px 0;}
+    #place-text {line-height:1.32;margin:2px 0;}
+    #place-actions:not(:has([data-place-action="provision-escort"])) {grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px;}
+    #place-actions button {padding:2px 5px;font-size:13px;line-height:1.2;word-break:keep-all;}
+    #place-actions small {font-size:11px;line-height:1.1;}
+  }
+}

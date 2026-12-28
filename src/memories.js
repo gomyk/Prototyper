@@ -24,22 +24,22 @@ export function villageMemories(game) {
     '작업장 상자에 든 고정쇠를 끼우니 손잡이가 잘 돌아간다. 모아가 제일 먼저 손을 씻었다.');
   if(q.hunt==='done') add('child','한 뼘 더 긴 골목',
     (q.askedNaru?'모아도 밤빵에 든 밤을 좋아한다. 나루가 맛있게 먹는 걸 보려고 자기 몫을 내줬다고 했다. ':'')+'나루가 그린 길은 빵집 앞에서 한 뼘 돌아간다. 꼬리만 까딱하던 개를 깨웠다가 집까지 따라온 적이 있단다.',{cloth:true});
-  if(q.hunt==='done') add('merchant','류의 돌아온 수레',
-    '류는 장부의 빈 장을 나루에게 내주었다. 나루는 빵집까지 가는 길을 그리다 개 한 마리를 그려 넣었다.');
+  if(q.hunt==='done') add('caretaker','빵집에 갈 채비',
+    '모아와 류가 장작을 빵집에 가져다주기로 했다. 나루는 빵을 받으러 가고 싶어 신발을 다시 신어 보려 했다.');
   if(q.provisionIndex>=1) add('caretaker','작은 발자국 두 개',
-    '나루의 그림에서 발자국 여섯 개를 세었다. 빵집 개가 낳은 새끼는 장부 모퉁이에 앞발만 올려놓고 있었다.',{ledger:true});
-  if(q.provisionIndex>=2) add('trainer','동쪽 문 밖의 돌길',
-    '피난 수레가 지나던 자리에 놓은 포석이다. 바퀴가 한쪽으로 쏠려 수레 끈이 닳았다. 지금도 돌 틈에 천 조각이 끼어 있다.');
+    '나루는 빵 부스러기를 다 털었다고 했다. 장부에는 부스러기와 함께 강아지가 앞발로 찍은 자국까지 남았다.',{ledger:true});
+  if(q.provisionIndex>=2) add('child','동쪽 문 밖의 돌길',
+    '나루는 수레를 잘못 밀었다고 생각했다. 직접 밟아 보니 길에 깔린 돌이 들썩였다. 성벽 쪽으로 붙어서 가면 괜찮다.');
   if(q.provisionIndex>=4) add('merchant','사과즙 창고의 손도장',
     '여섯 집의 배달 칸에는 손도장이 둘씩 있다. 엄지 끝이 비어 있는 쪽이 모아다. 밧줄 때문에 살갗이 벗겨졌다고 했다.');
   if(q.horn==='done') add('child','나루의 구조 신호',
     '수레 옆판에서 꺼낸 답장이다. 종이를 접을 때 수레 밑에서 짧게 두 번만 울렸다. 나루가 적어 둔 마지막 한 번은 들리지 않았다.',{signal:true,letter:NARU_REPLY});
   if(q.towerRead) add('ranger','멈춘 해시계',
     '바늘 뒷면에 종이를 대고 한 번만 문질렀다. 탁본에는 같은 선이 세 번 나타났다.',{rubbing:true});
-  if(q.provisionIndex>=5) add('caretaker','물동이에 묶은 매듭',
-    '모아와 솔은 큰물 때 밧줄의 매듭을 더듬어 집을 찾았다. 그 매듭으로 묶은 어깨끈은 무거운 짐에도 풀리지 않는다.');
+  if(q.provisionIndex>=5) add('trainer','신발에 묻은 밀가루',
+    '풍차의 포대 끈을 흉내 내서 어깨끈을 고쳤다. 이제 단이 한 손으로도 길이를 맞출 수 있다.');
   if(q.provisionIndex>=8 && !currentProvision(game)) add('caretaker','여덟 폭의 순찰복',
-    '문과 창을 닫아도 바늘귀에서 실 한 올이 빛났다. 새 소매엔 나루가 그린 빵집 개와 새끼가 나란히 앉았다.');
+    '덧문까지 닫았는데 소매에 수놓은 강아지 코만 또렷이 보였다. 나루가 물레방아에서 담비 꼬리에 감긴 실을 풀어다 썼단다.');
   if(q.traceStep>=2 || ['hunt','loot','seed','restored'].includes(q.restore)) add('merchant','물에 비친 뱃머리',
     '물레방아 아래에선 온전했던 뱃머리가 갈대밭에선 반쪽뿐이었다. 난파선의 마른 갑판에 꽃잎이 닿자 물결이 일었다.');
   if(['hunt','loot','seed','restored'].includes(q.restore)) add('echo','샘터의 외로운 빛',

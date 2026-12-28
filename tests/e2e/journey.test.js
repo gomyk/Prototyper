@@ -27,7 +27,8 @@ test('보급 보고에 엉뚱한 인사가 섞이지 않고 같은 대화에서 
   await expect(report).toBeFocused();
   await expect(page.locator('#place-text')).toHaveText(provisionQuests[0].thanks);
   await expect(page.locator("#place-text .hero-speaker").first()).toHaveText("나");
-  await expect(page.locator("#place-text .npc-speaker").first()).toHaveText("모아");
+  await expect(page.locator("#place-text .npc-speaker").first()).toHaveText("나루");
+  await expect(page.locator("#place-text .npc-speaker").nth(1)).toHaveText("모아");
   await report.click();
   await page.keyboard.press('e');
   expect((await state(page)).quests.provisionStage).toBe('offer');
@@ -77,7 +78,7 @@ test('가방을 정리한 뒤 보고 대화로 돌아오며 보상은 확인 후
   await bag.getByRole('button',{name:'파괴',exact:true}).click();
   await bag.getByRole('button',{name:'파괴 확정'}).click();
   await bag.getByRole('button',{name:'가방 닫기'}).click();
-  const report=page.getByRole('button',{name:'수레의 빈 장부 완료'});
+  const report=page.getByRole('button',{name:'장부에 찍힌 발자국 완료'});
   await expect(report).toBeFocused();
   expect((await state(page)).quests.provisionIndex).toBe(0);
   await report.click();

@@ -36,17 +36,17 @@ test('순찰 보고 뒤 첫 보급 의뢰로 장갑을 받고 다음 신발 의�
   await page.getByRole('button', { name: '순찰 보고하고 보상 받기' }).click();
   const receipt = page.getByRole('dialog', { name: '들판 순찰 완료' });
   await receipt.getByRole('button', { name: '기초 장비 보급 시작하기' }).click();
-  await page.getByRole('button', { name: '수레의 빈 장부 수락' }).click();
+  await page.getByRole('button', { name: '장부에 찍힌 발자국 수락' }).click();
   await walk(page, 'y', 410);
   await walk(page, 'x', 410);
   await page.keyboard.press('e');
   await page.getByRole('button', { name: '수레 장부 챙기기' }).click();
   await walk(page, 'y', 535);
   await page.keyboard.press('e');
-  await page.getByRole('button', { name: '수레의 빈 장부 완료' }).click();
+  await page.getByRole('button', { name: '장부에 찍힌 발자국 완료' }).click();
   const reward = page.getByRole('dialog', { name: '보급 보상' });
   await expect(reward.getByText(/천 덧댄 순찰 장갑/)).toBeVisible();
-  await expect(reward.getByText(/다음 의뢰 · .*동쪽 문 발자국/)).toBeVisible();
+  await expect(reward.getByText(/다음 의뢰 · .*동문 밖 흔들리는 돌/)).toBeVisible();
   await reward.getByRole('button', { name: '계속하기' }).click();
   await page.keyboard.press('b');
   await expect(page.getByRole('button', { name: /천 덧댄 순찰 장갑.*보관 중/ })).toBeVisible();
@@ -83,3 +83,39 @@ test('잡템 도트 실루엣이 서로 구별되고 우물 복원이 색상판�
   const after = await pixels();
   expect(after.map(item => item.silhouette)).toEqual(before.map(item => item.silhouette));
 });
+
+import {provisionQuests} from '../../src/provisions.js';
+
+for(const [index,clue] of ['새끼','네 잘못 아니야','두 겹','발도장','어깨받이','작업대','바늘','물레방아'].entries()){
+  test('364 보급 보고 '+(index+1)+' '+clue,async({page})=>{
+    const entry=provisionQuests[index];
+    await page.setViewportSize({width:320,height:568});
+    await start(page,g=>{
+      Object.assign(g.player,{x:PLACES[entry.report].x,y:PLACES[entry.report].y+39});
+      Object.assign(g.quests,{hunt:'done',well:'restored',training:'learned',
+        provisionIndex:index,provisionStage:entry.delivery?'active':'report',
+        provisionLoot:entry.loot?8:0,provisionStep:index===3?2:index===5?1:0});
+      g.pinnedQuest='provision';
+    });
+    await page.keyboard.press('e');
+    const talk=page.locator('#place-text span:visible');
+    const action=page.locator('[data-place-action=provision-complete]');
+    await expect(action).toBeVisible({timeout:6500});
+    for(const [i,line] of entry.thanks.split('\n').entries()){
+      if(i)await page.locator('#talk-next').click();
+      await expect(talk).toContainText(line.split('　')[1],{timeout:3500});
+      await expect(talk).toBeInViewport({ratio:.95,timeout:3500});
+    }
+    await page.setViewportSize({width:568,height:320});
+    await page.locator('#talk-all').click();
+    await expect(page.locator('#place-text')).toContainText(clue,{timeout:3500});
+    await action.click();
+    await expect(page.locator('#place-receipt')).toContainText('경험치 +6',{timeout:5000});
+    await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage['prototyper-rpg-save-v1']).quests.provisionIndex)).toBe(index+1);
+    if(provisionQuests[index+1]?.giver===entry.report){
+      for(const id of ["provision-accept","close-report"]){
+        await expect(page.locator("[data-place-action="+id+"]")).toBeInViewport({ratio:.99,timeout:3500});
+      }
+    }
+  });
+}

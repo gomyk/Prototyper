@@ -15,7 +15,7 @@ export const regionNames=Object.fromEntries(regions.map(([k,n])=>[k,n]));
 export const quests=questLinks.slice();
 quests.splice(4,0,...provisionQuests.map((e,i)=>[
   'provision.'+(i+1),e.title, i===3||i===4?'town west':i===5?'town south':e.loot || e.gate ? 'town plain south east':'town',supplyLinks[i],
-  e.story, PLACES[e.giver].name+' → '+({3:'물동이 → 장터 물금 → 창고 배급 장부',5:'남쪽 수레 고삐 → 작업대 대조'}[i]??e.goal)+' → '+PLACES[e.report].name,ITEMS[e.item].name+' · 경험치 6',e.thanks
+  e.story, PLACES[e.giver].name+' → '+({3:'물동이 → 장터 사과 표시 → 창고 배급 장부',5:'남쪽 수레 고삐 → 작업대 대조'}[i]??e.goal)+' → '+PLACES[e.report].name,ITEMS[e.item].name+' · 경험치 6',e.thanks
 ]));
 for(const lesson of LESSONS) {
   const reward=lesson.id==='opener'?Object.keys(CLASSES).map(k=>catalogue(k)[2].name).join(' / '):lesson.name;

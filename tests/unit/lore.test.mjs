@@ -84,12 +84,15 @@ test('인수인계용 색인의 그림, 인물 관계와 퀘스트가 최신 원
 });
 
 test('보급 여덟 의뢰의 부탁과 보고에서 담당 주민과 주인공이 서로 대답한다',()=>{
-  for(const quest of provisionQuests) {
+  for(const [i,quest] of provisionQuests.entries()) {
     for(const [role,dialogue] of [[quest.giver,quest.story],[quest.report,quest.thanks]]) {
       const lines=dialogue.split('\n');
       assert.ok(lines.length>=3,quest.title);
       const speakers=lines.map(line=>line.split('　')[0]);
-      assert.deepEqual(new Set(speakers),new Set(['나',PLACES[role].name.split(' ').at(-1)]));
+      const withNaru=i<2 || (i===7 && dialogue===quest.thanks);
+      const expected=['나',PLACES[role].name.split(' ').at(-1)];
+      if(withNaru)expected.push('나루');
+      assert.deepEqual(new Set(speakers),new Set(expected));
       assert.ok(speakers.every((speaker,i)=>speaker!==speakers[i-1]));
     }
   }

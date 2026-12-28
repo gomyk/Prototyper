@@ -80,3 +80,16 @@ test('전리품 묶음과 기존 장비를 보존하고 같은 부위의 두 아
   assert.equal(durability(next.player, reserveSlot('gloves')), 69);
   assert.equal(ownedEquipmentSlots(next.player).length, 3);
 });
+
+test('364 배달 사고의 원인부터 강아지 코까지 보급 대화가 순서대로 이어진다',()=>{
+  const [book,gate,strap,water,wind,leather,sack,sleeve]=provisionQuests;
+  assert.match(book.inspect,/부스러기/);
+  assert.match(gate.thanks,/네 잘못 아니야.*돌/);
+  assert.match(strap.story,/가죽 여덟 장/);
+  assert.match(water.thanks,/솔이/);
+  assert.match(wind.inspect,/밀가루/);
+  assert.match(leather.thanks,/자루/);
+  assert.match(sack.thanks,/바늘/);
+  assert.match(sleeve.thanks,/나루　.*담비/);
+  for(const q of provisionQuests.slice(0,6))assert.doesNotMatch(JSON.stringify(q),/반짝|매듭|덮개|담비/);
+});

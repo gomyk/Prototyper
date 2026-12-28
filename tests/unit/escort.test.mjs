@@ -148,7 +148,7 @@ test('342 샘터에서 동문으로 돌아가는 굽은 길의 중간점에서�
 });
 
 import {clothNote} from '../../src/provisions.js';
-test('343 여덟 조각을 조사할 때마다 달라지는 무늬와 두 매듭은 일지에 남는다',()=>{
+test('343 여덟 조각을 조사할 때마다 달라지는 무늬와 강아지은 일지에 남는다',()=>{
   const g=offer();
   Object.assign(g.quests,{provisionIndex:6,provisionStage:'active'});
   assert.equal(clothNote(g),'');
