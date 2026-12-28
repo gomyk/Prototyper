@@ -35,6 +35,7 @@ test('Google 계정별 저장 · 다른 브라우저에서 이어하기',async({
   await first.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
   await expect.poll(()=>files.get('1')?.record.data.arrival).toBe(1);
   const second=await device();
+  await expect(second.locator('#hero-list button').first()).toContainText('동문 밖 수레 · 2/10');
   await second.locator('#hero-list button').first().click();
   await expect(second.locator('#arrival-page')).toContainText('2');
   await first.close();await second.close();

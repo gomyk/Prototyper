@@ -1,3 +1,4 @@
+import {storyBookmark} from './arrival.js';
 const scope='https://www.googleapis.com/auth/drive.appdata';
 const api='https://www.googleapis.com/drive/v3/files';
 const upload='https://www.googleapis.com/upload/drive/v3/files';
@@ -50,7 +51,7 @@ export function drive(token){
     async write(file,record,keepalive=false){
       const headers={};
       const meta={appProperties:{title:record.title,revision:record.revision,
-        role:record.data.player.classId,level:String(record.data.player.level)}};
+        bookmark:storyBookmark(record.data),role:record.data.player.classId,level:String(record.data.player.level)}};
       if(file){
         const check=await metadata(file.id);
         const current=await check.json();

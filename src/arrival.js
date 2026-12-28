@@ -1,3 +1,4 @@
+import {HUNT_GOAL} from './rules.js';
 import {PLACES} from './world.js';
 
 const reassurance={
@@ -105,4 +106,18 @@ export function newOpeningCues(startPage){
     if(page===1)return 'cart-wood';
     if(page===5)return 'map-cloth';
   };
+}
+
+export function storyBookmark({arrival,arrivalReply,quests:q}){
+  if(Number.isInteger(arrival) && arrival>=0 && arrival<arrivalLines.length){
+    const scene=arrival===0?'모아의 부름':arrival===1?'동문 밖 수레':
+      arrival===QUESTION_PAGE && arrivalReply?'나루의 귓속말':'나루의 첫 배달';
+    return scene+' · '+(arrival+1)+'/'+arrivalLines.length;
+  }
+  if(q?.hunt==='hunt'){
+    if(q.huntLoot>=HUNT_GOAL && q.huntKills>=HUNT_GOAL)return '모아에게 순찰 보고';
+    return '나루의 실밥 · '+q.huntLoot+'/'+HUNT_GOAL;
+  }
+  if(q?.hunt==='done')return q.well==='restored'?'다시 물이 흐르는 우물':'첫 순찰을 마친 날';
+  return '';
 }

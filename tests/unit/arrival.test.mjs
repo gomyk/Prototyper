@@ -103,3 +103,13 @@ test('355 프롤로그 소리는 대화 진행 때 한 번씩 나며 이전 쪽�
   const another=newOpeningCues(0);
   assert.equal(another(1),'cart-wood');
 });
+
+import {storyBookmark} from '../../src/arrival.js';
+test('357 각 저장의 책갈피는 읽은 대화나 실제로 찾은 실밥만 센다',()=>{
+  assert.equal(storyBookmark({}),'');
+  assert.equal(storyBookmark({arrival:7,arrivalReply:true}),'나루의 귓속말 · 8/10');
+  const quests={hunt:'hunt',huntKills:16,huntLoot:8};
+  assert.equal(storyBookmark({quests}),'나루의 실밥 · 8/16');
+  quests.huntLoot=16;
+  assert.equal(storyBookmark({quests}),'모아에게 순찰 보고');
+});

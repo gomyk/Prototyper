@@ -1,10 +1,11 @@
+import {storyBookmark} from './arrival.js';
 import {clientId} from './google-config.js';
 import {authorize,syncSlot} from './drive.js';
 import {SAVE_KEY,browserStorage,fromSnapshot,snapshot} from './state.js';
 import {CLASSES} from './world.js';
 
 const prefix=SAVE_KEY+':hero:';
-export function roster(ui,enter){
+export function roster(ui,enter,paint){
   const dialog=ui['character-dialog'],list=ui['hero-list'],message=ui['hero-message'];
   const login=ui['google-login'],logout=ui['google-logout'],name=ui['hero-name'];
   let remote,loading=false;
@@ -24,9 +25,22 @@ export function roster(ui,enter){
     catch(e){announce(e.message+' · 다시 시도해 주세요.');}
     finally{loading=false;ui['hero-controls'].inert=false;ui['class-list'].inert=false;}
   }
-  function button(title,fn){
+  function button(title,fn,role,bookmark){
     const b=document.createElement('button');
     b.type='button';b.className='text-button';b.textContent=title;
+    if(role){
+      const portrait=document.createElement('canvas');
+      portrait.setAttribute('aria-hidden','true');
+      paint(portrait,role,false);
+      const label=document.createElement('span');
+      label.textContent=title;
+      b.replaceChildren(portrait,label);
+      if(bookmark){
+        const detail=document.createElement('small');
+        detail.textContent=bookmark;
+        b.append(detail);
+      }
+    }
     b.onclick=()=>run(fn);
     list.append(b);
   }
@@ -94,7 +108,7 @@ export function roster(ui,enter){
           }
           const record=await remote.read(file);
           start(record.data,record.title,null,file);
-        });
+        },props.role,props.bookmark);
         const draftKey='wellside:draft:'+file.id;
         const draft=JSON.parse(localStorage.getItem(draftKey));
         if(draft && draft.revision!==props.revision){
@@ -108,7 +122,7 @@ export function roster(ui,enter){
     }else showClasses(!locals.length);
     for(const {title,key,data} of locals){
       const label=title+' · '+CLASSES[data.player.classId].name+' Lv.'+data.player.level;
-      button((remote?'계정으로 복사 · ':'')+label,()=>remote?create(data,title):start(data,title,key));
+      button((remote?'계정으로 복사 · ':'')+label,()=>remote?create(data,title):start(data,title,key),data.player.classId,storyBookmark(data));
     }
     announce(remote?'캐릭터별로 Google Drive에 저장합니다.':'이 주소와 브라우저에만 저장됩니다.');
     dialog.scrollTop=0;

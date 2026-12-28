@@ -208,3 +208,15 @@
 @media(max-width:400px),(max-height:430px){
   .opening-sound{top:4px;right:4px;width:36px;height:36px;}
 }
+
+#hero-list button:has(canvas) {
+  display:grid; grid-template-columns:40px 1fr; column-gap:8px;
+  align-items:center; padding:6px 8px; text-align:left;
+}
+#hero-list canvas {grid-row:1 / span 2;width:40px;height:40px;image-rendering:pixelated;}
+#hero-list small {color:#ffdfa5;font-size:12px;line-height:1.4;}
+#hero-list span {word-break:keep-all;}
+@media(max-height:360px){
+  #hero-list button:has(canvas){padding-block:3px;}
+  #hero-list button:has(canvas) + button {margin-top:0;}
+}

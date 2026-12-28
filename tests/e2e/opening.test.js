@@ -212,3 +212,19 @@ test('356 시작 화면과 도입의 효과음 버튼은 저장된 음량과 대
   await expect(page.locator('#arrival-page')).toHaveText('2 / 10');
   expect(await page.evaluate(()=>localStorage['prototyper-sound-volume'])).toBe('85');
 });
+
+test('357 두 여행자 중 귓속말을 들은 캐릭터로 이어 읽는다',async({page})=>{
+  const a=createGame('knight'),b=createGame('hunter');
+  a.arrival=7;a.arrivalReply=true;b.arrival=1;
+  await page.addInitScript(([key,slots])=>{
+    for(const s of slots)localStorage.setItem(key+s.heroName,JSON.stringify(s));
+  },[SAVE_KEY+':hero:',[{...snapshot(a),heroName:'달빛아래약초를캐던푸른숲의요정님'},{...snapshot(b),heroName:'겨울'}]]);
+  await page.goto('/');
+  const rows=page.locator('#hero-list button');
+  await expect(rows.locator('canvas')).toHaveCount(2);
+  await expect(rows.filter({hasText:'겨울'})).toContainText('동문 밖 수레 · 2/10');
+  await page.setViewportSize({width:568,height:320});
+  await expect(page.locator('#new-hero')).toBeInViewport({ratio:1});
+  await rows.filter({hasText:'나루의 귓속말'}).click();
+  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+});

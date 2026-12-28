@@ -1186,7 +1186,7 @@ function enterCharacter(next,slot,key,title){
   if(game.arrival!==undefined)openArrival();
   else focusWorld();
 }
-const characters=roster(ui,enterCharacter);
+const characters=roster(ui,enterCharacter,renderer.paintPortrait);
 ui['switch-hero'].onclick=()=>{
   engine.cancelSignal();
   menus.clearCharacter();
