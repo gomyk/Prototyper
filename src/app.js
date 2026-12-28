@@ -522,8 +522,13 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
     info.actions.push({ id: 'hear-provision', label: '기초 장비 보급 시작하기', detail: '첫 보급 · ' + ITEMS[nextSupply.item].name });
   }
   if (nextSupply && supplyReward && nextSupply.giver === id) {
-    const offer = describePlace(game,id).actions.find(option => option.id === 'provision-accept');
-    if (offer) info.actions.unshift({ ...offer, detail: nextSupply.goal + ' · ' + offer.detail });
+    const actions=describePlace(game,id).actions;
+    const offer=actions.find(option=>option.id==='provision-accept');
+    const escort=actions.find(option=>option.id==='provision-escort');
+    if(escort)info.actions.unshift(escort);
+    if (offer) info.actions.unshift(escort
+      ? {...offer,label:'수레 끈만 수락',detail:'가죽 8개 · 허리띠'}
+      : {...offer,detail:nextSupply.goal+' · '+offer.detail});
   }
   if (patrolReport && game.quests.training !== 'learned') {
     info.actions.push({ id: 'track-trainer', label: '훈련관 단 추적', detail: '일지와 미니맵에서 첫 직업 기술 안내' });
@@ -650,7 +655,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
         menus.toggle('bag',game);
         return;
       }
-      if (recap && option.id !== 'provision-accept') {
+      if (recap && option.id !== 'provision-accept' && option.id!=='provision-escort') {
         lastConfirmedPlace = id;
         reopenPlaceAt = performance.now() + QUEST_READ_MS;
         game.soundEvents.push('quest-next');
@@ -677,7 +682,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       }
       lastConfirmedPlace = id;
       reopenPlaceAt = performance.now() + QUEST_READ_MS;
-      const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'horn-accept','lesson-start'].includes(option.id);
+      const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'provision-escort', 'horn-accept','lesson-start'].includes(option.id);
       const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish','lesson-report'].includes(option.id);
       if(game.message.crank===option.id){
         const chimes=['quest-complete'];

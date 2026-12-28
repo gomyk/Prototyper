@@ -1429,3 +1429,24 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
   20%,75% {opacity:.95;}
   100% {stroke-dashoffset:-1;opacity:0;}
 }
+
+/* Keep both supply choices on the same row above the deferral button. */
+#place-dialog:has(#place-receipt:not([hidden])) #place-actions:has([data-place-action="provision-escort"]) {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#place-actions:has([data-place-action="provision-escort"]) [data-place-action="close-report"] {
+  grid-column:1/-1;
+}
+@media(max-width:480px),(max-height:510px){
+  #place-actions:has([data-place-action="provision-escort"]) button {font-size:13px;padding:3px 5px;}
+  #place-dialog:has([data-place-action="provision-escort"]) #place-chapter {margin:2px 0;}
+  #place-dialog:has([data-place-action="provision-escort"]) #place-text {margin:2px 0;}
+}
+@media(max-height:510px) and (min-width:520px){
+  #place-dialog:has([data-place-action="provision-escort"]) #place-receipt {
+    margin:2px 0; padding-block:2px;
+  }
+  #place-dialog:has([data-place-action="provision-escort"]) #place-text {
+    line-height:1.4;
+  }
+}

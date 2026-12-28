@@ -420,6 +420,14 @@ export function describePlace(game, id, preferred) {
     if(lesson)actions.push(lesson);
   }
   if (provision) actions.push({ ...provision.action, story: provision.text, topic: provision.title });
+  if(provision?.action.id==='provision-accept' && currentProvision(game)?.loot==='ordinary' &&
+    !activeLesson(game) && nextLesson(game)?.id==='opener' && !game.fallen && !game.revival){
+    const skill=catalogue(game.player.classId).find(s=>s.id==='opener');
+    const left=skill.goal-(game.quests.pausedLessons.opener??0);
+    if(left>0)actions.push({id:'provision-escort',label:'끈 + 첫 호위 수락',tab:'첫 호위',
+      topic:'헤진 수레 끈 · 첫 호위',detail:'적 '+left+'마리 · '+skill.name,
+      story:'모아　단이 호위 연습을 부탁했어요. 나루는 아직 발이 아프니 오늘 수레는 쉬고요.\n나　수레가 없는데 어떻게 연습하죠?\n모아　길에 바퀴 자국이 남아 있잖아요. 거기 수레가 있다 생각하고 짐승을 막아 보세요.\n나　가죽도 챙겨서 단에게 보여 줄게요.'});
+  }
   if (!actions.length) return original;
   const tracked = trackedQuest(game);
   const desired = preferred ?? (tracked === 'provision' ? provision?.action.id :
@@ -523,10 +531,21 @@ export function performInteraction(game, place, action) {
   }
   if(action.startsWith('horn-'))return performHorn(game,action);
   if (action.startsWith('exp-')) return performExpansion(game, action);
+  const escort=action==='provision-escort';
+  const pinned=game.pinnedQuest;
+  if(escort){
+    // The action list above validates the same offer and its location.
+    if(!acceptLesson(game,'opener'))return false;
+    action='provision-accept';
+  }
   if (action.startsWith('provision-')) {
     const result = advanceProvision(game, place, action);
     if (!result) return false;
-    notify(game, result.text);
+    if(escort && pinned){
+      game.pinnedQuest=pinned;
+      game.autoSupplyPin=false;
+    }
+    notify(game, escort?'첫 호위 수련 시작 · 가죽 8개도 함께 모으세요.':result.text);
     if (result.blocked) return false;
     if (result.xp) gainXp(game, result.xp);
     revealRestoration(game);

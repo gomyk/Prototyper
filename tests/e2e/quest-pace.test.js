@@ -120,3 +120,27 @@ test('338 여덟 번째 실밥으로 레벨이 오르고 일지에 굽은 길이
   await expect(page.locator('#thread-note')).toHaveText(/배달길 2\/4.*한 뼘.*4땀 뒤 경험치 \+4/);
   expect(await page.evaluate(k=>JSON.parse(localStorage[k]).player.xp,SAVE_KEY)).toBe(0);
 });
+
+test('339 두 번째 보급으로 3레벨이 되면 가죽과 첫 호위를 함께 수락할 수 있다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{level:2,xp:74});
+  Object.assign(g.quests,{hunt:'done',provisionIndex:1,provisionStage:'report'});
+  await enter(page,g);
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action=provision-complete]').click();
+  const joint=page.locator('[data-place-action=provision-escort]');
+  await expect(joint).toContainText('방패 밀치기');
+  await expect(page.locator('[data-place-action=provision-accept]')).toBeVisible();
+  for(const [width,height] of [[320,568],[568,320]]){
+    await page.setViewportSize({width,height});
+    await expect(joint,String(width)).toBeInViewport({ratio:1,timeout:4000});
+  }
+  await joint.click();
+  await expect(page.locator('#place-dialog')).not.toBeVisible();
+  await page.reload();
+  await expect(page.locator('#world')).toBeFocused();
+  const state=await page.evaluate(k=>JSON.parse(localStorage[k]),SAVE_KEY);
+  expect(state.quests.lesson).toEqual({id:'opener',progress:0});
+  expect(state.quests.provisionStage).toBe('active');
+  expect(state.quests.provisionIndex).toBe(2);
+});
