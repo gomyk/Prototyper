@@ -87,7 +87,7 @@ test('only effective healing builds threat on enemies participating in the fight
   assert.equal(neutral.threat.player, undefined);
 });
 
-test('focus does not move the player and a ready attack waits for movement to stop', () => {
+test('manual attack lands during movement, repeated swings wait for movement to stop', () => {
   const game = createGame('knight');
   game.combatRandom = () => .99;
   const wolf = game.monsters[0];
@@ -98,9 +98,10 @@ test('focus does not move the player and a ready attack waits for movement to st
   assert.equal(game.player.x, start);
   assert.equal(wolf.health, wolf.hp);
   approach(game, wolf.home.x - 37, wolf.home.y);
-  assert.equal(requestBasicAttack(game, { y: 1 }), true);
   tick(game, 0.1, { y: 0.03 });
-  assert.equal(wolf.health, wolf.hp);
+  assert.equal(requestBasicAttack(game), true);
+  assert.equal(wolf.health, wolf.hp - CLASSES.knight.damage);
+  requestBasicAttack(game);
   tick(game, 0.025);
   assert.equal(wolf.health, wolf.hp - CLASSES.knight.damage);
   tick(game, attackInterval(game.player) + 0.1, { y: 0.03 });

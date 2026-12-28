@@ -352,8 +352,8 @@ function firstAttackGuide(game) {
     touchHint: '공격 막대가 차면 정지 중 타격 · 취소 버튼으로 중단',
   };
   return {
-    hint: '멈춰서 F로 첫 타격',
-    touchHint: '멈춰서 기본 공격 버튼을 탭해 첫 타격',
+    hint: 'F로 첫 타격 · 멈추면 연속 공격',
+    touchHint: '기본 공격 탭 · 멈추면 연속 공격',
   };
 }
 

@@ -211,7 +211,7 @@ function swingAt(game, target, source) {
   return true;
 }
 
-export function requestBasicAttack(game, input = {}) {
+export function requestBasicAttack(game) {
   const target = updateFocus(game);
   if (!target || target.kind === 'training') {
     notify(game, '기본 공격을 하려면 적에게 가까이 가세요.');
@@ -222,7 +222,7 @@ export function requestBasicAttack(game, input = {}) {
     notify(game, '대상에게 한 걸음 더 가까이 가세요.');
     return false;
   }
-  if (input.x || input.y || game.dodge || game.swing?.remaining > 0) return true;
+  if (game.dodge || game.swing?.remaining > 0) return true;
   return swingAt(game, target, 'manual');
 }
 

@@ -12,7 +12,7 @@ import { basicAction, browserStorage, createGame, maxHealth, maxMana, notify, SA
 import { createRenderer } from './renderer.js';
 import { drawQuestMapIcon } from './quest-map-icons.js';
 import { createEngine } from './engine.js';
-import { createTouchStick } from './touch.js';
+import { createTouchStick, simultaneousControls, gameGestures } from './touch.js';
 import { DODGE, HUNT_REWARD, LOOT_RANGE, REVIVAL, TRAINING_RANGE } from './rules.js';
 import { createGameMenus } from './game-menus.js';
 import { toggleEquipment, useItem } from './inventory.js';
@@ -755,7 +755,7 @@ function handleKey(event) {
   }
   if (event.repeat) return;
   const actions = {
-    KeyF() { requestBasicAttack(game, readMovement()); },
+    KeyF() { requestBasicAttack(game); },
     KeyE: interact,
     KeyR() { toggleAuto(game); },
     KeyH: drinkTonic,
@@ -779,7 +779,7 @@ function readMovement() {
 }
 
 ui['quick-tonic'].addEventListener('click', () => userAction(drinkTonic));
-ui['attack-button'].addEventListener('click', () => userAction(() => requestBasicAttack(game, readMovement())));
+ui['attack-button'].addEventListener('click', () => userAction(() => requestBasicAttack(game)));
 ui['death-dialog'].addEventListener('cancel', event => event.preventDefault());
 ui['resurrect-button'].addEventListener('click', () => userAction(() => beginRevival(game, reducedMotion.matches)));
 ui['dodge-button'].addEventListener('click', () => userAction(() => startDodge(game, readMovement())));
@@ -833,6 +833,12 @@ function tapWorld(clientX, clientY) {
   });
 }
 
+simultaneousControls(ui['game-hud']);
+gameGestures(()=>started && !superseded, ()=>{
+  resetInput();
+  save();
+  notify(game,'다시 뒤로 가면 게임 화면을 떠납니다.');
+});
 window.addEventListener('keydown', handleKey);
 window.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', resetInput);
@@ -847,8 +853,8 @@ window.addEventListener('storage', event => {
 });
 document.addEventListener('visibilitychange', () => {
   lastFrame = null;
-  keys.clear();
-  if (document.hidden) { stick.reset(); save(); }
+  resetInput();
+  if (document.hidden) save();
 });
 
 function paintClock(clock, remaining, duration) {
@@ -867,7 +873,7 @@ function paintTiming() {
   if (game.auto.state === 'paused') label = '집중 정지';
   else if (recovering) label = (armed ? '' : '재사용 ') + cooldownText(swing.remaining) + '초' + (game.movementActive ? ' · 이동' : '');
   else if (game.movementActive) label = swing && armed ? '준비 완료 · 이동' :
-    target && game.attackIntent === target.id ? '정지 시 첫 공격' : '이동 중';
+    target ? '이동 중 · 공격 가능' : '이동 중';
   else if (target?.kind === 'training') label = '기술 실습';
   else if (target) label = '조준 중';
   if (ui['attack-time'].textContent !== label) ui['attack-time'].textContent = label;

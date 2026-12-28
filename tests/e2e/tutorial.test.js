@@ -39,7 +39,7 @@ test('54 첫 조준, 타격과 중단 입력을 단계별로 안내한다', asyn
   await page.keyboard.down('w');
   await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.positionY)<371);
   await page.keyboard.up('w');
-  await expect(tracker.getByText('멈춰서 F로 첫 타격')).toBeVisible();
+  await expect(tracker.getByText('F로 첫 타격 · 멈추면 연속 공격')).toBeVisible();
   await page.keyboard.press('f');
   await expect(page.locator('.combat-number[data-tone="hit"]').getByText(/^(12|(치명타 )?24|(강타 )?18)$/)).toBeVisible();
   await expect(tracker.getByText(/Esc로 중단/)).toBeVisible();
@@ -47,7 +47,7 @@ test('54 첫 조준, 타격과 중단 입력을 단계별로 안내한다', asyn
   await page.keyboard.down('w');
   await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.positionY)<371);
   await page.keyboard.up('w');
-  await expect(tracker.getByText('멈춰서 F로 첫 타격')).toBeVisible();
+  await expect(tracker.getByText('F로 첫 타격 · 멈추면 연속 공격')).toBeVisible();
 });
 
 test('55 일반 시체가 더 가까워도 상호작용은 순찰 시체를 조사한다', async ({ page }) => {

@@ -67,3 +67,55 @@ test('225 가로 화면에서 길 안내를 보며 담비 잔상 집중 사냥',
   await expect(p.locator('#auto-count')).toContainText(/처치 [1-9]/);
   await p.close();
 });
+
+test('226 두 손가락으로 스틱을 유지하고 기술·전환·회피 후 뒤로가기',async({browser})=>{
+  const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
+  const g=createGame('knight');
+  g.quests.training='learned';g.quests.secondSkill=true;
+  await load(p,g);
+  const cdp=await p.context().newCDPSession(p);
+  const center=async (id,pointer)=>{
+    const box=await p.locator('#'+id).boundingBox();
+    return {x:box.x+box.width/2,y:box.y+box.height/2,id:pointer};
+  };
+  const stick=await center('touch-stick',1);
+  stick.x+=21;
+  const held=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
+  const tap=async id=>{
+    const second=await center(id,2);
+    await held('touchStart',stick,second);
+    await held('touchEnd',second);
+  };
+  const camera=()=>p.locator('#world').getAttribute('data-camera');
+  const start=await camera();
+  await held('touchStart',stick);
+  await expect.poll(camera).not.toBe(start);
+  await tap('skill-page');
+  await expect(p.locator('#slot-6-button')).toBeVisible();
+  await tap('skill-page');
+  await expect(p.locator('#skill-button')).toBeVisible();
+  await tap('skill-two-button');
+  await expect(p.locator('#skill-two-clock')).toBeVisible();
+  await tap('dodge-button');
+  await expect(p.locator('#dodge-clock')).toBeVisible();
+  await held('touchEnd');
+  await p.locator('#skill-book-toggle').tap();
+  await expect(p.locator('#skills-dialog')).toBeVisible();
+  await p.goBack();
+  await expect(p.locator('#skills-dialog')).toBeHidden();
+  await p.goBack();
+  await expect(p.locator('#toast')).toContainText('뒤로');
+  await expect(p.locator('#world')).toBeVisible();
+  expect(await p.evaluate(()=>visualViewport.scale)).toBe(1);
+  await p.close();
+});
+
+test('226 키보드 이동 중 기본 공격 버튼으로 즉시 타격',async({page})=>{
+  const g=createGame('hunter');
+  Object.assign(g.player,{x:790,y:350});
+  await load(page,g);
+  await page.keyboard.down('ArrowRight');
+  await page.locator('#attack-button').click();
+  await expect(page.locator('#attack-time')).toContainText(/초.*이동/);
+  await page.keyboard.up('ArrowRight');
+});

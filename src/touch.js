@@ -36,3 +36,80 @@ export function createTouchStick(stick, knob) {
   }
   return { reset, read: () => vector };
 }
+
+// Browsers synthesize a click for only the primary touch in a multi-touch gesture.
+// Release inside the same button, after the skill strip has processed any swipe.
+export function simultaneousControls(hud) {
+  const touches = new Map();
+  let released = null;
+  const buttonAt = event => event.target.closest('button');
+  hud.addEventListener('pointerdown', event => {
+    released = null;
+    const button = buttonAt(event);
+    if (event.pointerType !== 'touch' || event.isPrimary || !button) return;
+    touches.set(event.pointerId, button);
+  });
+  hud.addEventListener('pointercancel', event => touches.delete(event.pointerId));
+  hud.addEventListener('lostpointercapture', event => touches.delete(event.pointerId));
+  hud.addEventListener('pointerup', event => {
+    const button = touches.get(event.pointerId);
+    if (!button) return;
+    touches.delete(event.pointerId);
+    released = button;
+    if (event.defaultPrevented || !button.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
+    event.preventDefault();
+    button.click();
+  });
+  hud.addEventListener('click', event => {
+    if (event.isTrusted && event.detail && released === buttonAt(event) && released) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  window.addEventListener('blur', () => touches.clear());
+}
+
+export function gameGestures(active, onBack) {
+  function prevent(event) {
+    if (active() && event.cancelable) event.preventDefault();
+  }
+  for (const type of ['gesturestart','gesturechange','gestureend','dblclick']) {
+    document.addEventListener(type, prevent, {passive:false});
+  }
+  document.addEventListener('touchmove', event => {
+    if (event.touches.length > 1) prevent(event);
+  }, {passive:false});
+  document.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey) prevent(event);
+  }, {passive:false});
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && ['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(event.code)) prevent(event);
+  });
+
+  // One same-document entry, created on interaction. After the exit warning
+  // leave the previous page reachable until the player resumes playing.
+  const flag = 'wellsidePlay';
+  let armed = Boolean(history.state?.[flag]);
+  function arm() {
+    if (armed || !active()) return;
+    try {
+      history.pushState({...history.state, [flag]:true}, '');
+      armed = true;
+    } catch { /* Some embedded browsers disallow history writes. */ }
+  }
+  window.addEventListener('pointerdown', arm, true);
+  window.addEventListener('keydown', event => {
+    if (!event.metaKey && !event.altKey && !event.ctrlKey && !event.repeat) arm();
+  }, true);
+  window.addEventListener('popstate', event => {
+    if (event.state?.[flag]) { armed = true; return; }
+    if (!armed || !active()) return;
+    armed = false;
+    const dialog = Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+    if (dialog && dialog.id !== 'death-dialog') {
+      if (dialog.requestClose) dialog.requestClose();
+      else dialog.close();
+      arm();
+    } else onBack();
+  });
+}

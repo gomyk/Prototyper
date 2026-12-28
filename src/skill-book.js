@@ -161,14 +161,15 @@ export function createSkillBook(ui,getGame,menus,apply) {
   ui['skill-page'].onclick=()=>apply(togglePage);
   const strip=ui['skill-keys'];
   strip.addEventListener('pointerdown',e=>{
-    if(compact.matches && e.isPrimary)press={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if(compact.matches && !press)press={id:e.pointerId,x:e.clientX,y:e.clientY};
   });
-  strip.addEventListener('pointercancel',()=>{press=null;});
+  strip.addEventListener('pointercancel',e=>{if(press?.id===e.pointerId)press=null;});
   strip.addEventListener('pointerup',e=>{
     if(press?.id!==e.pointerId)return;
     const dx=e.clientX-press.x, dy=e.clientY-press.y;
     press=null;
     if(Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)*1.5) {
+      e.preventDefault();
       suppressUntil=performance.now()+300;
       apply(togglePage);
     }

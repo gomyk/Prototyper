@@ -1063,3 +1063,9 @@ body[data-resource="energy"] { --resource-light:#fff687; --resource-fill:#ffc724
 #mana-number { text-shadow:0 1px 2px #131121,1px 0 #131121,-1px 0 #131121,0 -1px #131121; }
 body[data-resource="energy"] .sheet-resources #sheet-mana,
 body[data-resource="energy"] .action small.low-mana { color:#ffe480; background:#483721; }
+
+/* The game surface owns its gestures. Keep dialog scrolling and text entry. */
+html,body { overscroll-behavior:none; }
+.hud, .hud button, .touch-stick { touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+dialog { touch-action:pan-y; overscroll-behavior:contain; }
+dialog input, dialog textarea { -webkit-user-select:text; user-select:text; }
