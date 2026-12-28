@@ -226,3 +226,13 @@ test('345 열두 번째 숲 조사에서 나루의 답장을 떠올린다',async
   await page.keyboard.press('j');
   await expect(page.locator('#scout-note')).toContainText('나루의 답장');
 });
+
+test('346 가시등 쪽에서 시계탑으로 갈 때 먼저 가운데 숲길에 합류한다',async({page})=>{
+  const g=createGame('beast');
+  Object.assign(g.player,{x:446,y:-242,level:7});
+  Object.assign(g.quests,{hunt:'done',training:'learned',well:'restored',provisionIndex:8,restore:'restored',forest:'inspect',forestKills:16});
+  g.pinnedQuest='forest';
+  for(const m of g.monsters)if(m.habitat?.habitatId==='forest-briar')Object.assign(m,{health:0,respawn:28});
+  await enter(page,g);
+  await expect(page.locator('#quest-tracker')).toContainText('가운데 숲길에 합류');
+});

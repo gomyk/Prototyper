@@ -103,6 +103,14 @@ export const WORKSHOP_STEP={x:PLACES.workshop.x,y:387};
 const cache=new WeakMap();
 export function valleyRoute(game,destination){
   const from=game.player;
+  // On the way back the map boundary precedes the narrowest part of
+  // the gap. Keep the player in the passage until clear of the west wall.
+  if(destination===PLACES.graytree && from.y>=LINKS.north.y && from.y< -504 &&
+      from.x>=255 && from.x<=344){
+    const point={x:LINKS.north.x,y:Math.abs(from.x-LINKS.north.x)>8?from.y:-500};
+    if(clear(from,point))return {point,destination,path:point.y===from.y?[point,{x:point.x,y:-500},destination]:[point,destination],
+      hint:point.y===from.y?'가운데 숲길로 이동':'숲길을 따라 내려간 뒤 서쪽 나무로 이동'};
+  }
   // The marsh exit bends south of the cliff before the old meadow starts.
   if(!district(from)&&!district(destination)&&from.x<1580&&destination.x<1580)return null;
   const goal=destination===PLACES.well?{x:292,y:566}:destination===PLACES.workshop?WORKSHOP_STEP:destination;
@@ -129,12 +137,30 @@ export function valleyRoute(game,destination){
     const bend={x:from.x,y:LINKS.west.y};
     if(clear(from,bend))line.unshift(bend);
   }
+  // A long diagonal cuts through the high-level ridge on the way to
+  // the tower. Join the central road before passing the two ridge hares.
+  const ridge=destination===PLACES.tower && from.y>=-640 && from.y<=-145 &&
+    Math.abs(from.x-LINKS.north.x)>(from.y< -370?8:22) && Math.abs(from.x-LINKS.north.x)<250;
+  if(ridge){
+    const bend={x:LINKS.north.x,y:Math.min(from.y,-345)};
+    if(next.y<=bend.y && clear(from,bend) && clear(bend,next))line.unshift(bend);
+  }
+  // Keep the approach perpendicular to the southern lip of the court.
+  // Otherwise eight-way movement rounds away the last horizontal step.
+  const southLip=-815-PLAYER_RADIUS;
+  if(from.y>=southLip-100 && from.y<=southLip && next.y>southLip &&
+    (from.x<255+PLAYER_RADIUS || from.x>351-PLAYER_RADIUS)){
+    const bend={x:LINKS.north.x,y:from.y};
+    if(clear(from,bend) && clear(bend,next))line.unshift(bend);
+  }
   const point=line[0];
   let length=distance(from,line[0]);
   for(let i=1;i<line.length;i++)length+=distance(line[i-1],line[i]);
   length+=distance(line.at(-1),goal);
   const route={point,destination,path:line,meters:Math.ceil(length/10),
-    hint:point!==next ? (point.y<from.y?'북쪽':'남쪽')+'으로 조금 이동해 통로에 맞추기' :
+    hint:ridge && point!==next ? '가운데 숲길에 합류해 북쪽 시계탑으로 이동' :
+      point!==next && point.x!==from.x ? (point.x<from.x?'서쪽':'동쪽')+'으로 이동해 숲길 입구에 맞추기' :
+      point!==next ? (point.y<from.y?'북쪽':'남쪽')+'으로 조금 이동해 통로에 맞추기' :
       '길을 따라 '+(destination.name??'표시된 지점')+'까지 · 약 '+Math.ceil(length/10)+'m'};
   cache.set(game,{from:{x:from.x,y:from.y},goal:{x:goal.x,y:goal.y},route});
   return route;
