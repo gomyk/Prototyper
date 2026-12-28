@@ -258,3 +258,20 @@ test('359 순찰 중 우물 이야기를 읽어도 수락과 경험치가 잘리
   await expect(page.locator('#place-text span:visible')).toContainText('물소리');
   await expect(page.locator('[data-place-action="accept-well"]')).toBeInViewport({ratio:1});
 });
+
+test('360 마을로 바로 복귀하면 캐릭터를 바꿀 때 시작 그림을 읽는다',async({page})=>{
+  const images=[];
+  page.on('request',req=>{
+    if(req.url().endsWith('/first-delivery.png'))images.push(req.url());
+  });
+  await resume(page,createGame('hunter'));
+  await expect(page.locator('#world')).toBeFocused();
+  await page.locator('#sound-button').tap();
+  await expect(page.locator('#switch-hero')).toBeVisible();
+  expect(images).toHaveLength(0);
+  await page.locator('#switch-hero').tap();
+  const art=page.locator('.start-image img');
+  await expect(art).toBeInViewport();
+  await expect.poll(()=>art.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+  expect(images).toHaveLength(1);
+});
