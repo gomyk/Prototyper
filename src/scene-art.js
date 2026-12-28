@@ -163,11 +163,13 @@ export async function loadSceneArt(onProgress) {
   });
 
   let ring,frameTiles;
-  function landscape(ctx, phase, wave) {
+  function landscape(ctx, phase, wave, opening=false) {
     ring = wave;
     frameTiles=null;
     worldColored = phase === 'color';
-    if (worldColored && wave && wave.radius < 1400) {
+    // A held opening must not acquire one more sharpened tile per line.
+    if(opening)terrain.original(ctx,worldColored);
+    else if (worldColored && wave && wave.radius < 1400) {
       terrain.fill(ctx,false);
       ctx.save();
       ctx.beginPath();

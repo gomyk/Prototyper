@@ -221,3 +221,29 @@ test('314 늑대는 화살이 날아오는 동안 중립, 닿은 순간 반동�
   expect(result[1][1]).toContain('brightness');
   expect(result[2]).toEqual(result[0]);
 });
+
+test('315 나루의 대사를 다시 보면 배경 타일과 조명이 같은 픽셀로 돌아온다',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const game=createGame('knight');
+  game.arrival=3;
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(game))]);
+  await page.goto('/');
+  await expect(page.locator('#arrival-speaker')).toHaveText('나루');
+  const scene=async()=>{
+    await page.waitForTimeout(460);
+    return page.screenshot({clip:{x:0,y:0,width:390,height:460}});
+  };
+  const first=await scene();
+  for(let i=0;i<3;i++){
+    await page.locator('#arrival-next').click();
+    await page.waitForTimeout(420);
+  }
+  for(let i=0;i<3;i++){
+    await page.locator('#arrival-prev').click();
+    await page.waitForTimeout(420);
+  }
+  await expect(page.locator('#arrival-speaker')).toHaveText('나루');
+  const back=await scene();
+  console.log('scene bytes',first.length,back.length);
+  expect(first.equals(back)).toBe(true);
+});

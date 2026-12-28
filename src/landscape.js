@@ -117,5 +117,5 @@ export function buildValleys(images, color, gray) {
       if(visible(layer,box))ctx.drawImage(layer.art[Number(lit)],layer.x,layer.y,layer.w,layer.h);
     }
   }
-  return {fill:terrainCache(fill),mini,patch,cover};
+  return {fill:terrainCache(fill),original:fill,mini,patch,cover};
 }

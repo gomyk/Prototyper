@@ -399,7 +399,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
   const wave = bloom && { x:bloom.x, y:bloom.y-42, radius: 36 + 1700 * (1-bloom.life/bloom.duration)**1.65 };
   ctx.save();
   ctx.imageSmoothingEnabled = true;
-  art.landscape(ctx, phase, wave);
+  art.landscape(ctx, phase, wave, game.arrival!==undefined || game.arrivalZoom>0);
   ctx.restore();
   watercourse(ctx,game,phase,reducedMotion,wave);
   if (wave) {
