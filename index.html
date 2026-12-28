@@ -265,7 +265,7 @@
         </header>
         <div class="sheet-identity">
           <canvas id="sheet-portrait" aria-hidden="true"></canvas>
-          <div><h3 id="sheet-name"></h3><p id="sheet-xp"></p><p id="sheet-level-gain">레벨업 · 공격력 +2, 체력 +8, 마나 +5, 공격 속도 +2.5%p</p></div>
+          <div><h3 id="sheet-name"></h3><p id="sheet-xp"></p><p id="sheet-level-gain">직업별 자동 성장</p></div>
         </div>
         <div class="sheet-tabs" role="group" aria-label="캐릭터 창 보기">
           <button type="button" class="text-button" id="stats-pane-tab" aria-controls="stats-pane" aria-pressed="false">캐릭터 정보</button>
@@ -274,7 +274,18 @@
         <div class="equipment-pages" id="equipment-pages" data-pane="gear">
           <section class="sheet-panel" id="stats-pane">
             <div class="sheet-resources"><span id="sheet-health"></span><span id="sheet-mana"></span></div>
+            <h3 class="growth-heading">기본 능력치 <small>다음 레벨 자동 성장</small></h3>
+            <dl id="attributes"></dl>
+            <h3>전투 능력</h3>
+            <dl id="combat-ratings" class="stat-rows"></dl>
             <dl id="sheet-stats" class="stat-rows"></dl>
+            <details id="stat-help">
+              <summary>능력치 효과 보기</summary>
+              <p id="primary-effect"></p>
+              <p>체력은 최대 생명력과 회복량, 민첩은 공격 속도, 힘과 민첩은 방어력을 높입니다.</p>
+              <p>치명타는 피해 2배, 강타는 1.5배입니다. 한 번에 하나만 적용됩니다. 힘은 강타 확률을 높입니다.</p>
+              <p>방어력은 물리 피해를 줄입니다. 정신과 지능이 높으면 해로운 주문을 완전히 저항할 확률이 오릅니다.</p>
+            </details>
           </section>
           <section class="sheet-panel" id="gear-pane">
             <div class="equipment-list">

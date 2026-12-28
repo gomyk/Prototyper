@@ -127,3 +127,13 @@ test('195 방어력과 저항을 분리한 전투 계산', async ({page}) => {
   });
   expect(values[0]+values[1]).toBeCloseTo(1);
 });
+
+test('196 캐릭터 정보에서 성장 폭과 전투 확률 확인', async ({page}) => {
+  await page.goto('/');
+  await page.locator('.class-choice').first().click();
+  await page.locator('#character-info-toggle').click();
+  await expect(page.locator('#attributes div')).toHaveCount(5);
+  await expect(page.locator('#combat-ratings')).toContainText('저항 확률');
+  await page.locator('#stat-help summary').click();
+  await expect(page.locator('#primary-effect')).toContainText('힘');
+});

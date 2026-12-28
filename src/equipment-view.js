@@ -1,3 +1,4 @@
+import {STAT_NAMES, attributes, growthOf, combatStats} from './stats.js';
 import { CLASSES } from './world.js';
 import { setDescription, GEAR_SLOTS, ITEMS, MAX_DURABILITY, WEAPONS, durability, equipReservedGear, gearBonus, isEquipped, itemAt, itemRarity, itemStat, ownedEquipmentSlots, reservedItem, upgradeLevel } from './items.js';
 import { destroyItem, toggleEquipment } from './inventory.js';
@@ -9,7 +10,7 @@ const statRows = [
   ['최대 체력', player => String(maxHealth(player)), 'health'],
   ['최대 마나', player => String(maxMana(player)), 'mana'],
   ['기술 위력 보너스', player => String(gearBonus(player, 'skill')), 'skill'], 
-  ['받는 피해 감소', player => Math.round((1 - damageTakenScale(player)) * 1000) / 10 + '%', 'mitigation'],
+  ['물리 피해 감소', player => Math.round((1 - damageTakenScale(player)) * 1000) / 10 + '%', 'mitigation'],
   ['비전투 체력 회복', player => recoveryRates(player).health.toFixed(1) + ' / 초'],
   ['비전투 마나 회복', player => recoveryRates(player).mana.toFixed(1) + ' / 초'],
 ];
@@ -29,6 +30,36 @@ export function gearComparison(player, slot) {
     statRows.filter(([, read, key]) => key && (read(player)!==read(alternate)||Object.hasOwn(definition.stats, key) || (spare && Object.hasOwn(equippedItem?.stats ?? {}, key))));
   return (equipped ? '해제 시 ' : '장착 시 ') +
     stats.map(([label, read]) => label + ' ' + read(player) + ' → ' + read(alternate)).join(' · ');
+}
+
+function paintGrowth(ui, player){
+  const now=attributes(player), next={...player,level:player.level+1};
+  const after=attributes(next), stats=combatStats(player), growth=growthOf(player);
+  const percent=v=>Number((100*v).toFixed(1))+'%';
+  const row=(name,value)=>{
+    const cell=document.createElement('div');
+    const dt=document.createElement('dt'), dd=document.createElement('dd');
+    dt.textContent=name;
+    dd.textContent=value;
+    cell.append(dt,dd);
+    return cell;
+  };
+  ui.attributes.replaceChildren(...Object.entries(STAT_NAMES).map(([key,name])=>{
+    const cell=row(name,now[key]);
+    const delta=document.createElement('small');
+    delta.textContent='+'+(after[key]-now[key]);
+    cell.lastChild.append(delta);
+    if(key===growth.primary)cell.className='primary';
+    return cell;
+  }));
+  ui['sheet-level-gain'].textContent='다음 레벨 · 공격력 +'+(attackPower(next)-attackPower(player))+
+    ' · 생명력 +'+growth.health+' · 마나 +'+growth.mana;
+  ui['primary-effect'].textContent='주 능력치는 '+STAT_NAMES[growth.primary]+'입니다. '+
+    (growth.primary==='intellect'?'지능':'민첩')+'이 치명타 확률을 높입니다.';
+  ui['combat-ratings'].replaceChildren(
+    row('방어력',stats.armor),row('저항 수치',stats.resistance),
+    row('방어력 감소율',percent(stats.armorReduction)),row('저항 확률',percent(stats.resistChance)),
+    row('치명타 확률',percent(stats.critChance)),row('강타 확률',percent(stats.crushChance)));
 }
 
 function statList(container, player) {
@@ -114,6 +145,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
       previousClass = player.classId;
     }
     if (stats !== previousStats) {
+      paintGrowth(ui,player);
       statList(ui['sheet-stats'], player);
       const weapon = WEAPONS[player.weapon];
       const worn = isEquipped(player, 'weapon');
