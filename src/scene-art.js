@@ -1,4 +1,4 @@
-import {walkFrame} from './walk-cycle.js';
+import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
 import { buildValleys, valleyImages } from './landscape.js';
 import { PANORAMA } from './crossings.js';
 import { OCCLUDERS, MOSS, SPRITES, portraitCrop } from './scene-art-layout.js';
@@ -204,7 +204,7 @@ export async function loadSceneArt(onProgress) {
   shade.fillStyle=shadow;
   shade.fillRect(0,0,128,128);
 
-  function actor(ctx, key, entity, walking, time, walkPhase) {
+  function actor(ctx, key, entity, walking, time, walkPhase, reducedMotion) {
     const base = SPRITES[key];
     const p = entity.pose;
     const elapsed = p ? (time - p.time) / p.duration : 1;
@@ -258,7 +258,21 @@ export async function loadSceneArt(onProgress) {
     const top = Math.round(-height);
     const inside = !ring || Math.hypot(entity.x-ring.x,(entity.y-ring.y)/.76)<ring.radius;
     const sheet = worldColored && inside ? (coloredAtlases[atlas] ?? atlases[atlas]) : atlases[atlas];
-    if (atlas === base.atlas && walking && !type) {
+    if (bootCuts[key] && walking && !type && walkPhase !== undefined) {
+      const [leg,half]=bootCuts[key];
+      const {reach,lift,rise}=bootMotion(walkPhase,reducedMotion);
+      const seam=-leg*scale-rise;
+      for(const side of [-1,1]){
+        const start=side<0?0:half, span=side<0?half:sw-half;
+        const length=leg*scale+rise-Math.max(0,side*lift);
+        ctx.save();
+        ctx.translate(left+start*scale,seam);
+        ctx.transform(1,0,side*reach/length,1,0,0);
+        ctx.drawImage(sheet,sx+start,sy+sh-leg,span,leg,0,0,span*scale,length);
+        ctx.restore();
+      }
+      ctx.drawImage(sheet,sx,sy,sw,sh-leg+2,left,top-rise,width,(sh-leg+2)*scale);
+    } else if (atlas === base.atlas && walking && !type) {
       const leg = Math.floor(sh * 0.23);
       const half = Math.floor(sw / 2);
       const stride = [2, 0, -2, 0][gait];

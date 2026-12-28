@@ -29,3 +29,18 @@ test('305 벽에 막혀 서거나 회피하면 보행만 멈춘다',()=>{
   assert.equal(g.walkPhase,0);
   assert.equal(g.walking,true);
 });
+
+test('306 반 걸음 뒤 두 발이 교대하고 모션 감소에서는 수직 운동을 멈춘다',async()=>{
+  const {bootMotion}=await import('../../src/walk-cycle.js');
+  for(let i=0;i<40;i++){
+    const p=i/80;
+    const a=bootMotion(p,false),b=bootMotion(p+.5,false);
+    assert.equal(a.reach+b.reach,0);
+    assert.equal(a.lift+b.lift,0);
+    assert.equal(a.rise,b.rise);
+    const quiet=bootMotion(p,true);
+    assert.equal(quiet.lift,0);
+    assert.equal(quiet.rise,0);
+    assert.ok(Math.abs(quiet.reach)<=1);
+  }
+});

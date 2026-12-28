@@ -69,3 +69,29 @@ test('305 스틱 1/3과 전속력으로 같은 거리를 걸으면 같은 순서
     expect(Math.abs(frames.length-1-(end-start)/20)).toBeLessThan(2);
   }
 });
+
+test('306 복원 전후 원화에서 보행 경계는 두 발 사이의 투명한 틈을 지난다',async({page})=>{
+  await page.goto('/src/walk-cycle.js');
+  const cuts=await page.evaluate(async()=>{
+    const {bootCuts}=await import('/src/walk-cycle.js');
+    const {SPRITES}=await import('/src/scene-art-layout.js');
+    const peaks={};
+    for(const file of ['village-people','people-restored']){
+      const image=new Image();
+      image.src='/src/art/'+file+'.png';
+      await image.decode();
+      const strip=document.createElement('canvas');
+      strip.width=3;
+      const ctx=strip.getContext('2d',{willReadFrequently:true});
+      for(const [key,[depth,split]] of Object.entries(bootCuts)){
+        const [x,y,,h]=SPRITES[key].source;
+        strip.height=depth;
+        ctx.drawImage(image,x+split-1,y+h-depth,3,depth,0,0,3,depth);
+        peaks[file+'/'+key]=Math.max(...ctx.getImageData(0,0,3,depth).data.filter((_,i)=>i%4===3));
+      }
+    }
+    return peaks;
+  });
+  expect(Object.keys(cuts)).toHaveLength(10);
+  for(const [key,peak] of Object.entries(cuts))expect(peak,key).toBeLessThan(16);
+});
