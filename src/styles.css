@@ -1147,3 +1147,19 @@ dialog input, dialog textarea { -webkit-user-select:text; user-select:text; }
   background:linear-gradient(var(--resource-light),var(--resource-fill) 45%,var(--resource-dark));
 }
 #mana-number { line-height:1; display:grid; place-items:center; }
+
+/* Leave the actors visible while the player reads. */
+body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #game-hud { visibility:hidden; }
+#place-dialog, #forge-dialog:has(#forge-lesson:not([hidden])) {
+  position:fixed; inset:auto 0 max(14px,env(safe-area-inset-bottom)); margin:auto;
+  width:min(610px,calc(100vw - 28px)); max-height:calc(64svh - 18px);
+}
+#place-dialog::backdrop,#forge-dialog:has(#forge-lesson:not([hidden]))::backdrop {
+  background:radial-gradient(ellipse at 50% 20%,transparent 18%,#0c091891 85%);
+}
+@media (max-height:510px) and (min-width:520px) {
+  #place-dialog, #forge-dialog:has(#forge-lesson:not([hidden])) {
+    inset:0 max(14px,env(safe-area-inset-right)) 0 auto; width:calc(61vw - 20px); max-height:calc(100svh - 28px);
+  }
+  #place-dialog::backdrop { background:linear-gradient(90deg,transparent 20%,#100c1ba8); }
+}

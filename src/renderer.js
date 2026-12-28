@@ -1,4 +1,4 @@
-import {arrivalCamera} from './arrival.js';
+import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
 import { mapLabels, placeMonsterLabel } from './map-labels.js';
@@ -452,8 +452,10 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     actors.push({ y: place.y, draw() {
       ctx.save();
       const overlap = Math.hypot((place.x-player.x)/36, (place.y-player.y)/51);
-      ctx.globalAlpha = Math.max(.28,Math.min(1,overlap));
-      art.actor(ctx, id, { ...place, facing: { x: id === 'trainer' ? -1 : 1, y: 0 } }, false, game.time);
+      const talk=game.talkZoom && game.talkPlace===id;
+      ctx.globalAlpha = talk ? 1 : Math.max(.28,Math.min(1,overlap));
+      const facing=talk ? (player.x<place.x?-1:1) : (id==='trainer'?-1:1);
+      art.actor(ctx, id, { ...place, facing: { x:facing, y:0 } }, false, game.time);
       ctx.restore();
     } });
     floating.push(() => {
@@ -542,7 +544,9 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       ctx.translate(-player.x, -player.y);
     }
     if (game.revival && !game.fallen) ctx.globalAlpha = 0.25 + 0.75 * rise;
-    art.actor(ctx, player.classId, player, !game.revival && !game.fallen && game.walking, game.time);
+    const partner=game.talkZoom && PLACES[game.talkPlace];
+    const actor=partner ? {...player,pose:null,facing:{x:player.x<partner.x?1:-1,y:0}} : player;
+    art.actor(ctx, player.classId, actor, !partner && !game.revival && !game.fallen && game.walking, game.time);
     drawStatuses(ctx,game,player,art.actorHeight(player.classId),reducedMotion);
     ctx.restore();
   } });
@@ -558,7 +562,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
 
   actors.sort((first, second) => first.y - second.y);
   for (const actor of actors) actor.draw();
-  if(game.arrival!==undefined)return;
+  if(game.arrival!==undefined || game.talkZoom>0)return;
   const guide = markers.find(marker => marker.active && marker.tracked);
   if (guide && guide.point !== PLACES[nearby] && !game.fallen && !game.revival && !player.lastHit && !game.attackIntent &&
       game.auto.state === 'off' && distance(player, guide.point) > (guide.action === 'travel' || guide.path ? 24 : 110)) {
@@ -592,7 +596,8 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const ratioX = surface.width / rect.width;
     const ratioY = surface.height / rect.height;
     const base = travelCamera(game.player, rect.width, rect.height, forestOpen(game), ratioX, ratioY);
-    const view = arrivalCamera(base,game.player,rect.width,rect.height,game.arrivalZoom);
+    const opening = arrivalCamera(base,game.player,rect.width,rect.height,game.arrivalZoom);
+    const view = conversationCamera(opening,game.player,PLACES[game.talkPlace],rect.width,rect.height,game.talkZoom);
     const { zoom } = view;
     const shift = shakeOffset(game.hitShake, game.time, prefersReducedMotion.matches, shakeStrength);
     const x = view.x - shift.x / zoom, y = view.y - shift.y / zoom;

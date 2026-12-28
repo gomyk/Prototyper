@@ -618,6 +618,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
     return button;
   }));
   resetInput();
+  game.talkPlace=id;
   if (!dialog.open) dialog.showModal();
   ui['place-scroll'].scrollTop = 0;
   if (!reducedMotion.matches) ui['place-scroll'].animate(
@@ -984,7 +985,14 @@ function frame(timestamp) {
     const zoom=(game.arrivalZoom??0)+dt*(active?1.45:-2.4);
     game.arrivalZoom=reducedMotion.matches?Number(active):Math.max(0,Math.min(1,zoom));
   }
-  if (started && dt > 0 && game.arrival===undefined) {
+  const smith=ui['forge-dialog'].open && !ui['forge-lesson'].hidden;
+  const talking=ui['place-dialog'].open || smith;
+  if(smith)game.talkPlace='smith';
+  if(talking || game.talkZoom>0){
+    const amount=(game.talkZoom??0)+dt*(talking?2.1:-3.4);
+    game.talkZoom=reducedMotion.matches?Number(talking):Math.max(0,Math.min(1,amount));
+  }
+  if (started && dt > 0 && game.arrival===undefined && !talking) {
     const origin = { x: game.player.x, y: game.player.y };
     step(game, dt, readMovement());
     game.walking = distance(origin, game.player) > 0.1;

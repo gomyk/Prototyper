@@ -28,3 +28,18 @@ export function arrivalCamera(view,player,width,height,amount) {
     y:originY+(centerY-originY)*a-height*(.5-.145*a)/zoom,
   };
 }
+
+// The dialogue occupies the lower part of portrait screens and the right of short landscapes.
+export function conversationCamera(view,player,point,w,h,amount) {
+  if(!point || !amount)return view;
+  const side=h<=510 && w>=520;
+  const width=side?w*.39:w, height=side?h:h*.36;
+  const t=amount*amount*(3-2*amount);
+  const site=point.kind!=='person';
+  const fit=Math.min(width/(Math.abs(player.x-point.x)+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
+  const zoom=view.zoom+(fit-view.zoom)*t;
+  const centerX=(player.x+point.x)/2, centerY=(player.y+point.y)/2-(site?52:28);
+  return {zoom,
+    x:view.x+(centerX-width/(2*zoom)-view.x)*t,
+    y:view.y+(centerY-height/(2*zoom)-view.y)*t};
+}
