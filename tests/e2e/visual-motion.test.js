@@ -32,3 +32,40 @@ test('304 동문으로 달릴 때 배경만 움직이고 발밑은 흔들리지 
   expect(samples.length).toBeGreaterThan(5);
   expect([...new Set(samples.map(String))]).toEqual(['304,827']);
 });
+
+import {KNIGHT_MOTION} from '../../src/presentation-atlases.js';
+test('305 스틱 1/3과 전속력으로 같은 거리를 걸으면 같은 순서로 발을 디딘다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:444,y:465});
+  await page.addInitScript(([key,data,frames])=>{
+    localStorage.setItem(key,data);
+    window.steps=[];
+    const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;
+    proto.drawImage=function(img,x,y,w,h,...args){
+      if(args.length===4){
+        const frame=frames.findIndex(f=>f[0]===x && f[1]===y && f[2]===w && f[3]===h);
+        if(frame>=0 && window.steps.at(-1)!==frame)window.steps.push(frame);
+      }
+      return draw.call(this,img,x,y,w,h,...args);
+    };
+  },[SAVE_KEY,JSON.stringify(snapshot(g)),KNIGHT_MOTION]);
+  await page.goto('/');
+  const world=page.locator('#world');
+  await expect(world).toBeFocused();
+  const box=await page.locator('#touch-stick').boundingBox();
+  const cdp=await page.context().newCDPSession(page);
+  for(const amount of [1/3,1]){
+    const start=Number(await world.getAttribute('data-position-x'));
+    await page.evaluate(()=>window.steps=[]);
+    const touch={x:box.x+box.width*(.5+.34*amount),y:box.y+box.height/2,id:1};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[touch]});
+    try{
+      await page.waitForFunction(x=>Number(document.querySelector('#world').dataset.positionX)>=x+82,start);
+    }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    await page.waitForFunction(()=>window.steps.at(-1)===11);
+    const frames=await page.evaluate(()=>window.steps.filter(f=>f!==11));
+    expect(frames.slice(0,5)).toEqual([0,1,2,3,0]);
+    const end=Number(await world.getAttribute('data-position-x'));
+    expect(Math.abs(frames.length-1-(end-start)/20)).toBeLessThan(2);
+  }
+});

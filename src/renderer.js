@@ -570,7 +570,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     const partner=game.talkZoom && PLACES[game.talkPlace];
     if(partner?.kind==='person')ctx.translate(conversationOffset(player,partner,game.talkZoom,trio),0);
     const actor=partner ? {...player,pose:null,facing:{x:player.x<partner.x?1:-1,y:0}} : player;
-    art.actor(ctx, player.classId, actor, !partner && !game.revival && !game.fallen && game.walking, game.time);
+    art.actor(ctx, player.classId, actor, !partner && !game.revival && !game.fallen && game.walking, game.time, game.walkPhase);
     drawStatuses(ctx,game,player,art.actorHeight(player.classId),reducedMotion);
     ctx.restore();
   } });

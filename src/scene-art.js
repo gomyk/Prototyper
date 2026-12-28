@@ -1,3 +1,4 @@
+import {walkFrame} from './walk-cycle.js';
 import { buildValleys, valleyImages } from './landscape.js';
 import { PANORAMA } from './crossings.js';
 import { OCCLUDERS, MOSS, SPRITES, portraitCrop } from './scene-art-layout.js';
@@ -203,13 +204,13 @@ export async function loadSceneArt(onProgress) {
   shade.fillStyle=shadow;
   shade.fillRect(0,0,128,128);
 
-  function actor(ctx, key, entity, walking, time) {
+  function actor(ctx, key, entity, walking, time, walkPhase) {
     const base = SPRITES[key];
     const p = entity.pose;
     const elapsed = p ? (time - p.time) / p.duration : 1;
     const type = elapsed < 1 ? p.type : '';
     const poseIndex = elapsed < 0.14 ? 0 : elapsed < 0.30 ? 1 : elapsed < 0.68 ? 2 : 3;
-    const gait = Math.floor((time + (entity.home?.x ?? 0) * 0.015) * (key === 'wolf' ? 11 : 9)) % 4;
+    const gait = walkPhase!==undefined ? walkFrame(walkPhase) : Math.floor((time + (entity.home?.x ?? 0) * 0.015) * (key === 'wolf' ? 11 : 9)) % 4;
     let frame = base.source;
     let heightRef = frame[3];
     let atlas = base.atlas;

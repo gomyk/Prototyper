@@ -1,3 +1,4 @@
+import {advanceWalk} from './walk-cycle.js';
 import {wellPulses,showWellClicks} from './well-sound.js';
 import {hornPulses,drawPulses} from './horn-signal.js';
 import {roster} from './roster.js';
@@ -1078,8 +1079,9 @@ function frame(timestamp) {
   }
   if (started && dt > 0 && game.arrival===undefined && !talking) {
     const origin = { x: game.player.x, y: game.player.y };
+    const dashing=Boolean(game.dodge);
     step(game, dt, readMovement());
-    game.walking = distance(origin, game.player) > 0.1;
+    advanceWalk(game,distance(origin,game.player),dashing);
     if (game.revision !== savedRevision || game.time - lastSave >= 1) save();
   }
   if (!document.hidden) {
