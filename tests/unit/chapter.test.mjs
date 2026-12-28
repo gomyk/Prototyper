@@ -36,3 +36,4 @@ function chapterRound(n,name,keyword){
   });
 }
 chapterRound(250,'빵집 길과 장부',/꼬리/);
+chapterRound(251,'우물의 두 소리',/달칵, 달칵/);

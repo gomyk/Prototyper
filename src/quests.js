@@ -441,11 +441,11 @@ function originalPlace(game, id) {
     }
     case 'well':
       if (quests.well === 'inspect') return {
-        text: '손잡이가 헛도는 소리가 돌벽 안으로 울린다. 축을 잡아 주던 고정쇠가 사라져 있다. 작업장에 예비 부품이 있다면 물을 다시 길을 수 있다.',
+        text: '손잡이를 돌리자 달칵, 달칵. 한 바퀴에 두 번씩 쇳소리가 난다.\n나　손잡이만 돌고 축은 가만있네. 여기 고정쇠가 빠졌구나.\n빈 홈에 짧은 실을 대어 길이를 재 둔다. 작업장 상자에 같은 길이의 고정쇠가 있을 것이다.',
         actions: [{ id: 'inspect-well', label: '고장 난 손잡이 살펴보기' }],
       };
       if (quests.well === 'repair') return {
-        text: '작업장의 고정쇠가 홈에 꼭 맞는다. 축을 맞물리면 모아가 물동이를 다시 채울 수 있다.',
+        text: '나　실 길이랑 꼭 맞네. 이번엔 축까지 함께 돌겠지?\n홈에 고정쇠를 대자 아래쪽에서 달칵, 달칵.\n나　누가 밑에서 받쳐 주는 줄 알았네. 벽에 소리가 울리나 봐.',
         actions: [{ id: 'repair-well', label: '고정쇠를 끼워 우물 수리하기', detail: '우물 수리 · 경험치 ' + QUEST_XP.well }],
       };
       return { text: quests.well === 'restored' ? '두레박에서 떨어진 물방울이 돌 틈의 이끼에 맺혔다.' : '손잡이가 헛돈다. 우물지기 모아에게 물어볼 수 있다.', actions: [] };
