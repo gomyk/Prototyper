@@ -457,7 +457,12 @@ function userAction(action) {
   if (game.revision !== savedRevision) save();
 }
 
-const placeReader=createReader(ui['place-text'],'talk',speaker=>{
+const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end)=>{
+  if(end && source===voices.homecoming && !game.quests.homecomingRead){
+    game.quests.homecomingRead=true;
+    game.revision++;
+    save();
+  }
   const place=ui['place-dialog'].dataset.place;
   if(PLACES[place]?.kind==='person' && ui['place-receipt'].hidden){
     renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:speaker==='나루'?'child':place);

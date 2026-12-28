@@ -314,6 +314,7 @@ export function fromSnapshot(data) {
   game.quests.forestKills = Math.trunc(number(savedQuests?.forestKills, 0, 0, 16));
   for(const [key,max] of Object.entries({provisionStep:2,provisionLoot:8,echoCount:7,seals:7,traceStep:2}))
     game.quests[key]=Math.trunc(number(savedQuests?.[key],0,0,max));
+  if(game.quests.forest==='done' && savedQuests?.homecomingRead===true)game.quests.homecomingRead=true;
   game.quests.towerRead=savedQuests?.towerRead===true;
   game.quests.hornPeace=number(savedQuests?.hornPeace,0,0,60);
   if(HORN_STAGES.includes(savedQuests?.horn))game.quests.horn=savedQuests.horn;

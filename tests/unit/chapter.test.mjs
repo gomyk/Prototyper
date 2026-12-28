@@ -71,3 +71,26 @@ test('268 나루의 한 뼘 더 긴 골목은 순찰을 마쳐야 열린다',()=
   g.quests.hunt='done';
   assert.match(result().text,/꼬리/);
 });
+import {describePlace} from '../../src/quests.js';
+test('269 나루가 짚은 이름은 보고 뒤에만 드러나며 어깨덮개 보상을 가리지 않는다',()=>{
+  const g=createGame('hunter');
+  g.player.level=10;
+  Object.assign(g.quests,{hunt:'done',well:'restored',provisionIndex:8,restore:'restored',forest:'final',mantleClaimed:true});
+  const story=()=>describePlace(g,'caretaker');
+  assert.doesNotMatch(story().text,/제 이름/);
+  assert.match(describePlace(g,'ranger').text,/한 뼘/);
+  g.quests.forest='done';
+  assert.match(story().text,/제 이름/);
+  g.quests.mantleClaimed=false;
+  assert.equal(story().actions[0].id,'exp-mantle');
+});
+import {snapshot,fromSnapshot} from '../../src/state.js';
+test('269 명부 귀환 회상은 실제 귀환 대화를 연 캐릭터에만 남는다',()=>{
+  const g=createGame('knight');
+  g.quests.homecomingRead=true;
+  const load=()=>fromSnapshot(snapshot(g));
+  assert.equal(load().quests.homecomingRead,undefined);
+  g.quests.forest='done';
+  assert.equal(load().quests.homecomingRead,true);
+  assert.equal(villageMemories(load())[0].title,'여덟째 집 옆의 이름');
+});

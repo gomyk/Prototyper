@@ -35,3 +35,17 @@ test('268 순찰에서 찾은 짧은 실을 나루가 받아 든다',async({page
   await page.locator('[data-place-action=finish-hunt]').click();
   await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
 });
+test('269 숲의 명부에 적힌 길을 우물가에서 나루가 알아본다',async({page})=>{
+  const g=createGame('hunter');
+  g.player.level=10;
+  Object.assign(g.quests,{hunt:'done',well:'restored',provisionIndex:8,restore:'restored',forest:'done',mantleClaimed:true});
+  await page.setViewportSize({width:320,height:568});
+  await savedScene(page,g);
+  const read=()=>page.evaluate(key=>Boolean(JSON.parse(localStorage.getItem(key)).quests.homecomingRead),SAVE_KEY);
+  await expect(page.locator('#place-title')).toContainText('나루');
+  expect(await read()).toBe(false);
+  await page.locator('#talk-all').click();
+  await expect(page.locator('#place-text')).toContainText('제 이름');
+  await expect(page.locator('#place-actions button')).toHaveCount(0);
+  expect(await read()).toBe(true);
+});

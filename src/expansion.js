@@ -216,6 +216,7 @@ export function expansionPlace(game, id) {
     actions: [{ id: 'exp-mantle', label: '우물빛 어깨덮개 받기', gear: mantle, detail: '모아가 맡아 둔 복원 보상' }],
   };
   if (!forestOpen(game)) return null;
+  if(id==='caretaker' && quests.forest==='done')return {text:voices.homecoming,actions:[]};
   if (id === 'graytree') {
     const ready = quests.forest === 'inspect' && quests.towerRead;
     if(!ready && !quests.towerRead)return {
@@ -292,7 +293,7 @@ export function performExpansion(game, action) {
     quests.forest = 'done';
     if (game.pinnedQuest === 'forest') game.pinnedQuest = null;
     const xp = storyExperience(game, 120, 10);
-    notify(game, '겹빛 숲의 서장 완료 · 경험치 +' + xp);
+    notify(game, '1장 완료 · 경험치 +' + xp + ' · 우물가에서 나루에게 지도를 보여 주세요.');
     game.soundEvents.push('quest-complete');
   } else return false;
   game.revision++;
