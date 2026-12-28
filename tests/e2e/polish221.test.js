@@ -90,3 +90,11 @@ test('211회 무리 전투에서 주문음 우선', async ({page}) => {
     return [0,89,90].map(t=>mix(['enemy-wolf'],t).length);
   })).toEqual([1,0,1]);
 });
+
+test('212회 재사용 대기 종료 시점 정정', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const f=await import('/src/feedback.js');
+    return [0,.049,2.31].map(f.cooldownText);
+  })).toEqual(["","0.1","2.4"]);
+});

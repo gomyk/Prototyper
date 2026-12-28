@@ -63,3 +63,8 @@ test('211 무리 전투에서 주문음 우선',()=>{
   assert.deepEqual(mix(['enemy-boar','enemy-wolf','enemy-frost'],1),['enemy-frost','enemy-boar']);
   assert.deepEqual(mix(['enemy-frost','hit'],50),['hit']);
 });
+import * as feedback from '../../src/feedback.js';
+
+test('212 재사용 대기 종료 시점 정정',()=>{
+  assert.deepEqual([0,.001,.2,.21].map(feedback.cooldownText),['','0.1','0.2','0.3']);
+});
