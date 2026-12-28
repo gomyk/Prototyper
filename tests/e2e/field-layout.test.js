@@ -142,3 +142,31 @@ test('288 포석길로 따라온 두 적과 멈춘 뒤 교전을 구분한다',a
   await expect.poll(()=>page.evaluate(()=>window.chase)).toContain('추격 ×2');
   await expect(page.locator('#combat-status')).toHaveText('전투 중');
 });
+
+test('295 늑대가 휘두르기 직전 회피하면 체력 손실 없이 회피 한 번',async({page})=>{
+  const g=createGame('knight');
+  const wolf=g.monsters.find(m=>m.id==='wolf-west');
+  for(const m of g.monsters)if(m!==wolf)Object.assign(m,{health:0,respawn:25});
+  Object.assign(g.player,{x:wolf.x+26,y:wolf.y});
+  g.quests.hunt='hunt';
+  Object.assign(wolf,{target:'player',threat:{player:1}});
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(([k,v])=>{
+    localStorage.setItem(k,v);
+    // React to the visible windup rather than racing the short animation over CDP.
+    const observer=new MutationObserver(()=>{
+      if(document.getElementById('target-state')?.textContent==='공격 준비'){
+        observer.disconnect();
+        document.getElementById('dodge-button').click();
+      }
+    });
+    observer.observe(document,{childList:true,subtree:true});
+  },[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  const label=page.locator('.combat-number[data-outcome=evade]');
+  await expect(label).toHaveText('회피');
+  await expect(label).toBeInViewport({ratio:1});
+  await expect(page.locator('#health-meter')).toHaveAttribute('value',String(g.player.health));
+  await expect(label).toHaveCount(0);
+});

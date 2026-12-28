@@ -782,6 +782,8 @@ export function updateCombat(game, dt) {
             return;
           }
           game.soundEvents.push('hurt');
+        } else {
+          showCombatText(game, player, 0, 'evade', 'evade');
         }
         monster.cooldown = elite ? 1.5 : 0.9;
         continue;

@@ -2,6 +2,7 @@ import { SPRITES } from './scene-art-layout.js';
 
 const labels = {crit:'치명타', crush:'강타', resist:'저항'};
 export function combatLabel({tone, outcome, value}) {
+  if (outcome === 'evade') return '회피';
   if (outcome === 'miss') return '빗나감';
   if (outcome === 'resist') return labels.resist;
   const prefix = tone === 'heal' ? '+' : tone === 'hurt' ? '−' : '';
@@ -9,7 +10,8 @@ export function combatLabel({tone, outcome, value}) {
 }
 
 export function showCombatText(game, target, value, tone, outcome = null) {
-  if (!(value > 0) && tone !== 'resist' && outcome !== 'miss') return;
+  if (!(value > 0) && tone !== 'resist' && outcome !== 'miss' && outcome !== 'evade') return;
+  if (outcome === 'evade' && game.effects.some(e=>e.outcome==='evade' && e.duration-e.life<.25)) return;
   const nearby = game.effects.filter(effect => effect.type === 'damage' &&
     Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26);
   if (nearby.length >= 4) {
@@ -112,7 +114,7 @@ export function createCombatTextLayer(layer) {
       const margin = textMargin(width, node.labelWidth);
       const targetX = Math.max(margin, Math.min(width - margin, screenX + laneShift + p * laneShift * 0.55));
       const targetY = Math.max(29, screenY - effect.head * camera.zoom - 35 - 25 * p - effect.lane * 34);
-      const side = effect.tone === 'hurt' || effect.tone === 'resist' ? -1 : 1;
+      const side = effect.tone === 'hurt' || effect.tone === 'resist' || effect.tone === 'evade' ? -1 : 1;
       const box=placeCombatLabel({
         x:targetX,y:targetY,w:margin,h:Math.ceil(node.labelHeight*.685)+3,side,
       },{width,height},occupied,node.placement);

@@ -20,6 +20,7 @@ for(const id of Object.keys(ENEMY_MIX)){
     updateCombat(g,.03);
     assert.deepEqual(g.soundEvents,[id]);
     assert.equal(m.pose.type,'lunge');
+    assert.equal(g.effects.filter(e=>e.outcome==="evade").length,1);
   });
 }
 
