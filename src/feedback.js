@@ -15,3 +15,9 @@ export function healingText({healing}) {
   const count = healing.reduce((sum, effect) => sum + (effect.target === 'player' ? effect.ticks : 0), 0);
   return count > 0 ? '회복 ' + count + '회' : '';
 }
+
+export function ailments({bleeding}, target) {
+  const ticks = bleeding.reduce((sum, effect) => sum + (effect.target === target ? effect.ticks : 0), 0);
+  return [target.slow > 0 && '둔화 ' + cooldownText(target.slow) + '초',
+    ticks > 0 && '출혈 ' + ticks + '회'].filter(Boolean).join(' · ');
+}

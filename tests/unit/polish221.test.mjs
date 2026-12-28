@@ -81,3 +81,7 @@ test('214 방어 기술 지속시간',()=>{
 test('215 지속 회복 횟수 안내',()=>{
   assert.equal(feedback.healingText({healing:[{target:'trainer',ticks:3}]}),'');
 });
+
+test('216 대상의 둔화와 출혈 상태',()=>{
+  assert.equal(feedback.ailments({bleeding:[{target,ticks:3}]},{}),'');
+});

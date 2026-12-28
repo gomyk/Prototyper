@@ -122,3 +122,11 @@ test('215회 지속 회복 횟수 안내', async ({page}) => {
     return f.healingText({healing:[{target:'player',ticks:3},{target:'player',ticks:1}]});
   })).toEqual("회복 4회");
 });
+
+test('216회 대상의 둔화와 출혈 상태', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const f=await import('/src/feedback.js');
+    return f.ailments({bleeding:[]},{slow:.05});
+  })).toEqual("둔화 0.1초");
+});

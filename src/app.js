@@ -1,5 +1,5 @@
 import { enemyLabels } from './enemy-audio.js';
-import { cooldownText, skillHint, guardText, healingText } from './feedback.js';
+import { cooldownText, skillHint, guardText, healingText, ailments } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
@@ -337,6 +337,7 @@ function paintUI() {
   const cast=target?.casting;
   ui['target-state'].style.color=cast?.color??'';
   if (target) {
+    ui['target-effects'].textContent = ailments(game,target);
     ui['target-info'].textContent = 'Lv. ' + target.level + ' ' + target.name + ' · ' + Math.ceil(target.health) + ' / ' + target.hp;
     ui['target-health'].max = target.hp;
     ui['target-health'].value = target.health;

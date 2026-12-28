@@ -1017,3 +1017,5 @@ input { accent-color: #c99f64; }
 @media (max-width:420px) { .action small { font-size:9px; padding-inline:2px; } }
 .action small.low-mana { color:#c0e9ff; background:#122941f2; word-break:keep-all; }
 .xp-label.buff { color:#9cebd7; font-variant-numeric:tabular-nums; font-weight:700; }
+#target-effects { color:#a6e4ef; font-variant-numeric:tabular-nums; }
+#target-effects:empty { display:none; }
