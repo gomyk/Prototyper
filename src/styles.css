@@ -1248,3 +1248,23 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   stroke-linecap:round;stroke-linejoin:round;
 }
 #memory-pages .naru-cloth {grid-column:1/-1;}
+
+/* The journal owns a single scroller, leaving the close and search controls in reach. */
+.journal-window[open] {
+  display:flex; flex-direction:column; overflow:hidden;
+  max-height:calc(100dvh - 34px);
+}
+.journal-window .dialog-top, #memory-tools {flex:none;}
+#journal-pages, #memory-pages {
+  min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+#journal-pages { padding:2px 4px 4px; }
+#journal-pages > div {min-width:0;}
+#journal-page {grid-template-columns:minmax(0,1fr);}
+@media (max-height:420px) {
+  #memory-tools,#journal-pages,#memory-pages {margin-top:5px;}
+  #journal-dialog {padding:9px;}
+  #journal-dialog .dialog-top {padding-bottom:4px;}
+}
+#patrol-left { word-break:keep-all; text-wrap:balance; }

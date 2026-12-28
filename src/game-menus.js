@@ -80,6 +80,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     switchPage.setAttribute('aria-expanded',String(show));
     switchPage.textContent = show ? '의뢰 보기' : '마을 기록';
     journal.scrollTop = 0;
+    ui['journal-pages'].scrollTop=0;
     if (!show) {
       journalSignature = null;
       journalPage(game);
