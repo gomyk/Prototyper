@@ -14,3 +14,9 @@ test('202 연타 피해 숫자 간격',()=>{
   showCombatText(g,target,6,'hurt');
   assert.deepEqual(g.effects.map(e=>e.lane),[1,2,0]);
 });
+import {textMargin} from '../../src/combat-text.js';
+
+test('203 가장자리 숫자 잘림 방지',()=>{
+  assert.equal(textMargin(320,200),141);
+  assert.equal(textMargin(100,200),50);
+});

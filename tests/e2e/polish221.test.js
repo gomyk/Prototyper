@@ -27,3 +27,8 @@ test('202회 연타 피해 숫자 간격', async ({page}) => {
   const rows=await numbers(page,3);
   expect(rows[0].y-rows[1].y).toBeGreaterThan(30);
 });
+
+test('203회 가장자리 숫자 잘림 방지', async ({page}) => {
+  expect((await numbers(page,1,0))[0].left).toBeGreaterThanOrEqual(0);
+  expect((await numbers(page,1,319))[0].right).toBeLessThanOrEqual(320);
+});

@@ -19,6 +19,10 @@ export function showCombatText(game, target, value, tone, outcome = null) {
   });
 }
 
+export function textMargin(width, textWidth) {
+  return Math.min(width / 2, Math.ceil(textWidth * .685) + 4);
+}
+
 export function createCombatTextLayer(layer) {
   const nodes = new Map();
 
@@ -39,11 +43,12 @@ export function createCombatTextLayer(layer) {
         if (effect.outcome) node.dataset.outcome = effect.outcome;
         node.textContent = combatLabel(effect);
         layer.append(node);
+        node.labelWidth = node.offsetWidth;
         nodes.set(effect.id, node);
       }
       const p = 1 - effect.life / effect.duration;
       const laneShift = [0, 12, -12, 6][effect.lane];
-      const margin = effect.outcome ? Math.min(width/2, 88) : 18;
+      const margin = textMargin(width, node.labelWidth);
       const targetX = Math.max(margin, Math.min(width - margin, screenX + laneShift + p * laneShift * 0.55));
       const targetY = Math.max(29, screenY - effect.head * camera.zoom - 35 - 25 * p - effect.lane * 34);
       const pop = 1 + 0.37 * Math.max(0, 1 - Math.abs(p - 0.13) * 5);
