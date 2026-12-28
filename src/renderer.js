@@ -488,9 +488,9 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
         top:barY-(action?10:4), bottom:barY+(action?14:7)});
       const priority = selected || monster.target || isBoss(monster.kind);
       const drawPlate = () => {
-        if(monster.casting)drawIncantation(ctx,monster.casting,monster.x,below ? barY+58 : barY-41);
-        const life = monster.health / monster.hp;
         const scale = Math.max(1, 1 / zoom);
+        if(monster.casting)drawIncantation(ctx,monster.casting,monster.x,below ? barY+62*scale : barY-44*scale,zoom);
+        const life = monster.health / monster.hp;
         const text = 'Lv. ' + monster.level + ' ' + monster.name;
         ctx.save();
         ctx.font = '700 13px "Malgun Gothic", sans-serif';

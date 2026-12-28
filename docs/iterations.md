@@ -989,3 +989,8 @@ F 후 Esc로 공격을 해제해도 이동 중 준비 완료로 표시됐다. �
 - 발견·기획 및 구현 — 서식지의 범위 도식을 걷어내고 서리의 목표 고정 시점과 지진의 두 가지 대응법을 글로 안내한다.
 - 자동 검사 — node --test tests/unit/habitats.test.mjs와 Playwright polish201.test.js 184번 통과.
 - 독립 검수 — Chromium 1280px PC에서 서리·지진 대응 문구와 범위 도형 제거 확인. 가로 넘침 없음.
+
+### 185 · 모바일 시전명과 남은 시간
+- 발견·기획 및 구현 — 바닥 표시 없이도 시전 상태를 읽도록 최소 13px로 그리고 0.1초 단위로 올림해 발동 직전에 0초가 먼저 뜨지 않게 한다.
+- 자동 검사 — node --test tests/unit/habitats.test.mjs와 Playwright polish201.test.js 185번 통과.
+- 독립 검수 — Chromium 320px 터치에서 시전명과 1.3초 남은 시간 13px 이상 캔버스 출력 확인. 가로 넘침 없음.

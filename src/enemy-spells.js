@@ -30,11 +30,15 @@ export function interruptSpell(m) {
   return true;
 }
 
-export function drawIncantation(ctx,c,x,y){
+export function drawIncantation(ctx,c,x,y,zoom=1){
   ctx.save();
-  ctx.font='bold 11px "Malgun Gothic", sans-serif';
+  ctx.translate(x,y);
+  const scale=Math.max(1,1/zoom);
+  ctx.scale(scale,scale);
+  x=0;y=0;
+  ctx.font='bold 13px "Malgun Gothic", sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  const name=c.name+' '+c.remaining.toFixed(1)+'초';
+  const name=c.name+' '+(Math.ceil(c.remaining*10)/10).toFixed(1)+'초';
   const w=Math.max(104,Math.ceil(ctx.measureText(name).width+14));
   ctx.fillStyle='#16171eee';ctx.fillRect(x-w/2,y-11,w,23);
   ctx.fillStyle=c.color;ctx.fillRect(x-w/2+2,y+7,(w-4)*(1-c.remaining/c.cast),3);

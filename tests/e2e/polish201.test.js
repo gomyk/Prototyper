@@ -43,3 +43,18 @@ test('184 도감과 실제 회피 안내 일치', async ({page}) => {
   await expect(page.locator('#pack')).toContainText('처음 서 있던 자리');
   await expect(page.locator('#spell-diagram')).toHaveCount(0);
 });
+
+test('185 모바일 시전명과 남은 시간', async ({page}) => {
+  await field(page);
+  const text=await page.evaluate(async()=>{
+    const {drawIncantation,INCANTATIONS}=await import('/src/enemy-spells.js');
+    const ctx=document.createElement('canvas').getContext('2d');
+    let result;
+    ctx.fillText=t=>result=[t,ctx.font,ctx.getTransform().a];
+    drawIncantation(ctx,{...INCANTATIONS.frost,remaining:.01},30,30,.6);
+    return result;
+  });
+  expect(text[0]).toContain('0.1초');
+  expect(text[1]).toContain('13px');
+  expect(text[2]).toBeGreaterThan(1.6);
+});
