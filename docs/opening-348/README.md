@@ -23,4 +23,28 @@ Chromium에서 새 기사로 시작한 320×568 화면이다. 왼쪽은 347회�
 
 ![나루의 배웅 위에 드러난 횟수](go-after.png)
 
+## 쓰러진 여행자 · 361회차
+
+독립 검증에서 실밥 네 개와 무기 내구도 손실을 함께 확인했다. 수집 수량만 남는다. 처치 후 아직 조사하지 않은 몬스터는 실밥에 포함되지 않는다.
+
+![나루에게 줄 실밥 4개를 확인할 수 있는 부활 창](thread-kept.png)
+
 [회차별 검수표](../review-patrol.md) · [인수인계](../handoff.md)
+
+## 검증 방법
+
+저장소 루트에서 아래 명령으로 빌드와 단위 검사를 실행했다.
+
+```sh
+npm run build
+node --test --test-concurrency=1 tests/unit/*.test.mjs
+```
+
+브라우저는 Playwright의 로컬 설정으로 시스템 Chromium을 사용했다. 개발 서버와 별도로 `dist/wellside`를 로컬 3323번 포트에서 열고 작업자 하나로 검사했다. 저장소 기본 서버에서 같은 경로를 다시 확인할 때는 아래 테스트를 사용한다.
+
+```sh
+npm run test:e2e -- opening.test.js arrival-fit.test.js accounts.test.js startup.test.js naru.test.js stitches.test.js journey.test.js prototype.test.js:64 tutorial.test.js:90 --workers=1
+npm run test:e2e -- prototype.test.js:388 prototype.test.js:217 prototype.test.js:266 prototype.test.js:416 well-story.test.js --workers=1
+```
+
+장시간 검사 `prototype.test.js:91`는 별도 실행했다. 실밥 네 개를 모은 후 기사가 쓰러져 미완료다. 단계별 검증 결과와 구분해 [인수인계](../handoff.md)에 남겼다.
