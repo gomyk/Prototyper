@@ -24,3 +24,10 @@ test('203 가장자리 숫자 잘림 방지',()=>{
 test('204 동작 줄이기에서 고정 전투 문자',()=>{
   assert.deepEqual(shakeOffset({strength:3,start:0},.05,true),{x:0,y:0});
 });
+
+test('205 난전에서 특수 판정 보존',()=>{
+  const g=fixture();
+  showCombatText(g,target,20,'hit','crit');
+  for(let i=1;i<=6;i++)showCombatText(g,target,i,'hit');
+  assert.deepEqual(g.effects.map(e=>e.value),[20,4,5,6]);
+});

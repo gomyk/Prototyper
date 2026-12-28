@@ -36,3 +36,9 @@ test('203회 가장자리 숫자 잘림 방지', async ({page}) => {
 test('204회 동작 줄이기에서 고정 전투 문자', async ({page}) => {
   expect((await numbers(page,2,150,true))[0].style).toContain('scale(1)');
 });
+
+test('205회 난전에서 특수 판정 보존', async ({page}) => {
+  const rows=await numbers(page,7);
+  expect(rows).toHaveLength(4);
+  expect(rows[0].text).toContain('치명타');
+});

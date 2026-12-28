@@ -11,6 +11,11 @@ export function showCombatText(game, target, value, tone, outcome = null) {
   if (!(value > 0) && tone !== 'resist') return;
   const nearby = game.effects.filter(effect => effect.type === 'damage' &&
     Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26);
+  if (nearby.length >= 4) {
+    const oldest = nearby.find(e => !e.outcome) ?? nearby[0];
+    nearby.splice(nearby.indexOf(oldest), 1);
+    game.effects.splice(game.effects.indexOf(oldest), 1);
+  }
   const lane = [0,1,2,3].find(i => !nearby.some(e => e.lane === i)) ?? 0;
   const duration = tone === 'skill' ? 1.05 : 0.92;
   game.effects.push({
