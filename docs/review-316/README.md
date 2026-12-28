@@ -27,3 +27,16 @@
 밀착한 손끝의 실과 같은 모양으로 꼬리를 꿰매고 굽은 길을 잠깐 따라가는 장면이다. 모션 감소를 켠 경우 아래 완성된 장면부터 보여 준다.
 
 ![순찰 보고에서 잠든 개를 피해 간 길](naru323.png)
+
+## 323 기준 정적 빌드 검증
+
+`npm run build`로 생성된 dist/wellside를 로컬 HTTP 서버로 열었다. Chromium에서 한 번에 하나의 테스트만 실행했다. 모바일은 브라우저의 화면 및 터치 설정으로 재현했다.
+
+| 범위 | Playwright 검사 파일과 선택 조건 | 통과 |
+|---|---|---|
+| 방울다리·샘터 왕복, 광장 재접속 | tests/travel/roundtrip.spec.js 전체 | 12 |
+| 배경과 연출, HUD, 1장 대화와 담비 잔상 | tests/e2e의 visual-motion, terrain, stitches, naru, field-layout 전체 및 skills 225 | 43 |
+| 조작과 전리품 | skills에서 225 제외, loot-log 전체 | 16 |
+| 피해 표시와 보호막 | follow-attack 236·237·239, status-art 242 | 4 |
+
+전체 단위 검사 명령은 `node --test --test-concurrency=1 tests/unit/*.test.mjs`이며 36개 파일을 통과했다. 여섯 직업을 각각 `node tests/playthrough.mjs <직업> --lessons --revive --seed=323`으로 검사해 숲 완료를 확인했다. 개발 도중 실시한 반복 검사와 정적 빌드의 횟수는 구분했다.
