@@ -118,6 +118,7 @@ test('제단의 전투와 신호, 오답 및 재접속을 거쳐 보상은 한 �
     if(battle){
       Object.assign(g.player,beast.home);
       beast.health=1;
+      g.accuracyRandom=()=>0;
       assert.ok(basicAttack(g,beast));
     }else{
       assert.ok(performInteraction(g,'hornEast','horn-wrong'));

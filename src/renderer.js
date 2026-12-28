@@ -1,3 +1,4 @@
+import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
 import { mapLabels, placeMonsterLabel } from './map-labels.js';
 import { watercourse } from './watercourse.js';
@@ -474,6 +475,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     actors.push({ y: monster.y, draw() {
       const walking = monster.moving && !monster.windup;
       art.actor(ctx, monster.kind, monster, walking, game.time);
+      drawStatuses(ctx,game,monster,art.actorHeight(monster.kind),reducedMotion);
     } });
     const objective = activeMarkers.find(marker => marker.point === monster);
     const action = questMonsterAction(game, monster) ?? objective?.action;
@@ -540,6 +542,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     }
     if (game.revival && !game.fallen) ctx.globalAlpha = 0.25 + 0.75 * rise;
     art.actor(ctx, player.classId, player, !game.revival && !game.fallen && game.walking, game.time);
+    drawStatuses(ctx,game,player,art.actorHeight(player.classId),reducedMotion);
     ctx.restore();
   } });
   if (!game.fallen && !game.revival && player.health < maxHealth(player)) {
