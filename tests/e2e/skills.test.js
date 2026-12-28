@@ -50,3 +50,20 @@ for(const mobile of [true,false])test('224 기술서 배치와 재접속 '+(mobi
     await expect(page.locator('[data-index="2"]')).toBeVisible();
   }
 });
+
+test('225 가로 화면에서 길 안내를 보며 담비 잔상 집중 사냥',async({browser})=>{
+  const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:844,height:390}});
+  const g=createGame('knight');
+  Object.assign(g.quests,{restore:'hunt',echoCount:0,training:'learned'});
+  const m=g.monsters.find(e=>e.kind==='echo'&&e.thread===0);
+  Object.assign(g.player,m.home,{level:5});
+  g.player.health=maxHealth(g.player);
+  await load(p,g);
+  const bar=await p.locator('#skill-bar').boundingBox();
+  const tracker=await p.locator('#quest-tracker').boundingBox();
+  expect(tracker.x+tracker.width<=bar.x || tracker.y+tracker.height<=bar.y).toBeTruthy();
+  await p.locator('#auto-button').tap();
+  await expect.poll(()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)).quests.echoCount,SAVE_KEY),{timeout:35000}).toBe(1);
+  await expect(p.locator('#auto-count')).toContainText(/처치 [1-9]/);
+  await p.close();
+});

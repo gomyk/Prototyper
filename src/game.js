@@ -26,10 +26,19 @@ function stopAuto(game, reason = '') {
   if (reason) notify(game, reason);
 }
 
+function nearbyThread(game) {
+  return game.quests.restore === 'loot' && game.drops.find(drop => drop.echo &&
+    distance(game.player, drop) <= LOOT_RANGE && clearSight(game.player, drop));
+}
+
 export function focusRisk(game) {
   if (game.player.health <= maxHealth(game.player) * 0.32) return '체력 부족';
   const player = game.player;
   if (bagSlotsUsed(player) >= bagCapacity(player)) {
+    // The thread is a quest flag and consumes no inventory space.
+    if (nearbyThread(game) || (game.quests.restore === 'hunt' && game.monsters.some(enemy =>
+      enemy.kind === 'echo' && isTargetable(game, enemy) && distance(player, enemy) <= basicRange(player) &&
+      clearSight(player, enemy)))) return eliteRisk(game);
     const nearbyDrop = game.drops.some(drop => distance(player, drop) <= LOOT_RANGE &&
       clearSight(player, drop) && !canCollectDrop(player, drop));
     const target = selectedMonster(game);
@@ -38,6 +47,10 @@ export function focusRisk(game) {
     if (nearbyDrop || (kind ? !canAddMaterial(player, lootMaterial(kind)) :
       materials.every(material => !canAddMaterial(player, material)))) return '가방 가득';
   }
+  return eliteRisk(game);
+}
+
+function eliteRisk(game) {
   if (game.monsters.some(enemy => isBoss(enemy.kind) && enemy.target === 'player')) return '정예 접근';
   return '';
 }
@@ -95,9 +108,13 @@ export function updateFocus(game) {
   for (const enemy of game.monsters) {
     if (!isTargetable(game, enemy) || enemy.returning ||
         (trainingNearby ? enemy.kind !== 'training' : enemy.kind === 'training') ||
-        (hunting && (isBoss(enemy.kind) || enemy.kind === 'echo'))) continue;
+        (hunting && isBoss(enemy.kind))) continue;
     const gap = distance(player, enemy);
     if (gap > focusRange || !clearSight(player, enemy)) continue;
+    if (hunting && enemy.kind === 'echo' && gap <= range) {
+      game.selectedId = enemy.id;
+      return enemy;
+    }
     if (gap < nearestDistance) {
       nearest = enemy;
       nearestDistance = gap;
@@ -178,7 +195,7 @@ function pauseHunt(game, risk) {
 function updateHunt(game, target) {
   if (game.auto.state !== 'hunting' || pauseHunt(game, focusRisk(game))) return false;
   const player = game.player;
-  const drop = game.drops.find(item => distance(player, item) <= LOOT_RANGE && clearSight(player, item));
+  const drop = nearbyThread(game) || game.drops.find(item => distance(player, item) <= LOOT_RANGE && clearSight(player, item));
   if (drop && collectDrop(game, drop) && pauseHunt(game, focusRisk(game))) return false;
   const kit = CLASSES[player.classId];
   return game.auto.skills && game.quests.training === 'learned' &&
