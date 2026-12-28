@@ -24,6 +24,14 @@ export function questCategory(id) {
   return null;
 }
 
+const practiceReview = {
+  knight:'방패에 눈이 그려져 있나 봅니다. 골렘이 저한테서 눈을 떼고 당신만 보더군요.',
+  beast:'포효를 듣자마자 골렘이 몸을 돌렸습니다. 덕분에 제가 빠져나올 틈이 생겼죠.',
+  priest:'손을 펴 보세요. 떨림이 멎었지요? 그게 응급 치유를 제때 썼다는 증거예요.',
+  herbalist:'연고를 바르고 한 박자 기다린 게 좋았습니다. 약이 스며들 시간이 필요하거든요.',
+  rogue:'저도 당신을 놓쳤습니다. 골렘이 돌아서기 전에 옆으로 파고드는 솜씨가 좋군요.',
+  hunter:'발목을 맞히자 골렘의 보폭이 줄었어요. 달려오는 적의 다음 발을 겨냥한 거죠?',
+};
 const trainingTasks = {
   knight: '선택된 골렘에 방패 도발을 써서 훈련관에게 향한 시선을 가져오세요.',
   beast: '훈련용 골렘 쪽으로 다가가 위협의 포효를 사용하세요.',
@@ -455,11 +463,11 @@ function originalPlace(game, id) {
         : { text: '우물과 농기구를 손보는 마을 작업장이다.', actions: [] };
     case 'trainer':
       if (quests.training === 'available' || (quests.training === 'practice' && !game.training.active)) return {
-        text: voices.drill + ' ' + skill + '부터 익혀요.\n' + trainingTasks[game.player.classId],
+        text: voices.drill + ' ' + skill + '입니다.\n단　' + trainingTasks[game.player.classId],
         actions: [{ id: 'begin-training', label: quests.training === 'practice' ? '실습 이어하기' : '직업 훈련 시작', detail: skill + ' · ' + resourceName(game.player) + ' ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초' }],
       };
       if (quests.training === 'report') return {
-        text: '실습을 마쳤어요. 기술을 배우면 마을 밖에서도 사용할 수 있습니다.',
+        text: '단　' + practiceReview[game.player.classId] + '\n나　한 번 더 해 봐도 될까요? 이번엔 제가 먼저 해 볼게요.\n단　좋습니다. '+skill+' 동작을 익히면 마을 밖에서도 써 보세요.',
         actions: [{ id: 'learn-skill', label: skill + ' 배우기', detail: '경험치 ' + QUEST_XP.training + ' · 습득 후 1 또는 첫 기술 슬롯' }],
       };
       return { text: quests.training === 'learned' ? '기술은 사냥터에서 연습할수록 손에 익을 겁니다.' : trainingTasks[game.player.classId], actions: [] };
