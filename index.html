@@ -142,11 +142,13 @@
         <input id="sound-volume" type="range" min="0" max="100" step="5" value="85">
         <label class="sound-volume-label" for="enemy-volume">몬스터 효과음<output id="enemy-volume-value" for="enemy-volume">100%</output></label>
         <input type="range" min="0" max="100" step="5" value="100" id="enemy-volume">
-        <label class="sound-volume-label" for="shake-strength">피격 흔들림<output id="shake-strength-value" for="shake-strength">100%</output></label>
+        <label class="sound-volume-label" for="shake-strength">피격 흔들림<small id="motion-note">동작 줄이기 적용 중</small><output id="shake-strength-value" for="shake-strength">100%</output></label>
         <input type="range" min="0" max="100" step="5" value="100" id="shake-strength">
         <select id="enemy-choice" aria-label="몬스터 공격음 선택"></select>
-        <button type="button" class="text-button" id="sound-preview">공격음 들어보기</button>
-        <button type="button" class="text-button" id="enemy-preview">몬스터 소리 듣기</button>
+        <div class="preview-actions">
+          <button type="button" class="text-button" id="sound-preview">공격음 들어보기</button>
+          <button type="button" class="text-button" id="enemy-preview">몬스터 소리 듣기</button>
+        </div>
       </dialog>
       <dialog id="map-dialog" class="game-window map-window" aria-labelledby="map-title">
         <header class="dialog-top">

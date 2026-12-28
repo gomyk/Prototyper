@@ -53,7 +53,7 @@ function paintGrowth(ui, player){
     return cell;
   }));
   ui['sheet-level-gain'].textContent='다음 레벨 · 공격력 +'+(attackPower(next)-attackPower(player))+
-    ' · 생명력 +'+growth.health+' · 마나 +'+growth.mana;
+    ' · 생명력\u00a0+'+growth.health+' · 마나\u00a0+'+growth.mana;
   ui['primary-effect'].textContent='주 능력치는 '+STAT_NAMES[growth.primary]+'입니다. '+
     (growth.primary==='intellect'?'지능':'민첩')+'이 치명타 확률을 높입니다.';
   ui['growth-detail'].textContent = '레벨마다 ' + STAT_NAMES[growth.primary] + ' +' +

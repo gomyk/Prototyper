@@ -702,8 +702,8 @@ input { accent-color: #c99f64; }
   .resource-line, meter { height: 10px; }
   .resource-line span { font-size: 8px; line-height: 10px; }
   .experience { height: 4px; }
-  .zone { top: 70px; left: 8px; translate: 0 0; padding: 3px 7px; gap: 4px; font-size: 10px; background: #2f2634d6; }
-  .target-banner { top: 92px; left: 8px; translate: 0 0; padding: 3px 7px; max-width: 53%; }
+  .zone { top: 85px; left: 8px; translate: 0 0; padding: 3px 7px; gap: 4px; font-size: 10px; background: #2f2634d6; }
+  .target-banner { top: 107px; left: 8px; translate: 0 0; padding: 3px 7px; max-width: 53%; }
   .target-banner strong, .target-banner span { font-size: 9px; }
   .hud-east { top: 10px; right: 8px; width: min(42vw,150px); gap: 4px; }
   .map-card { height: min(24vw,86px); padding: 3px; }
@@ -1039,3 +1039,18 @@ input { accent-color: #c99f64; }
 }
 .vitals:has(#health-warning:not([hidden])) .health { outline:1px solid #ff987d; }
 @media(max-width:620px) { #health-warning { left:3px; font-size:9px; } }
+
+.preview-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.preview-actions button { place-items:center; font-size:12px; }
+#motion-note { display:none; color:#f3d9be; font-size:11px; }
+@media (prefers-reduced-motion:reduce) {
+  #motion-note { display:inline; }
+  #shake-strength-value { display:none; }
+}
+#sheet-level-gain { text-wrap:balance; word-break:keep-all; }
+@media(max-width:620px) and (orientation:portrait) {
+  .xp-line:has(.xp-delta:not([hidden])) .xp-label:not(.buff),
+  .xp-line:has(.buff) .xp-delta { display:none; }
+  .xp-line { white-space:nowrap; }
+  .target-banner { max-width:49%; }
+}
