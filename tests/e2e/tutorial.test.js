@@ -60,10 +60,10 @@ test('55 일반 시체가 더 가까워도 상호작용은 순찰 시체를 조�
       { id: 'wolf-patrol', kind: 'wolf', x: 873, y: 470, coins: 3, lifetime: 40, questHunt: true },
     );
   });
-  await expect(page.locator('#interaction-hint')).toHaveAccessibleName('순찰 시체 조사');
-  await expect(page.getByText('E로 노란 표식의 순찰 시체 조사')).toBeVisible();
+  await expect(page.locator('#interaction-hint')).toHaveAccessibleName('장작 줍기');
+  await expect(page.getByText('E로 노란 표식의 장작 줍기')).toBeVisible();
   await page.keyboard.press('e');
-  await expect(page.getByText('사냥 1 / 16 · 시체 조사 1 / 16', { exact: true })).toBeVisible();
+  await expect(page.getByText('사냥 1 / 16 · 장작 1 / 16', { exact: true })).toBeVisible();
   await expect(page.locator('#coin-info')).toHaveText('동전 3');
   await expect(page.locator('#interaction-hint')).toHaveAccessibleName('시체 조사');
 });
@@ -98,7 +98,7 @@ test('61 순찰 보상에서 우물 이야기를 열고 직접 수락한다', as
   const story = page.getByRole('dialog', { name: '우물지기 모아' });
   await expect(story.getByText(/빈 바가지를 내밀었네/)).toBeVisible();
   await story.locator('#talk-all').click();
-  await expect(story.getByText(/딱 한 숟갈만/)).toBeVisible();
+  await expect(story.getByText(/무릎에 묻은/)).toBeVisible();
   await expect(story.getByText(/손잡이가 헛돌아요/)).toBeVisible();
   await expect(story.getByText(/여분의 고정쇠를 작업장에/)).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'available');
@@ -406,4 +406,18 @@ test.describe('181 고밀도 화면', () => {
     await expect.poll(()=>page.evaluate(()=>window.fieldCheck.arrow)).toBe(true);
     expect(await page.evaluate(()=>window.fieldCheck.ring)).toBe(false);
   });
+});
+
+test('362 순찰 후 보급·훈련·우물 수리를 한 화면에서 고른다', async ({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await loadTutorial(page,g=>Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16}));
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action="finish-hunt"]').click();
+  const options=page.locator('#place-actions button');
+  await expect(options).toHaveCount(4);
+  for(const size of [{width:320,height:568},{width:568,height:320}]){
+    await page.setViewportSize(size);
+    await expect(page.locator('#close-dialog')).toBeVisible();
+    for(const button of await options.all())await expect(button).toBeInViewport({ratio:0.99,timeout:5000});
+  }
 });

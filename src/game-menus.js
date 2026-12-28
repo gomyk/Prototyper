@@ -28,8 +28,8 @@ function questNotes(game, entry) {
     const note = entry.done
       ? '작업장 앞 상인 류에게 전리품을 팔고 다음 사냥에 쓸 물약을 살 수 있습니다.'
       : game.quests.hunt === 'available' ? '우물지기 모아와 대화해 동쪽 짐수레 길의 사정을 들어보세요.'
-      : entry.stage === '보고 가능' ? '사냥과 시체 조사를 마쳤어요. 모아에게 돌아가 결과를 전하세요.'
-      : '동문 밖 짐승을 한 마리씩 잡고 털에 걸린 실밥을 찾으세요.';
+      : entry.stage === '보고 가능' ? '장작을 다 모았어요. 모아에게 돌아가세요.'
+      : '동문 밖 짐승을 잡고 노란 표식이 뜬 시체를 조사하면 근처에 떨어진 장작도 챙겨요.';
     return [note, '보상 · 동전 ' + HUNT_REWARD.coins + '개와 경험치 ' + HUNT_REWARD.xp];
   }
   if (entry.id === 'training') {
@@ -214,10 +214,10 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       if(kills||loot){
         const left=document.createElement('p');
         left.id='patrol-left';
-        const remaining='남은 사냥 '+kills+'회 · 시체 조사 '+loot+'회';
+        const remaining='남은 사냥 '+kills+'회 · 장작 '+loot+'개';
         const clue=active.searchable
           ? '노란 표식이 남은 시체 '+active.searchable+'구를 조사하세요.'
-          : loot>kills?'조사할 시체가 사라졌어요. 새로 잡은 들짐승에서도 실밥을 찾을 수 있어요.':'';
+          : loot>kills?'조사할 시체가 사라졌어요. 다른 짐승을 잡고 주변 장작을 챙기세요.':'';
         left.textContent=remaining+(clue?' · '+clue:'');
         progress.after(left);
       }

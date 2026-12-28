@@ -467,7 +467,7 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
     const withinReach = distance(player, drop) <= LOOT_RANGE && game.auto.state === 'off';
     if (withinReach || questCorpse) {
       floating.push(() => {
-        const text = drop.echo ? (game.quests.echoCount<7?'빛실 회수':'빛실 씨앗 조사') : patrol ? '순찰 시체 조사' : supply ? '보급 재료 조사' :
+        const text = drop.echo ? (game.quests.echoCount<7?'빛실 회수':'빛실 씨앗 조사') : patrol ? '장작 줍기' : supply ? '보급 재료 조사' :
           special ? itemRarity(gear).label + ' · ' + gear.name : newGear ? itemRarity(gear).label + ' 장비 조사' : '시체 조사';
         if (withinReach) label(ctx, text, drop.x, drop.y - 30, marker, true, 10);
         if (questCorpse) {

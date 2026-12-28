@@ -49,7 +49,7 @@ test('285 자연 회복 예정 시간은 6직업의 회복량을 따르고 전�
 });
 
 import {objectives} from '../../src/quests.js';
-test('286 추격과 휴식, 순찰 시체와 놓친 실밥을 구별한다',()=>{
+test('286 추격과 휴식, 순찰 시체와 놓친 장작을 구별한다',()=>{
   const game=createGame('knight'),q=game.quests;
   Object.assign(game.player,{health:64,x:846,y:465});
   Object.assign(q,{hunt:'hunt',huntKills:1,huntLoot:1});
@@ -65,9 +65,9 @@ test('286 추격과 휴식, 순찰 시체와 놓친 실밥을 구별한다',()=>
   game.player.y=352;
   assert.match(task().hint,/포석길/);
   q.huntKills++;
-  assert.match(task().next,/실밥 찾기/);
+  assert.match(task().next,/장작 찾기/);
   game.drops.push({x:846,y:352,kind:'wolf',questHunt:true,lifetime:10});
-  assert.match(task().next,/시체 조사/);
+  assert.match(task().next,/장작 줍기/);
   game.drops=[];
   q.huntLoot++;
   game.player.health=120;

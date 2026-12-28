@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createGame,fromSnapshot,snapshot} from '../../src/state.js';
 import {collectDrop} from '../../src/combat.js';
 
-test('271 실밥은 조사 성공시에만 갱신하고 합산하지 않는다',()=>{
+test('271 장작은 조사 성공시에만 갱신하고 합산하지 않는다',()=>{
   const g=createGame('knight');
   Object.assign(g.quests,{hunt:'hunt',huntKills:16});
   for(let i=1;i<=16;i++){
@@ -13,9 +13,9 @@ test('271 실밥은 조사 성공시에만 갱신하고 합산하지 않는다',
     assert.equal(collectDrop(g,d),false);
     assert.equal(g.lootLog.at(-1).count,i);
     assert.equal(g.lootLog.at(-1).key,'stitch');
-    if(i===1)assert.match(g.message.text,/두 개/);
-    if(i===8)assert.match(g.message.text,/한 뼘/);
-    if(i===16)assert.match(g.message.text,/장갑/);
+    if(i===1)assert.match(g.message.text,/풀밭/);
+    if(i===8)assert.match(g.message.text,/두 묶음/);
+    if(i===16)assert.match(g.message.text,/모아에게/);
   }
   assert.equal(fromSnapshot(snapshot(g)).quests.huntLoot,16);
   assert.equal(snapshot(g).lootLog,undefined);
@@ -26,11 +26,11 @@ test('272 나루와의 중간 대화가 우물 수리와 순찰 보고를 가리
   const visit=()=>describePlace(game,'caretaker');
   assert.equal(visit().visit,undefined);
   game.quests.hunt='hunt';
-  for(const [i,word] of [[0,'할머니 빗'],[2,'다음에 배달'],[9,'비워']]){
+  for(const [i,word] of [[0,'한쪽 신발'],[2,'내리막'],[9,'안 익은']]){
     game.quests.huntKills=i+1;
     game.quests.huntLoot=i;
     assert.ok(visit().visit.includes(word));
-    assert.match(visit().visit,/결 반대로/);
+    assert.match(visit().visit,/풀숲/);
     assert.deepEqual(visit().actions.map(a=>a.id),['accept-well']);
   }
   game.quests.well='inspect';
@@ -110,7 +110,7 @@ test('280 의뢰를 끝내면 쪽지의 원문과 빠진 마지막 신호를 나
 import {gainXp} from '../../src/state.js';
 import {threadNote,threadReward} from '../../src/stitches.js';
 import {HUNT_REWARD,QUEST_XP,ENEMY_XP} from '../../src/rules.js';
-test('338 네 땀마다 조사 경험치를 한 번 받고 장화 보급 뒤 3레벨이 된다',()=>{
+test('338 장작 네 개마다 조사 경험치를 한 번 받고 장화 보급 뒤 3레벨이 된다',()=>{
   let g=createGame('knight');
   g.quests.hunt='hunt';
   gainXp(g,QUEST_XP.training);
@@ -140,7 +140,7 @@ test('338 네 땀마다 조사 경험치를 한 번 받고 장화 보급 뒤 3�
 
 import {isPatrolReport} from '../../src/chronicle.js';
 import {patrolVisit} from '../../src/stitches.js';
-test('353 한쪽 귀를 물어본 캐릭터만 굽은 길에서 나루의 답을 떠올린다',()=>{
+test('353 무슨 빵인지 물어본 캐릭터만 귀환 때 밤빵을 떠올린다',()=>{
   for(const askedNaru of [true,false]){
     const g=createGame('knight');
     Object.assign(g.quests,{hunt:'hunt',huntKills:8,huntLoot:7,askedNaru});
@@ -148,15 +148,15 @@ test('353 한쪽 귀를 물어본 캐릭터만 굽은 길에서 나루의 답을
     g.drops.push(d);
     assert.ok(collectDrop(g,d));
     for(const text of [g.message.text,threadNote(8,askedNaru),patrolVisit(g.quests)]){
-      assert.equal(text.includes('한쪽 귀'),askedNaru);
+      assert.equal(text.includes('밤빵'),askedNaru);
       assert.doesNotMatch(text,/꼬리/);
     }
     Object.assign(g.quests,{huntKills:16,huntLoot:16});
     const report=describePlace(fromSnapshot(snapshot(g)),'caretaker');
     assert.ok(isPatrolReport(report.text));
-    assert.equal(report.text.includes('살금살금'),askedNaru);
-    assert.match(report.text,/길은 옆으로/);
+    assert.equal(report.text.includes('밤빵'),askedNaru);
+    assert.match(report.text,/집까지 따라왔어요/);
     g.quests.hunt='done';
-    assert.equal(villageMemories(g).some(e=>e.text.includes('살금살금')),askedNaru);
+    assert.equal(villageMemories(g).some(e=>e.text.includes('밤빵')),askedNaru);
   }
 });

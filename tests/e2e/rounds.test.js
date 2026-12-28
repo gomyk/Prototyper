@@ -215,7 +215,7 @@ test('177 순찰 중 남은 처치와 조사 구분', async ({page}) => {
   await page.setViewportSize({width:320,height:720});
 
   await openJournal(page,g=>Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:14}));
-  await expect(el('#patrol-left')).toContainText('남은 사냥 0회 · 시체 조사 2회');
+  await expect(el('#patrol-left')).toContainText('남은 사냥 0회 · 장작 2개');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

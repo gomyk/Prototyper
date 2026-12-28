@@ -2,29 +2,29 @@ import {HUNT_GOAL} from './rules.js';
 import {PLACES} from './world.js';
 
 const reassurance={
-  knight:'방패에 받쳐서 마른 돌 위로 옮겼어. 한 토막도 안 젖었어. 발목은 좀 어떠니?',
-  beast:'냄새를 맡아 봤어. 마른 솔 냄새가 나더라. 발목이 아픈 거야? 이리 기대.',
-  priest:'다 말라 있어. 자, 이쪽에 앉을래? 발목이 얼마나 부었는지 좀 보자.',
-  herbalist:'마른 돌 위에 잘 뒀어. 챙겨 온 약초가 있는데, 발목에 좀 대 줄까?',
-  rogue:'물에 닿기 직전에 쏙 빼냈지. 발목이 아픈데도 혼자 여기까지 온 거야?',
-  hunter:'잘 말랐어. 수레 옆에 네 발자국이 한쪽만 깊더라. 발목은 괜찮니?',
+  knight:'응. 방패에 얹어 나르니까 금방이던데? 그나저나 발목 좀 봐. 많이 부었네.',
+  beast:'젖었나 싶어서 냄새도 맡아 봤어. 솔 냄새만 나던걸. 발목 아프지? 내 어깨 잡아.',
+  priest:'응, 아직 말라 있더라. 자, 발목 좀 볼까? 이쪽으로 돌리면 아파?',
+  herbalist:'멀쩡해. 너야말로 발목이 퉁퉁 부었네. 마침 약초가 좀 있는데 발라 줄까?',
+  rogue:'물에 빠지기 전에 건졌지. 그 발목으로 여기까지 혼자 걸어왔어?',
+  hunter:'응. 수레 옆에 발자국이 한쪽만 깊길래 누가 다쳤나 했어. 발목은 좀 어때?',
 };
 
 export const arrivalLines=[
-  ['caretaker','저기요! 방금 동쪽 문으로 들어오셨죠? 길에 장작 수레 한 대 못 보셨어요?'],
-  ['player','바퀴가 도랑에 빠진 수레요? 장작이 물에 잠길 것 같아서 옮겨 뒀어요. 주인은 안 보이던데요.'],
-  ['caretaker','우리 손자 나루가 아침에 첫 배달을 나갔다가 발을 접질렸어요. 겨우 혼자 돌아왔지 뭐예요.'],
-  ['child','할머니, 제가 물어볼게요. 저기… 장작이 젖었어요? 오늘 저녁 빵집 화덕에 넣어야 하는데.'],
+  ['caretaker','저기요! 동쪽 문으로 오셨죠? 혹시 길에 장작 수레 한 대 못 보셨어요?'],
+  ['player','바퀴가 도랑에 빠진 거요? 물에 빠질 것 같아서 장작 몇 개는 돌 위에 올려놨어요.'],
+  ['caretaker','아이고, 고마워라. 우리 나루가 아침에 혼자 배달 가겠다고 나서더니 발을 접질려서 돌아왔어요.'],
+  ['child','할머니, 제가 물어볼게요. 저기요, 그 장작 아직 쓸 수 있어요?'],
   ['player',reassurance.knight],
-  ['child','조금 쉬면 괜찮아요. 그런데 수레 덮개는요? 빵집 가는 길을 제가 거기다 꿰맸어요.'],
-  ['player','짐승들이 덮개를 물고 달아나더라. 가시덤불을 헤치다가 이 실이 소매에 걸렸어. 네 거니?'],
-  ['child','네! 매듭이 둘인 데가 집이에요. 혹시 아주 짧은 실이 나와도 버리지 마세요. 거기에도 누가 살아요.'],
-  ['caretaker','나루야, 발부터 좀 보자. 동문 밖 짐승 열여섯 마리를 몰아내 주실래요? 털에 걸린 실도 한 마리씩 살펴 주시고요.'],
-  ['player','다녀올게. 나루야, 돌아오면 그 짧은 실에 누가 사는지 알려 줄래?'],
+  ['child','가만있으면 안 아파요. 근데 저 오늘 빵집에 장작 갖다주면 빵 하나 받기로 했거든요.'],
+  ['player','그래서 장작 걱정부터 했구나. 풀밭에 굴러간 것도 꽤 있던데.'],
+  ['child','그거 다 주워 가면 되죠? 제가 어디까지 굴러갔는지 봤어요.'],
+  ['caretaker','나루야, 신발 도로 벗어. 아까 보니 짐승들이 길까지 나왔던데, 좀 쫓아 주시겠어요? 그래야 장작을 줍죠.'],
+  ['player','제가 갈게요. 나루야, 넌 여기서 빵집 가는 길 좀 그려 놓을래?'],
 ];
 
 export function arrivalLine(page,classId){
-  if(page===5 && classId==='rogue')return ['child','네. 담벼락을 짚고 왔어요. 그런데 수레 덮개는요? 빵집 가는 길을 제가 거기다 꿰맸어요.'];
+  if(page===5 && classId==='rogue')return ['child','네. 담벼락을 짚고 왔어요. 오늘 빵집에 장작 갖다주면 빵 하나 받기로 했는데…'];
   if(page===4 && Object.hasOwn(reassurance,classId))return ['player',reassurance[classId]];
   return arrivalLines[page];
 }
@@ -40,9 +40,9 @@ export function askNaru(game){
 
 export function openingLine(game){
   if(game.arrival===QUESTION_PAGE && game.arrivalReply)
-    return ['child','쉿, 지금은 한창 잘 때예요. 빵 냄새가 나면 한쪽 귀만 살짝 들어요. 이따 제가 보여 드릴게요.'];
+    return ['child','밤빵이요. 할머니는 밤을 안 좋아하셔서 빵 속에 든 밤은 다 저한테 주세요.'];
   if(game.arrival===arrivalLines.length-1 && game.quests.askedNaru)
-    return ['player','그럼 돌아올 땐 살금살금 걸어야겠네. 누가 자고 있는지 같이 보자. 짧은 실도 꼭 챙겨 올게.'];
+    return ['player','제가 다녀올게요. 나루야, 밤빵 받으러 가려면 빵집이 어딘지 알아야겠지? 길 좀 그려 줘.'];
   return arrivalLine(game.arrival,game.player.classId);
 }
 
@@ -111,12 +111,12 @@ export function newOpeningCues(startPage){
 export function storyBookmark({arrival,arrivalReply,quests:q}){
   if(Number.isInteger(arrival) && arrival>=0 && arrival<arrivalLines.length){
     const scene=arrival===0?'모아의 부름':arrival===1?'동문 밖 수레':
-      arrival===QUESTION_PAGE && arrivalReply?'나루의 귓속말':'나루의 첫 배달';
+      arrival===QUESTION_PAGE && arrivalReply?'나루의 밤빵':'나루의 첫 배달';
     return scene+' · '+(arrival+1)+'/'+arrivalLines.length;
   }
   if(q?.hunt==='hunt'){
     if(q.huntLoot>=HUNT_GOAL && q.huntKills>=HUNT_GOAL)return '모아에게 순찰 보고';
-    return '나루의 실밥 · '+q.huntLoot+'/'+HUNT_GOAL;
+    return '주운 장작 · '+q.huntLoot+'/'+HUNT_GOAL;
   }
   if(q?.hunt==='done')return q.well==='restored'?'다시 물이 흐르는 우물':'첫 순찰을 마친 날';
   return '';

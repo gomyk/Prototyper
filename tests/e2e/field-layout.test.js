@@ -133,7 +133,7 @@ test('286 상처 입은 첫 순찰자는 길에서 회복 후 다음 사냥 안�
   await expect(tracker).toBeInViewport({ratio:1});
   await expect(tracker).toContainText('적 가까이에서 기본 공격 시작',{timeout:17000});
   await expect(page.locator('#combat-status')).toBeHidden();
-  await expect(tracker).toContainText('시체 조사 1 / 16');
+  await expect(tracker).toContainText('장작 1 / 16');
 });
 
 test('288 포석길로 따라온 두 적과 멈춘 뒤 교전을 구분한다',async({page})=>{

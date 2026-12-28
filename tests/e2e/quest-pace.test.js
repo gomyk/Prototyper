@@ -105,7 +105,7 @@ test('337 보급 도중 사제 실습과 보고를 마치면 장부 안내로 �
   await expect(tracker).toContainText('작업장');
 });
 
-test('338 여덟 번째 실밥으로 레벨이 오르고 일지에 굽은 길이 남는다',async({page})=>{
+test('338 여덟 번째 장작으로 레벨이 오르고 일지에 두 묶음이 남는다',async({page})=>{
   const g=createGame('knight');
   Object.assign(g.player,{x:850,y:465,xp:54});
   Object.assign(g.quests,{hunt:'hunt',huntKills:8,huntLoot:7});
@@ -117,7 +117,7 @@ test('338 여덟 번째 실밥으로 레벨이 오르고 일지에 굽은 길이
   await page.reload();
   await expect(page.locator('#world')).toBeFocused();
   await page.keyboard.press('j');
-  await expect(page.locator('#thread-note')).toHaveText(/배달길 2\/4.*한 뼘.*4땀 뒤 경험치 \+4/);
+  await expect(page.locator('#thread-note')).toHaveText(/장작 묶음 2\/4.*두 묶음.*4개 더 주우면 경험치 \+4/);
   expect(await page.evaluate(k=>JSON.parse(localStorage[k]).player.xp,SAVE_KEY)).toBe(0);
 });
 

@@ -105,7 +105,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   page.on('request', request => gameplayRequests.push(request.url()));
 
   await expect(page.getByText('동쪽 성문 밖으로 이동', { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: '퀘스트 추적' }).getByText('사냥 0 / 16 · 시체 조사 0 / 16', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: '퀘스트 추적' }).getByText('사냥 0 / 16 · 장작 0 / 16', { exact: true })).toBeVisible();
   await page.waitForTimeout(QUEST_READ_MS);
   await interact(page, '우물지기 모아', '우물 수리 의뢰 받기');
   await expect(page.locator('#interaction-hint')).toHaveAttribute('aria-label', /퀘스트 진행 중/);
@@ -134,7 +134,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await expect(page.locator('#world')).toHaveAttribute('data-position-x', stopped);
 
   const corpse = await corpseLocation(page);
-  await expect(page.getByText('가까이에서 시체 조사', { exact: true })).toBeVisible();
+  await expect(page.getByText('가까이에서 장작 줍기', { exact: true })).toBeVisible();
   expect(corpse.kind).toBe('wolf');
   await walkAxis(page, 'x', corpse.x);
   await walkAxis(page, 'y', corpse.y);
@@ -190,8 +190,8 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await page.keyboard.press('e');
   const report = page.getByRole('dialog', { name: '우물지기 모아' });
   await report.locator("#talk-all").click();
-  await expect(report.getByText(/길은 옆으로 그리면 되잖아요/)).toBeVisible();
-  await expect(report.getByText(/작업장 앞에서 류한테 전리품도 팔고 물약도 사세요/)).toBeVisible();
+  await expect(report.getByText(/집까지 따라왔어요/)).toBeVisible();
+  await expect(report.getByText(/장작은 류랑 제가 가져다줄게요/)).toBeVisible();
   await report.getByRole('button', { name: '순찰 보고하고 보상 받기', exact: true }).click();
   await expect(page.locator('#interaction-hint')).toHaveAttribute('aria-label', '우물지기 모아 · 받을 수 있는 퀘스트');
   await expect(page.locator('#level-info')).toHaveText('Lv. 2');
@@ -509,7 +509,7 @@ test.describe('세로 모바일', () => {
     const point = await corpsePoint(page, drop);
     await page.touchscreen.tap(point.x, point.y);
     await expect(page.locator('#loot-info')).toHaveText('가방 2 / 18칸');
-    await expect(page.getByText('사냥 1 / 16 · 시체 조사 1 / 16')).toBeVisible();
+    await expect(page.getByText('사냥 1 / 16 · 장작 1 / 16')).toBeVisible();
     await page.getByRole('button', { name: '가방', exact: true }).tap();
     const bag = page.getByRole('dialog', { name: '가방', exact: true });
     await expect(bag).toBeVisible();

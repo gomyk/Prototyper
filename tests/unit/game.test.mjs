@@ -345,7 +345,7 @@ test('Moa acknowledges restored water while the separate patrol is still active'
   game.quests.huntKills = 1;
   game.quests.well = 'restored';
   const greeting = describePlace(game, 'caretaker').text;
-  assert.match(greeting, /사냥 1마리/);
+  assert.match(greeting, /풀숲.*장작/);
   assert.match(greeting, /우물에서 다시 물을 길어요/);
   assert.doesNotMatch(greeting, /하루치/);
 });
@@ -396,7 +396,7 @@ test('kills create a local corpse, and examination advances the hunt once', () =
   assert.equal(collectDrop(game, corpse), true);
   assert.deepEqual(game.player.materials, ['wolf']);
   assert.equal(game.quests.huntLoot, 1);
-  assert.match(game.message.text, /덮개 실밥 발견 1 \/ 16/);
+  assert.match(game.message.text, /장작 회수 1 \/ 16/);
   assert.equal(collectDrop(game, corpse), false);
   tick(game, MONSTER_RULES.wolf.respawn - 0.2);
   assert.equal(wolf.health, 0);

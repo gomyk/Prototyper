@@ -437,7 +437,7 @@ function paintUI() {
   const supplyLoot = isProvisionDrop(game, nearbyDrop);
   const echoLoot = nearbyDrop?.echo && game.quests.restore === 'loot';
   ui['interaction-hint'].classList.toggle('patrol-loot', Boolean(patrolLoot || supplyLoot || echoLoot));
-  ui['interaction-name'].textContent = nearby ? PLACES[nearby].name : echoLoot ? (game.quests.echoCount<7?'빛실 회수':'빛실 씨앗 조사') : patrolLoot ? '순찰 시체 조사' : supplyLoot ? '보급 재료 조사' : '시체 조사';
+  ui['interaction-name'].textContent = nearby ? PLACES[nearby].name : echoLoot ? (game.quests.echoCount<7?'빛실 회수':'빛실 씨앗 조사') : patrolLoot ? '장작 줍기' : supplyLoot ? '보급 재료 조사' : '시체 조사';
   const markerLabels = { offer: '받을 수 있는 퀘스트', pending: '퀘스트 진행 중', ready: '완료 보고 가능' };
   const description = [ui['interaction-name'].textContent, ...questMarkers(game, nearby).map(mark => markerLabels[mark])];
   if (ui['interaction-hint'].getAttribute('aria-label') !== description.join(' · ')) {
@@ -551,10 +551,10 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       : {...offer,detail:nextSupply.goal+' · '+offer.detail});
   }
   if (patrolReport && game.quests.training !== 'learned') {
-    info.actions.push({ id: 'track-trainer', label: '훈련관 단 추적', detail: '일지와 미니맵에서 첫 직업 기술 안내' });
+    info.actions.push({ id: 'track-trainer', label: '훈련관 단 추적', detail: '첫 기술 배우기' });
   }
   if (patrolReport && game.quests.well === 'available') {
-    info.actions.push({ id: 'hear-well', label: '우물 고장 이야기 듣기', detail: '메인 퀘스트 · 나중에 수락 가능' });
+    info.actions.push({ id: 'hear-well', label: '우물 고장 이야기 듣기', detail: '손잡이 수리' });
   }
   ui['place-title'].textContent = supplyReward ? '보급 보상' : patrolReport ? '들판 순찰 완료' : PLACES[id].name;
   if (supplyReward) renderer.paintIcon(ui['place-icon'], ITEMS[supplyReward].icon, supplyReward);
@@ -595,7 +595,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   const chapter = ui['place-chapter'];
   const topics=ui['place-topics'];
   const choices=info.actions.filter(a=>a.story && !a.id.startsWith('horn-'));
-  if(info.visit)choices.push({id:'naru',tab:'나루의 실밥',topic:'수레 덮개 · '+game.quests.huntLoot+' / '+HUNT_GOAL,story:info.visit});
+  if(info.visit)choices.push({id:'naru',tab:'나루와 이야기',topic:'주운 장작 · '+game.quests.huntLoot+' / '+HUNT_GOAL,story:info.visit});
   topics.hidden=Boolean(recap)||choices.length<2;
   topics.replaceChildren(...(topics.hidden?[]:choices.map(option=>{
     const tab=document.createElement('button');
@@ -650,7 +650,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       const preview=document.createElement('span');
       preview.className='choice-story';
       preview.textContent = ({
-        'accept-hunt':'나루가 짐수레를 놓고 도망쳐 왔어요. 아이가 돌아갈 길을 열어 주세요.',
+        'accept-hunt':'나루가 수레를 끌다 넘어졌어요. 동문 밖에 장작이 다 쏟아졌대요.',
         'accept-well':'오늘 아침부터 우물이 멎었어요. 큰물에도 버틴 손잡이인데, 물은 오늘치뿐이에요.',
         'begin-training':'수레를 막다 다친 제 손 때문입니다. 한이 만든 골렘으로 연습해 봅시다.',
       })[option.id] ?? option.story.split('\n')[0];

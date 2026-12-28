@@ -67,13 +67,13 @@ export function openingFrame(game,rect,surface,reduced){
     surface.width,surface.height,reduced].join('/');
 }
 
-// The route sample hangs from the lower corner of Naru's folded drawing.
+// Naru unfolds the empty paper bag when talking about the bakery.
 export function threadCue(game){
   if(game.arrival!==undefined){
     if(game.arrival<5)return null;
-    return game.arrival===5?'loose':'knots';
+    return 'bag';
   }
-  return game.tailThread && game.talkChild && game.talkPlace==='caretaker'?'tail':null;
+  return game.tailThread && game.talkChild && game.talkPlace==='caretaker'?'map':null;
 }
 
 export function drawThread(ctx,child,cue){
@@ -82,32 +82,22 @@ export function drawThread(ctx,child,cue){
   ctx.translate(child.x,child.y);
   if(child.facing.x<0)ctx.scale(-1,1);
   ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.moveTo(8,-19);
-  if(cue==='tail'){
-    ctx.bezierCurveTo(7,-10,16,-10,14,-16);
-    ctx.quadraticCurveTo(12,-18,11,-15);
-  }else{
-    ctx.bezierCurveTo(12,-17,8,-13,11,-10);
-    ctx.lineTo(12,-7);
-  }
-  ctx.lineWidth=2.2;
   ctx.strokeStyle='#211f22';
-  ctx.stroke();
-  ctx.lineWidth=1;
-  ctx.strokeStyle='#f6f4ee';
-  ctx.stroke();
-  if(cue==='knots'){
-    for(const [x,y] of [[10,-14],[11,-10]]){
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(-.52);
-      ctx.fillStyle='#232125';
-      ctx.fillRect(-1.8,-1.4,3.6,2.8);
-      ctx.fillStyle='#e4e1de';
-      ctx.fillRect(-1.1,-.6,2.2,1.2);
-      ctx.restore();
-    }
+  ctx.lineWidth=1.5;
+  ctx.rotate(-.17);
+  ctx.fillStyle='#eee9df';
+  ctx.beginPath();
+  ctx.moveTo(9,-18);ctx.lineTo(19,-18);ctx.lineTo(18,-6);ctx.lineTo(9,-7);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#7c7976';
+  ctx.fillRect(10,-16,8,1);ctx.fillRect(16,-14,1,6);
+  ctx.fillRect(12,-12,3,2);
+  if(cue==='map'){
+    ctx.strokeStyle='#753d29';
+    ctx.lineWidth=.85;
+    ctx.beginPath();
+    ctx.moveTo(10,-9);ctx.lineTo(15,-11);ctx.lineTo(12,-13);ctx.lineTo(17,-15);
+    ctx.stroke();
   }
   ctx.restore();
 }

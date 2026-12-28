@@ -3,7 +3,7 @@ import {HUNT_GOAL} from './rules.js';
 import {ITEMS,itemRarity} from './items.js';
 
 const extras={
-  stitch:{name:'덮개 실밥',color:'#f5dab2'},
+  stitch:{name:'장작',color:'#f5dab2'},
   coin:{name:'동전',icon:'coin',color:'#ffdc89'},
   thread:{name:'빛실',icon:'charm',color:'#9de9ed'},
 };

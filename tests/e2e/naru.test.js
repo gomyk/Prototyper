@@ -23,15 +23,15 @@ async function savedScene(page,g){
   await expect(page.locator('#world')).toBeFocused();
   await page.keyboard.press('e');
 }
-test('268 순찰에서 찾은 짧은 실을 나루가 받아 든다',async({page})=>{
+test('268 장작을 모으고 나루가 그린 길을 본다',async({page})=>{
   const g=createGame('hunter');
   Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
   await savedScene(page,g);
-  await expect(page.locator('#place-text span:visible')).toContainText('짧은 실');
+  await expect(page.locator('#place-text span:visible')).toContainText('장작 다 주웠어');
   await page.locator('#talk-next').click();
   await expect(page.locator('#place-text span:visible')).toContainText('나루');
   await page.locator('#talk-all').click();
-  await expect(page.locator('#place-text')).toContainText('길은 옆으로');
+  await expect(page.locator('#place-text')).toContainText('집까지 따라왔어요');
   await page.locator('[data-place-action=finish-hunt]').click();
   await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
 });

@@ -54,7 +54,7 @@ test('82 빠르게 E를 눌러도 첫 의뢰는 420ms 뒤의 입력으로 수락
   expect(await burst(page, 2)).toBe('true');
   const accept = page.getByRole('button', { name: '들판 순찰 의뢰 받기' });
   await expect(page.getByRole('dialog', { name: '우물지기 모아' })).toBeVisible();
-  await expect(page.getByText('사냥 0 / 16 · 시체 조사 0 / 16', { exact: true })).toBeHidden();
+  await expect(page.getByText('사냥 0 / 16 · 장작 0 / 16', { exact: true })).toBeHidden();
   await expect(accept).toBeEnabled();
   await page.keyboard.press('e');
   await expect(page.getByText('동쪽 성문 밖으로 이동', { exact: true })).toBeVisible();

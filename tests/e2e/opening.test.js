@@ -70,10 +70,10 @@ test('350 수레 그림이 오지 않아도 여행자와 모아의 대화가 이
   await expect(page.locator('#arrival-line')).toContainText('도랑');
   await page.waitForTimeout(325);
   await next.tap();
-  await expect(page.locator('#arrival-line')).toContainText('돌아왔지');
+  await expect(page.locator('#arrival-line')).toContainText('돌아왔어요');
 });
 
-test('351 사냥꾼은 한쪽만 깊은 발자국을 기억하고 나루가 직접 덮개를 묻는다',async({page})=>{
+test('351 사냥꾼은 한쪽만 깊은 발자국을 기억하고 나루가 심부름 값을 말한다',async({page})=>{
   await page.goto('/?profile=level1-351');
   await page.getByRole('button',{name:'사냥꾼',exact:true}).tap();
   const next=page.locator('#arrival-next');
@@ -85,7 +85,7 @@ test('351 사냥꾼은 한쪽만 깊은 발자국을 기억하고 나루가 직�
   await page.waitForTimeout(330);
   await next.tap();
   await expect(page.locator('#arrival-speaker')).toHaveText('나루');
-  await expect(page.locator('#arrival-line')).toContainText('덮개');
+  await expect(page.locator('#arrival-line')).toContainText('빵 하나');
 });
 
 import {createGame,SAVE_KEY,snapshot} from '../../src/state.js';
@@ -103,9 +103,9 @@ test('352 나루에게 질문하고 답장을 다시 읽어도 순찰은 한 번
   await resume(page,g);
   await expect(page.locator('#arrival-ask')).toBeVisible();
   await stepPage(page,'ask');
-  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+  await expect(page.locator('#arrival-line')).toContainText('밤빵이요');
   await page.reload();
-  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+  await expect(page.locator('#arrival-line')).toContainText('밤빵이요');
   await page.setViewportSize({width:568,height:320});
   await stepPage(page,'prev');
   const ask=page.locator('#arrival-ask');
@@ -114,36 +114,36 @@ test('352 나루에게 질문하고 답장을 다시 읽어도 순찰은 한 번
   await ask.focus();
   await page.waitForTimeout(320);
   await page.keyboard.press('Enter');
-  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+  await expect(page.locator('#arrival-line')).toContainText('밤빵이요');
   await expect(page.locator('#arrival-next')).toBeFocused();
   expect(await page.locator('#arrival-next').boundingBox()).toEqual(before);
   await stepPage(page);
   await stepPage(page);
-  await expect(page.locator('#arrival-line')).toContainText('살금살금');
+  await expect(page.locator('#arrival-line')).toContainText('밤빵');
   await stepPage(page);
   await expect(page.locator('#world')).toBeFocused();
   const q=await page.evaluate(k=>JSON.parse(localStorage[k]).quests,SAVE_KEY);
   expect(q).toMatchObject({askedNaru:true,hunt:'hunt',huntLoot:0});
 });
 
-test('353 살금살금 돌아와 짧은 실을 건네면 나루가 마지막에 꼬리를 완성한다',async({page})=>{
+test('353 장작을 주워와 밤빵 얘길 하면 나루가 마지막에 꼬리를 완성한다',async({page})=>{
   const g=createGame('priest');
   Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16,askedNaru:true});
   await resume(page,g);
   await expect(page.locator('#world')).toBeFocused();
   await page.keyboard.press('e');
   const art=page.locator('#place-text .naru-cloth:visible');
-  await expect(page.locator('#place-text span:visible')).toContainText('살금살금');
+  await expect(page.locator('#place-text span:visible')).toContainText('밤빵');
   await expect(art).toHaveCount(0);
   await page.locator('#talk-next').tap();
-  await expect(art).toHaveAccessibleName(/짧은 실/);
+  await expect(art).toHaveAccessibleName(/빵집까지/);
   for(let i=0;i<4;i++)await page.locator('#talk-next').tap();
   await expect(art).toHaveAccessibleName(/잠든 개/);
   await page.locator('[data-place-action=finish-hunt]').tap();
   await expect(page.locator('#place-receipt')).toContainText('동전 +12 · 경험치 +20');
 });
 
-test('354 그림을 기다리면 미완성 실이 보이고 마지막 그림에서 수레까지 닿는다',async({page})=>{
+test('354 그림을 기다리면 덜 그린 길이 보이고 마지막 그림에서 수레까지 닿는다',async({page})=>{
   let gate, audio;
   const waitGate=new Promise(r=>gate=r), waitAudio=new Promise(r=>audio=r);
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -182,7 +182,7 @@ for(const muted of [false,true]){
     await stepPage(page);
     expect(await sound()).toBe(null);
     for(let i=0;i<4;i++)await stepPage(page);
-    await expect(page.locator('#arrival-line')).toContainText('덮개');
+    await expect(page.locator('#arrival-line')).toContainText('빵 하나');
     expect(await sound()).toBe(muted?null:'map-cloth');
   });
 }
@@ -213,7 +213,7 @@ test('356 시작 화면과 도입의 효과음 버튼은 저장된 음량과 대
   expect(await page.evaluate(()=>localStorage['prototyper-sound-volume'])).toBe('85');
 });
 
-test('357 두 여행자 중 귓속말을 들은 캐릭터로 이어 읽는다',async({page})=>{
+test('357 두 여행자 중 밤빵 얘기를 들은 캐릭터로 이어 읽는다',async({page})=>{
   const a=createGame('knight'),b=createGame('hunter');
   a.arrival=7;a.arrivalReply=true;b.arrival=1;
   await page.addInitScript(([key,slots])=>{
@@ -225,8 +225,8 @@ test('357 두 여행자 중 귓속말을 들은 캐릭터로 이어 읽는다',a
   await expect(rows.filter({hasText:'겨울'})).toContainText('동문 밖 수레 · 2/10');
   await page.setViewportSize({width:568,height:320});
   await expect(page.locator('#new-hero')).toBeInViewport({ratio:1});
-  await rows.filter({hasText:'나루의 귓속말'}).click();
-  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+  await rows.filter({hasText:'나루의 밤빵'}).click();
+  await expect(page.locator('#arrival-line')).toContainText('밤빵이요');
 });
 
 for(const ask of [true,false]){
@@ -240,7 +240,7 @@ for(const ask of [true,false]){
     await stepPage(page);
     const toast=page.locator('#toast');
     await expect(toast).toBeVisible();
-    await expect(toast).toContainText(ask?'살금살금':'동문');
+    await expect(toast).toContainText(ask?'밤빵':'동문');
     const [tracker,msg,talk]=await Promise.all(['quest-tracker','toast','interaction-hint'].map(id=>page.locator('#'+id).boundingBox()));
     expect(tracker.y+tracker.height).toBeLessThanOrEqual(msg.y);
     expect(msg.y+msg.height).toBeLessThanOrEqual(talk.y);
@@ -276,7 +276,7 @@ test('360 마을로 바로 복귀하면 캐릭터를 바꿀 때 시작 그림을
   expect(images).toHaveLength(1);
 });
 
-test('361 실밥 네 개를 챙기고 쓰러지면 부활 전후로 수량을 보존한다',async({page})=>{
+test('361 장작 네 개를 챙기고 쓰러지면 부활 전후로 수량을 보존한다',async({page})=>{
   const g=createGame('knight');
   Object.assign(g.player,{x:835,y:368,health:1});
   Object.assign(g.quests,{hunt:'hunt',huntKills:5,huntLoot:4,askedNaru:true});

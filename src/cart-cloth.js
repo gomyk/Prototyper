@@ -4,9 +4,9 @@ import {HUNT_GOAL} from './rules.js';
 export function clothStage(count,reported){
   const stitches=reported?HUNT_GOAL:Math.max(0,Math.min(HUNT_GOAL,Math.floor(count)));
   const caption=reported?'잠든 개를 빙 돌아가는 길':
-    stitches===HUNT_GOAL?'장갑에 남겨 둔 짧은 실':
-    stitches>=HUNT_GOAL/2?'빈자리를 돌아가는 길':
-    stitches?'집을 표시한 두 매듭':'나루의 수레 덮개';
+    stitches===HUNT_GOAL?'빵집까지 그린 길':
+    stitches>=HUNT_GOAL/2?'다리 건너 빵집 가는 길':
+    stitches?'동문에서 출발하는 길':'나루의 길 그림';
   return {stitches,caption};
 }
 
@@ -15,7 +15,7 @@ export function cartCloth(count,reported=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.classList.add('naru-cloth');
   svg.setAttribute('role','img');
-  svg.setAttribute('aria-label',caption+' · 실밥 '+stitches+' / '+HUNT_GOAL);
+  svg.setAttribute('aria-label',caption+' · 장작 '+stitches+' / '+HUNT_GOAL);
   svg.setAttribute('viewBox','0 0 320 98');
   const path=(d,stroke,width=2,fill='none',dash='')=>{
     const line=document.createElementNS(svg.namespaceURI,'path');
@@ -45,7 +45,7 @@ export function cartCloth(count,reported=false){
     const seam=path(road,thread,3.8);
     seam.setAttribute('pathLength',HUNT_GOAL);
     seam.setAttribute('stroke-dasharray','0.63 0.37 '.repeat(stitches)+'0 '+HUNT_GOAL);
-    path('M20 78Q36 60 31 73Q26 84 23 71Q22 65 32 72Q39 79 41 68Q41 62 34 71L45 79',thread,2.6);
+    path('M21 81L32 71L21 61',thread,2.6);
   }
   if(reported){
     path('M132 48Q123 35 137 34L141 23L150 32Q176 19 184 36Q191 50 171 51H137Q123 51 130 44L139 43',ink,2.7,'#c69b68');

@@ -404,11 +404,11 @@ function firstAttackGuide(game) {
 }
 
 function caretakerStory(game, topic) {
-  const { hunt, well, huntKills, huntLoot } = game.quests;
+  const { hunt, well } = game.quests;
   const patrol = hunt === 'done' ? '짐수레가 다시 동쪽 문을 오가요. 도와줘서 고마워요.'
     : hunt === 'available'
       ? voices.patrol
-      : '동쪽 문 경비대가 소식을 기다려요. 지금까지 확인한 건 사냥 ' + huntKills + '마리, 시체 조사 ' + huntLoot + '회예요.';
+      : '나루가 창가에서 동쪽 문만 보고 있어요. 빵집에서 오늘은 몇 시에 불을 때냐고 벌써 두 번이나 물어봤어요.';
   const water = {
     available: wellStory(game.quests),
     inspect: '우물 손잡이를 천천히 돌려봐요. 안쪽에서 헛도는 소리가 날 거예요.',
@@ -481,24 +481,24 @@ function originalPlace(game, id) {
         actions:[],
       };
       const actions = [];
-      if (quests.hunt === 'available') actions.push({ id: 'accept-hunt', label: '들판 순찰 의뢰 받기', emphasis: 'primary', detail: '동쪽 성문 밖 · 사냥과 시체 조사 각 16회 · 동전 12 · 경험치 20' });
+      if (quests.hunt === 'available') actions.push({ id: 'accept-hunt', label: '들판 순찰 의뢰 받기', emphasis: 'primary', detail: '동쪽 성문 밖 · 사냥 16마리 · 장작 16개 · 동전 12 · 경험치 20' });
       if (quests.hunt === 'hunt' && huntReady(game)) {
         actions.unshift({ id: 'finish-hunt', label: '순찰 보고하고 보상 받기', emphasis: 'primary',
           detail: '동전 ' + HUNT_REWARD.coins + '개 · 경험치 ' + HUNT_REWARD.xp });
         return { text: patrolReportFor(quests) +
-          (quests.well === 'restored' ? '\n우물 물도 돌아왔으니, 이제 아이에게 따뜻한 차를 건넬 수 있겠어요.' : ''), actions };
+          (quests.well === 'restored' ? '\n모아　이제 우물도 고쳤으니 집에 가서 따뜻한 차 한 잔 하세요.' : ''), actions };
       }
       if (quests.well === 'available') actions.push({ id: 'accept-well', label: '우물 수리 의뢰 받기', detail: '메인 퀘스트 · 손잡이 수리 · 경험치 12' });
       const visit=patrolVisit(quests);
       const text=caretakerStory(game);
       if(!visit)return {text,actions};
-      const record='사냥 '+quests.huntKills+'마리, 시체 조사 '+quests.huntLoot+'회로 적어 둘게요. ';
+      const record='아참, 우물 말인데요. ';
       const story=visit+'\n모아　'+record+caretakerStory(game,'accept-well');
       return actions.length ? {text,actions,visit} : {text:story,actions};
     }
     case 'well':
       if (quests.well === 'inspect') return {
-        text: '손잡이를 돌리자 달칵, 달칵. 한 바퀴에 두 번씩 쇳소리가 난다.\n나　손잡이만 돌고 축은 가만있네. 여기 고정쇠가 빠졌구나.\n빈 홈에 짧은 실을 대어 길이를 재 둔다. 작업장 상자에 같은 길이의 고정쇠가 있을 것이다.',
+        text: '손잡이를 돌리자 달칵, 달칵. 한 바퀴에 두 번씩 쇳소리가 난다.\n나　손잡이만 돌고 축은 가만있네. 여기 고정쇠가 빠졌구나.\n옆에 꽂힌 고정쇠와 같은 크기다. 작업장 상자부터 찾아보자.',
         actions: [{ id: 'inspect-well', label: '고장 난 손잡이 살펴보기' }],
       };
       if (quests.well === 'repair') return {
@@ -592,8 +592,8 @@ export function performInteraction(game, place, action) {
     case 'accept-hunt':
       quests.hunt = 'hunt';
       if(game.arrival!==undefined){
-        notify(game,quests.askedNaru?'나루　올 땐 살금살금요!':'나루　동문 쪽이에요!');
-      }else notify(game, '동쪽 성문 밖에서 적 가까이 멈춰 열여섯 마리를 사냥하고 시체를 조사하세요.');
+        notify(game,quests.askedNaru?'나루　밤빵 남겨 둘게요!':'나루　동문 쪽이에요!');
+      }else notify(game, '동문 밖에서 짐승을 잡고 노란 표식 옆에서 장작을 주우세요.');
       break;
     case 'finish-hunt':
       quests.hunt = 'done';
@@ -648,7 +648,7 @@ export function objectives(game) {
   };
   const hunt = quests.hunt === 'done' ? '들판 순찰 완료' : huntReady(game)
     ? '우물지기 모아에게 순찰 보고'
-    : '사냥 ' + quests.huntKills + ' / ' + HUNT_GOAL + ' · 시체 조사 ' + quests.huntLoot + ' / ' + HUNT_GOAL;
+    : '사냥 ' + quests.huntKills + ' / ' + HUNT_GOAL + ' · 장작 ' + quests.huntLoot + ' / ' + HUNT_GOAL;
   const ready = huntReady(game);
   const navigation = questNavigation(game, 'hunt');
   const patrolCorpses = game.drops.filter(drop => isPatrolDrop(game, drop));
@@ -658,13 +658,13 @@ export function objectives(game) {
   const missed=quests.huntLoot<quests.huntKills && !patrolCorpses.length;
   const rest=!missed && !patrolCorpses.length && !navigation?.hint && patrolBreather(game);
   const huntNext = rest ? rest.next : game.player.x < 748 ? '동쪽 성문 밖으로 이동' : patrolCorpses.length
-    ? '가까이에서 시체 조사' : navigation?.point.waiting ? '들짐승이 다시 나타나기 기다리기'
-    : missed ? '다른 들짐승을 잡고 실밥 찾기' : '적 가까이에서 기본 공격 시작';
+    ? '가까이에서 장작 줍기' : navigation?.point.waiting ? '들짐승이 다시 나타나기 기다리기'
+    : missed ? '다른 들짐승을 잡고 장작 찾기' : '적 가까이에서 기본 공격 시작';
   const huntGuide = rest ? {hint:rest.hint} : navigation?.hint ? { hint: navigation.hint }
     : quests.hunt === 'available' ? { hint: 'E로 모아와 대화', touchHint: '모아 이름을 탭해 대화' }
     : quests.hunt !== 'hunt' || ready ? {}
     : !patrolCorpses.length ? firstAttackGuide(game)
-    : readyToLoot ? { hint: 'E로 노란 표식의 순찰 시체 조사', touchHint: '노란 표식의 시체나 조사 버튼을 탭' }
+    : readyToLoot ? { hint: 'E로 노란 표식의 장작 줍기', touchHint: '노란 표식이나 조사 버튼을 눌러 장작 줍기' }
     : { hint: '미니맵을 따라 노란 표식의 시체에 접근' };
   const training = {
     available: '훈련관 단에게 첫 기술 의뢰 받기',

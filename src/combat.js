@@ -540,8 +540,8 @@ export function collectDrop(game, drop) {
   const reward=bonus?' · 경험치 +'+bonus:'';
   game.soundEvents.push('loot');
   effect(game, 'loot', drop, drop, 0.28);
-  notify(game, supplyText || (patrol && huntReady(game) ? '순찰 완료 · 짧은 실을 장갑에 넣고 모아에게 돌아가자.'+reward :
-    patrol ? '덮개 실밥 발견 ' + game.quests.huntLoot + ' / ' + HUNT_GOAL + ' · ' + (clue || '동전 ' + drop.coins + '개')+reward :
+  notify(game, supplyText || (patrol && huntReady(game) ? '순찰 완료 · 장작을 다 모았다. 모아에게 돌아가자.'+reward :
+    patrol ? '장작 회수 ' + game.quests.huntLoot + ' / ' + HUNT_GOAL + ' · ' + (clue || '동전 ' + drop.coins + '개')+reward :
     gear.length ? gear.map(key => ITEMS[key].name).join(', ') + ' 획득 · 동전 ' + drop.coins + '개' : '시체 조사 · 동전 ' + drop.coins + '개'));
   game.revision++;
   return true;

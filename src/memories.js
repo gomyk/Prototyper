@@ -13,7 +13,7 @@ export function villageMemories(game) {
   add(hero,'우물가의 '+CLASSES[hero].name,
     q.hunt==='available' ? '동쪽 문을 지나 광장에 들어서자 우물가에서 누군가 나를 불렀다.' : prologue);
   if(q.hunt!=='available') add('caretaker','모아와 손자 나루',
-    '장작 수레를 몰던 나루가 빈손으로 돌아왔다. 집이 있는 자리에는 실을 두 번 묶었단다. “아주 짧은 실이 나와도 버리지 마세요. 거기에도 누가 살아요.”');
+    '나루는 발목이 부어서 신발도 안 들어가는데 자꾸 나가려고 했다. 오늘 첫 심부름 값으로 빵 하나를 받기로 했단다.');
   if(q.well!=='available' && q.well!=='restored') add('caretaker','큰물에도 버틴 우물',
     '열두 해 전 큰물에도 버티던 우물이 멎었다. 모아는 아침마다 물동이를 세어 오지 않은 집의 안부를 묻는다.');
   if(q.training!=='available') add('trainer','단의 감긴 손목',
@@ -23,9 +23,9 @@ export function villageMemories(game) {
   if(q.well==='restored') add('caretaker','여덟 집의 우물',
     '큰물이 나던 날 일곱 집만 광장에 왔다. 모아가 빈자리를 알아챈 덕에 마지막 집도 무사했다. 돌턱의 여덟 줄은 그들이 함께 고친 물길이다.');
   if(q.hunt==='done') add('child','한 뼘 더 긴 골목',
-    (q.askedNaru?'한쪽 귀가 움직일까 봐 살금살금 걸었다. ':'')+'장갑 안에 챙겨 온 짧은 실은 빵집 개의 꼬리였다. “길은 옆으로 그리면 되잖아요.” 나루는 문턱에서 자는 개를 깨우지 않으려고 길을 고쳐 그렸다.',{cloth:true});
+    (q.askedNaru?'나루가 밤빵을 받으면 할머니에게 밤 하나를 꼭 드리겠다고 했다. ':'')+'나루가 그린 길은 빵집 앞에서 한 뼘 돌아간다. 꼬리만 까딱하던 개를 깨웠다가 집까지 따라온 적이 있단다.',{cloth:true});
   if(q.hunt==='done') add('merchant','류의 돌아온 수레',
-    '류는 장부의 빈 장을 나루에게 내주었다. 아이는 길을 잃지 않으려고 수레 덮개의 물길을 손톱으로 꾹꾹 눌러 그렸다.');
+    '류는 장부의 빈 장을 나루에게 내주었다. 나루는 빵집까지 가는 길을 그리다 개 한 마리를 그려 넣었다.');
   if(q.provisionIndex>=1) add('caretaker','작은 발자국 두 개',
     '나루의 그림에서 발자국 여섯 개를 세었다. 빵집 개가 낳은 새끼는 장부 모퉁이에 앞발만 올려놓고 있었다.',{ledger:true});
   if(q.provisionIndex>=2) add('trainer','동쪽 문 밖의 돌길',

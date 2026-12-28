@@ -1436,6 +1436,7 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
 }
 
 @media (orientation:portrait) and (max-width:400px) {
+  #place-dialog:has([data-place-action="hear-provision"]),
   #place-dialog:has(#place-topics:not([hidden])):has([data-place-action="accept-well"]) {
     max-height:calc(70svh - 18px);
   }
@@ -1444,4 +1445,17 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
 #death-thread {color:#ffe4a4;font-size:14px;}
 @media (max-height:360px){
   .death-window:has(#death-thread:not([hidden])) p {margin:6px 0;font-size:13px;}
+}
+
+/* The header already has a close button. Keep all four next steps in reach. */
+@media (max-width:480px),(max-height:420px) {
+  #place-dialog:has([data-place-action="hear-provision"]) .conversation-controls {display:none;}
+  #place-actions:has([data-place-action="hear-provision"]) {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+  }
+  #place-actions:has([data-place-action="hear-provision"]) button {
+    font-size:13px;line-height:1.25;white-space:normal;padding:3px 4px 3px 6px;word-break:keep-all;
+  }
+  #place-dialog:has([data-place-action="hear-provision"]) #place-receipt {margin:2px 0;padding-block:3px;}
+  #place-dialog:has([data-place-action="hear-provision"]) #place-text {margin:2px 0;line-height:1.4;}
 }
