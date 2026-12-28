@@ -471,7 +471,8 @@ function userAction(action) {
   if (game.revision !== savedRevision) save();
 }
 
-const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end)=>{
+const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end,page)=>{
+  game.tailThread=Boolean(speaker && source.startsWith(voices.patrolReport) && page>0);
   if(end && source===voices.homecoming && !game.quests.homecomingRead){
     game.quests.homecomingRead=true;
     game.revision++;

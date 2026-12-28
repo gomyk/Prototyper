@@ -82,3 +82,15 @@ test('310 확대가 끝난 도입에서만 그림을 유지하고 줄·화면·�
   assert.notEqual(openingFrame(g,box,{...surface,width:960},false),a);
   assert.notEqual(openingFrame(g,box,surface,true),a);
 });
+
+import {threadCue} from '../../src/conversation-light.js';
+import {arrivalLines} from '../../src/arrival.js';
+test('311 나루의 덮개와 두 매듭, 순찰 뒤 개의 꼬리를 대사 순서에 맞춘다',()=>{
+  const cues=arrivalLines.map((_,arrival)=>threadCue({arrival}));
+  assert.equal(cues[3],null);
+  assert.equal(cues[arrivalLines.findIndex(([,text])=>text.includes('수레 덮개'))],'loose');
+  assert.equal(cues[arrivalLines.findIndex(([,text])=>text.includes('매듭이 둘'))],'knots');
+  assert.equal(threadCue({talkChild:true,talkPlace:'caretaker',tailThread:true}),'tail');
+  assert.equal(threadCue({talkChild:true,talkPlace:'caretaker'}),null);
+  assert.equal(threadCue({talkChild:true,talkPlace:'smith',tailThread:true}),null);
+});

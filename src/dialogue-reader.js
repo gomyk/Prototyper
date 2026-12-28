@@ -46,7 +46,7 @@ export function createReader(body,prefix,portrait,heroName){
     next.disabled=page===lines.length-1;
     all.textContent=expanded?'한 쪽':'전체';
     all.setAttribute('aria-pressed',String(expanded));
-    portrait?.(expanded?'':lines[page]?.speaker,source,expanded || page===lines.length-1);
+    portrait?.(expanded?'':lines[page]?.speaker,source,expanded || page===lines.length-1,page);
   }
   function move(step){
     if(!lines.length)return;

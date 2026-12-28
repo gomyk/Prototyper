@@ -1,5 +1,5 @@
 import {drawBolt} from './projectile.js';
-import {speakingFace,shadeConversation,openingFrame} from './conversation-light.js';
+import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
@@ -466,6 +466,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       ctx.save();
       ctx.globalAlpha=game.talkZoom;
       art.actor(ctx,'child',child,false,game.time);
+      drawThread(ctx,child,threadCue(game));
       ctx.restore();
     }});
   }
@@ -475,6 +476,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       ctx.save();
       ctx.globalAlpha=game.arrival!==undefined?1:game.arrivalZoom;
       art.actor(ctx,'child',child,false,game.time);
+      drawThread(ctx,child,threadCue(game));
       ctx.restore();
     }});
   }

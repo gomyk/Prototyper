@@ -48,3 +48,48 @@ export function openingFrame(game,rect,surface,reduced){
   return [game.arrival,rect.left,rect.top,rect.width,rect.height,
     surface.width,surface.height,reduced].join('/');
 }
+
+// The route sample hangs from the lower corner of Naru's folded drawing.
+export function threadCue(game){
+  if(game.arrival!==undefined){
+    if(game.arrival<5)return null;
+    return game.arrival===5?'loose':'knots';
+  }
+  return game.tailThread && game.talkChild && game.talkPlace==='caretaker'?'tail':null;
+}
+
+export function drawThread(ctx,child,cue){
+  if(!cue)return;
+  ctx.save();
+  ctx.translate(child.x,child.y);
+  if(child.facing.x<0)ctx.scale(-1,1);
+  ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(8,-19);
+  if(cue==='tail'){
+    ctx.bezierCurveTo(7,-10,16,-10,14,-16);
+    ctx.quadraticCurveTo(12,-18,11,-15);
+  }else{
+    ctx.bezierCurveTo(12,-17,8,-13,11,-10);
+    ctx.lineTo(12,-7);
+  }
+  ctx.lineWidth=2.2;
+  ctx.strokeStyle='#211f22';
+  ctx.stroke();
+  ctx.lineWidth=1;
+  ctx.strokeStyle='#f6f4ee';
+  ctx.stroke();
+  if(cue==='knots'){
+    for(const [x,y] of [[10,-14],[11,-10]]){
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(-.52);
+      ctx.fillStyle='#232125';
+      ctx.fillRect(-1.8,-1.4,3.6,2.8);
+      ctx.fillStyle='#e4e1de';
+      ctx.fillRect(-1.1,-.6,2.2,1.2);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
