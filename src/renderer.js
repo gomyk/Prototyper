@@ -258,9 +258,9 @@ function drawQuestMarkers(ctx, game, id, place, nameY) {
   ctx.restore();
 }
 
-function drawEffects(ctx, effects) {
+export function drawEffects(ctx, effects) {
   for (const effect of effects) {
-    if (effect.type === 'damage') continue;
+    if (effect.type === 'damage' || effect.life > effect.duration) continue;
     const progress = 1 - effect.life / effect.duration;
     ctx.save();
     ctx.globalAlpha = Math.min(1, 1.2 - progress);

@@ -56,8 +56,8 @@ function face(entity, target) {
   if (length > 1) entity.facing = { x: (target.x - entity.x) / length, y: (target.y - entity.y) / length };
 }
 
-function effect(game, type, origin, target, time = 0.35) {
-  game.effects.push({ type, x: origin.x, y: origin.y, tx: target.x, ty: target.y, life: time, duration: time });
+function effect(game, type, origin, target, time = 0.35, delay = 0) {
+  game.effects.push({ type, x: origin.x, y: origin.y, tx: target.x, ty: target.y, life: time + delay, duration: time });
 }
 
 export function rollGearDrop(monster, random = Math.random) {
@@ -148,10 +148,13 @@ export function basicAttack(game, monster, source = 'manual') {
       distance(player, monster) > basicRange(player)) return false;
   const attack = basicAction(player);
   pose(player, attack.effect === 'projectile' ? 'release' : 'slash', monster, game.time);
-  effect(game, attack.effect, player, monster);
-  effect(game, 'weapon-impact', player, monster, 0.24);
+  const flight = attack.effect === 'projectile' ? 0.16 : 0;
+  effect(game, attack.effect, player, monster, flight || 0.35);
   game.soundEvents.push(attack.sound);
-  strike(game, monster, attackPower(player), source);
+  if (strike(game, monster, attackPower(player), source)) {
+    // The leading tip is 14% ahead of the projectile's tail.
+    effect(game, 'weapon-impact', player, monster, 0.24, flight * 0.86);
+  }
   return true;
 }
 

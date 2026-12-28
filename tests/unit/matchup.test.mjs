@@ -40,3 +40,23 @@ test('241 저장 이관 시 이전 체력 비율, 죽은 적과 다음 저장 �
   g.monsters[0].health=31;
   assert.equal(fromSnapshot(snapshot(g)).monsters[0].health,31);
 });
+
+test('308 빗나간 공격은 무기만 휘두르고 적중하면 화살촉 도착부터 불꽃이 보인다',()=>{
+  for(const role of ['knight','hunter','rogue','priest','beast','herbalist']){
+    const g=createGame(role),m=g.monsters[0];
+    Object.assign(g.player,{x:m.x-18,y:m.y});
+    m.level=6;
+    g.accuracyRandom=()=>.99;
+    assert.ok(basicAttack(g,m));
+    assert.equal(g.effects.some(e=>e.type==='weapon-impact'),false);
+    assert.equal(g.effects.at(-1).outcome,'miss');
+    const attack=g.effects[0];
+    assert.ok(['slash','projectile'].includes(attack.type));
+    g.effects=[];
+    g.accuracyRandom=()=>0;
+    assert.ok(basicAttack(g,m));
+    const hit=g.effects.find(e=>e.type==='weapon-impact');
+    const delay=attack.type==='slash'?0:attack.duration*.86;
+    assert.ok(Math.abs(hit.life-hit.duration-delay)<1e-6);
+  }
+});

@@ -114,3 +114,30 @@ test('307 상태창 초상화는 레벨 위에 정사각형으로 남는다',asy
     expect(Math.abs(face.x+face.width/2-level.x-level.width/2)).toBeLessThan(1);
   }
 });
+
+test('308 사격 불꽃은 명중한 화살이 도착할 때만 나타난다',async({page})=>{
+  await page.goto('/src/renderer.js');
+  const result=await page.evaluate(async()=>{
+    const {drawEffects}=await import('/src/renderer.js');
+    const {basicAttack}=await import('/src/combat.js');
+    const {createGame}=await import('/src/state.js');
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    return [0,.99].map(roll=>{
+      const game=createGame('hunter'),m=game.monsters[0];
+      Object.assign(game.player,{x:m.x-90,y:m.y});
+      m.level=6;
+      game.accuracyRandom=()=>roll;
+      basicAttack(game,m);
+      return [.05,.18,.4].map(age=>{
+        ctx.clearRect(0,0,300,150);
+        ctx.save();
+        ctx.translate(200-m.x,100-m.y);
+        drawEffects(ctx,game.effects.map(e=>({...e,life:e.life-age})).filter(e=>e.life>0));
+        ctx.restore();
+        return ctx.getImageData(185,52,40,46).data.some(v=>v>0);
+      });
+    });
+  });
+  expect(result).toEqual([[false,true,false],[false,false,false]]);
+});
