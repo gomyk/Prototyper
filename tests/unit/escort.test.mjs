@@ -89,3 +89,60 @@ test('341 끈 재료는 인접 무리로 이동하고 자루 조각은 멧돼지
   g.quests.provisionIndex=6;
   assert.equal(provisionPoint(g).kind,'boar');
 });
+
+test('342 천 조각은 샘터와 들판을 잇되 제자리 사냥과 곧 돌아올 무리를 우선한다',()=>{
+  const g=offer();
+  Object.assign(g.player,{x:1121,y:625});
+  Object.assign(g.quests,{provisionIndex:6,provisionStage:'active',provisionLoot:2});
+  const pack=id=>g.monsters.filter(m=>m.habitat?.habitatId===id);
+  const first=pack('boar-path'),second=pack('spring-boar');
+  for(const m of first)Object.assign(m,{health:0,respawn:30});
+  assert.equal(provisionPoint(g),second[0].habitat);
+  g.auto.state='hunting';
+  assert.ok(provisionPoint(g).waiting);
+  g.auto.state='off';
+  first[0].respawn=8;
+  assert.ok(provisionPoint(g).waiting);
+  first[0].respawn=25;
+  const d={x:1110,y:625,provision:6,kind:'boar'};
+  g.drops.push(d);
+  assert.equal(provisionPoint(g),d);
+  g.drops.length=0;
+  for(const m of second)Object.assign(m,{health:0,respawn:35});
+  assert.ok(provisionPoint(g).waiting);
+  Object.assign(g.player,{x:2044,y:217});
+  first[0].health=30;
+  assert.equal(provisionPoint(g),first[0].habitat);
+});
+
+test('342 샘터로 걷기 시작한 뒤 원래 무리가 돌아와도 길을 되돌리지 않는다',()=>{
+  const g=offer();
+  Object.assign(g.quests,{provisionIndex:6,provisionStage:'active',provisionLoot:2});
+  Object.assign(g.player,{x:1121,y:625});
+  const group=g.monsters.filter(m=>m.habitat?.habitatId==='boar-path');
+  for(const m of group)Object.assign(m,{health:0,respawn:15});
+  const target=provisionPoint(g);
+  assert.equal(target.habitatId,'spring-boar');
+  Object.assign(g.player,{x:1304,y:625});
+  for(const m of group)m.respawn=11;
+  assert.equal(provisionPoint(g),target);
+  group[0].health=60;
+  assert.equal(provisionPoint(g),target);
+  g.auto.state='hunting';
+  assert.equal(provisionPoint(g),group[0].habitat);
+});
+
+test('342 샘터에서 동문으로 돌아가는 굽은 길의 중간점에서도 방향 유지',()=>{
+  const g=offer();
+  Object.assign(g.quests,{provisionIndex:6,provisionStage:'active',provisionLoot:2});
+  Object.assign(g.player,{x:2044,y:217});
+  const group=g.monsters.filter(m=>m.habitat?.habitatId==='spring-boar');
+  for(const m of group)Object.assign(m,{health:0,respawn:15});
+  const target=provisionPoint(g);
+  assert.equal(target.habitatId,'boar-path');
+  for(const m of group)m.respawn=11;
+  for(const [x,y] of [[1560,450],[1579,413],[1600,400],[1121,625]]){
+    Object.assign(g.player,{x,y});
+    assert.equal(provisionPoint(g),target);
+  }
+});

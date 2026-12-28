@@ -150,3 +150,37 @@ export function patrolGround(game){
   }
   return next;
 }
+
+// The spring herd is a longer detour than the gate patrol. Keep stationary
+// hunting local, and avoid sending the player out just before a respawn.
+const crossings=new WeakMap();
+export function clothGround(game){
+  const home=huntingGround(game,m=>m.kind==='boar');
+  const crossing=crossings.get(game);
+  const gap=point=>Math.hypot(game.player.x-point.x,game.player.y-point.y);
+  if(game.auto.state!=='off' || game.player.level<3){
+    crossings.delete(game);
+    return home;
+  }
+  // Retain a route the player has started following, even if the first
+  // herd returns. This is a display hint only, never a saved objective.
+  if(crossing){
+    const {target,startDistance}=crossing;
+    if(gap(target)>90 && gap(target)<startDistance-12 &&
+      game.monsters.some(m=>m.habitat===target && m.health>0 && !m.returning))return target;
+    if(gap(target)<=90 || !home?.waiting || gap(target)>startDistance+12 || !game.monsters.some(m=>m.habitat===target && m.health>0 && !m.returning))
+      crossings.delete(game);
+  }
+  if(!home?.waiting)return home;
+  const other=home.habitatId==='boar-path'?'spring-boar':
+    home.habitatId==='spring-boar'?'boar-path':null;
+  if(!other)return home;
+  let alternative;
+  for(const m of game.monsters){
+    if(m.habitat?.habitatId===home.habitatId && (m.returning || !(m.respawn>12)))return home;
+    if(m.habitat?.habitatId===other && m.health>0 && !m.returning)alternative=m.habitat;
+  }
+  if(alternative && !crossings.has(game))
+    crossings.set(game,{target:alternative,startDistance:gap(alternative)});
+  return alternative??home;
+}

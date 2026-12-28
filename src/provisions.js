@@ -1,5 +1,5 @@
 import {ledgerEntry} from './ledger.js';
-import { huntingGround, patrolGround } from './habitats.js';
+import { clothGround, patrolGround } from './habitats.js';
 import { ITEMS, canAddGear, grantGear, ownsGear } from './items.js';
 import { PLACES, distance, inRect } from './world.js';
 
@@ -91,7 +91,7 @@ export function provisionPoint(game) {
   if (entry.gate) return { x: 777, y: 465 };
   const drops = game.drops.filter(drop => isProvisionDrop(game, drop));
   return drops.sort((a,b)=>distance(game.player,a)-distance(game.player,b))[0] ??
-    (entry.loot==='ordinary'?patrolGround(game):huntingGround(game,m=>m.kind===entry.loot));
+    (entry.loot==='ordinary'?patrolGround(game):clothGround(game));
 }
 
 export function provisionDialogue(game, id) {

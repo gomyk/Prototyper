@@ -174,3 +174,17 @@ test('341 가죽과 호위를 함께 진행할 때 가까운 다음 무리의 �
   await expect(tracker).toContainText('가죽 조사 2/8 · 첫 호위 2/3');
   await expect(tracker).toContainText('들짐승 무리 중심까지 34m');
 });
+
+test('342 자루 조각이 부족하면 샘터 쪽 무리로 안내하고 집중 사냥은 제자리에 남는다',async({page})=>{
+  const g=createGame('hunter');
+  Object.assign(g.player,{x:1121,y:625,level:3});
+  Object.assign(g.quests,{hunt:'done',training:'learned',provisionIndex:6,provisionStage:'active',provisionLoot:2});
+  g.pinnedQuest='provision';
+  for(const m of g.monsters)if(m.habitat?.habitatId==='boar-path')Object.assign(m,{health:0,respawn:36});
+  await enter(page,g);
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText(/멧돼지 무리까지 · 약 10\dm/);
+  await page.keyboard.press('r');
+  await expect(tracker).toContainText('재등장 대기');
+  await expect(page.locator('#world')).toHaveAttribute('data-position-x','1121');
+});
