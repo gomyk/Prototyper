@@ -6,7 +6,7 @@ import {awaitingContact} from './motion.js';
 import {drawBolt} from './projectile.js';
 import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
-import {arrivalCamera,conversationCamera} from './arrival.js';
+import {arrivalCamera,conversationCamera,trioShift} from './arrival.js';
 import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
 import { mapLabels, placeMonsterLabel, hudBox, faceBounds, reserveMonsterBar, fitCast } from './map-labels.js';
@@ -395,9 +395,9 @@ function directionArrow(ctx, player, marker) {
 }
 
 // Separate overlapping actors in the close-up only. Collision and saved coordinates stay unchanged.
-function conversationOffset(player,place,amount,trio){
+function conversationOffset(player,place,amount){
   const dx=player.x-place.x;
-  return (dx<0?-1:1)*Math.max(0,(trio?77:52)-Math.abs(dx))*amount/2;
+  return (dx<0?-1:1)*Math.max(0,52-Math.abs(dx))*amount/2;
 }
 
 function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, phase, zoom, obstacles, hud, offset) {
@@ -478,6 +478,7 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
     }
   }
   const trio=game.talkChild && game.talkZoom>0 && game.talkPlace==='caretaker';
+  const shift=trio?trioShift(player,PLACES.caretaker,game.talkZoom):null;
   if(trio){
     const child={x:(PLACES.caretaker.x+player.x)/2,y:(PLACES.caretaker.y+player.y)/2+9,
       facing:{x:player.x<PLACES.caretaker.x?-1:1,y:0}};
@@ -507,7 +508,7 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
       const talk=game.talkZoom && game.talkPlace===id;
       ctx.globalAlpha = talk ? 1 : Math.max(.28,Math.min(1,overlap));
       if(id==='caretaker' && game.arrivalZoom)ctx.translate(-6*game.arrivalZoom,0);
-      if(talk)ctx.translate(-conversationOffset(player,place,game.talkZoom,trio),0);
+      if(talk)ctx.translate(-(shift?.x??conversationOffset(player,place,game.talkZoom)),-(shift?.y??0));
       const facing=talk ? (player.x<place.x?-1:1) : (id==='trainer'?-1:1);
       art.actor(ctx, id, { ...place, facing: { x:facing, y:0 } }, false, game.time);
       ctx.restore();
@@ -595,7 +596,7 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
     if (game.revival && !game.fallen) ctx.globalAlpha = 0.25 + 0.75 * rise;
     if(game.arrivalZoom)ctx.translate(6*game.arrivalZoom,0);
     const partner=game.talkZoom && PLACES[game.talkPlace];
-    if(partner?.kind==='person')ctx.translate(conversationOffset(player,partner,game.talkZoom,trio),0);
+    if(partner?.kind==='person')ctx.translate(shift?.x??conversationOffset(player,partner,game.talkZoom),shift?.y??0);
     const actor=partner ? {...player,pose:null,facing:{x:player.x<partner.x?1:-1,y:0}} : player;
     art.actor(ctx, player.classId, actor, !partner && !game.revival && !game.fallen && game.walking, game.time, game.walkPhase, reducedMotion);
     drawStatuses(ctx,game,player,art.actorHeight(player.classId),reducedMotion);
@@ -618,8 +619,8 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
   if(game.arrival!==undefined || game.talkZoom>0){
     const intro=game.arrival!==undefined;
     const place=intro?PLACES.caretaker:PLACES[game.talkPlace];
-    const offset=intro?6*game.arrivalZoom:place?conversationOffset(player,place,game.talkZoom,trio):0;
-    shadeConversation(ctx,speakingFace(game,place,offset,art.actorHeight));
+    const offset=intro?6*game.arrivalZoom:shift?.x??(place?conversationOffset(player,place,game.talkZoom):0);
+    shadeConversation(ctx,speakingFace(game,place,offset,art.actorHeight,shift?.y));
     return;
   }
   const guide = markers.find(marker => marker.active && marker.tracked);
@@ -665,7 +666,7 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const ratioY = surface.height / rect.height;
     const base = travelCamera(game.player, rect.width, rect.height, forestOpen(game), ratioX, ratioY);
     const opening = arrivalCamera(base,game.player,rect.width,rect.height,game.arrivalZoom);
-    const view = conversationCamera(opening,game.player,PLACES[game.talkPlace],rect.width,rect.height,game.talkZoom);
+    const view = conversationCamera(opening,game.player,PLACES[game.talkPlace],rect.width,rect.height,game.talkZoom,game.talkChild && game.talkPlace==='caretaker');
     const { zoom } = view;
     const shift = shakeOffset(game.hitShake, game.time, prefersReducedMotion.matches, shakeStrength);
     const x = view.x - shift.x / zoom, y = view.y - shift.y / zoom;

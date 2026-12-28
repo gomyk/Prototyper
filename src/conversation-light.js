@@ -1,7 +1,7 @@
 import {arrivalLines} from './arrival.js';
 
 // Coordinates match the temporary close-up blocking in drawWorld.
-export function speakingFace(game,place,offset,actorHeight){
+export function speakingFace(game,place,offset,actorHeight,vertical=0){
   const {player,arrival,talkChild,talkSpeaker}=game;
   const intro=arrival!==undefined;
   const amount=intro?game.arrivalZoom:game.talkZoom;
@@ -18,10 +18,11 @@ export function speakingFace(game,place,offset,actorHeight){
   }else if(who==='player'){
     actor=player.classId;
     x=player.x+offset;
-    y=player.y;
+    y=player.y+vertical;
   }else{
     if(intro)actor='caretaker';
     x-=offset;
+    y-=vertical;
   }
   return {x,y:y-actorHeight(actor)*.74,amount};
 }

@@ -29,14 +29,27 @@ export function arrivalCamera(view,player,width,height,amount) {
   };
 }
 
+const trioWidth=player=>player.classId==='beast'?94:86;
+const trioDepth=16;
+
+// Mirror the two adults around Naru, without moving their saved positions.
+export function trioShift(player,point,amount){
+  const dx=player.x-point.x,dy=player.y-point.y;
+  return {
+    x:(dx<0?-1:1)*Math.max(0,trioWidth(player)-Math.abs(dx))*amount/2,
+    y:-Math.sign(dy)*Math.max(0,Math.abs(dy)-trioDepth)*amount/2
+  };
+}
+
 // The dialogue occupies the lower part of portrait screens and the right of short landscapes.
-export function conversationCamera(view,player,point,w,h,amount) {
+export function conversationCamera(view,player,point,w,h,amount,trio=false) {
   if(!point || !amount)return view;
   const side=h<=510 && w>=520;
   const width=side?w*.39:w, height=side?h:h*.36;
   const t=amount*amount*(3-2*amount);
   const site=point.kind!=='person';
-  const fit=Math.min(width/(Math.max(site?0:52,Math.abs(player.x-point.x))+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
+  const fit=trio ? Math.min(width/(Math.max(trioWidth(player),Math.abs(player.x-point.x))+78),
+    height/(trioDepth+94),4) : Math.min(width/(Math.max(site?0:52,Math.abs(player.x-point.x))+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
   const zoom=view.zoom+(fit-view.zoom)*t;
   const centerX=(player.x+point.x)/2, centerY=(player.y+point.y)/2-(site?52:28);
   return {zoom,

@@ -100,3 +100,24 @@ test('270 동명이인도 화자를 구분하고 이름 생략 시 원문을 유
   assert.equal(speakerLabel('나루','모아'),'나루');
   assert.equal(speakerLabel('나',''),'나');
 });
+
+import {trioShift} from '../../src/arrival.js';
+import {speakingFace} from '../../src/conversation-light.js';
+test('330 아래에서 모아에게 다가가도 나루 양옆의 화자와 조명이 같이 이동한다',()=>{
+  const point=PLACES.caretaker;
+  for(const classId of ['knight','beast','rogue','hunter','herbalist','priest']){
+    for(const direction of [-1,1]){
+      const player={classId,x:point.x+direction,y:point.y+59};
+      const shift=trioShift(player,point,1);
+      const g={player,talkChild:true,talkPlace:'caretaker',talkZoom:1};
+      for(const [speaker,p,sign] of [['player',player,1],['caretaker',point,-1]]){
+        const face=speakingFace({...g,talkSpeaker:speaker},point,shift.x,()=>60,shift.y);
+        assert.equal(face.x,p.x+shift.x*sign);
+        assert.equal(face.y,p.y+shift.y*sign-60*.74);
+      }
+      assert.ok(Math.abs(player.x-point.x+2*shift.x)>=86);
+      assert.equal(player.y-point.y+2*shift.y,16);
+      assert.equal(player.y,point.y+59);
+    }
+  }
+});
