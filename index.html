@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="/src/art/panorama.png" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/skills.css">
 </head>
 <body>
   <main class="app" aria-label="우물가">
@@ -79,6 +80,11 @@
         <div id="level-up" class="level-up" role="status" hidden></div>
         <aside id="story-result" class="story-result" role="status" hidden><strong id="story-result-title"></strong><p id="story-result-text"></p></aside>
         <div class="controls">
+          <div id="skill-bar" role="group" aria-label="빠른 기술">
+            <button type="button" id="skill-book-toggle" aria-label="기술서" aria-haspopup="dialog" aria-controls="skills-dialog" title="기술서 · K"><canvas id="open-book-glyph" aria-hidden="true"></canvas><span>기술서</span><kbd>K</kbd></button>
+            <div id="skill-keys"></div>
+            <button type="button" id="skill-page" aria-label="다음 기술 칸"><strong>1/2</strong><span>전환</span></button>
+          </div>
           <div class="touch-pad">
             <div id="touch-stick" class="touch-stick" role="group" aria-label="이동 스틱">
               <span aria-hidden="true">▴</span><span aria-hidden="true">▾</span>
@@ -95,8 +101,6 @@
             <div class="action-rail">
             <div class="toolbar" aria-label="게임 조작">
               <button type="button" id="attack-button" class="action attack-slot" aria-label="기본 공격" aria-describedby="attack-time"><canvas data-icon="sword" aria-hidden="true"></canvas><kbd>F</kbd><span>기본 공격</span></button>
-              <button type="button" id="skill-button" class="action skill-slot" aria-describedby="skill-detail"><canvas id="skill-icon" data-icon="shield" aria-hidden="true"></canvas><span id="skill-clock" class="cooldown-clock" hidden aria-hidden="true"></span><kbd>1</kbd><span id="skill-label">직업 기술</span><small id="skill-cooldown"></small></button>
-              <button type="button" id="skill-two-button" class="action skill-slot second-skill" hidden><canvas id="skill-two-icon" data-icon="wand" aria-hidden="true"></canvas><span id="skill-two-clock" class="cooldown-clock" hidden aria-hidden="true"></span><kbd>2</kbd><span id="skill-two-label"></span><small id="skill-two-cooldown"></small></button>
               <button type="button" id="dodge-button" class="action dodge-slot" aria-label="회피"><canvas data-icon="boot" aria-hidden="true"></canvas><span id="dodge-clock" class="cooldown-clock" hidden aria-hidden="true"></span><kbd>⇧</kbd><span>회피</span><small id="dodge-cooldown"></small></button>
               <button type="button" id="interact-button" class="action interact-slot"><canvas data-icon="hand" aria-hidden="true"></canvas><kbd>E</kbd><span id="interact-label">상호작용</span></button>
               <button type="button" id="auto-button" class="action auto-slot" aria-pressed="false"><canvas data-icon="auto" aria-hidden="true"></canvas><kbd>R</kbd><span id="auto-label">집중 사냥</span></button>
@@ -131,6 +135,36 @@
         <p id="death-penalty" hidden></p>
         <p id="death-repair" class="repair-note" hidden>부활 후 장비 내구도 안내를 눌러 마을 대장간을 찾을 수 있어요.</p>
         <button type="button" class="text-button" id="resurrect-button"><span>우물가 마을에서 부활</span><kbd>E</kbd></button>
+      </dialog>
+      <dialog id="skills-dialog" class="game-window skills-window" aria-labelledby="skills-title">
+        <header class="dialog-top">
+          <canvas id="book-glyph" aria-hidden="true"></canvas><h2 id="skills-title">기술서</h2>
+          <button type="button" class="close" id="close-skills" aria-label="기술서 닫기">×</button>
+        </header>
+        <div class="skill-library">
+          <section class="skill-list-pane">
+            <div class="skill-caption"><strong id="skill-owner"></strong><span id="skill-count"></span></div>
+            <div id="skill-list" aria-label="기술 목록" role="group"></div>
+          </section>
+          <section class="skill-info" aria-label="선택한 기술">
+            <div class="skill-summary">
+              <canvas id="chosen-icon" aria-hidden="true"></canvas>
+              <div><h3 id="chosen-name"></h3><p id="chosen-cost"></p></div>
+            </div>
+            <p id="chosen-effect"></p>
+            <div id="skill-growth" hidden>
+              <div id="skill-rank-note"></div>
+              <progress id="skill-xp" max="1" value="0" aria-label="기술 승급 경험치"></progress>
+            </div>
+            <p id="lesson-detail"></p>
+            <button id="lesson-action" type="button" class="text-button" hidden></button>
+            <button id="unbind-skill" type="button" class="text-button" hidden>등록 해제</button>
+          </section>
+        </div>
+        <section class="skill-binding">
+          <div class="skill-caption"><strong>빠른 사용</strong><span id="bind-feedback" role="status"></span></div>
+          <div id="bind-slots" role="group" aria-label="기술 등록 위치"></div>
+        </section>
       </dialog>
       <dialog id="sound-dialog" class="game-window sound-window" aria-labelledby="sound-title">
         <header class="dialog-top">

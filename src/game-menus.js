@@ -44,7 +44,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   const equipment = createEquipmentView(ui, renderer, applyAction);
   const forge = createForgeView(ui, renderer, applyAction);
   const dialogs = { journal, bag, shop, equipment: ui['equipment-dialog'], forge: ui['forge-dialog'],
-    map: ui['map-dialog'], sound: ui['sound-dialog'] };
+    map: ui['map-dialog'], sound: ui['sound-dialog'], skills: ui['skills-dialog'] };
   let questId = null;
   let selectedSlot = null;
   let pendingDestroy = null;

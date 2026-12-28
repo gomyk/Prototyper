@@ -111,3 +111,23 @@ test('223 실패하면 자원과 대기 시간 유지',()=>{
     assert.equal(remaining(p,id),0);
   }
 });
+
+import {assignSlot} from '../../src/techniques.js';
+test('224 칸 교환·해제와 대기 시간 보존',()=>{
+  const g=createGame('hunter'),p=g.player;
+  p.level=6;p.learned=['opener','breath'];p.techCooldowns.opener=2;
+  assert.equal(assignSlot(g,'opener',0),false);
+  g.quests.training='learned';
+  assert.ok(assignSlot(g,'opener',5));
+  assert.ok(assignSlot(g,'first',5));
+  assert.deepEqual(p.slots.slice(0,2),['opener','field']);
+  assert.ok(assignSlot(g,null,0));
+  assert.ok(known(g,'opener'));
+  assert.ok(assignSlot(g,'opener',9));
+  p.skillPage=1;
+  const saved=fromSnapshot(snapshot(g)).player;
+  assert.equal(saved.slots[9],'opener');
+  assert.equal(saved.skillPage,1);
+  assert.equal(remaining(saved,'opener'),2);
+  for(const index of [-1,10,1.5])assert.equal(assignSlot(g,'first',index),false);
+});

@@ -1,0 +1,298 @@
+import {CLASSES} from './world.js';
+import {catalogue, assignSlot, known, rankProgress, remaining, skillRank, techniqueValues, SLOT_COUNT, PAGE_SIZE} from './techniques.js';
+import {acceptLesson, activeLesson, lessonGoal} from './lessons.js';
+import {xpToLevel, attackPower, maxHealth, maxMana, notify} from './state.js';
+import {resourceName} from './resource.js';
+import {paintSkill} from './skill-icons.js';
+import {skillHint} from './feedback.js';
+import {manualSkill,manualFieldSkill,updateFocus} from './game.js';
+import {useTechnique} from './combat.js';
+
+const compact=matchMedia('(pointer:coarse), (max-width:820px)');
+const node=(tag, text='')=>{
+  const el=document.createElement(tag);
+  if(text)el.textContent=text;
+  return el;
+};
+function button() {
+  const el=node('button');
+  el.type='button';
+  return el;
+}
+function icon() {
+  const el=node('canvas');
+  el.setAttribute('aria-hidden','true');
+  return el;
+}
+function put(el,text) {
+  if(el.textContent!==text)el.textContent=text;
+}
+
+function costLine(p,s) {
+  return resourceName(p)+' '+s.cost+' · 재사용 '+s.cooldown+'초';
+}
+function description(p,s) {
+  const v=techniqueValues(p,s.id,attackPower(p),maxHealth(p),maxMana(p));
+  switch(s.id) {
+    case 'opener': return '적 하나에게 기본 피해 '+v.damage+'을 줍니다.';
+    case 'breath': return '자신의 생명력을 즉시 '+v.heal+' 회복합니다.';
+    case 'sweep': return '가까운 적 최대 셋에게 각각 '+v.damage+' 피해를 줍니다.';
+    case 'snare': return '피해 '+v.damage+' · 3초간 이동 속도 52% 감소';
+    case 'ward': return '4초간 받는 피해 '+v.percent+'% 감소 · 강한 방어 우선';
+    case 'drain': return '피해 '+v.damage+' · 실제 피해의 30%만큼 생명력 회복';
+    case 'sting': return '피해 '+v.damage+' · 이후 1초마다 '+v.tick+'씩 3회 추가 피해';
+    case 'spring': return '4초간 매초 '+resourceName(p)+' '+v.restore+' 회복';
+    case 'finish': return '피해 '+v.damage+' · 적의 생명력이 35% 이하면 '+v.execute;
+    case 'ripple': return '피해 '+v.damage+' · 인접한 다른 적에게 '+v.bounce+' 피해';
+    case 'sanctuary': return '2초마다 생명력을 '+v.tick+'씩 3회 회복합니다.';
+    default: return s.description;
+  }
+}
+
+export function createSkillBook(ui,getGame,menus,apply) {
+  let hero, skills, byId, selected, feedback='', bookKey='', press, suppressUntil=0;
+  const book=ui['skills-dialog'];
+  const slots=[],bindings=[];
+  const list=ui['skill-list'];
+  const setPage=page=>{
+    const game=getGame();
+    game.player.skillPage=page;
+    game.revision++;
+  };
+  function togglePage() {
+    if(!compact.matches)return;
+    setPage(1-getGame().player.skillPage);
+  }
+  function select(id) {
+    selected=id;
+    feedback='';
+    bookKey='';
+    paintBook();
+  }
+  function initialize(p) {
+    if(hero===p.classId)return;
+    hero=p.classId;
+    skills=catalogue(hero);
+    byId=new Map(skills.map(s=>[s.id,s]));
+    selected=null;
+    list.replaceChildren(...skills.map(s=>{
+      const item=button(), canvas=icon(), summary=node('span');
+      item.dataset.skillId=s.id;
+      paintSkill(canvas,s.icon);
+      summary.append(node('strong',s.name),node('small'));
+      item.append(canvas,summary);
+      item.addEventListener('click',()=>select(s.id));
+      return item;
+    }));
+    bookKey='';
+  }
+
+  function toggle(id) {
+    const game=getGame();
+    initialize(game.player);
+    if(!book.open) {
+      selected=id || activeLesson(game)?.id || skills.find(s=>s.task && !known(game,s.id) && s.level<=game.player.level)?.id || selected || 'first';
+      feedback='';
+      bookKey='';
+      paintBook();
+    }
+    menus.toggle('skills',game);
+    if(book.open)list.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
+  }
+
+  function activate(index) {
+    const game=getGame();
+    if(game.fallen || game.revival || menus.isOpen())return;
+    const id=game.player.slots[index];
+    if(id==='first' && (known(game,id) || ['practice','report'].includes(game.quests.training)))manualSkill(game);
+    else if(id==='field' && known(game,id))manualFieldSkill(game);
+    else if(id && known(game,id)) useTechnique(game,id,updateFocus(game));
+    else toggle(id);
+  }
+
+  function bind(index) {
+    const game=getGame(),p=game.player;
+    if(!known(game,selected)){
+      select(p.slots[index]??selected);
+      return;
+    }
+    if(assignSlot(game,selected,index)){
+      if(compact.matches)setPage(Math.floor(index/PAGE_SIZE));
+      feedback=byId.get(selected).name+' · '+(index+1)+'번 등록';
+    } else feedback='첫 실습 전에는 1번을 유지합니다';
+    bookKey='';
+  }
+
+  for(let i=0;i<SLOT_COUNT;i++){
+    const b=button(), c=icon(), key=node('kbd',String((i+1)%10)), clock=node('span'), label=node('span'), status=node('small');
+    b.className='action skill-slot';
+    b.dataset.index=i;
+    clock.className='cooldown-clock';
+    clock.hidden=true;
+    clock.setAttribute('aria-hidden','true');
+    label.className='slot-name';
+    const prefix=i===0?'skill':i===1?'skill-two':'slot-'+(i+1);
+    b.id=prefix+'-button';
+    c.id=prefix+'-icon';
+    label.id=prefix+'-label';
+    status.id=prefix+'-cooldown';
+    clock.id=prefix+'-clock';
+    b.append(c,clock,key,label,status);
+    b.addEventListener('click',event=>{
+      if(event.detail && performance.now()<suppressUntil)return;
+      apply(()=>activate(i));
+    });
+    b.addEventListener('contextmenu',event=>{
+      event.preventDefault();
+      if(!compact.matches)apply(()=>toggle(getGame().player.slots[i]));
+    });
+    ui['skill-keys'].append(b);
+    slots.push({b,c,clock,label,status,key});
+    const cell=button(), tile=icon();
+    cell.dataset.bindSlot=i;
+    cell.append(tile,node('span',String(i+1)));
+    cell.addEventListener('click',()=>apply(()=>bind(i)));
+    bindings.push(cell);
+    ui['bind-slots'].append(cell);
+  }
+  paintSkill(ui['open-book-glyph'],'book');
+  paintSkill(ui['book-glyph'],'book');
+  ui['skill-book-toggle'].onclick=()=>apply(()=>toggle());
+  ui['skill-page'].onclick=()=>apply(togglePage);
+  const strip=ui['skill-keys'];
+  strip.addEventListener('pointerdown',e=>{
+    if(compact.matches && e.isPrimary)press={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  strip.addEventListener('pointercancel',()=>{press=null;});
+  strip.addEventListener('pointerup',e=>{
+    if(press?.id!==e.pointerId)return;
+    const dx=e.clientX-press.x, dy=e.clientY-press.y;
+    press=null;
+    if(Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)*1.5) {
+      suppressUntil=performance.now()+300;
+      apply(togglePage);
+    }
+  });
+
+  ui['unbind-skill'].onclick=()=>apply(()=>{
+    const game=getGame();
+    const index=game.player.slots.indexOf(selected);
+    if(index>=0 && assignSlot(game,null,index)){
+      feedback='등록 해제 · 기술은 보관됩니다';
+      bookKey='';
+    }
+  });
+  ui['lesson-action'].onclick=()=>apply(()=>{
+    const game=getGame();
+    if(selected==='first' || selected==='field') {
+      game.pinnedQuest=selected==='first'?'training':'forest';
+      game.revision++;
+      book.close();
+    } else if(activeLesson(game)?.id===selected) {
+      game.pinnedQuest='lesson';
+      game.revision++;
+      book.close();
+    } else if(acceptLesson(game,selected)) {
+      game.soundEvents.push('quest-accept');
+      notify(game,byId.get(selected).title+' 수락 · '+lessonGoal(activeLesson(game)));
+      book.close();
+    }
+  });
+
+  function paintBook() {
+    const game=getGame(),p=game.player;
+    const current=activeLesson(game);
+    const signature=JSON.stringify([hero,p.level,p.xp,selected,p.slots,p.learned,game.quests.training,game.quests.secondSkill,current?.id,current?.progress,attackPower(p),maxHealth(p),maxMana(p)]);
+    if(signature===bookKey)return;
+    bookKey=signature;
+    put(ui['skill-owner'],CLASSES[hero].name+' · Lv. '+p.level);
+    put(ui['skill-count'],'습득 '+skills.filter(s=>known(game,s.id)).length+' / '+skills.length);
+    for(const item of list.children) {
+      const s=byId.get(item.dataset.skillId);
+      const unlocked=known(game,s.id), index=p.slots.indexOf(s.id);
+      item.setAttribute('aria-pressed',String(s.id===selected));
+      item.classList.toggle('locked',!unlocked);
+      item.classList.toggle('available',Boolean(!unlocked && s.task && p.level>=s.level));
+      put(item.querySelector('small'),unlocked?
+        (s.grows?skillRank(p,s.id)+'등급':'고정')+(index<0?' · 미등록':' · '+(index+1)+'번'):
+        current?.id===s.id?(current.ready?'보고 가능':'수련 중'):s.id==='first'?'단의 훈련':s.id==='field'?'숲지기 솔':
+        p.level<s.level?'Lv. '+s.level:'수련 가능');
+    }
+    const s=byId.get(selected), unlocked=known(game,s.id), index=p.slots.indexOf(s.id);
+    paintSkill(ui['chosen-icon'],s.icon);
+    const xp=rankProgress(p,s.id,xpToLevel);
+    put(ui['chosen-name'],s.name+(unlocked && s.grows?' · '+xp.rank+'등급':''));
+    put(ui['chosen-cost'],costLine(p,s));
+    put(ui['chosen-effect'],description(p,s));
+    ui['skill-growth'].hidden=!unlocked || !s.grows;
+    ui['skill-xp'].hidden=!xp.next;
+    put(ui['skill-rank-note'],xp.next?'Lv. '+xp.next+' 승급 · '+xp.earned+' / '+xp.required+' XP':'최고 등급');
+    ui['skill-xp'].max=xp.required||1;
+    ui['skill-xp'].value=xp.earned;
+    const action=ui['lesson-action'];
+    action.hidden=unlocked;
+    action.disabled=false;
+    ui['unbind-skill'].hidden=!unlocked || index<0;
+    let detail='';
+    if(!unlocked) {
+      if(s.id==='first'){
+        detail='마을 남쪽의 훈련관 단에게서 실습을 마치고 보고하세요.';
+        put(action,'단 추적');
+      } else if(s.id==='field'){
+        detail='우물 복원 후 5레벨부터 방울다리 너머 숲지기 솔의 의뢰를 진행하세요.';
+        put(action,'숲지기 솔 추적');
+        action.disabled=game.quests.restore!=='restored' || p.level<5;
+      } else {
+        const active=current?.id===selected;
+        detail=s.title+' · '+(active && current.ready?'단에게 돌아가 보고':lessonGoal(active?current:s));
+        const locked=p.level<s.level;
+        action.disabled=locked || Boolean(current&&!active);
+        put(action,locked?'Lv. '+s.level+' 필요':active?(current.ready?'단 추적':'수련 추적'):current?'진행 중인 수련이 있습니다':'수련 수락');
+      }
+    } else if(!s.grows)detail='효과가 고정된 기술입니다.';
+    ui['lesson-detail'].hidden=!detail;
+    put(ui['lesson-detail'],detail);
+    put(ui['bind-feedback'],feedback || (unlocked?'등록할 칸을 선택하세요':'습득 후 등록 가능'));
+    bindings.forEach((cell,i)=>{
+      const linked=byId.get(p.slots[i]);
+      cell.title=(i+1)+'번 · '+(linked?.name??'빈 칸');
+      cell.setAttribute('aria-label',cell.title);
+      cell.setAttribute('aria-pressed',String(i===index));
+      cell.classList.toggle('locked',Boolean(linked&&!known(game,linked.id)));
+      cell.disabled=i===0&&!known(game,'first')&&unlocked;
+      paintSkill(cell.firstChild,linked?.icon??'');
+    });
+  }
+
+  function paint() {
+    const game=getGame(),p=game.player;
+    initialize(p);
+    const small=compact.matches;
+    ui['skill-page'].hidden=!small;
+    put(ui['skill-page'].firstElementChild,(p.skillPage+1)+'/2');
+    const quest=activeLesson(game);
+    ui['skill-book-toggle'].classList.toggle('new-lesson',Boolean(quest?.ready || (!quest && skills.some(s=>s.task&&!known(game,s.id)&&s.level<=p.level))));
+    slots.forEach(({b,c,clock,label,status,key},i)=>{
+      b.hidden=small && Math.floor(i/PAGE_SIZE)!==p.skillPage;
+      if(b.hidden)return;
+      const id=p.slots[i],s=byId.get(id);
+      const unlocked=known(game,id) || (id==='first' && game.training.active);
+      const time=unlocked?remaining(p,id):0;
+      const text=!id?'':unlocked?skillHint(time,p.mana,s.cost,resourceName(p)):
+        id==='first'?(game.quests.training==='report'?'보고 대기':'훈련 필요'):'숲 훈련';
+      put(label,s?.name??'빈 칸');
+      put(status,text);
+      put(key,String(small?i%PAGE_SIZE+1:(i+1)%10));
+      paintSkill(c,s?.icon??'');
+      b.classList.toggle('empty',!s);
+      b.classList.toggle('locked',Boolean(s&&!unlocked));
+      status.classList.toggle('low-mana',text.endsWith('부족'));
+      b.title=s?s.name+' · '+costLine(p,s)+'\n'+s.description:'기술 등록';
+      b.setAttribute('aria-label',(i+1)+'번 '+(s?.name??'빈 칸 · 기술 등록')+' '+text);
+      clock.hidden=time<=0;
+      if(time>0)clock.style.setProperty('--remaining',String(Math.min(1,time/s.cooldown)));
+    });
+    if(book.open)paintBook();
+  }
+  return {paint,toggle,activate,togglePage,compact};
+}

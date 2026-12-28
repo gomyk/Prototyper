@@ -30,3 +30,23 @@ test('223 단에게 첫 수련을 수락해 일지와 저장에 반영',async({p
   await page.keyboard.press('j');
   await expect(page.locator('#journal-page')).toContainText('매의 일격');
 });
+
+for(const mobile of [true,false])test('224 기술서 배치와 재접속 '+(mobile?'터치':'PC'),async({page})=>{
+  if(mobile)await page.setViewportSize({width:320,height:640});
+  const g=createGame('hunter');
+  g.quests.training='learned';g.player.level=6;
+  g.player.learned=['opener','breath'];g.player.slots[2]='opener';
+  await load(page,g);
+  await expect(page.locator('.skill-slot:visible')).toHaveCount(mobile?5:10);
+  await page.locator('#skill-book-toggle').click();
+  await page.locator('[data-skill-id="breath"]').click();
+  await page.locator('[data-bind-slot="7"]').click();
+  await page.locator('#close-skills').click();
+  await expect(page.locator('[data-index="7"]')).toContainText('고른 숨');
+  await page.reload();
+  await expect(page.locator('[data-index="7"]')).toBeVisible({timeout:30000});
+  if(mobile){
+    await page.locator('#skill-page').click();
+    await expect(page.locator('[data-index="2"]')).toBeVisible();
+  }
+});

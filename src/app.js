@@ -1,12 +1,12 @@
 import { resourceName } from './resource.js';
 import { enemyLabels } from './enemy-audio.js';
-import { cooldownText, skillHint, guardText, healingText, ailments, lowHealth } from './feedback.js';
+import { cooldownText, guardText, healingText, ailments, lowHealth } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
 import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance, inRect, regionAt } from './world.js';
 import { beginRevival, collectDrop, dropSpaceMessage, inCombat, selectedMonster } from './combat.js';
-import { cancelAttack, focusRisk, frameSeconds, manualFieldSkill, manualSkill, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
+import { cancelAttack, focusRisk, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
 import { describePlace, isPatrolDrop, nearbyPlace, objectives, performInteraction, questCategory, questMarkers, questNavigation, startAdventure, trackedQuest } from './quests.js';
 import { basicAction, browserStorage, createGame, maxHealth, maxMana, notify, SAVE_KEY, xpToLevel } from './state.js';
 import { createRenderer } from './renderer.js';
@@ -19,7 +19,7 @@ import { toggleEquipment, useItem } from './inventory.js';
 import { gearComparison } from './equipment-view.js';
 import { createQuestInput, QUEST_READ_MS } from './quest-input.js';
 import { currentProvision, isProvisionDrop } from './provisions.js';
-import { FIELD_SKILLS } from './field-skills.js';
+import { createSkillBook } from './skill-book.js';
 import { forestOpen, isBoss } from './expansion.js';
 import { bagCapacity, ITEMS, canAddGear, ownsGear, ownedEquipmentSlots, isEquipped, itemAt, MAX_DURABILITY, bagSlotsUsed, durability, equipmentLabel, mostDamagedWornSlot } from './items.js';
 
@@ -178,6 +178,7 @@ const movement = new Map([
 ]);
 
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
+const skillBook = createSkillBook(ui,()=>game,menus,userAction);
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
   renderer.paintIcon(icon, icon.dataset.icon);
 }
@@ -298,8 +299,6 @@ function paintUI() {
     document.body.dataset.resource = resource === '기력' ? 'energy' : 'mana';
     renderer.paintPortrait(ui['hud-portrait'], player.classId, forestOpen(game));
     renderer.paintPortrait(ui['menu-portrait'], player.classId, forestOpen(game));
-    renderer.paintIcon(ui['skill-two-icon'], FIELD_SKILLS[player.classId].icon === 'bow' ? 'sword' : FIELD_SKILLS[player.classId].icon);
-    renderer.paintIcon(ui['skill-icon'], kit.role === '탱커' ? 'shield' : kit.role === '힐러' ? 'wand' : 'sword');
   }
   ui['health-meter'].max = health;
   ui['health-meter'].value = player.health;
@@ -373,20 +372,8 @@ function paintUI() {
   ui['auto-status'].hidden = auto.state === 'off';
   ui['auto-skills'].checked = auto.skills;
   ui['attack-label'].textContent = basicAction(player).name;
-  ui['skill-label'].textContent = kit.skill;
-  ui['skill-cooldown'].textContent = game.quests.training === 'report' ? '보고 대기' :
-    game.quests.training === 'learned' || game.training.active
-      ? skillHint(player.skillCooldown, player.mana, kit.manaCost, resource) : '훈련 필요';
-  const second = FIELD_SKILLS[player.classId];
-  ui['skill-two-button'].hidden = !game.quests.secondSkill;
-  ui['skill-two-label'].textContent = second.name;
-  ui['skill-two-cooldown'].textContent = skillHint(player.secondCooldown, player.mana, second.mana, resource);
-  for (const label of [ui['skill-cooldown'], ui['skill-two-cooldown']]) {
-    label.classList.toggle('low-mana', label.textContent === resource + ' 부족');
-  }
-  ui['skill-two-button'].title = second.description + ' ' + resource + ' ' + second.mana + ' · 재사용 ' + second.cooldown + '초';
+  skillBook.paint();
   ui['dodge-cooldown'].textContent = player.dodgeCooldown > 0 ? cooldownText(player.dodgeCooldown) : '';
-  ui['skill-button'].title = player.skillCooldown > 0 ? Math.ceil(player.skillCooldown) + '초 뒤 사용 가능' : kit.skillDescription;
   ui['skill-detail'].textContent = game.quests.training === 'report'
     ? '훈련관 단에게 실습을 보고해 기술을 배우세요.'
     : game.quests.training === 'learned' || game.training.active ? kit.skillDescription + ' ' + resource + ' ' + kit.manaCost
@@ -738,6 +725,11 @@ function handleKey(event) {
     }
     return;
   }
+  if (event.code === 'KeyK') {
+    event.preventDefault();
+    if (!event.repeat) userAction(()=>skillBook.toggle());
+    return;
+  }
   if (event.code === 'KeyJ' || event.code === 'KeyB' || event.code === 'KeyI' || event.code === 'KeyC' || event.code === 'KeyM' || event.code === 'KeyV') {
     event.preventDefault();
     if (!event.repeat) {
@@ -750,7 +742,12 @@ function handleKey(event) {
     if (event.code === 'KeyE' && !event.repeat && menus.confirmLesson()) event.preventDefault();
     return;
   }
-  if (!movement.has(event.code) && !['Digit1', 'Digit2', 'KeyF', 'KeyE', 'KeyR', 'KeyH', 'ShiftLeft', 'ShiftRight', 'Escape'].includes(event.code)) return;
+  if (/^Digit[0-9]$/.test(event.code)) {
+    event.preventDefault();
+    if (!event.repeat) userAction(()=>skillBook.activate((Number(event.code[5])+9)%10));
+    return;
+  }
+  if (!movement.has(event.code) && !['KeyF', 'KeyE', 'KeyR', 'KeyH', 'ShiftLeft', 'ShiftRight', 'Escape'].includes(event.code)) return;
   event.preventDefault();
   if (movement.has(event.code)) {
     keys.add(event.code);
@@ -758,8 +755,6 @@ function handleKey(event) {
   }
   if (event.repeat) return;
   const actions = {
-    Digit1() { manualSkill(game); },
-    Digit2() { manualFieldSkill(game); },
     KeyF() { requestBasicAttack(game, readMovement()); },
     KeyE: interact,
     KeyR() { toggleAuto(game); },
@@ -787,8 +782,6 @@ ui['quick-tonic'].addEventListener('click', () => userAction(drinkTonic));
 ui['attack-button'].addEventListener('click', () => userAction(() => requestBasicAttack(game, readMovement())));
 ui['death-dialog'].addEventListener('cancel', event => event.preventDefault());
 ui['resurrect-button'].addEventListener('click', () => userAction(() => beginRevival(game, reducedMotion.matches)));
-ui['skill-button'].addEventListener('click', () => userAction(() => manualSkill(game)));
-ui['skill-two-button'].addEventListener('click', () => userAction(() => manualFieldSkill(game)));
 ui['dodge-button'].addEventListener('click', () => userAction(() => startDodge(game, readMovement())));
 ui['interact-button'].addEventListener('click', () => userAction(interact));
 ui['interaction-hint'].addEventListener('click', () => userAction(interact));
@@ -878,8 +871,6 @@ function paintTiming() {
   else if (target?.kind === 'training') label = '기술 실습';
   else if (target) label = '조준 중';
   if (ui['attack-time'].textContent !== label) ui['attack-time'].textContent = label;
-  paintClock(ui['skill-clock'], player.skillCooldown, CLASSES[player.classId].cooldown);
-  paintClock(ui['skill-two-clock'], player.secondCooldown, FIELD_SKILLS[player.classId].cooldown);
   paintClock(ui['dodge-clock'], player.dodgeCooldown, DODGE.cooldown);
 }
 
