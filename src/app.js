@@ -778,7 +778,10 @@ function buildClassChoices() {
       preview.id = 'class-preview-' + id;
       preview.textContent = (kit.range >= 100 ? '원거리' : '근접') + ' · ' + kit.skill;
       button.setAttribute('aria-describedby', preview.id);
-      button.append(name, detail, preview);
+      const portrait=document.createElement('canvas');
+      portrait.setAttribute('aria-hidden','true');
+      renderer.paintPortrait(portrait,id,false);
+      button.append(portrait,name,detail,preview);
       button.addEventListener('click', () => {
         const fresh=createGame(id);
         startAdventure(fresh);
