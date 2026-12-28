@@ -11,7 +11,7 @@ import { activatePractice, basicRange, gainXp, maxHealth, maxMana, notify } from
 import { advanceProvision, currentProvision, provisionDialogue, provisionObjective, provisionPlace, provisionPoint, tagProvisionDrop } from './provisions.js';
 import { HUNT_GOAL, HUNT_REWARD, LOOT_RANGE, QUEST_XP, TRAINING_RANGE } from './rules.js';
 
-import { valleyRoute } from './valley-route.js';
+import { valleyRoute, WORKSHOP_STEP } from './valley-route.js';
 import { traceSite, expansionObjective, expansionPlace, isForestMonster, performExpansion, revealRestoration } from './expansion.js';
 
 const mainQuest = { type: 'main', label: '메인 퀘스트' };
@@ -187,7 +187,9 @@ export function questNavigation(game, id = trackedQuest(game)) {
   if (route.point===PLACES.ranger && distance(player,PLACES.ranger)<=INTERACTION_RANGE)
     return {point:PLACES.ranger,hint:'다리 오른쪽 숲지기 솔과 대화'};
   if(route.path)return route;
-  const next = detour(player, route.point);
+  // The workshop marker sits in the wall. Route to the doorstep so the
+  // well still obstructs the approach, then keep the actual interaction.
+  const next = detour(player,route.point===PLACES.workshop ? WORKSHOP_STEP : route.point);
   // The short waypoint at the far end keeps diagonal movement clear of
   // the rail. Walking straight across is not an obstacle detour.
   if (route.point===PLACES.ranger && Math.abs(player.x-FOREST_PASS.x)<=36 &&

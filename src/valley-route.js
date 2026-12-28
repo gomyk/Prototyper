@@ -99,12 +99,13 @@ function field(goal,start){
   }
   return visited.get(start);
 }
+export const WORKSHOP_STEP={x:PLACES.workshop.x,y:387};
 const cache=new WeakMap();
 export function valleyRoute(game,destination){
   const from=game.player;
   // The marsh exit bends south of the cliff before the old meadow starts.
   if(!district(from)&&!district(destination)&&from.x<1580&&destination.x<1580)return null;
-  const goal=destination===PLACES.well?{x:292,y:566}:destination===PLACES.workshop?{x:404,y:387}:destination;
+  const goal=destination===PLACES.well?{x:292,y:566}:destination===PLACES.workshop?WORKSHOP_STEP:destination;
   const previous=cache.get(game);
   if(previous && distance(previous.from,from)<0.5 && distance(previous.goal,goal)<12)return previous.route;
   if(distance(from,goal)<150 && clear(from,goal) && clearTurn(from,goal))return {point:destination};

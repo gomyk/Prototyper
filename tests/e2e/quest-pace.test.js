@@ -32,3 +32,25 @@ test('334 북쪽 무리가 비면 남쪽 중심을 안내하고 자동 이동하
   await page.reload();
   await expect(tracker).toContainText(/들짐승 무리 중심까지 34m/);
 });
+
+test('335 첫 보급에서 우물을 돌아 작업장까지 안내한다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:372,y:602});
+  Object.assign(g.quests,{hunt:'done',provisionStage:'active'});
+  g.pinnedQuest='provision';
+  await enter(page,g);
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText('북동쪽 화살표');
+  const world=page.locator('#world');
+  for(const [key,axis,sign,goal] of [['d','X',1,406],['w','Y',-1,405]]){
+    await page.keyboard.down(key);
+    try{
+      await page.waitForFunction(({axis,sign,goal})=>
+        sign*(Number(document.querySelector('#world').dataset['position'+axis])-goal)>=0,
+        {axis,sign,goal},{timeout:5000});
+    }finally{await page.keyboard.up(key);}
+  }
+  await expect(world).toBeFocused();
+  await page.keyboard.press('e');
+  await expect(page.locator('[data-place-action=provision-inspect]')).toBeVisible();
+});
