@@ -162,7 +162,10 @@ export function createSkillBook(ui,getGame,menus,apply) {
     label.id=prefix+'-label';
     status.id=prefix+'-cooldown';
     clock.id=prefix+'-clock';
-    b.append(c,clock,key,label,status);
+    const cost=node('span');
+    cost.className='slot-cost';
+    cost.setAttribute('aria-hidden','true');
+    b.append(c,clock,key,label,status,cost);
     b.addEventListener('click',event=>{
       if(event.detail && suppressClick)return;
       apply(()=>activate(i));
@@ -172,7 +175,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
       if(!compact.matches && !book.open)apply(()=>toggle(getGame().player.slots[i],i));
     });
     ui['skill-keys'].append(b);
-    slots.push({b,c,clock,label,status,key});
+    slots.push({b,c,clock,label,status,key,cost});
     const cell=button(), tile=icon();
     cell.dataset.bindSlot=i;
     cell.append(tile,node('span',String(i+1)));
@@ -340,7 +343,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
     ui['skill-page'].setAttribute('aria-label',(p.skillPage===0?'6~10':'1~5')+'번 기술로 전환');
     const quest=activeLesson(game);
     ui['skill-book-toggle'].classList.toggle('new-lesson',Boolean(quest?.ready || (!quest && skills.some(s=>s.task&&!known(game,s.id)&&s.level<=p.level))));
-    slots.forEach(({b,c,clock,label,status,key},i)=>{
+    slots.forEach(({b,c,clock,label,status,key,cost},i)=>{
       b.hidden=small && Math.floor(i/PAGE_SIZE)!==p.skillPage;
       if(b.hidden)return;
       const id=p.slots[i],s=byId.get(id);
@@ -350,7 +353,10 @@ export function createSkillBook(ui,getGame,menus,apply) {
       b.classList.toggle('can-interrupt',canCut);
       const text=canCut?'차단 가능':!id?'':unlocked?skillHint(time,p.mana,s.cost,resourceName(p)):
         id==='first'?(game.quests.training==='report'?'보고 대기':'훈련 필요'):'숲 훈련';
-      put(label,s?.name??'빈 칸');
+      const short=small && id==='field' && hero==='hunter'?'가지 사격':s?.name;
+      put(label,short??'빈 칸');
+      cost.hidden=!unlocked || !s?.cost || Boolean(text);
+      if(!cost.hidden)put(cost,String(s.cost));
       put(status,text);
       put(key,String(small?i%PAGE_SIZE+1:(i+1)%10));
       paintSkill(c,s?.icon??'');
@@ -358,7 +364,8 @@ export function createSkillBook(ui,getGame,menus,apply) {
       b.classList.toggle('locked',Boolean(s&&!unlocked));
       status.classList.toggle('low-mana',text.endsWith('부족'));
       b.title=s?s.name+' · '+costLine(p,s)+'\n'+s.description:'기술 등록';
-      b.setAttribute('aria-label',(i+1)+'번 '+(s?.name??'빈 칸 · 기술 등록')+' '+text);
+      b.setAttribute('aria-label',(i+1)+'번 '+(s?.name??'빈 칸 · 기술 등록')+' '+text+
+        (unlocked && s.cost?' · '+resourceName(p)+' '+s.cost:''));
       clock.hidden=time<=0;
       if(time>0)clock.style.setProperty('--remaining',String(Math.min(1,time/s.cooldown)));
     });

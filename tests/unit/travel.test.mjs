@@ -60,3 +60,14 @@ test('이름표는 주변의 체력바와 추적창을 피하고 화면 밖의 �
   assert.equal(nameplateX(272,205,110,20,[hud]),null);
   assert.equal(nameplateX(180,205,110,20,[hud]),175);
 });
+
+test('233 시전자의 주문과 이름은 하나의 묶음으로 옆 적 이름표를 피한다',async()=>{
+  const {placeMonsterLabel}=await import('../../src/map-labels.js');
+  const obstacles=[{left:-Infinity,right:0,top:-Infinity,bottom:Infinity}];
+  const caster=placeMonsterLabel(55,267,124,1,obstacles,{casting:true,priority:true});
+  const target=placeMonsterLabel(132,267,115,1,obstacles,{priority:true});
+  assert.ok(caster && target);
+  assert.ok(caster.x>=62);
+  const [a,b]=obstacles.slice(1);
+  assert.ok(a.bottom<=b.top || b.bottom<=a.top || a.right<=b.left || b.right<=a.left);
+});

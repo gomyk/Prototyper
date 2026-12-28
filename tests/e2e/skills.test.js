@@ -189,3 +189,15 @@ test('232 차단 가능한 주문만 강조하고 기술로 시전 중단',async
   await expect(page.locator('#slot-3-clock')).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-enemy-cast','');
 });
+
+test('233 기력 물약과 기술 소모 수치가 기력 직업에 맞는다',async({page})=>{
+  const g=createGame('hunter');
+  g.quests.training='learned';
+  g.player.materials=['ether'];g.player.scraps=1;
+  await load(page,g);
+  await expect(page.locator('#skill-button .slot-cost')).toHaveText(/^[1-9]\d*$/);
+  await page.keyboard.press('b');
+  await page.getByRole('button',{name:/1번 칸 · 기력 물약/}).click();
+  await expect(page.locator('#item-detail')).toContainText('기력을 최대 24');
+  await expect(page.locator('#item-use-note')).toContainText('기력이 가득');
+});

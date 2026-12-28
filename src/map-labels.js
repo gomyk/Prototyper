@@ -36,3 +36,20 @@ export function nameplateX(x, y, width, height, obstacles, priority) {
   }
   return priority ? x : null;
 }
+
+// Keep cast text and the monster name together. Search the next row away
+// from the health bar before giving up space to another priority plate.
+export function placeMonsterLabel(x,y,width,scale,obstacles,{below,casting,priority}) {
+  const direction=below?1:-1;
+  const height=(casting?48:20)*scale;
+  const center=y+(casting?14*scale*direction:0);
+  for(let row=0;row<=(priority?3:1);row++){
+    const cy=center+direction*row*22*scale;
+    const cx=nameplateX(x,cy,width,height,obstacles,false);
+    if(cx===null)continue;
+    const box={left:cx-width/2,right:cx+width/2,top:cy-height/2,bottom:cy+height/2};
+    obstacles.push(box);
+    return {x:cx,y:cy-(casting?14*scale*direction:0),castY:cy+direction*11*scale};
+  }
+  return null;
+}

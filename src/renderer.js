@@ -1,5 +1,5 @@
 import { drawIncantation } from './enemy-spells.js';
-import { mapLabels, nameplateX } from './map-labels.js';
+import { mapLabels, placeMonsterLabel } from './map-labels.js';
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
 import { shakeOffset } from './impact.js';
@@ -483,27 +483,29 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       // A monster emerging from beneath the tracker needs the whole plate,
       // including its action icon, on the visible side of the HUD.
       const below = trackerBox && above < trackerBox.bottom + 32 &&
-        monster.x + 28 > trackerBox.left && monster.y >= trackerBox.bottom - 4;
+        monster.x + 28 > trackerBox.left && monster.x - 28 < trackerBox.right && monster.y >= trackerBox.bottom - 4;
       const barY = below ? monster.y + 18 : above;
       obstacles.push({left:monster.x-(action?45:24), right:monster.x+24,
         top:barY-(action?10:4), bottom:barY+(action?14:7)});
       const priority = selected || monster.target || isBoss(monster.kind);
       const drawPlate = () => {
         const scale = Math.max(1, 1 / zoom);
-        if(monster.casting)drawIncantation(ctx,monster.casting,monster.x,below ? barY+62*scale : barY-44*scale,zoom);
         const life = monster.health / monster.hp;
         const text = 'Lv. ' + monster.level + ' ' + monster.name;
         ctx.save();
         ctx.font = '700 13px "Malgun Gothic", sans-serif';
-        const half = (ctx.measureText(text).width / 2 + 9) * scale;
-        const y = below ? barY + 14 + 10 * scale : barY - 10 - 10 * scale;
-        const x = nameplateX(monster.x, y, half * 2, 20 * scale, obstacles, priority);
-        if (x !== null) {
+        const casting=monster.casting;
+        const width=Math.max(ctx.measureText(text).width+18,
+          casting?Math.max(108,ctx.measureText(casting.name+' 0.0초').width+18):0)*scale;
+        const anchor=below ? barY+14+10*scale : barY-10-10*scale;
+        const point=placeMonsterLabel(monster.x,anchor,width,scale,obstacles,{below,casting,priority});
+        if(point) {
+          const {x,y,castY}=point;
+          if(casting)drawIncantation(ctx,casting,x,castY,zoom);
           const t = ctx.getTransform();
           ctx.setTransform(t.a * scale, 0, 0, t.d * scale,
             Math.round(t.a * x + t.e), Math.round(t.d * y + t.f));
           label(ctx, text, 0, 0, '#fff', true, 13);
-          obstacles.push({left:x-half, right:x+half, top:y-10*scale, bottom:y+10*scale});
         }
         ctx.restore();
         if (selected) {
@@ -516,7 +518,8 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
         ctx.fillRect(monster.x - 20, barY, 40 * life, 3);
         if (action) worldQuestIcon(ctx, action, monster.x - 33, barY + 1.5, '#8ee5ff');
       };
-      if (priority) plates.unshift(drawPlate);
+      if (monster.casting || selected) plates.unshift(drawPlate);
+      else if (priority) plates.splice(1,0,drawPlate);
       else plates.push(drawPlate);
     }
   }
@@ -595,12 +598,14 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const phase = forestOpen(game) ? 'color' : game.quests.well === 'restored' ? 'moss' : 'gray';
     const hud = tracker.getBoundingClientRect();
     const obstacles = [
+      {left:-Infinity, right:Infinity, top:-Infinity, bottom:y},
+      {left:-Infinity, right:Infinity, top:y+rect.height/zoom, bottom:Infinity},
       {left:-Infinity, right:x, top:-Infinity, bottom:Infinity},
       {left:x+rect.width/zoom, right:Infinity, top:-Infinity, bottom:Infinity},
     ];
     const trackerBox = hud.width ? {
-      left:x+(hud.left-rect.left-3)/zoom, right:Infinity,
-      top:y, bottom:y+(hud.bottom-rect.top+3)/zoom,
+      left:x+(hud.left-rect.left-3)/zoom, right:x+(hud.right-rect.left+3)/zoom,
+      top:y+(hud.top-rect.top-3)/zoom, bottom:y+(hud.bottom-rect.top+3)/zoom,
     } : null;
     if (trackerBox) obstacles.push(trackerBox);
     drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, trackerBox);

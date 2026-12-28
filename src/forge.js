@@ -1,3 +1,4 @@
+import {resourceLabel} from './resource.js';
 import { voices } from './chronicle.js';
 import { INTERACTION_RANGE, PLACES, distance } from './world.js';
 import { ITEMS, MAX_DURABILITY, WEAPONS, WEAPON_UPGRADE_POWER, durability, equipmentSlots, isEquipped, itemAt, upgradeLevel } from './items.js';
@@ -14,7 +15,7 @@ export function forgeRows(player) {
     const key = itemAt(player, slot);
     const item = slot === 'weapon' ? WEAPONS[key] : ITEMS[key];
     return {
-      slot, level, condition, item, key, gain: UPGRADE_GAIN[slot],
+      slot, level, condition, item, key, gain: resourceLabel(UPGRADE_GAIN[slot]??'',player),
       worn: isEquipped(player, slot),
       upgradePrice: UPGRADE_COSTS[level] ?? null,
     };

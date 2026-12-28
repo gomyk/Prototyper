@@ -1,5 +1,5 @@
 import { activeLesson } from './lessons.js';
-import { resourceName, resourceSubject } from './resource.js';
+import { resourceName, resourceSubject, resourceLabel } from './resource.js';
 import { villageMemories } from './memories.js';
 import { currentProvision } from './provisions.js';
 import { trailNotes, groveNotes } from './chronicle.js';
@@ -207,7 +207,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     ui['destroy-item'].hidden = !ITEMS[kind] || Boolean(pendingDestroy);
     ui['destroy-confirm'].hidden = !pendingDestroy;
     const rank = gear ? upgradeLevel(player, slot) : 0;
-    const title = info ? info.name + (rank ? ' +' + rank : '') : '가방';
+    const title = info ? resourceLabel(info.name,player) + (rank ? ' +' + rank : '') : '가방';
     if (pendingDestroy) ui['destroy-note'].textContent = title +
       (count > 1 ? ' · 1개를 파괴할까요?' : ' · 파괴를 확정할까요?') + (equipped ? '\n' + gearComparison(player, slot) : '');
     if (ui['bag-feedback'].textContent !== bagFeedback) ui['bag-feedback'].textContent = bagFeedback;
@@ -229,7 +229,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       (durability(player,slot)<MAX_DURABILITY?' · 광장 북쪽 대장장이 한에게 수리':'') : '';
     ui['bag-gear-compare'].hidden = !gear || Boolean(pendingDestroy);
     ui['bag-gear-compare'].textContent = gear ? gearComparison(player, slot) : '';
-    ui['item-detail'].textContent = info?.text ?? info?.type ?? '전리품 또는 보유 장비를 고르세요.';
+    ui['item-detail'].textContent = resourceLabel(info?.text ?? info?.type ?? '전리품 또는 보유 장비를 고르세요.',player);
     for (const cell of ui['bag-grid'].children) {
       cell.setAttribute('aria-pressed', String(cell.dataset.slot === selectedSlot));
     }
@@ -279,7 +279,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       const focused = document.activeElement?.dataset.slot;
       bagStacks = new Map(materialStacks(player).map(stack => ['stack:' + stack.kind + ':' + stack.part, stack]));
       const materials = Array.from(bagStacks, ([slot, { kind, count }], index) =>
-        bagCell(slot, kind, (index + 1) + '번 칸 · ' + ITEMS[kind].name + (count > 1 ? ' · ' + count + '개' : ''),
+        bagCell(slot, kind, (index + 1) + '번 칸 · ' + resourceLabel(ITEMS[kind].name,player) + (count > 1 ? ' · ' + count + '개' : ''),
           count > 1 ? '×' + count : ''));
       const equipmentCells = ownedEquipmentSlots(player).map(slot => {
         const kind = itemAt(player, slot);
@@ -340,6 +340,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
 
   function shopRow(key, mode, onTrade, count = 1, saleSlot = null) {
     const item = ITEMS[key];
+    const displayName=resourceLabel(item.name,currentGame.player);
     const buying = mode === 'buy';
     const blocker = buying ? purchaseBlocker(currentGame.player, key) : '';
     const verb = buying ? '구매' : '판매';
@@ -347,13 +348,13 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     row.type = 'button';
     row.className = 'shop-item';
     row.dataset.trade = mode + '-' + key;
-    row.setAttribute('aria-label', item.name + ' ' + verb);
+    row.setAttribute('aria-label', displayName + ' ' + verb);
     const icon = document.createElement('canvas');
     icon.setAttribute('aria-hidden', 'true');
     paintIcon(icon, item.icon, key);
     const detail = document.createElement('span');
     const name = document.createElement('strong');
-    name.textContent = item.name + (count > 1 ? ' ×' + count : '');
+    name.textContent = displayName + (count > 1 ? ' ×' + count : '');
     detail.append(name);
     if (item.gearSlot) name.style.color = itemRarity(item).color;
     const descriptions = [];
@@ -371,7 +372,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     if (buying) {
       const note = document.createElement('small');
       note.id = 'shop-item-note-' + key;
-      note.textContent = item.text;
+      note.textContent = resourceLabel(item.text,currentGame.player);
       detail.append(note);
       descriptions.push(note.id);
       if (blocker) {
@@ -393,7 +394,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     row.addEventListener('click', () => {
       if (blocker) return;
       if (soldGear && (worn || rank > 0)) {
-        const itemName = item.name + (rank ? ' +' + rank : '');
+        const itemName = displayName + (rank ? ' +' + rank : '');
         shopFeedback = '';
         pendingSale = { saleSlot, key, rank, itemName, worn };
         shopPage(currentGame);

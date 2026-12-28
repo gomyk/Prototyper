@@ -1,3 +1,4 @@
+import { resourceLabel } from './resource.js';
 import { ARMOR_SETS, SET_ITEMS, statSummary } from './sets.js';
 import { BAG_CAPACITY, STACK_LIMIT } from './rules.js';
 
@@ -226,7 +227,7 @@ export function setDescription(player,item){
   if(!set)return '';
   const count=setCounts(player).get(set.row)??0;
   return [set.name+' '+count+'/8',...set.bonuses.map(b=>
-    (count>=b.required?'활성 ':'')+b.required+'부위 '+statSummary(b.stats))].join(' · ');
+    (count>=b.required?'활성 ':'')+b.required+'부위 '+resourceLabel(statSummary(b.stats),player))].join(' · ');
 }
 export function gearBonus(player, stat) {
   let counts;

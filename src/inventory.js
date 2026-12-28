@@ -1,4 +1,4 @@
-import { resourceSubject, resourceName } from './resource.js';
+import { resourceSubject, resourceName, resourceLabel } from './resource.js';
 import { PLACES, INTERACTION_RANGE, distance } from './world.js';
 import { GEAR_SLOTS, ITEMS, SHOP_STOCK, WEAPONS, canAddGear, canAddMaterial, equipReservedGear, grantGear, isEquipped, itemAt, ownsGear, reservedItem } from './items.js';
 import { maxHealth, maxMana, notify } from './state.js';
@@ -27,13 +27,13 @@ function removeInventoryItem(game, slot) {
 
 function commit(game, message, sound = false) {
   if (sound) game.soundEvents.push('loot');
-  notify(game, message);
+  notify(game, resourceLabel(message,game.player));
   game.revision++;
   return true;
 }
 
 function reject(game, message) {
-  notify(game, message);
+  notify(game, resourceLabel(message,game.player));
   return false;
 }
 
