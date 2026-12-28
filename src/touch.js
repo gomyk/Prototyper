@@ -46,7 +46,10 @@ export function simultaneousControls(hud) {
   hud.addEventListener('pointerdown', event => {
     released = null;
     const button = buttonAt(event);
-    if (event.pointerType !== 'touch' || event.isPrimary || !button) return;
+    if (event.pointerType !== 'touch' || !button) return;
+    // Chromium can omit even a primary click on a quick tap after a swipe.
+    // Skill slots already filter long presses and swipes before pointerup bubbles.
+    if (event.isPrimary && !button.classList.contains('skill-slot')) return;
     touches.set(event.pointerId, button);
   });
   hud.addEventListener('pointercancel', event => touches.delete(event.pointerId));

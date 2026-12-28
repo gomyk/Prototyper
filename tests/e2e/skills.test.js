@@ -201,3 +201,67 @@ test('233 기력 물약과 기술 소모 수치가 기력 직업에 맞는다',a
   await expect(page.locator('#item-detail')).toContainText('기력을 최대 24');
   await expect(page.locator('#item-use-note')).toContainText('기력이 가득');
 });
+
+test('226 핀치·더블탭 확대 방지와 두 손가락 취소 뒤 정상 조작',async({browser})=>{
+  const p=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:2,viewport:{width:390,height:844}});
+  try {
+    const g=createGame('knight');
+    Object.assign(g.player,{x:448,y:465});
+    await load(p,g);
+    const session=await p.context().newCDPSession(p);
+    const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+    const pair=dx=>[{x:195-dx,y:390,id:1},{x:195+dx,y:390,id:2}];
+    const viewport=()=>p.evaluate(()=>[visualViewport.scale,visualViewport.offsetLeft,visualViewport.offsetTop]);
+    await send('touchStart',...pair(35));
+    for(let dx=45;dx<=135;dx+=10)await send('touchMove',...pair(dx));
+    await send('touchEnd');
+    await p.touchscreen.tap(195,412);
+    await p.touchscreen.tap(195,412);
+    await p.waitForTimeout(400);
+    expect(await viewport()).toEqual([1,0,0]);
+
+    const center=async(selector,id)=>{
+      const b=await p.locator(selector).boundingBox();
+      return {x:b.x+b.width/2,y:b.y+b.height/2,id};
+    };
+    const stick=await center('#touch-stick',1);
+    stick.x+=18;
+    const pageButton=await center('#skill-page',2);
+    const x=()=>p.locator('#world').getAttribute('data-position-x');
+    const start=await x();
+    await send('touchStart',stick);
+    await expect.poll(x).not.toBe(start);
+    await send('touchStart',stick,pageButton);
+    await send('touchCancel');
+    await expect(p.locator('#skill-button')).toBeVisible();
+    await p.waitForTimeout(150);
+    const stopped=await x();
+    await p.tap('#skill-page');
+    await expect(p.locator('#slot-6-button')).toBeVisible();
+    await p.waitForTimeout(250);
+    expect(await x()).toBe(stopped);
+    expect(await viewport()).toEqual([1,0,0]);
+  } finally {await p.close();}
+});
+
+test('234 브라우저 클릭이 없는 터치와 후속 클릭 모두 한 번만 처리',async({browser})=>{
+  const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:320,height:640}});
+  try {
+    await load(p,createGame('rogue'));
+    await p.evaluate(()=>{
+      window.slotClicks=0;
+      const slot=document.querySelector('#slot-3-button');
+      slot.addEventListener('click',()=>window.slotClicks++);
+      const r=slot.getBoundingClientRect();
+      const options={bubbles:true,cancelable:true,pointerType:'touch',pointerId:3,isPrimary:true,
+        clientX:r.left+r.width/2,clientY:r.top+r.height/2};
+      for(const type of ['pointerdown','pointerup'])slot.dispatchEvent(new PointerEvent(type,options));
+    });
+    await expect(p.locator('#skills-dialog')).toBeVisible();
+    await expect(p.locator('#bind-feedback')).toContainText('3번에');
+    await p.keyboard.press('Escape');
+    await p.tap('#slot-3-button');
+    await expect(p.locator('#skills-dialog')).toBeVisible();
+    expect(await p.evaluate(()=>window.slotClicks)).toBe(2);
+  }finally{await p.close();}
+});

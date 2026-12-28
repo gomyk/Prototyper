@@ -89,12 +89,20 @@ for (const [i,[width,height]] of views.entries()) {
       };
       const X = x => walk(page,touch,'x',x);
       const Y = y => walk(page,touch,'y',y);
+      // A delayed key release can overshoot the narrow doorway even within
+      // the 35px walking tolerance. Re-align using actual movement input.
+      const alignGate = async () => {
+        await Y(465);
+        const offset = async () => Math.abs(Number(await world.getAttribute('data-position-y')) - 465);
+        if (await offset() > 13) await Y(465);
+        expect(await offset()).toBeLessThanOrEqual(24);
+      };
       await Y(90); await Y(-104); await map();
       await Y(-392); await X(369); await Y(-475); await X(455); await Y(-538);
       await X(350); await Y(-416); await X(292); await Y(-105); await Y(130); await Y(401);
-      await X(403); await Y(466); await X(824); await Y(285); await X(1610);
+      await X(403); await alignGate(); await X(824); await Y(285); await X(1610);
       await X(1930); await Y(516); await map();
-      await X(1985); await Y(584); await X(1233); await Y(465); await X(408);
+      await X(1985); await Y(584); await X(1233); await alignGate(); await X(408);
       await Y(395); await X(292);
       await page.waitForTimeout(380);
       await page.reload();
