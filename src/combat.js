@@ -7,7 +7,7 @@ import { attackPower, basicAction, basicRange, damageTakenScale, gainXp, maxHeal
 import { completePractice, huntReady, isPatrolDrop } from './quests.js';
 import { checkProvisionGoal, tagProvisionDrop } from './provisions.js';
 import { impact, pose } from './motion.js';
-import { combatStats, rollStrike, enemyStrike } from './stats.js';
+import { combatStats, rollStrike, enemyStrike, incomingSpell } from './stats.js';
 import { showCombatText } from './combat-text.js';
 import {hornDefeated,HORN_ID} from './horns.js';
 import { rollSetDrop } from './sets.js';
@@ -543,7 +543,12 @@ export function updateCombat(game, dt) {
             if(amount>0){ally.health+=amount;showCombatText(game,ally,amount,'heal');}
           }
         }else if(inSpell(c,player)){
-          const damage=Math.min(player.health,Math.round(monster.damage*c.power*damageScale));
+          const damage=Math.min(player.health, incomingSpell(monster.damage*c.power,
+            combatStats(player), game.guarding?.reduction, game.combatRandom?.()));
+          if (!damage) {
+            showCombatText(game,player,0,'resist','resist');
+            continue;
+          }
           player.health-=damage;
           player.lastHit=3;
           impact(player,monster,game.time);

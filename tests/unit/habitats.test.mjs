@@ -49,6 +49,7 @@ test('도로 위에서는 새 교전이 시작되지 않고 선제공격 후에�
 
 function duel(key, classId='knight'){
   const g=createGame(classId);
+  g.combatRandom=()=>.99;
   Object.assign(g.quests,{restore:'restored',training:'learned',hunt:'done',provisionIndex:8});
   const m=g.monsters.find(m=>m.spell===key&&m.pack);
   g.monsters=[m];

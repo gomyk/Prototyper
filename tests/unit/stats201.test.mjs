@@ -44,3 +44,10 @@ test('일반 적과 우두머리의 공격 범주',()=>{
   assert.deepEqual([0,.05,.08].map(r=>enemyStrike(6,false,r).damage),[12,9,6]);
   assert.equal(enemyStrike(6,true,.08).outcome,'crush');
 });
+
+import {incomingSpell} from '../../src/stats.js';
+test('저항 시 무효, 실패 시 장비와 수비 적용',()=>{
+  const s={resistChance:.1,mitigation:.2};
+  assert.equal(incomingSpell(100,s,.25,.09),0);
+  assert.equal(incomingSpell(100,s,.25,.1),60);
+});

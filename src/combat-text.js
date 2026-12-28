@@ -1,7 +1,7 @@
 const HEAD_HEIGHT = { wolf: 43, boar: 46, elite: 74, training: 53 };
 
 export function showCombatText(game, target, value, tone, outcome = null) {
-  if (!(value > 0)) return;
+  if (!(value > 0) && tone !== 'resist') return;
   const nearby = game.effects.filter(effect => effect.type === 'damage' &&
     Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26).length;
   const duration = tone === 'skill' ? 1.05 : 0.92;

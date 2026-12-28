@@ -168,7 +168,7 @@ test.describe('320px 세로 가방', () => {
     await page.getByRole('button', { name: '파괴', exact: true }).tap();
     const confirm = page.getByRole('group', { name: '아이템 파괴 확인' });
     await expect(confirm).toContainText('순찰 조끼 +2');
-    await expect(confirm).toContainText('받는 피해 감소 31% → 23%');
+    await expect(confirm).toContainText('물리 피해 감소 30.8% → 22.8%');
     await confirm.getByRole('button', { name: '취소' }).tap();
     await expect.poll(async () => (await saved(page)).player.gear.body).toBe('equipped');
     await expect(page.getByRole('button', { name: '파괴', exact: true })).toBeFocused();

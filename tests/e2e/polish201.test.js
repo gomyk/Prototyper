@@ -170,3 +170,21 @@ test('198 일반 몬스터의 치명타와 강타', async ({page}) => {
   expect(result[0][1]).toBeGreaterThan(result[1][1]);
   expect(result[1][1]).toBeGreaterThan(result[2][1]);
 });
+
+test('199 적대 주문 저항 판정', async ({page}) => {
+  await field(page);
+  const result=await page.evaluate(async spell=>{
+    const {createGame}=await import('/src/state.js'),{updateCombat}=await import('/src/combat.js'),{INCANTATIONS}=await import('/src/enemy-spells.js');
+    return [0,.05,.99].map(r=>{
+      const g=createGame('knight'),m=g.monsters.find(m=>m.kind==='wolf');
+      g.monsters=[m];g.combatRandom=()=>r;
+      Object.assign(g.player,{x:m.x+15,y:m.y});
+      Object.assign(m,{threat:{player:2},target:'player',spell:null,facing:{x:1,y:0},windup:.01});
+      if(spell)m.casting={...INCANTATIONS.frost,key:'frost',remaining:.01,x:m.x,y:m.y};
+      updateCombat(g,.02);
+      return [g.effects.find(e=>e.type==='damage')?.outcome,120-g.player.health,!!g.hitShake];
+    });
+  },true);
+  expect(result[0]).toEqual(['resist',0,false]);
+  expect(result[2][1]).toBe(10);
+});

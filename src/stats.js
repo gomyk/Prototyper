@@ -61,3 +61,8 @@ export function rollStrike(damage, stats, roll = Math.random()) {
 export const enemyStrike = (damage, boss, roll) => rollStrike(damage, boss
   ? {critChance:.06, crushChance:.04}
   : {critChance:.04, crushChance:.02}, roll);
+
+export function incomingSpell(base, stats, guard = 0, roll = Math.random()) {
+  if (roll < stats.resistChance) return 0;
+  return Math.round(base * (1 - Math.min(.8, stats.mitigation)) * (1 - guard));
+}
