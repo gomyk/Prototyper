@@ -109,3 +109,29 @@ test('314 원거리 막타의 전리품은 바로 생성하고 쓰러진 모습�
     assert.equal(snapshot(g).drops[0].fallingId,undefined);
   }
 });
+
+test('316 달려오는 몬스터의 위치에서 적중하고 이후의 발걸음은 불꽃을 끌고 가지 않는다',async()=>{
+  const {step}=await import('../../src/game.js');
+  for(const role of ['hunter','priest','herbalist']){
+    const g=createGame(role),m=g.monsters[0];
+    Object.assign(g.player,{x:m.x-115,y:m.y});
+    g.accuracyRandom=()=>0;
+    assert.ok(basicAttack(g,m));
+    const spark=g.effects.find(e=>e.type==='weapon-impact');
+    const bolt=g.effects.find(e=>e.type==='projectile');
+    const start=m.x;
+    for(let i=0;i<7;i++){
+      step(g,.02);
+      assert.equal(spark.tx,m.x);
+      assert.equal(bolt.tx,m.x);
+      assert.equal(spark.ty,m.y);
+    }
+    assert.notEqual(start,m.x);
+    assert.equal(spark.flight,null);
+    const stop=spark.tx;
+    step(g,.05);
+    assert.notEqual(m.x,stop);
+    assert.equal(spark.tx,stop);
+    assert.equal(snapshot(g).effects,undefined);
+  }
+});

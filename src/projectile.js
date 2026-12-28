@@ -62,3 +62,13 @@ export function drawBolt(ctx,e,progress,reduced){
     }
   }
 }
+
+// Only landed ranged basics share a live endpoint. Freeze it at first contact.
+export function trackFlight(spark){
+  const {target,bolt}=spark.flight;
+  if(target.health>0){
+    spark.tx=bolt.tx=target.x;
+    spark.ty=bolt.ty=target.y;
+  }
+  if(spark.life<=spark.duration || target.health<=0)spark.flight=null;
+}

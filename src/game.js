@@ -1,3 +1,4 @@
+import {trackFlight} from './projectile.js';
 import { recordLesson } from './lessons.js';
 import { resourceSubject } from './resource.js';
 import { district, HORN_RING, SUN_COURT } from './lands.js';
@@ -244,7 +245,11 @@ function updateSwing(game, target, dt, canAttack) {
 }
 
 function ageEffects(game, dt) {
-  game.effects = game.effects.filter(effect => (effect.life -= dt) > 0);
+  game.effects = game.effects.filter(effect => {
+    effect.life-=dt;
+    if(effect.flight)trackFlight(effect);
+    return effect.life>0;
+  });
 }
 
 export function step(game, dt, input = {}) {
