@@ -77,25 +77,9 @@ export function screenPlate(rect, camera) {
 
 export function createCombatTextLayer(layer) {
   const nodes = new Map();
-  const hud = layer.parentElement?.querySelectorAll(
-    '#game-hud .vitals, #target-banner, #zone, #game-hud .hud-east, #quest-tracker, #skill-bar'
-  );
-
   return function paint(effects, camera, reduced = false, obstacles = [], plateStart = 0) {
     const active = new Set();
     const occupied = [];
-    if (hud?.length && effects.some(e=>e.type==='damage')) {
-      const origin=layer.getBoundingClientRect();
-      for (const element of hud) {
-        const rect=element.getBoundingClientRect();
-        if(!rect.width || !rect.height) continue;
-        occupied.push({
-          x:(rect.left+rect.right)/2-origin.left,
-          y:(rect.top+rect.bottom)/2-origin.top,
-          w:rect.width/2, h:rect.height/2,
-        });
-      }
-    }
     const width = layer.clientWidth;
     const height = layer.clientHeight;
     if (effects.some(e=>e.type==='damage')) {

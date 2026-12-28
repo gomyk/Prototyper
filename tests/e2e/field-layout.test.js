@@ -55,3 +55,37 @@ test('275 일지와 마을 기록의 마지막 항목에서도 헤더가 닿고 
     await expect(page.locator('#world')).toBeFocused();
   }
 });
+
+test('278 작은 세로 화면에서 그린 몬스터 이름 전체가 대상창과 메뉴 밖에 놓인다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{level:7,x:815,y:362});
+  Object.assign(g.quests,{hunt:'hunt',huntLoot:15,huntKills:16});
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(([key,data])=>{
+    localStorage.setItem(key,data);
+    window.plates=[];
+    const draw=CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...args){
+      if(/^Lv\. \d+ /.test(text) && this.textBaseline==='middle' && x===0 && y===0){
+        const t=this.getTransform(), scene=document.querySelector('#world').getBoundingClientRect();
+        const sx=scene.width/this.canvas.width,sy=scene.height/this.canvas.height;
+        const w=(this.measureText(text).width/2+7)*t.a*sx,h=9*t.d*sy;
+        const cx=t.e*sx+scene.left,cy=t.f*sy+scene.top;
+        const cover=[...document.querySelectorAll('.vitals,#target-banner,#zone,#map-toggle,.quick-menu,#quest-tracker,#skill-bar')].filter(el=>{
+          const r=el.getBoundingClientRect();
+          return r.width && getComputedStyle(el).visibility==='visible' &&
+            cx+w>r.left && cx-w<r.right && cy+h>r.top && cy-h<r.bottom;
+        }).map(el=>el.id||el.className);
+        window.plates.push({text,cx,cy,cover});
+      }
+      return draw.call(this,text,x,y,...args);
+    };
+  },[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  await page.locator('#auto-button').tap();
+  await expect(page.locator('#target-banner')).toBeVisible();
+  await page.evaluate(()=>{window.plates=[];});
+  await page.waitForFunction(()=>window.plates.length>=8);
+  expect(await page.evaluate(()=>window.plates.filter(p=>p.cover.length))).toEqual([]);
+});

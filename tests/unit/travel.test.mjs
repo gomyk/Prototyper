@@ -71,3 +71,14 @@ test('233 시전자의 주문과 이름은 하나의 묶음으로 옆 적 이름
   const [a,b]=obstacles.slice(1);
   assert.ok(a.bottom<=b.top || b.bottom<=a.top || a.right<=b.left || b.right<=a.left);
 });
+
+import { hudBox, plateBelow } from '../../src/map-labels.js';
+test('278 이름표는 카메라 여백과 배율을 반영해 메뉴 아래로 돌아 나온다',()=>{
+  const camera={x:105,y:250,left:40,top:15,zoom:0.5};
+  assert.equal(hudBox({width:0,height:48},camera),null);
+  const box=hudBox({width:130,height:50,left:48,right:178,top:110,bottom:160},camera);
+  assert.deepEqual(box,{left:115,right:387,top:434,bottom:546});
+  assert.equal(plateBelow({x:404,y:565},520,[box]),true);
+  assert.equal(plateBelow({x:450,y:565},520,[box]),false);
+  assert.equal(plateBelow({x:280,y:660},610,[box]),false);
+});

@@ -1,7 +1,7 @@
 import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
-import { mapLabels, placeMonsterLabel } from './map-labels.js';
+import { mapLabels, placeMonsterLabel, hudBox, plateBelow } from './map-labels.js';
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
 import { shakeOffset } from './impact.js';
@@ -386,7 +386,7 @@ function conversationOffset(player,place,amount,trio){
   return (dx<0?-1:1)*Math.max(0,(trio?77:52)-Math.abs(dx))*amount/2;
 }
 
-function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, trackerBox) {
+function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, hud) {
   const activeMarkers = markers.filter(marker => marker.active && marker.action !== 'travel');
   const player = game.player;
   const bloom = phase === 'color' && !reducedMotion && game.effects.find(e=>e.type==='restore' && e.restoresWorld);
@@ -513,10 +513,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     const nearbyObjective = action && (objective || distance(player, monster) <= 245);
     if (!monster.returning && (selected || monster.target || isBoss(monster.kind) || nearbyObjective)) {
       const above = monster.y - art.actorHeight(monster.kind) + 1;
-      // A monster emerging from beneath the tracker needs the whole plate,
-      // including its action icon, on the visible side of the HUD.
-      const below = trackerBox && above < trackerBox.bottom + 32 &&
-        monster.x + 28 > trackerBox.left && monster.x - 28 < trackerBox.right && monster.y >= trackerBox.bottom - 4;
+      const below = plateBelow(monster,above,hud);
       const barY = below ? monster.y + 18 : above;
       obstacles.push({left:monster.x-(action?45:24), right:monster.x+24,
         top:barY-(action?10:4), bottom:barY+(action?14:7)});
@@ -616,7 +613,9 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
 
 export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const ctx = surface.getContext('2d');
-  const tracker = document.getElementById('quest-tracker');
+  const panels = document.querySelectorAll(
+    '#game-hud .vitals, #target-banner, #zone, #map-toggle, .quick-menu, #quest-tracker, #skill-bar'
+  );
   const combatText = createCombatTextLayer(document.getElementById('combat-text'));
   let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -637,20 +636,20 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     ctx.imageSmoothingEnabled = false;
     const questGoals = questMapMarkers(game);
     const phase = forestOpen(game) ? 'color' : game.quests.well === 'restored' ? 'moss' : 'gray';
-    const hud = tracker.getBoundingClientRect();
+    const hud = [];
+    for(const panel of panels){
+      const box=hudBox(panel.getBoundingClientRect(),camera);
+      if(box && getComputedStyle(panel).visibility==='visible')hud.push(box);
+    }
     const obstacles = [
       {left:-Infinity, right:Infinity, top:-Infinity, bottom:y},
       {left:-Infinity, right:Infinity, top:y+rect.height/zoom, bottom:Infinity},
       {left:-Infinity, right:x, top:-Infinity, bottom:Infinity},
       {left:x+rect.width/zoom, right:Infinity, top:-Infinity, bottom:Infinity},
     ];
-    const trackerBox = hud.width ? {
-      left:x+(hud.left-rect.left-3)/zoom, right:x+(hud.right-rect.left+3)/zoom,
-      top:y+(hud.top-rect.top-3)/zoom, bottom:y+(hud.bottom-rect.top+3)/zoom,
-    } : null;
-    if (trackerBox) obstacles.push(trackerBox);
     const plateStart = obstacles.length;
-    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, trackerBox);
+    obstacles.push(...hud);
+    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, hud);
     const cast=game.monsters.find(m=>m.casting)?.casting?.name??'';
     if(canvas.dataset.enemyCast!==cast)canvas.dataset.enemyCast=cast;
     canvas.dataset.skillEffect = game.effects.findLast(effect => effect.type.startsWith('skill-'))?.type ?? '';

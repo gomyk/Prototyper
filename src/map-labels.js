@@ -53,3 +53,18 @@ export function placeMonsterLabel(x,y,width,scale,obstacles,{below,casting,prior
   }
   return null;
 }
+
+// HUD rectangles are CSS pixels. Nameplates follow the shaken world camera.
+export function hudBox(rect,camera) {
+  if(!rect.width || !rect.height)return null;
+  const {x,y,left,top,zoom}=camera;
+  return {
+    left:x+(rect.left-left-3)/zoom, right:x+(rect.right-left+3)/zoom,
+    top:y+(rect.top-top-3)/zoom, bottom:y+(rect.bottom-top+3)/zoom,
+  };
+}
+
+export function plateBelow(monster,above,hud) {
+  return hud.some(box=>above < box.bottom+32 && monster.y>=box.bottom-4 &&
+    monster.x+28>box.left && monster.x-45<box.right);
+}
