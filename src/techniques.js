@@ -10,8 +10,26 @@ const openings = {
 
 // A lesson always has an attainable goal in the existing world. The campaign
 // skills remain owned by their original story flags.
+const exchanges = {
+  opener: ['먼저 달려들면 수레 뒤가 비지 않나요?', '그래서 바퀴 곁에 버티고 있다가 한 번에 밀어내는 겁니다.', '수레를 등지고도 발이 꼬이지 않아요.'],
+  breath: ['피하고 나면 숨이 더 차던데요.', '발이 땅에 닿는 순간 숨을 내쉬세요. 그다음 한 모금만 들이쉬고요.', '뛰고 나서도 한 문장을 다 말할 수 있네요.'],
+  sweep: ['두 번째 놈이 달려들 땐 이미 팔이 뒤에 있어요.', '그대로 크게 한 바퀴 돌아 보세요. 빈손이 돌아오는 길도 무기가 됩니다.', '팔보다 허리가 먼저 돌아가더군요.'],
+  snare: ['그 큰 놈을 끈 하나로 잡아요?', '잡을 필요는 없어요. 한 걸음만 늦추면 물통부터 치울 수 있죠.', '발이 묶인 사이 물통을 두 개나 옮겼어요.'],
+  ward: ['등을 보였다가 맞으면 어쩌죠?', '어깨부터 돌리세요. 가장 두꺼운 데로 충격을 받는 겁니다.', '두 팔을 포개니 덜 밀렸어요.'],
+  cut: ['옆에서 수레가 덜컹거리는데 숨소리가 들릴까요?', '바퀴가 구르는 박자를 세 보세요. 그 사이에 끼어드는 소리가 납니다.', '숨을 들이켤 때 잠깐 턱이 올라갔어요.'],
+  drain: ['돌아올 힘까지 남기려다 공격할 틈을 놓쳐요.', '힘을 쓴 뒤 거두는 동작에 집중해 보세요. 이슬을 손바닥에 모으듯이요.', '손을 거둘 때 가슴이 따뜻해졌어요.'],
+  step: ['한 번 피하고 나면 무릎이 굳어요.', '뒷발 뒤꿈치가 땅에 닿기 전에 앞발로 중심을 옮겨 보세요.', '앞발이 닿자마자 다시 뛸 수 있겠던데요.'],
+  sting: ['그렇게 가는 가시가 털을 뚫을까요?', '털이 갈라지는 자리가 있어요. 숨을 크게 쉴 때 옆구리를 보세요.', '힘을 빼야 정확히 찌를 수 있더군요.'],
+  spring: ['왜 물통이 이렇게 작죠?', '물을 벌컥 마시면 다시 달릴 수 없어요. 조금씩 오래 나눠 마셔 보세요.', '한 모금을 네 번에 나눠 삼켰어요.'],
+  finish: ['상대가 물러설 때도 따라가야 하나요?', '멀리 쫓아가지 말고 다리에 힘이 풀리는 그 순간을 노리세요.', '마지막 한 번을 위해 힘을 남겨 뒀어요.'],
+  ripple: ['한 번 울린 소리가 옆으로도 가나요?', '물에 돌을 던져 보셨죠? 옆에 선 상대가 파문을 받게 하는 겁니다.', '첫 번째 놈이 물러날 때 옆에 있던 놈도 움찔했어요.'],
+  sanctuary: ['다들 돌아가고 나면 훈련관님은 누가 지켜 줘요?', '그걸 묻는 사람이 생겼으니 저도 이젠 좀 쉬어도 되겠네요.', '오늘은 제가 맨 뒤에서 걸을게요.'],
+};
+
 function lesson(id, name, cost, cooldown, icon, description, task, goal, title, story, grows = true) {
-  return {id,name,cost,cooldown,icon,description,task,goal,title,story,grows};
+  const [question,answer,reply]=exchanges[id];
+  return {id,name,cost,cooldown,icon,description,task,goal,title,grows,reply,
+    story:'단　'+story+'\n나　'+question+'\n단　'+answer};
 }
 
 export const LESSONS = [

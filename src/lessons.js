@@ -96,7 +96,7 @@ export function lessonAction(game) {
     label:reporting?skill.name+' 배우기':lesson.title+' 수락',
     detail:reporting?skill.description:lessonGoal(lesson)+' · 보상 '+skill.name,
     topic:'기술 수련 · '+lesson.title,
-    story:reporting?'수고했어요. 이제 '+skill.name+' 기술을 맡길 수 있겠군요. 기술서에서 손에 맞는 칸을 골라 보세요.':lesson.story,
+    story:reporting?'단　직접 해 보니 어땠어요?\n나　'+lesson.reply+'\n단　이제 '+skill.name+' 기술을 익힐 때입니다. 기술서에서 손에 맞는 칸을 골라 보세요.':lesson.story,
   };
 }
 

@@ -39,3 +39,4 @@ chapterRound(250,'빵집 길과 장부',/꼬리/);
 chapterRound(251,'우물의 두 소리',/달칵, 달칵/);
 chapterRound(252,'여섯 직업의 실습 강평',/보폭/);
 chapterRound(253,'한과 칼의 소리',/검등/);
+chapterRound(254,'기술 수련별 서로 다른 문답',/뒤꿈치/);
