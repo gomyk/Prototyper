@@ -63,3 +63,27 @@ test('270 캐릭터의 이름을 도입과 주민 대화에 표시한다',async(
   await page.locator('#talk-next').click();
   await expect(page.locator('#place-text .hero-speaker:visible')).toHaveText('나 · 나루');
 });
+
+test('299 모아와 주인공과 나루의 큰 초상화가 대화에 맞춰 바뀐다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await page.getByRole('button',{name:'기사',exact:true}).click();
+  const face=page.locator('#arrival-face');
+  await expect(face).toHaveAttribute('width','144');
+  await expect(face).toHaveCSS('image-rendering','auto');
+  const frames=new Set();
+  for(const [i,id] of ['caretaker','knight','caretaker','child'].entries()){
+    if(i){
+      await page.waitForTimeout(310);
+      await page.locator('#arrival-next').click();
+    }
+    await expect(face).toHaveAttribute('data-portrait',id);
+    frames.add(await face.evaluate(c=>c.toDataURL()));
+  }
+  expect(frames.size).toBe(3);
+  await page.setViewportSize({width:568,height:320});
+  await expect(face).toBeInViewport({ratio:1});
+  await expect(page.locator('#arrival-speaker')).toHaveText('나루');
+  await expect(page.locator('#arrival-line')).toBeInViewport({ratio:1});
+  await expect(page.locator('#arrival-next')).toBeInViewport({ratio:1});
+});

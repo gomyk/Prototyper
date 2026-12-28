@@ -21,3 +21,13 @@ test('297 달리는 적의 막대가 픽셀 경계를 지나도 가로세로 크
   for(const x of [0,.2,.6,1])monsterHealth(ctx,x,x,.45,plateStyle(true,false));
   for(let i=4;i<boxes.length;i++)assert.deepEqual(boxes[i],boxes[i%4]);
 });
+
+import {SPRITES,portraitCrop} from '../../src/scene-art-layout.js';
+test('299 모든 화자의 초상화가 원본 칸 안에 정수 픽셀 정사각형으로 들어간다',()=>{
+  for(const [id,{source:[left,top,width,height]}] of Object.entries(SPRITES)){
+    const [x,y,w,h]=portraitCrop(id);
+    assert.equal(w,h);
+    assert.ok([x,y,w,h].every(Number.isInteger));
+    assert.ok(x>=left && y>=top && x+w<=left+width && y+h<=top+height,id);
+  }
+});

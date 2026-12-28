@@ -1370,3 +1370,21 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 }
 .combat-number[data-outcome="evade"] {color:#a9edf9;font-size:17px;}
 .combat-number[data-outcome="interrupt"] {color:#8cf7ed;font-size:17px;}
+
+/* Smooth the second reduction from the portrait canvas to the dialogue frame. */
+canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
+.portrait-frame canvas[data-portrait],.menu-sigil canvas[data-portrait],
+#memory-pages canvas[data-portrait] {image-rendering:auto;}
+#arrival-face[data-portrait],#place-icon[data-portrait] {
+  --portrait-glow:#826c54;
+  background:radial-gradient(ellipse at 52% 75%,var(--portrait-glow),#211b28 85%);
+  border:1px solid #c4a374;border-radius:6px;
+  box-shadow:0 0 0 2px #1b1720,0 0 0 3px #83684b,inset 0 -3px 6px #1a1526;
+}
+#place-icon[data-portrait] {width:33px;height:33px;}
+#arrival-face[data-portrait="child"],#place-icon[data-portrait="child"] {
+  --portrait-glow:#bf7941;border-color:#fad089;
+}
+#arrival[data-speaker="player"] #arrival-face {--portrait-glow:#55798f;border-color:#accfde;}
+#arrival[data-speaker="player"] #arrival-speaker {color:#bfe3ff;}
+#arrival[data-speaker="child"] #arrival-speaker {color:#ffcf7b;}

@@ -38,3 +38,10 @@ export const MOSS = [
   [357, 531], [349, 531], [349, 538], [343, 538], [343, 525], [337, 525],
   [337, 517], [330, 517], [330, 514], [322, 514],
 ];
+
+// Keep hair and both cheeks inside the atlas cell when changing speakers.
+export function portraitCrop(id){
+  const [x,y,w,h]=SPRITES[id].source;
+  const side=Math.round(Math.min(w,h*.58));
+  return [x+Math.round((w-side)*.46),y,side,side];
+}

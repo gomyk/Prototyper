@@ -1,6 +1,6 @@
 import { buildValleys, valleyImages } from './landscape.js';
 import { PANORAMA } from './crossings.js';
-import { OCCLUDERS, MOSS, SPRITES } from './scene-art-layout.js';
+import { OCCLUDERS, MOSS, SPRITES, portraitCrop } from './scene-art-layout.js';
 import { drawSetItem, paintExpansionItem, drawTrailItem } from './equipment-icons.js';
 import { ICON_BOUNDS, ICON_HUES, KNIGHT_MOTION, ROLE_MOTION, WOLF_MOTION } from './presentation-atlases.js';
 
@@ -288,6 +288,7 @@ export async function loadSceneArt(onProgress) {
   let restoredItems = false;
 
   function paintIcon(canvas, key, variant) {
+    delete canvas.dataset.portrait;
     if (paintExpansionItem(canvas, key, restoredItems ? trailColor : trailGray)) return;
     delete canvas.dataset.trailItem;
     delete canvas.dataset.setItem;
@@ -342,13 +343,14 @@ export async function loadSceneArt(onProgress) {
 
   function paintPortrait(canvas, id, colored = worldColored) {
     const frame = SPRITES[id];
-    canvas.width = 64;
-    canvas.height = 64;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    const [sx, sy, sw, sh] = frame.source;
-    const side = Math.min(sw, sh * 0.58);
-    ctx.drawImage((colored && coloredAtlases[frame.atlas]) || atlases[frame.atlas], sx + (sw - side) * 0.46, sy, side, side, 0, 1, 64, 64);
+    const size=canvas.id==='arrival-face'?144:96;
+    canvas.width=canvas.height=size;
+    canvas.dataset.portrait=id;
+    const ctx=canvas.getContext('2d');
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality='high';
+    const atlas=(colored && coloredAtlases[frame.atlas]) || atlases[frame.atlas];
+    ctx.drawImage(atlas,...portraitCrop(id),0,2,size,size);
   }
 
   return { landscape, foreground, actor, corpse, minimapView,
