@@ -67,7 +67,9 @@ export function createEngine(canvas) {
           volume: value => { volume = Math.max(0, Math.min(1, value)); },
           play: effects => {
             if (this.sound.mute || volume === 0) return;
-            const ready = [...new Set(effects)].filter(effect => this.cache.audio.exists(effect));
+            let attacks=0;
+            const ready = [...new Set(effects)].filter(effect => this.cache.audio.exists(effect) &&
+              (!Object.hasOwn(ENEMY_MIX,effect) || ++attacks<=2));
             const headroom = Math.min(1, 1.15 / Math.sqrt(ready.length));
             const sequence = ready.includes('quest-complete') && ready.includes('level-up');
             for (const effect of ready) {

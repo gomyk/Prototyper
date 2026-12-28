@@ -1,11 +1,11 @@
 // Radius and inner radius are used for hit detection only.
 export const INCANTATIONS = {
   frost: {name:'서리 낙인', cast:1.85, recovery:7, reach:210, radius:54, inner:0, power:1.6,
-    color:'#8ccfff',hint:'시전이 시작된 자리에서 이동하기',sound:'spell'},
+    color:'#8ccfff',hint:'시전이 시작된 자리에서 이동하기',sound:'enemy-frost'},
   crack: {name:'뿌리 지진', cast:2.25, recovery:8, reach:135, radius:148, inner:48, power:1.45,
-    color:'#ff9a54',hint:'시전자에게 붙거나 멀리 물러나기',sound:'skill-roar'},
+    color:'#ff9a54',hint:'시전자에게 붙거나 멀리 물러나기',sound:'enemy-crack'},
   bloom: {name:'생명의 꽃가루', cast:2, recovery:10, reach:202, radius:148, inner:0,
-    color:'#99f293',hint:'회복하기 전에 시전 끊기',sound:'skill-salve'},
+    color:'#99f293',hint:'회복하기 전에 시전 끊기',sound:'enemy-bloom'},
 };
 export function beginSpell(game,m,range){
   const spec=INCANTATIONS[m.spell];

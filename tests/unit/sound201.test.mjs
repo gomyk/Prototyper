@@ -22,3 +22,18 @@ for(const id of Object.keys(ENEMY_MIX)){
     assert.equal(m.pose.type,'lunge');
   });
 }
+
+import { INCANTATIONS, interruptSpell } from '../../src/enemy-spells.js';
+test('차단한 주문에는 발동음이 없다',()=>{
+  for(const spec of Object.values(INCANTATIONS)){
+    assert.ok(ENEMY_MIX[spec.sound]);
+    const g=createGame('knight');
+    const m=g.monsters.find(m=>m.kind==='wolf');
+    g.monsters=[m];
+    Object.assign(g.player,{x:m.x+12,y:m.y});
+    m.casting={...spec,remaining:.02};m.threat.player=2;
+    interruptSpell(m);
+    updateCombat(g,.05);
+    assert.ok(!g.soundEvents.includes(spec.sound));
+  }
+});

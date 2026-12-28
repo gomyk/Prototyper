@@ -101,3 +101,7 @@ test('191 가시등 공격음', async ({page}) => {
 test('192 그늘뿔 수호수 공격음', async ({page}) => {
   await verifyClip(page,'forestboss');
 });
+
+test('193 시전과 발동의 소리 구분', async ({page}) => {
+  for(const k of ['frost','crack','bloom'])await verifyClip(page,k);
+});
