@@ -97,3 +97,7 @@ test('190 이끼뿔 토끼 공격음', async ({page}) => {
 test('191 가시등 공격음', async ({page}) => {
   await verifyClip(page,'briar');
 });
+
+test('192 그늘뿔 수호수 공격음', async ({page}) => {
+  await verifyClip(page,'forestboss');
+});

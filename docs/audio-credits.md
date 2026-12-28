@@ -28,3 +28,4 @@ OpenAI Sound로 이 프로젝트에서 새로 만든 동물 소리와 숲 효과
 - `enemy-echo.wav` — 빛실 담비 잔상 · 빠르게 스치는 소리와 엷은 잔향
 - `enemy-moss.wav` — 이끼뿔 토끼 · 나뭇가지가 가볍게 맞부딪히는 소리
 - `enemy-briar.wav` — 가시등 · 가시가 갈라지며 채찍처럼 휘는 소리
+- `enemy-forestboss.wav` — 그늘뿔 수호수 · 낮게 울리는 긴 포효와 나무가 꺾이는 소리
