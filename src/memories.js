@@ -49,7 +49,8 @@ export function villageMemories(game) {
   if(q.secondSkill) add('ranger','솔의 반쪽 방울',
     '내가 다리에서 방울을 들은 날, 솔은 쇠구슬을 주머니에 넣어 두었다. 방울 안은 비어 있었다.');
   if(['report','boss','final','done'].includes(q.forest)) add('ranger','세 번 겹친 나이테',
-    '회색 나무의 여덟 번째 매듭이 풀려 있었다. 그 아래 같은 해의 나이테가 세 번이나 겹쳐 있었다.');
+    '여덟 번째 매듭 아래, 칼끝이 미끄러진 자국이 나이테 세 줄에 하나씩 있었다.'+
+    (q.forest==='report'?' 솔에게 탁본을 보여 줘야겠다.':' 솔은 그날 칼을 딱 한 번 썼다고 했다.'),{tree:true});
   if(q.forest==='done') add('forestboss','그늘뿔이 놓아준 실',
     '첫 줄에 빵집과 작은 발자국 두 개를 그렸다. 솔은 어떻게 강아지가 태어난 걸 알았을까?'+(q.homecomingRead?'':' 우물가에서 나루에게 물어봐야겠다.'));
   if(q.forest==='done' && q.homecomingRead)add('child','여덟째 집 옆의 이름',

@@ -84,3 +84,22 @@ test('292 시계탑의 탁본을 뜨면 세 자국이 마을 기록에 남는다
   await page.locator('#toggle-memory').click();
   await expect(page.locator('#memory-pages .rubbing .cut')).toHaveCount(3);
 });
+
+test('293 탁본과 같은 자국이 갈라진 나무 안쪽에 남아 있다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await visit(page,'graytree',{...forest,towerRead:true});
+  const cuts=page.locator('#place-text .rubbing:visible .cut');
+  const shape=()=>cuts.evaluateAll(nodes=>nodes.map(c=>c.getAttribute('d')));
+  await expect(cuts).toHaveCount(3);
+  const paper=await shape();
+  await page.locator('#talk-next').click();
+  await page.locator('#talk-next').click();
+  await expect(page.locator('#place-text .rubbing:visible')).toHaveAccessibleName(/나이테/);
+  expect(await shape()).toEqual(paper);
+  const action=page.locator('[data-place-action=exp-tree]');
+  await expect(action).toBeInViewport({ratio:1});
+  await page.setViewportSize({width:568,height:320});
+  await expect(action).toBeInViewport({ratio:1});
+  await action.click();
+  await expect(page.locator('#quest-list')).toContainText('솔');
+});

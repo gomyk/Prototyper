@@ -79,6 +79,7 @@ export function createReader(body,prefix,portrait,heroName){
       if(i===handoff || i===reveal)span.append(cartCloth(HUNT_GOAL,i===reveal));
       if(source===ledgerEntry && i<2)span.append(ledgerPrints(i===1));
       if(source===voices.tower && (i===1 || i===2))span.append(rubbing(i===1?1:3));
+      if(source===voices.tree && (i===0 || i===2 || i===3))span.append(rubbing(3,i>0));
       return span;
     }));
     paint();

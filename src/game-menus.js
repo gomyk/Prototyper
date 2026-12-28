@@ -103,7 +103,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       article.append(art,title,detail);
       if(entry.cloth)article.append(cartCloth(HUNT_GOAL,true));
       if(entry.ledger)article.append(ledgerPrints(true));
-      if(entry.rubbing)article.append(rubbing());
+      if(entry.rubbing || entry.tree)article.append(rubbing(3,entry.tree));
       if(entry.signal)article.append(signalMark());
       if(entry.letter){
         const quote=document.createElement('blockquote');

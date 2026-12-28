@@ -61,3 +61,16 @@ test('292 탁본을 받은 캐릭터의 모든 기록에 초상화가 있다',()
   for(const {id,title} of notes)assert.ok(SPRITES[id]?.source,title);
   assert.equal(notes.filter(m=>m.text.includes('탁본')).length,1);
 });
+
+test('293 솔에게 나무를 보고하기 전에는 칼을 쓴 횟수를 기록하지 않는다',()=>{
+  const g=forestVisit('graytree',true);
+  const tree=()=>villageMemories(fromSnapshot(snapshot(g))).find(m=>m.tree);
+  assert.equal(tree(),undefined);
+  assert.ok(performInteraction(g,'graytree','exp-tree'));
+  assert.match(tree().text,/탁본을 보여/);
+  assert.doesNotMatch(tree().text,/딱 한 번/);
+  Object.assign(g.player,PLACES.ranger);
+  assert.ok(performInteraction(g,'ranger','exp-boots'));
+  assert.match(tree().text,/딱 한 번/);
+  assert.doesNotMatch(tree().text,/탁본을 보여/);
+});
