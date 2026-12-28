@@ -41,3 +41,4 @@ chapterRound(252,'여섯 직업의 실습 강평',/보폭/);
 chapterRound(253,'한과 칼의 소리',/검등/);
 chapterRound(254,'기술 수련별 서로 다른 문답',/뒤꿈치/);
 chapterRound(255,'앞발 두 개와 작은 한 쌍',/새끼/);
+chapterRound(256,'물금과 손도장',/엄지/);
