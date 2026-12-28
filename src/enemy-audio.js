@@ -1,5 +1,6 @@
 // Individual gains are applied before the master volume.
 export const ENEMY_MIX = {
+  'enemy-echo': 0.48,
   'enemy-elite': 0.62,
   'enemy-boar': 0.5,
   'enemy-wolf': 0.54,
