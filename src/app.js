@@ -84,14 +84,19 @@ const volumeKey = 'prototyper-sound-volume';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const touchInput = window.matchMedia('(pointer: coarse)');
 let muted = false;
-let volume = 85;
+let volume = 85, enemyVolume = 1;
 try {
   muted = window.localStorage.getItem(soundKey) === '1';
   const saved = window.localStorage.getItem(volumeKey);
   if (saved !== null && Number.isFinite(Number(saved))) volume = Math.max(0, Math.min(100, Number(saved)));
 } catch { /* Browser storage may be off. */ }
 
+function updateEnemyPreview() {
+  ui['enemy-preview'].disabled = muted || volume === 0 || enemyVolume === 0;
+}
+ui['enemy-preview'].addEventListener('click', () => engine.play(['enemy-wolf']));
 function updateSoundToggle() {
+  updateEnemyPreview();
   engine.mute(muted);
   engine.volume(volume / 100);
   ui['sound-mute'].checked = muted;
@@ -128,10 +133,10 @@ function preference(id, apply) {
   });
   update();
 }
-let enemyVolume = 1;
 preference('enemy-volume', value => {
   enemyVolume = value;
   engine.enemyVolume(value);
+  updateEnemyPreview();
 });
 let shakeStrength = 1;
 preference('shake-strength', value => { shakeStrength = value; });

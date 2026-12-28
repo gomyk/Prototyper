@@ -47,3 +47,7 @@ test('208 몬스터 효과음 별도 음량',()=>{
   assert.equal(enemyGain('enemy-frost',.4),.4);
   assert.equal(enemyGain('hit',0),1);
 });
+
+test('209 몬스터 음량 미리 듣기',()=>{
+  assert.equal(enemyGain('enemy-wolf',0),0);
+});

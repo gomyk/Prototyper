@@ -67,3 +67,11 @@ test('208회 몬스터 효과음 별도 음량', async ({page}) => {
   await expect(page.locator('#enemy-volume')).toHaveValue('30');
   await expect(page.locator('#sound-volume')).toHaveValue('85');
 });
+
+test('209회 몬스터 음량 미리 듣기', async ({page}) => {
+  await openSettings(page);
+  await page.locator('#enemy-preview').click();
+  await expect(page.locator('#world')).toHaveAttribute('data-last-sound','enemy-wolf');
+  await page.locator('#sound-mute').check();
+  await expect(page.locator('#enemy-preview')).toBeDisabled();
+});
