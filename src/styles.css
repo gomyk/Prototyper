@@ -1309,3 +1309,9 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   background:#fff0ce; color:#63381f; border-left:2px solid #a95a34;
   font-size:14px; word-break:keep-all; overflow-wrap:anywhere;
 }
+@media (max-width:680px) and (orientation:portrait) {
+  .quest-tracker.in-battle:has(.tracked .quest-count) {display:block;}
+  .quest-tracker.in-battle .objective:not(.tracked),
+  .quest-tracker.in-battle .tracked div > :not(p) {display:none;}
+  .quest-tracker.in-battle .tracked p {margin:0; line-height:1.35;}
+}

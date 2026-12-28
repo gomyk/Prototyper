@@ -32,9 +32,13 @@ export function respawnCreatureStats(monster) {
 
 export function createCreature(definition) {
   const base = { ...definition, baseHp: definition.hp };
+  // Only the two wolves on the road edge start at the entry level.
+  // Restore and respawn still use the full pack range.
+  const roadEdge=base.id==='wolf-west'||base.id==='wolf-south';
+  const stats=creatureStats(base,roadEdge?1:undefined);
   return {
     ...base,
-    ...respawnCreatureStats(base),
+    ...stats, health:stats.hp,
     home: { x: definition.x, y: definition.y },
     respawn: 0,
     threat: {},
