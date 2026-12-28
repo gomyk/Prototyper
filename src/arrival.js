@@ -1,17 +1,32 @@
 import {PLACES} from './world.js';
 
+const reassurance={
+  knight:'방패에 받쳐서 마른 돌 위로 옮겼어. 한 토막도 안 젖었어. 발목은 좀 어떠니?',
+  beast:'냄새를 맡아 봤어. 마른 솔 냄새가 나더라. 발목이 아픈 거야? 이리 기대.',
+  priest:'다 말라 있어. 자, 이쪽에 앉을래? 발목이 얼마나 부었는지 좀 보자.',
+  herbalist:'마른 돌 위에 잘 뒀어. 챙겨 온 약초가 있는데, 발목에 좀 대 줄까?',
+  rogue:'물에 닿기 직전에 쏙 빼냈지. 발목이 아픈데도 혼자 여기까지 온 거야?',
+  hunter:'잘 말랐어. 수레 옆에 네 발자국이 한쪽만 깊더라. 발목은 괜찮니?',
+};
+
 export const arrivalLines=[
   ['caretaker','저기요! 방금 동문으로 들어오셨죠? 길에 장작 수레 한 대 못 보셨어요?'],
   ['player','바퀴가 도랑에 빠진 수레요? 장작이 물에 잠길 것 같아서 옮겨 뒀어요. 주인은 안 보이던데요.'],
   ['caretaker','우리 손자 나루가 아침에 첫 배달을 나갔다가 발을 접질렸어요. 겨우 혼자 돌아왔지 뭐예요.'],
   ['child','할머니, 제가 물어볼게요. 저기… 장작이 젖었어요? 오늘 저녁 빵집 화덕에 넣어야 하는데.'],
-  ['player','마른 돌 위에 쌓아 뒀어. 너야말로 발목은 괜찮니?'],
-  ['child','조금만 디디면 돼요. 혹시 수레 덮개도 보셨어요? 제가 빵집 가는 길을 거기다 꿰맸거든요.'],
-  ['player','짐승들이 물고 가 버렸어. 내 소매에 걸린 이 실도 네 거니? 끝에 매듭이 둘이네.'],
+  ['player',reassurance.knight],
+  ['child','조금 쉬면 괜찮아요. 그런데 수레 덮개는요? 빵집 가는 길을 제가 거기다 꿰맸어요.'],
+  ['player','짐승들이 덮개를 물고 달아나더라. 가시덤불을 헤치다가 이 실이 소매에 걸렸어. 네 거니?'],
   ['child','네! 두 번 묶은 데가 집이에요. 혹시 아주 짧은 실이 나와도 버리지 마세요. 거기에도 누가 살아요.'],
   ['caretaker','나루야, 발부터 좀 보자. 동문 밖 짐승 열여섯 마리를 몰아내 주실래요? 털에 걸린 실도 한 마리씩 살펴 주시고요.'],
   ['player','다녀올게. 나루야, 돌아오면 그 짧은 실에 누가 사는지 알려 줄래?'],
 ];
+
+export function arrivalLine(page,classId){
+  if(page===5 && classId==='rogue')return ['child','네. 담벼락을 짚고 왔어요. 그런데 수레 덮개는요? 빵집 가는 길을 제가 거기다 꿰맸어요.'];
+  if(page===4 && Object.hasOwn(reassurance,classId))return ['player',reassurance[classId]];
+  return arrivalLines[page];
+}
 
 export function arrivalScene(page){
   if(page===0)return {key:'square',caption:'그날 오후　·　우물가 마을'};

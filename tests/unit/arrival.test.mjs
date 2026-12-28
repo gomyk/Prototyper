@@ -49,3 +49,23 @@ test('350 오후에 모아를 만나고 여행자가 옮겨 둔 장작과 빈 �
   assert.match(arrivalLines[2][1],/아침.*발을 접질.*돌아/);
   for(let i=2;i<arrivalLines.length;i++)assert.notEqual(arrivalScene(i).key,'cart');
 });
+
+import {arrivalLine} from '../../src/arrival.js';
+import {CLASSES} from '../../src/world.js';
+test('351 여섯 직업이 나루의 걱정에 각자 답하고 다음 쪽에서 덮개로 이어진다',()=>{
+  const heard=new Set();
+  for(const [role,kit] of Object.entries(CLASSES)){
+    const g=createGame(role);
+    g.arrival=4;
+    const saved=fromSnapshot(snapshot(g));
+    const [who,line]=arrivalLine(saved.arrival,saved.player.classId);
+    assert.equal(who,'player');
+    assert.match(line,/발목/);
+    assert.doesNotMatch(line,new RegExp(kit.skill+'|복원|흑백|버그'));
+    heard.add(line);
+    assert.match(arrivalLine(5,role)[1],role==='rogue'?/담벼락.*덮개/:/쉬면.*덮개/);
+    assert.match(arrivalLine(6,role)[1],/가시덤불.*소매/);
+  }
+  assert.equal(heard.size,6);
+  assert.deepEqual(arrivalLine(4,'missing'),arrivalLines[4]);
+});

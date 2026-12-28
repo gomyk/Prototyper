@@ -5,7 +5,7 @@ import {hornPulses,drawPulses} from './horn-signal.js';
 import {roster} from './roster.js';
 import {snapshot} from './state.js';
 import {createReader,speakerLabel} from './dialogue-reader.js';
-import { arrivalLines, arrivalScene } from './arrival.js';
+import { arrivalLines, arrivalScene, arrivalLine } from './arrival.js';
 import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
@@ -799,7 +799,7 @@ function buildClassChoices() {
 const arrival=ui.arrival;
 let nextLineAt=0;
 function paintArrival() {
-  const [who,text]=arrivalLines[game.arrival];
+  const [who,text]=arrivalLine(game.arrival,game.player.classId);
   renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false);
   ui['arrival-speaker'].textContent=who==='child'?'나루':who==='caretaker'?'우물지기 모아':speakerLabel('나',game.heroName||CLASSES[game.player.classId].name);
   const scene=arrivalScene(game.arrival);

@@ -72,3 +72,18 @@ test('350 수레 그림이 오지 않아도 여행자와 모아의 대화가 이
   await next.tap();
   await expect(page.locator('#arrival-line')).toContainText('돌아왔지');
 });
+
+test('351 사냥꾼은 한쪽만 깊은 발자국을 기억하고 나루가 직접 덮개를 묻는다',async({page})=>{
+  await page.goto('/?profile=level1-351');
+  await page.getByRole('button',{name:'사냥꾼',exact:true}).tap();
+  const next=page.locator('#arrival-next');
+  await expect(next).toBeVisible();
+  for(let i=0;i<4;i++){await page.waitForTimeout(330);await next.tap();}
+  await expect(page.locator('#arrival-line')).toContainText('발자국');
+  await page.reload();
+  await expect(page.locator('#arrival-line')).toContainText('발자국');
+  await page.waitForTimeout(330);
+  await next.tap();
+  await expect(page.locator('#arrival-speaker')).toHaveText('나루');
+  await expect(page.locator('#arrival-line')).toContainText('덮개');
+});
