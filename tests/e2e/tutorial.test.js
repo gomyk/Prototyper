@@ -98,6 +98,7 @@ test('61 순찰 보상에서 우물 이야기를 열고 직접 수락한다', as
   const story = page.getByRole('dialog', { name: '우물지기 모아' });
   await expect(story.getByText(/빈 바가지를 내밀었네/)).toBeVisible();
   await story.locator('#talk-all').click();
+  await expect(story.getByText(/딱 한 숟갈만/)).toBeVisible();
   await expect(story.getByText(/손잡이가 헛돌아요/)).toBeVisible();
   await expect(story.getByText(/여분의 고정쇠를 작업장에/)).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'available');

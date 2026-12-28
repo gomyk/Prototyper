@@ -4,7 +4,7 @@ import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective
 import { catalogue } from './techniques.js';
 import { resourceName } from './resource.js';
 import {hornStage,hornSite,hornObjective,hornDialogue,performHorn,HORN_ID} from './horns.js';
-import { voices, patrolReportFor } from './chronicle.js';
+import { voices, wellStory, patrolReportFor } from './chronicle.js';
 import { detour } from './trail.js';
 import { CLASSES, EAST_MEADOW, FOREST_PASS, INTERACTION_RANGE, PLACES, distance } from './world.js';
 import { activatePractice, basicRange, gainXp, maxHealth, maxMana, notify } from './state.js';
@@ -410,7 +410,7 @@ function caretakerStory(game, topic) {
       ? voices.patrol
       : '동쪽 문 경비대가 소식을 기다려요. 지금까지 확인한 건 사냥 ' + huntKills + '마리, 시체 조사 ' + huntLoot + '회예요.';
   const water = {
-    available: voices.water,
+    available: wellStory(game.quests),
     inspect: '우물 손잡이를 천천히 돌려봐요. 안쪽에서 헛도는 소리가 날 거예요.',
     workshop: '빠진 고정쇠라면 작업장 상자에 같은 것이 있어요. 한이 수레 축에도 쓰던 부품이에요.',
     repair: '고정쇠를 찾았군요. 우물에 끼워 보고 물통을 내려봐요.',

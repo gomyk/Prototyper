@@ -123,3 +123,17 @@ test('358 나루의 배웅은 대화에서 한 약속을 기억하고 별도 의
     assert.match(g.message.text,path==='ask'?/살금살금/:path==='normal'?/동문/:/시체를 조사/);
   }
 });
+
+import {describePlace} from '../../src/quests.js';
+test('359 순찰 보고 뒤에만 나루가 실에 묻은 흙을 씻으려 한다',()=>{
+  const g=createGame('rogue');
+  const line=game=>describePlace(game,'caretaker','accept-well').text;
+  g.quests.hunt='hunt';
+  assert.match(line(g),/물 한 잔/);
+  assert.doesNotMatch(line(g),/꼬리/);
+  g.quests.hunt='done';
+  const resumed=fromSnapshot(snapshot(g));
+  assert.match(line(resumed),/한 숟갈만.*꼬리/);
+  assert.match(line(resumed),/작업장/);
+  assert.equal(resumed.quests.well,'available');
+});

@@ -1434,3 +1434,9 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
     line-height:1.4;
   }
 }
+
+@media (orientation:portrait) and (max-width:400px) {
+  #place-dialog:has(#place-topics:not([hidden])):has([data-place-action="accept-well"]) {
+    max-height:calc(70svh - 18px);
+  }
+}

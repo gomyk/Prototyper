@@ -246,3 +246,15 @@ for(const ask of [true,false]){
     expect(msg.y+msg.height).toBeLessThanOrEqual(talk.y);
   });
 }
+
+test('359 순찰 중 우물 이야기를 읽어도 수락과 경험치가 잘리지 않는다',async({page})=>{
+  const g=createGame('hunter');
+  Object.assign(g.quests,{hunt:'hunt',huntKills:8,huntLoot:8});
+  await resume(page,g);
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('e');
+  await page.getByRole('button',{name:'우물 이야기 읽기',exact:true}).tap();
+  await page.locator('#talk-next').tap();
+  await expect(page.locator('#place-text span:visible')).toContainText('물소리');
+  await expect(page.locator('[data-place-action="accept-well"]')).toBeInViewport({ratio:1});
+});
