@@ -1189,3 +1189,10 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 #place-topics {display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;}
 .preview-talk {font-size:12px; min-height:36px; padding:5px 8px;}
 .preview-talk[aria-pressed="true"] {color:#211923; background:#f1cd8f;}
+
+.arrival-pager {grid-column:1 / -1; display:flex; gap:8px; align-items:center; justify-content:flex-end;}
+#arrival-prev {min-height:40px; padding:5px 12px; border:1px solid #a58863; color:#f3d5a2; background:#372e3d; border-radius:4px;}
+#arrival-prev:disabled {opacity:.4;}
+@media (max-height:420px){
+  .arrival-pager { grid-column:3; flex-direction:column-reverse; gap:4px; align-items:stretch; }
+}

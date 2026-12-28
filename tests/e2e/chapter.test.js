@@ -50,7 +50,20 @@ test('248 두 가지 의뢰를 번갈아 읽어도 수락하지 않는다',async
     const tab=page.locator('[data-preview="'+id+'"]');
     await tab.click();
     await expect(tab).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#place-actions button').first()).toHaveAttribute('data-place-action',id);
     const q=await page.evaluate(key=>JSON.parse(localStorage[key]).quests,SAVE_KEY);
     expect([q.well,q.provisionStage]).toEqual(['available','offer']);
   }
+});
+
+test('249 첫 방문 이전 대사로 돌아가 이어 읽기', async({page})=>{
+  await page.goto('/?profile=level1-265');
+  await page.getByRole('button',{name:'사냥꾼',exact:true}).click();
+  const next=page.locator('#arrival-next');
+  await expect(next).toBeVisible();
+  for(let i=0;i<2;i++){await page.waitForTimeout(300);await next.click();}
+  await page.waitForTimeout(300);
+  await page.locator('#arrival-prev').click();
+  await page.reload();
+  await expect(page.locator('#arrival-page')).toHaveText('2 / 10');
 });

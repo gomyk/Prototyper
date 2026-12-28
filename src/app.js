@@ -50,7 +50,7 @@ window.addEventListener('message',event=>{
 });
 ui['journal-dialog'].addEventListener('close',()=>guide.close());
 const profile = new URLSearchParams(window.location.search).get('profile');
-const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158','level1-243','level1-245'].includes(profile);
+const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158','level1-243','level1-245','level1-265'].includes(profile);
 const saveKey = levelOneProfile ? SAVE_KEY + '-' + profile : SAVE_KEY;
 const storage = browserStorage(saveKey);
 ui['profile-note'].hidden = !levelOneProfile;
@@ -547,6 +547,9 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
     tab.setAttribute('aria-label',tab.textContent+' 이야기 읽기');
     tab.onclick=()=>{
       showStory(option);
+      const actions=ui['place-actions'];
+      const selected=[...actions.children].find(button=>button.dataset.placeAction===option.id);
+      if(selected)actions.prepend(selected);
       ui['place-scroll'].scrollTop=0;
       placeInput.lock();
     };
@@ -745,6 +748,7 @@ function paintArrival() {
   ui['arrival-line'].closest('.arrival-panel').scrollTop=0;
   ui['arrival-line'].textContent=text;
   ui['arrival-page'].textContent=(game.arrival+1)+' / '+arrivalLines.length;
+  ui['arrival-prev'].disabled=game.arrival===0;
   ui['arrival-next'].textContent=game.arrival===arrivalLines.length-1?'들판 순찰 시작':'다음 대화  ▸';
   nextLineAt=performance.now()+240;
 }
@@ -756,6 +760,13 @@ function openArrival() {
   arrival.showModal();
   ui['arrival-next'].focus();
 }
+function readPrevious(){
+  if(!arrival.open || superseded || !game.arrival || performance.now()<nextLineAt)return;
+  game.arrival--;
+  paintArrival();
+  save();
+}
+ui['arrival-prev'].addEventListener('click',readPrevious);
 function readNext() {
   if(!arrival.open || superseded || performance.now()<nextLineAt)return;
   if(game.arrival<arrivalLines.length-1){
@@ -777,7 +788,10 @@ ui['arrival-next'].addEventListener('click',readNext);
 function handleKey(event) {
   if(arrival.open){
     if(event.code!=='Tab')event.preventDefault();
-    if(!event.repeat && ['KeyE','Enter','Space','ArrowRight'].includes(event.code))readNext();
+    if(!event.repeat){
+      if(event.code==='ArrowLeft' || (event.target===ui['arrival-prev'] && ['Enter','Space'].includes(event.code)))readPrevious();
+      else if(['KeyE','Enter','Space','ArrowRight'].includes(event.code))readNext();
+    }
     return;
   }
   if(event.target===ui['memory-search'] || event.isComposing)return;
