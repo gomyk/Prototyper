@@ -2,9 +2,9 @@
 
 [클라우드 인수인계와 첫 실행](docs/handoff.md) · [작업 규칙](AGENTS.md) · [기획서](docs/game-design.md)
 
-## 245회차 · 나루의 첫 배달
+## 265회차 · [1장 대화와 연출](docs/review-265.md)
 
-[이어하기](http://127.0.0.1:4173/?build=245) · [분리된 레벨 1 저장](http://127.0.0.1:4173/?build=245&profile=level1-245) · [서식지 지도](http://127.0.0.1:4173/src/guide.html#field) · [장비와 지역 설계](docs/valleys.md) · [검증 기록](docs/iterations.md) · [인수인계](docs/handoff.md)
+[이어하기](http://127.0.0.1:4173/?build=265) · [분리된 레벨 1 저장](http://127.0.0.1:4173/?build=265&profile=level1-265) · [서식지 지도](http://127.0.0.1:4173/src/guide.html#field) · [장비와 지역 설계](docs/valleys.md) · [검증 기록](docs/iterations.md) · [인수인계](docs/handoff.md)
 
 Node.js 22 이상에서 `npm ci` 후 `npm run dev`로 연다. Windows PowerShell에서 npm 실행이 막히면 `npm.cmd`를 쓴다. 이미 실행 중이면 같은 주소를 새로 고친다. 기본 저장은 현재 브라우저에만 있다. 레벨 1 링크도 다음에 열면 그 슬롯에서 이어진다. 마을 그림을 불러오지 못하면 연결을 확인하고 **다시 시도**를 누른다. 같은 주소와 저장 슬롯으로 새로고침한다.
 

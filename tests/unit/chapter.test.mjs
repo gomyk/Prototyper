@@ -50,3 +50,17 @@ chapterRound(261,'기와에 대한 서로 다른 기억',/기와/);
 chapterRound(262,'달리지 않은 쇠구슬',/주머니에/);
 chapterRound(263,'나이테 세 줄과 한 번의 칼자국',/칼끝/);
 chapterRound(264,'첫 장의 명부에 강아지가 남는다',/새끼도 한 마리/);
+
+chapterRound(265,'되찾은 작은 발자국',/첫 줄에 빵집/);
+import {createGame} from '../../src/state.js';
+import {villageMemories} from '../../src/memories.js';
+test('265 장부·배·방울의 기록은 직접 조사하기 전 나타나지 않는다',()=>{
+  const g=createGame('knight');
+  const text=()=>villageMemories(g).map(m=>m.text).join(' ');
+  assert.doesNotMatch(text(),/작은 발자국|뱃머리|쇠구슬/);
+  Object.assign(g.quests,{hunt:'done',provisionIndex:8,restore:'trace',traceStep:1});
+  assert.doesNotMatch(text(),/뱃머리|쇠구슬/);
+  g.quests.traceStep=2;
+  assert.match(text(),/뱃머리/);
+  assert.doesNotMatch(text(),/쇠구슬/);
+});

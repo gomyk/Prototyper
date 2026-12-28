@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createGame, snapshot, fromSnapshot, maxHealth, basicRange} from '../src/state.js';
 import {distance, PLACES,INTERACTION_RANGE} from '../src/world.js';
 import {step,startDodge,manualSkill,manualFieldSkill,requestBasicAttack,updateFocus} from '../src/game.js';
-import {collectDrop,inCombat,useTechnique} from '../src/combat.js';
+import {beginRevival,collectDrop,inCombat,useTechnique} from '../src/combat.js';
 import {performInteraction,questPlace,questNavigation,huntReady} from '../src/quests.js';
 import {currentProvision,provisionDialogue,isProvisionDrop} from '../src/provisions.js';
 import {toggleEquipment,useItem} from '../src/inventory.js';
@@ -14,6 +14,10 @@ import {LOOT_RANGE} from '../src/rules.js';
 import {nextLesson,activeLesson,acceptLesson,lessonTarget} from '../src/lessons.js';
 import {skillRank} from '../src/techniques.js';
 
+// By default this remains a no-death balance check. For story QA, exercise
+// returning to the quest after an ordinary village revival as well.
+const continueStory=process.argv.includes('--revive');
+let revivals=0;
 const trainingRoute=process.argv.includes('--lessons');
 let seed=Number(process.argv.find(s=>s.startsWith('--seed='))?.slice(7)??173);
 assert.ok(Number.isInteger(seed));
@@ -30,7 +34,19 @@ function tick(input){
   step(g,.05,input);
   traveled+=distance(start,p);
   g.soundEvents.length=0;
-  if(g.fallen){info('death',g.message);throw Error('Death');}
+  if(g.fallen){
+    info('death',g.message);
+    if(!continueStory || revivals>=5)throw Error('Death');
+    const progress=JSON.stringify(q);
+    for(let i=0;i<100 && !beginRevival(g);i++)step(g,.05);
+    assert.ok(g.revival);
+    while(g.revival)step(g,.05);
+    assert.ok(!g.fallen);
+    assert.equal(JSON.stringify(q),progress);
+    revivals++;
+    since=g.time;
+    info('revived',revivals);
+  }
 }
 
 function equip(){

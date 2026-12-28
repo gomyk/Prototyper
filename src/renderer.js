@@ -380,6 +380,12 @@ function directionArrow(ctx, player, marker) {
   ctx.restore();
 }
 
+// Separate overlapping actors in the close-up only. Collision and saved coordinates stay unchanged.
+function conversationOffset(player,place,amount){
+  const dx=player.x-place.x;
+  return (dx<0?-1:1)*Math.max(0,52-Math.abs(dx))*amount/2;
+}
+
 function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, trackerBox) {
   const activeMarkers = markers.filter(marker => marker.active && marker.action !== 'travel');
   const player = game.player;
@@ -454,6 +460,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       const overlap = Math.hypot((place.x-player.x)/36, (place.y-player.y)/51);
       const talk=game.talkZoom && game.talkPlace===id;
       ctx.globalAlpha = talk ? 1 : Math.max(.28,Math.min(1,overlap));
+      if(talk)ctx.translate(-conversationOffset(player,place,game.talkZoom),0);
       const facing=talk ? (player.x<place.x?-1:1) : (id==='trainer'?-1:1);
       art.actor(ctx, id, { ...place, facing: { x:facing, y:0 } }, false, game.time);
       ctx.restore();
@@ -545,6 +552,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     }
     if (game.revival && !game.fallen) ctx.globalAlpha = 0.25 + 0.75 * rise;
     const partner=game.talkZoom && PLACES[game.talkPlace];
+    if(partner?.kind==='person')ctx.translate(conversationOffset(player,partner,game.talkZoom),0);
     const actor=partner ? {...player,pose:null,facing:{x:player.x<partner.x?1:-1,y:0}} : player;
     art.actor(ctx, player.classId, actor, !partner && !game.revival && !game.fallen && game.walking, game.time);
     drawStatuses(ctx,game,player,art.actorHeight(player.classId),reducedMotion);

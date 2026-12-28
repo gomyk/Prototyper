@@ -36,7 +36,7 @@ export function conversationCamera(view,player,point,w,h,amount) {
   const width=side?w*.39:w, height=side?h:h*.36;
   const t=amount*amount*(3-2*amount);
   const site=point.kind!=='person';
-  const fit=Math.min(width/(Math.abs(player.x-point.x)+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
+  const fit=Math.min(width/(Math.max(site?0:52,Math.abs(player.x-point.x))+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
   const zoom=view.zoom+(fit-view.zoom)*t;
   const centerX=(player.x+point.x)/2, centerY=(player.y+point.y)/2-(site?52:28);
   return {zoom,

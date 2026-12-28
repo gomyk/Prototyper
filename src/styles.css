@@ -1199,3 +1199,12 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 
 #forge-lesson-text { font-size:15px; line-height:1.55; word-break:keep-all; }
 #forge-lesson .talk-controls { grid-column:1/-1; }
+
+/* The reward card has an equip button. Share the header's close slot on compact screens. */
+@media (max-height:650px), (max-width:480px) {
+  #place-dialog:has(#place-receipt button) .conversation-controls { position:absolute; top:8px; right:9px; margin:0; }
+  #place-dialog:has(#place-receipt button) .conversation-controls > div,
+  #place-dialog:has(#place-receipt button) #close-dialog,
+  #place-dialog:has(#place-receipt button) #place-cancel kbd { display:none; }
+  #place-dialog:has(#place-receipt button) .dialog-top { min-height:47px; }
+}
