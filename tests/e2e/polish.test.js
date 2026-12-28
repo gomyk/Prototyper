@@ -157,8 +157,12 @@ test('초광폭 창에서 양옆 여백이 생겨도 카메라와 클릭 위치�
   await page.setViewportSize({ width: 1280, height: 720 });
   await load(page, () => {});
   const world = page.locator('#world');
-  await expect(world).toHaveAttribute('data-camera', /^-?\d+,-?\d+,[\d.]+$/);
+  await expect(world).toHaveAttribute('data-camera', /^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,\d+(?:\.\d+)?$/);
   const standardCamera = await world.getAttribute('data-camera');
+  // Projection is snapped in screen pixels, not world units.
+  const [cx,cy,scale]=standardCamera.split(',').map(Number);
+  expect(cx*scale).toBeCloseTo(Math.round(cx*scale),6);
+  expect(cy*scale).toBeCloseTo(Math.round(cy*scale),6);
   const viewport = () => world.evaluate(canvas => {
     const rect = canvas.getBoundingClientRect();
     return { left: rect.x, width: rect.width, height: rect.height, canvasWidth: canvas.width };

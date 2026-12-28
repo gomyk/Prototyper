@@ -1,3 +1,4 @@
+import { terrainCache } from './terrain-cache.js';
 import { PANORAMA } from './crossings.js';
 import { LANDS,WIDE } from './lands.js';
 
@@ -99,5 +100,5 @@ export function buildValleys(images, color, gray) {
     }
     return cache[i];
   }
-  return {fill,mini};
+  return {fill:terrainCache(fill),mini};
 }
