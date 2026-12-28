@@ -96,11 +96,11 @@ test('61 순찰 보상에서 우물 이야기를 열고 직접 수락한다', as
   await expect(report.getByRole('button', { name: '계속하기' })).toBeFocused();
   await report.getByRole('button', { name: '우물 고장 이야기 듣기' }).click();
   const story = page.getByRole('dialog', { name: '우물지기 모아' });
-  await expect(story.getByText(/빈 바가지를 내밀었네/)).toBeVisible();
+  await expect(story.getByText(/바가지가 비었네/)).toBeVisible();
   await story.locator('#talk-all').click();
   await expect(story.getByText(/무릎에 묻은/)).toBeVisible();
-  await expect(story.getByText(/손잡이가 헛돌아요/)).toBeVisible();
-  await expect(story.getByText(/여분의 고정쇠를 작업장에/)).toBeVisible();
+  await expect(story.locator("#place-text").getByText(/손잡이가 헛돌아요/)).toBeVisible();
+  await expect(story.getByText(/부품이 필요하면 작업장에/)).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'available');
   await story.getByRole('button', { name: '우물 수리 의뢰 받기' }).click();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'inspect');

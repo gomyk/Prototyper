@@ -18,7 +18,7 @@ test('222 직업 자원 이름과 저장 호환',()=>{
 });
 
 import {LESSONS, catalogue, skillRank, rankProgress, known, skillPower, remaining} from '../../src/techniques.js';
-import {acceptLesson, activeLesson, recordLesson} from '../../src/lessons.js';
+import {acceptLesson, activeLesson, recordLesson, lessonAction} from '../../src/lessons.js';
 import {basicAttack, useTechnique, updateCombat} from '../../src/combat.js';
 import {PLACES} from '../../src/world.js';
 import {performInteraction, questMapMarkers, objectives} from '../../src/quests.js';
@@ -70,8 +70,12 @@ test('223 3레벨 간격 수련 13종과 잘못된 저장 복구',()=>{
   assert.equal(catalogue('beast').length,15);
   for(const [i,s] of LESSONS.entries()){
     assert.equal(s.level,(i+1)*3);
+    assert.equal(lessonAction(g).story,s.story);
     assert.ok(acceptLesson(g,s.id));
     for(let j=0;j<s.goal;j++)recordLesson(g,['boar','wolf'].includes(s.task)?'kill':s.task,{kind:s.task});
+    const report=lessonAction(g).story;
+    assert.equal(report,"나　"+s.reply+"\n단　"+s.review);
+    assert.doesNotMatch(report,/undefined|직접 해 보니 어땠어요/);
     Object.assign(g.player,{x:PLACES.trainer.x,y:PLACES.trainer.y});
     assert.ok(performInteraction(g,'trainer','lesson-report'));
   }

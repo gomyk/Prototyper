@@ -133,3 +133,33 @@ test('294 나루가 읽어 주는 마지막 쪽에서만 이름이 드러난다'
   await page.locator('#toggle-memory').click();
   await expect(page.locator('#memory-pages .signature')).toHaveCount(1);
 });
+
+for(const ask of [true,false])test('363 순찰 뒤 모아의 밤빵 이야기 '+(ask?'질문함':'건너뜀'),async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await visit(page,'caretaker',{hunt:'hunt',huntKills:16,huntLoot:16,askedNaru:ask});
+  const receipt=page.locator('#place-receipt');
+  await expect(page.locator('[data-place-action=finish-hunt]')).toBeEnabled();
+  await page.locator('[data-place-action=finish-hunt]').click();
+  await expect(receipt).toContainText('동전 +12');
+  await expect(page.locator('#place-text span:visible')).toContainText(ask?'밤을 주겠대요':'소매');
+  await page.locator('#talk-all').click();
+  await expect(page.locator('#place-text')).toContainText('줄자');
+  await expect(page.locator('#place-text').getByText(/없어서 못 먹죠/)).toHaveCount(ask?1:0);
+  await page.locator('#close-dialog').click();
+  await page.reload();
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('e');
+  await expect(page.locator('[data-place-action=finish-hunt]')).toHaveCount(0);
+});
+
+test('363 우물과 장부를 함께 의뢰할 때 두 선택지가 모두 보인다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await visit(page,'caretaker',{hunt:'done'});
+  for(const size of [{width:320,height:568},{width:568,height:320}]){
+    await page.setViewportSize(size);
+    await page.locator('[data-preview=accept-well]').click();
+    for(const id of ['accept-well','provision-accept']){
+      await expect(page.locator('[data-place-action='+id+']')).toBeInViewport({ratio:.99,timeout:4000});
+    }
+  }
+});

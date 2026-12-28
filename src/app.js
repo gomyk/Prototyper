@@ -14,7 +14,7 @@ import { enemyLabels } from './enemy-audio.js';
 import { cooldownText, guardText, healingText, ailments, lowHealth, recoverySeconds, pursuerCount } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
-import { voices, isPatrolReport } from './chronicle.js';
+import { voices, patrolReceiptFor, isPatrolReport } from './chronicle.js';
 import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance, inRect, regionAt } from './world.js';
 import { beginRevival, collectDrop, dropSpaceMessage, inCombat, selectedMonster } from './combat.js';
 import { cancelAttack, focusRisk, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
@@ -535,7 +535,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
     text: nextSupply ? nextSupply.story : '순찰복에 붙은 한 올의 빛이 동쪽을 가리킵니다. 샘터를 지나 동쪽 갈대 물길의 물레방아를 살펴보세요. 가방이 36칸으로 늘었습니다.',
     actions: [{ id: 'close-report', label: '계속하기', detail: nextSupply ? '다음 의뢰는 나중에 받기' : '갈대 물길의 물레방아 추적' }],
   } : patrolReport ? {
-    text: voices.patrolReceipt,
+    text: patrolReceiptFor(game.quests),
     actions: [{ id: 'close-report', label: '계속하기', emphasis: 'primary' }],
   } : describePlace(game, id, preferred);
   if (nextSupply && patrolReport) {
@@ -651,8 +651,8 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       preview.className='choice-story';
       preview.textContent = ({
         'accept-hunt':'나루가 수레를 끌다 넘어졌어요. 동문 밖에 장작이 다 쏟아졌대요.',
-        'accept-well':'오늘 아침부터 우물이 멎었어요. 큰물에도 버틴 손잡이인데, 물은 오늘치뿐이에요.',
-        'begin-training':'수레를 막다 다친 제 손 때문입니다. 한이 만든 골렘으로 연습해 봅시다.',
+        'accept-well':'오늘 아침부터 줄을 손으로 당겨서 물을 길어요.',
+        'begin-training':'이쪽으로 오세요. 골렘이랑 한번 해 봅시다.',
       })[option.id] ?? option.story.split('\n')[0];
       button.append(preview);
     }

@@ -201,7 +201,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await walkAxis(page, 'y', 558);
   await interact(page, '광장 우물', '고정쇠를 끼워 우물 수리하기');
   await expect(page.locator('#quest-list [data-quest="well"]')).toHaveCount(0);
-  await expect(page.getByText('우물에 물이 차오른다', { exact: true })).toBeVisible();
+  await expect(page.getByText('두레박이 올라온다', { exact: true })).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'restored');
   expect(gameplayRequests).toEqual([]);
 

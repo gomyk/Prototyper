@@ -26,20 +26,20 @@ export function questCategory(id) {
 }
 
 const practiceReview = {
-  knight:'방패에 눈이 그려져 있나 봅니다. 골렘이 저한테서 눈을 떼고 당신만 보더군요.',
-  beast:'포효를 듣자마자 골렘이 몸을 돌렸습니다. 덕분에 제가 빠져나올 틈이 생겼죠.',
-  priest:'손을 펴 보세요. 떨림이 멎었지요? 그게 응급 치유를 제때 썼다는 증거예요.',
+  knight:'방패를 한 번 두드리니까 저 녀석이 저한테는 눈길도 안 주네요.',
+  beast:'어휴, 저까지 놀랐어요. 골렘이 고개를 홱 돌리는 거 봤죠?',
+  priest:'손을 펴 보세요. 아까는 이 손가락이 계속 떨렸거든요. 이제 괜찮네요.',
   herbalist:'연고를 바르고 한 박자 기다린 게 좋았습니다. 약이 스며들 시간이 필요하거든요.',
   rogue:'저도 당신을 놓쳤습니다. 골렘이 돌아서기 전에 옆으로 파고드는 솜씨가 좋군요.',
   hunter:'발목을 맞히자 골렘의 보폭이 줄었어요. 달려오는 적의 다음 발을 겨냥한 거죠?',
 };
 const trainingTasks = {
-  knight: '선택된 골렘에 방패 도발을 써서 훈련관에게 향한 시선을 가져오세요.',
+  knight: '방패 도발로 골렘이 방패 쪽을 보게 해 보세요.',
   beast: '훈련용 골렘 쪽으로 다가가 위협의 포효를 사용하세요.',
   priest: '훈련관 옆에서 응급 치유를 사용하세요.',
   herbalist: '훈련관 옆에서 회복 연고를 바르고 회복을 확인하세요.',
   rogue: '훈련용 골렘의 등이나 측면으로 돌아가 기습하세요.',
-  hunter: '선택된 훈련용 골렘이 사거리 안에 들어오면 발목 사격을 사용하세요.',
+  hunter: '골렘이 가까이 오면 발목 사격을 써 보세요.',
 };
 
 function practicingNearTrainer(game) {
@@ -412,9 +412,9 @@ function caretakerStory(game, topic) {
   const water = {
     available: wellStory(game.quests),
     inspect: '우물 손잡이를 천천히 돌려봐요. 안쪽에서 헛도는 소리가 날 거예요.',
-    workshop: '빠진 고정쇠라면 작업장 상자에 같은 것이 있어요. 한이 수레 축에도 쓰던 부품이에요.',
+    workshop: '빠진 고정쇠라면 작업장 상자에 같은 것이 있어요. 상자가 둘이니까 앞에 붙은 종이를 꼭 보세요.',
     repair: '고정쇠를 찾았군요. 우물에 끼워 보고 물통을 내려봐요.',
-    restored: '우물에서 다시 물을 길어요. 아까부터 물동이 든 사람들이 줄을 섰어요.',
+    restored: '우물에서 다시 물을 길어요. 이제 장갑 벗어도 되겠네요.',
   };
   if (topic === 'accept-hunt') return patrol;
   if (topic === 'accept-well') return water[well];
@@ -502,7 +502,7 @@ function originalPlace(game, id) {
         actions: [{ id: 'inspect-well', label: '고장 난 손잡이 살펴보기' }],
       };
       if (quests.well === 'repair') return {
-        text: '나　실 길이랑 꼭 맞네. 이번엔 축까지 함께 돌겠지?\n홈에 고정쇠를 대자 아래쪽에서 달칵, 달칵.\n나　누가 밑에서 받쳐 주는 줄 알았네. 벽에 소리가 울리나 봐.',
+        text: '나　둥근 쪽이 위로. 잘못 끼우면 한이 또 와야 한댔지.\n손잡이와 축의 구멍을 맞추자 고정쇠가 쏙 들어간다.\n나　됐다. 모아 씨, 이제 줄 놓으셔도 돼요. 제가 돌려 볼게요.',
         actions: [{ id: 'repair-well', label: '고정쇠를 끼워 우물 수리하기', detail: '우물 수리 · 경험치 ' + QUEST_XP.well }],
       };
       return { text: quests.well === 'restored' ? '두레박에서 떨어진 물방울이 돌 틈의 이끼에 맺혔다.' : '손잡이가 헛돈다. 우물지기 모아에게 물어볼 수 있다.', actions: [] };
@@ -516,7 +516,7 @@ function originalPlace(game, id) {
         actions: [{ id: 'begin-training', label: quests.training === 'practice' ? '실습 이어하기' : '직업 훈련 시작', detail: skill + ' · ' + resourceName(game.player) + ' ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초' }],
       };
       if (quests.training === 'report') return {
-        text: '단　' + practiceReview[game.player.classId] + '\n나　한 번 더 해 봐도 될까요? 이번엔 제가 먼저 해 볼게요.\n단　좋습니다. '+skill+' 동작을 익히면 마을 밖에서도 써 보세요.',
+        text: '단　' + practiceReview[game.player.classId] + '\n나　한 번 더 해 봐도 될까요? 이번엔 제가 먼저 해 볼게요.\n단　그럼요. 다음엔 제가 말하기 전에 '+skill+'부터 한번 써 보세요.',
         actions: [{ id: 'learn-skill', label: skill + ' 배우기', detail: '경험치 ' + QUEST_XP.training + ' · 습득 후 1 또는 첫 기술 슬롯' }],
       };
       return { text: quests.training === 'learned' ? '기술은 사냥터에서 연습할수록 손에 익을 겁니다.' : trainingTasks[game.player.classId], actions: [] };
@@ -584,7 +584,7 @@ export function performInteraction(game, place, action) {
       game.effects.push({ type: 'restore', x: PLACES.well.x, y: PLACES.well.y, life: 2.3, duration: 2.3 });
       gainXp(game, QUEST_XP.well);
       game.storyBeat = {
-        title: '우물에 물이 차오른다', text: '두레박이 올라오자 모아가 첫 물동이를 받쳐 듭니다.', until: game.time + 5,
+        title: '두레박이 올라온다', text: '모아가 장갑을 벗고 손바닥에 물을 받는다.', until: game.time + 5,
       };
       notify(game, '우물 수리 보상 · 경험치 +' + QUEST_XP.well);
       game.message.crank=action;

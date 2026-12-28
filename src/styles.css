@@ -1459,3 +1459,15 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
   #place-dialog:has([data-place-action="hear-provision"]) #place-receipt {margin:2px 0;padding-block:3px;}
   #place-dialog:has([data-place-action="hear-provision"]) #place-text {margin:2px 0;line-height:1.4;}
 }
+
+/* On small screens the topic tabs already open the full dialogue. */
+@media (max-width:400px),(max-height:380px) {
+  #place-dialog:has(#place-topics:not([hidden])):has([data-place-action="accept-well"]) .conversation-controls,
+  #place-actions:has([data-place-action="accept-well"]):has([data-place-action="provision-accept"]) .choice-story {display:none;}
+  #place-actions:has([data-place-action="accept-well"]):has([data-place-action="provision-accept"]) {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+  }
+  #place-actions:has([data-place-action="accept-well"]):has([data-place-action="provision-accept"]) button {
+    padding:3px 6px;font-size:13px;line-height:1.25;word-break:keep-all;white-space:normal;
+  }
+}

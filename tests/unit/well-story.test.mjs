@@ -86,3 +86,25 @@ test('294 이름을 손끝으로 읽은 캐릭터의 명부에만 서명이 남�
   g.quests.forest='final';
   assert.deepEqual(recorded(),[]);
 });
+
+import {patrolReceiptFor} from '../../src/chronicle.js';
+test('363 모아는 밤빵을 물어본 여행자에게만 밤을 양보한 일을 말한다',()=>{
+  for (const askedNaru of [false,true]){
+    const g=createGame('priest');
+    Object.assign(g.quests,{askedNaru,hunt:'done'});
+    const saved=fromSnapshot(snapshot(g));
+    const text=patrolReceiptFor(saved.quests);
+    assert.equal(text.includes('없어서 못 먹죠'),askedNaru);
+    assert.equal(villageMemories(saved).some(m=>m.text.includes('자기 몫')),askedNaru);
+    assert.match(text,/소매.*펴/);
+  }
+});
+test('363 우물의 부품은 상자 표기와 끼우는 방향으로 구별한다',()=>{
+  const g=createGame('rogue');
+  for (const [well,site,clue] of [['inspect','well',/고정쇠가 빠졌/],['workshop','workshop',/둥근 쪽이 위/],['repair','well',/둥근 쪽이 위/]]){
+    g.quests.well=well;
+    const story=describePlace(fromSnapshot(snapshot(g)),site).text;
+    assert.match(story,clue);
+    assert.doesNotMatch(story,/실 길이|실이랑|물결이 아래/);
+  }
+});

@@ -53,9 +53,9 @@ const sharpenedDamage = practiceDamage + WEAPON_UPGRADE_POWER;
 
 const LESSONS = {
   available: { next: 'repair', title: '대장간 실습 받기', text: voices.forge },
-  repair: { next: 'upgrade', title: '연습용 장비 수리', text: '한　검등을 손톱으로 가볍게 두드려 봐. 어떤 소리가 나지?\n나　끝에 가면 툭 하고 끊겨요.\n한　거기가 갈라진 데야. 공구대에서 연습용 칼을 수리해 봐.',
+  repair: { next: 'upgrade', title: '연습용 장비 수리', text: '한　검등을 손톱으로 가볍게 두드려 봐. 어떤 소리가 나지?\n나　끝에 가면 툭 하고 끊겨요.\n한　거기야. 잘 봐. 이만큼 금이 갔지? 자, 여기 올려놓고 고쳐 봐.',
     result: '수리 미리보기 · 내구도 55/100 → ' + MAX_DURABILITY + '/' + MAX_DURABILITY },
-  upgrade: { next: 'report', title: '연습용 장비 +1 강화', text: '나　이젠 끝까지 같은 소리가 나요.\n한　그게 수리야. 자, 이번엔 날을 한 겹 더 대 보자.\n나　같은 칼로 더 깊이 벨 수 있겠네요.',
+  upgrade: { next: 'report', title: '연습용 장비 +1 강화', text: '나　이젠 끝까지 같은 소리가 나요.\n한　잘했어. 이번엔 숫돌에 날 좀 갈아 볼까?\n나　이쪽은 손만 대도 베이겠는데요?',
     result: '강화 미리보기 · 기본 공격력 ' + practiceDamage + ' → ' + sharpenedDamage },
   report: { next: 'done', title: '정비 실습 마치기', text: '한　이제 날을 세웠으니 빵이라도 썰어 볼까?\n나　설마 그걸로요? 부스러기는 제가 치워야 하잖아요.\n한　농담이다. 자, 수리권은 넣어 둬. 다음엔 네 장비를 보자고.',
     result: '강화 완료 · 기본 공격력 ' + practiceDamage + ' → ' + sharpenedDamage + '\n실습 보상 · 수리권 1장 · 경험치 +' + LESSON_XP },
