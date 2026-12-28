@@ -130,3 +130,15 @@ test('322 캐릭터 앞쪽에 겹칠 수 있는 보스만 얼굴을 비치게 �
     }
   }
 });
+
+import {villagerOpacity} from '../../src/conversation-light.js';
+test('331 나루 클로즈업에서만 주변 인물이 물러난다',()=>{
+  const g={talkChild:true,talkPlace:'caretaker'};
+  for(const zoom of [0,.5,1]){
+    assert.equal(villagerOpacity({...g,talkZoom:zoom},'trainer'),1-zoom);
+    assert.equal(villagerOpacity({arrivalZoom:zoom},'trainer'),1-zoom);
+    assert.equal(villagerOpacity({...g,talkZoom:zoom},'caretaker'),1);
+  }
+  assert.equal(villagerOpacity({...g,talkPlace:'trainer',talkZoom:1},'trainer'),1);
+  assert.equal(villagerOpacity({...g,talkChild:false,talkZoom:1},'trainer'),1);
+});

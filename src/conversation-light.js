@@ -94,3 +94,11 @@ export function drawThread(ctx,child,cue){
   }
   ctx.restore();
 }
+
+// Keep the foreground of Naru's close-ups clear of unrelated villagers.
+export function villagerOpacity(game,id){
+  if(id==='caretaker')return 1;
+  const report=game.talkChild && game.talkPlace==='caretaker' ? game.talkZoom : 0;
+  const zoom=Math.max(game.arrivalZoom||0,report||0);
+  return 1-zoom*zoom*(3-2*zoom);
+}

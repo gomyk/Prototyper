@@ -4,7 +4,7 @@ import {terrainView} from './landscape.js';
 import {actorVisible} from './scene-art-layout.js';
 import {awaitingContact} from './motion.js';
 import {drawBolt} from './projectile.js';
-import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread} from './conversation-light.js';
+import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread,villagerOpacity} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera,trioShift} from './arrival.js';
 import {drawStatuses} from './status-art.js';
@@ -502,11 +502,13 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
   }
   for (const id of ['caretaker', 'trainer', 'merchant', 'smith', ...(forestOpen(game) ? ['ranger'] : [])]) {
     const place = PLACES[id];
+    const opacity=villagerOpacity(game,id);
+    if(!opacity)continue;
     if(actorVisible(bounds,place))actors.push({ y: place.y, draw() {
       ctx.save();
       const overlap = Math.hypot((place.x-player.x)/36, (place.y-player.y)/51);
       const talk=game.talkZoom && game.talkPlace===id;
-      ctx.globalAlpha = talk ? 1 : Math.max(.28,Math.min(1,overlap));
+      ctx.globalAlpha = opacity*(talk ? 1 : Math.max(.28,Math.min(1,overlap)));
       if(id==='caretaker' && game.arrivalZoom)ctx.translate(-6*game.arrivalZoom,0);
       if(talk)ctx.translate(-(shift?.x??conversationOffset(player,place,game.talkZoom)),-(shift?.y??0));
       const facing=talk ? (player.x<place.x?-1:1) : (id==='trainer'?-1:1);
