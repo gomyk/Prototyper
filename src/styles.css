@@ -1355,3 +1355,6 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 @media(orientation:portrait) and (max-width:480px){
   .hud:has(#story-result:not([hidden])) #zone {visibility:hidden;}
 }
+@media(max-width:680px) and (orientation:portrait){
+  #world[data-enemy-cast]:not([data-enemy-cast=""]) ~ .hud #quest-tracker {display:none;}
+}

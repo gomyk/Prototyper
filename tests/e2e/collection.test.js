@@ -91,6 +91,7 @@ test('세로 화면 시전 중 퀘스트 카드가 접히고 서리 낙인을 �
   await page.keyboard.press('1');
   await expect(page.locator('#toast')).toContainText('시전 차단');
   await expect(page.locator('#world')).toHaveAttribute('data-enemy-cast','');
+  await expect(page.locator('#quest-tracker .tracked .quest-count').first()).toBeVisible();
 });
 
 
