@@ -106,3 +106,11 @@ test('213회 기술 슬롯 마나 부족 안내', async ({page}) => {
     return [4,5,6].map(m=>f.skillHint(0,m,5));
   })).toEqual(["마나 부족","",""]);
 });
+
+test('214회 방어 기술 지속시간', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const f=await import('/src/feedback.js');
+    return f.guardText({time:1.5,guarding:{until:5,reduction:.22}});
+  })).toEqual("방어 22% · 3.5초");
+});

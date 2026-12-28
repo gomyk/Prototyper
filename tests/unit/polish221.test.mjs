@@ -73,3 +73,7 @@ test('213 기술 슬롯 마나 부족 안내',()=>{
   assert.equal(feedback.skillHint(0,5,5),'');
   assert.equal(feedback.skillHint(.1,1,5),'0.1');
 });
+
+test('214 방어 기술 지속시간',()=>{
+  assert.equal(feedback.guardText({time:4,guarding:{until:4}}),'');
+});

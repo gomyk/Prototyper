@@ -1016,3 +1016,4 @@ input { accent-color: #c99f64; }
 .action small { font-size:10px; max-width:100%; line-height:1.25; border-radius:3px; }
 @media (max-width:420px) { .action small { font-size:9px; padding-inline:2px; } }
 .action small.low-mana { color:#c0e9ff; background:#122941f2; word-break:keep-all; }
+.xp-label.buff { color:#9cebd7; font-variant-numeric:tabular-nums; font-weight:700; }
