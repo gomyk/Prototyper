@@ -533,7 +533,27 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   }
   ui['place-alert'].hidden = true;
   const chapter = ui['place-chapter'];
+  const topics=ui['place-topics'];
+  const choices=info.actions.filter(a=>a.story && !a.id.startsWith('horn-'));
+  topics.hidden=Boolean(recap)||choices.length<2;
+  topics.replaceChildren(...(topics.hidden?[]:choices.map(option=>{
+    const tab=document.createElement('button');
+    tab.type='button';
+    tab.className='preview-talk';
+    tab.dataset.preview=option.id;
+    tab.textContent=option.topic?.split(' · ').at(-1) ?? ({
+      'accept-well':'우물','accept-hunt':'순찰','begin-training':'훈련','learn-skill':'실습 보고'
+    })[option.id] ?? option.label;
+    tab.setAttribute('aria-label',tab.textContent+' 이야기 읽기');
+    tab.onclick=()=>{
+      showStory(option);
+      ui['place-scroll'].scrollTop=0;
+      placeInput.lock();
+    };
+    return tab;
+  })));
   function showStory(option) {
+    for(const tab of topics.children)tab.setAttribute('aria-pressed',String(tab.dataset.preview===option?.id));
     const heading = supplyReward ? nextSupply ? '다음 의뢰 · ' + PLACES[id].name + '의 ' + nextSupply.title : '새로운 단서 · 빛실 담비'
       : option?.topic ?? ({ 'accept-hunt': '첫 순찰 · 동쪽 짐수레 길', 'accept-well': '헛도는 손잡이 · 광장 우물',
         'finish-hunt': '들판 순찰 · 보고', 'begin-training': '직업 훈련 · 첫 기술', 'learn-skill': '직업 훈련 · 실습 완료' })[option?.id];
@@ -784,6 +804,10 @@ function handleKey(event) {
     } else {
       const actions = [...ui['place-actions'].querySelectorAll('button'), ...ui['place-receipt'].querySelectorAll('button:enabled')];
       const focused = document.activeElement;
+      if (event.code === 'KeyE' && focused?.closest('#place-topics,.talk-controls')) {
+        placeReader.move(1);
+        return;
+      }
       if (event.code === 'KeyE') {
         const action = actions.includes(focused) || focused === ui['place-cancel'] || focused === ui['close-dialog']
           ? focused : actions[0] ?? ui['place-cancel'];

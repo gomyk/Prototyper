@@ -1185,3 +1185,7 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   .talk-controls button {padding:3px 8px;}
   .talk-controls {margin-bottom:2px;}
 }
+
+#place-topics {display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;}
+.preview-talk {font-size:12px; min-height:36px; padding:5px 8px;}
+.preview-talk[aria-pressed="true"] {color:#211923; background:#f1cd8f;}

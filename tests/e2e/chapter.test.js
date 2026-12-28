@@ -42,3 +42,15 @@ test('247 한 쪽씩 대화하고 전체를 다시 읽어도 수락하지 않는
   await expect(line.locator('span:visible')).toHaveCount(5);
   await expect(page.locator('[data-place-action=accept-well]')).toBeVisible();
 });
+
+test('248 두 가지 의뢰를 번갈아 읽어도 수락하지 않는다',async({page})=>{
+  await visit(page,'caretaker',{hunt:'done'});
+  await page.keyboard.press('e');
+  for(const id of ['accept-well','provision-accept']){
+    const tab=page.locator('[data-preview="'+id+'"]');
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-pressed','true');
+    const q=await page.evaluate(key=>JSON.parse(localStorage[key]).quests,SAVE_KEY);
+    expect([q.well,q.provisionStage]).toEqual(['available','offer']);
+  }
+});
