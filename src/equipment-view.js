@@ -172,7 +172,10 @@ export function createEquipmentView(ui, renderer, applyAction) {
 
     const kit = CLASSES[player.classId];
     ui['sheet-name'].textContent = 'Lv. ' + player.level + ' ' + kit.name + ' · ' + kit.role;
-    ui['sheet-xp'].textContent = '경험치 ' + player.xp + ' / ' + xpToLevel(player.level);
+    const required = xpToLevel(player.level);
+    ui['sheet-xp'].textContent = '경험치 ' + player.xp + ' / ' + required + ' · ' + (required - player.xp) + ' 남음';
+    ui['sheet-progress'].max = required;
+    ui['sheet-progress'].value = player.xp;
     ui['equipment-feedback'].textContent = feedback;
     ui['equipment-feedback'].hidden = !feedback;
     ui['empty-gear'].hidden = selected !== null;

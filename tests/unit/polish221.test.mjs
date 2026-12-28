@@ -90,3 +90,8 @@ test('217 레벨업 순간 실제 성장량 표시',()=>{
   const g=createGame('knight');gainXp(g,xpToLevel(1)+xpToLevel(2));
   assert.deepEqual(g.levelUp.gains,{health:20,mana:6,power:4});
 });
+
+test('218 다음 레벨까지 남은 경험치',()=>{
+  const g=createGame('knight');gainXp(g,13);
+  assert.equal(xpToLevel(g.player.level)-g.player.xp,45);
+});

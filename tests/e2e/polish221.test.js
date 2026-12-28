@@ -139,3 +139,11 @@ test('217회 레벨업 순간 실제 성장량 표시', async ({page}) => {
     return g.levelUp.gains;
   })).toEqual({health:6,mana:9,power:2});
 });
+
+test('218회 다음 레벨까지 남은 경험치', async ({page}) => {
+  await page.goto('/');
+  await page.locator('.class-choice').first().click();
+  await page.locator('#character-info-toggle').click();
+  await expect(page.locator('#sheet-xp')).toContainText('58 남음');
+  await expect(page.locator('#sheet-progress')).toHaveJSProperty('max',58);
+});
