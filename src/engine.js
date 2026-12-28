@@ -1,5 +1,5 @@
 import Phaser from '/vendor/phaser.js';
-import { ENEMY_MIX } from './enemy-audio.js';
+import { ENEMY_MIX, enemyGain } from './enemy-audio.js';
 const MIX = {
   ...ENEMY_MIX,
   hit: 0.83, claw: 0.78, dagger: 0.76, bow: 0.77, spell: 0.72, thorn: 0.74, loot: 0.55,
@@ -25,7 +25,7 @@ export function createEngine(canvas) {
     let update = () => {};
     let tap = () => {};
     let cue = 0;
-    let volume = 1;
+    let volume = 1, enemyVolume = 1;
 
     class Wellside extends Phaser.Scene {
       constructor() {
@@ -65,10 +65,11 @@ export function createEngine(canvas) {
           run(frame, onTap) { update = frame; tap = onTap; },
           mute: value => this.sound.setMute(value),
           volume: value => { volume = Math.max(0, Math.min(1, value)); },
+          enemyVolume: value => { enemyVolume = value; },
           play: effects => {
             if (this.sound.mute || volume === 0) return;
             let attacks=0;
-            const ready = [...new Set(effects)].filter(effect => this.cache.audio.exists(effect) &&
+            const ready = [...new Set(effects)].filter(effect => enemyGain(effect, enemyVolume) > 0 && this.cache.audio.exists(effect) &&
               (!Object.hasOwn(ENEMY_MIX,effect) || ++attacks<=2));
             const headroom = Math.min(1, 1.15 / Math.sqrt(ready.length));
             const sequence = ready.includes('quest-complete') && ready.includes('level-up');
@@ -82,7 +83,7 @@ export function createEngine(canvas) {
                 continue;
               }
               const rate = VARIED.has(effect) ? RATES[cue++ % RATES.length] : 1;
-              if (this.sound.play(effect, { volume: volume * MIX[effect] * headroom, rate })) {
+              if (this.sound.play(effect, { volume: volume * enemyGain(effect, enemyVolume) * MIX[effect] * headroom, rate })) {
                 canvas.dataset.lastSound = effect;
               }
             }

@@ -41,3 +41,9 @@ test('206 연속 피격 흔들림 완화',()=>{
 test('207 피격 흔들림 강도 설정',()=>{
   assert.deepEqual(shakeOffset({start:0,strength:3},0,false,0),{x:0,y:0});
 });
+import {enemyGain} from '../../src/enemy-audio.js';
+
+test('208 몬스터 효과음 별도 음량',()=>{
+  assert.equal(enemyGain('enemy-frost',.4),.4);
+  assert.equal(enemyGain('hit',0),1);
+});

@@ -128,6 +128,11 @@ function preference(id, apply) {
   });
   update();
 }
+let enemyVolume = 1;
+preference('enemy-volume', value => {
+  enemyVolume = value;
+  engine.enemyVolume(value);
+});
 let shakeStrength = 1;
 preference('shake-strength', value => { shakeStrength = value; });
 ui['shake-strength'].disabled = reducedMotion.matches;

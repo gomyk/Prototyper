@@ -59,3 +59,11 @@ test('207회 피격 흔들림 강도 설정', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(page.locator('#shake-strength')).toBeDisabled();
 });
+
+test('208회 몬스터 효과음 별도 음량', async ({page}) => {
+  await openSettings(page);
+  await page.locator('#enemy-volume').fill('30');
+  await page.reload();
+  await expect(page.locator('#enemy-volume')).toHaveValue('30');
+  await expect(page.locator('#sound-volume')).toHaveValue('85');
+});
