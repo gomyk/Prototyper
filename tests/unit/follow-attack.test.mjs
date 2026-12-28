@@ -91,3 +91,39 @@ test('235 광역 피해를 받은 적 중 현재 대상 우선, 죽으면 가장
     assert.equal(untouched.health,900);
   }
 });
+
+import {placeCombatLabel} from '../../src/combat-text.js';
+test('236 피격은 왼쪽으로 분리하고 먼저 뜬 숫자가 사라져도 원래 배치를 유지한다',()=>{
+  const bounds={width:320,height:640};
+  const hit={x:155,y:220,w:50,h:21,side:1};
+  const hurt={x:125,y:210,w:22,h:22,side:-1};
+  const label=placeCombatLabel(hurt,bounds,[hit]);
+  assert.ok(label.x+label.w<=hit.x-hit.w);
+  assert.deepEqual(placeCombatLabel(hurt,bounds,[],label),label);
+  assert.equal(placeCombatLabel({...hurt,x:120},bounds,[],label).x,label.x-5);
+});
+test('236 같은 위치 연타는 세로로, 모서리의 긴 숫자는 화면 안쪽으로 분리한다',()=>{
+  const bounds={width:320,height:640};
+  const hit={x:85,y:120,w:82,h:22,side:1};
+  const next=placeCombatLabel(hit,bounds,[hit]);
+  assert.equal(next.y,76);
+  const edge=placeCombatLabel({...hit,x:0,y:0},bounds,[next,hit]);
+  assert.ok(edge.x>=hit.w && edge.y>=hit.h);
+  assert.ok(edge.y+edge.h<=next.y-next.h);
+});
+test('236 좁은 화면에서 일지와 첫 치명타 사이의 다음 타격은 메뉴 옆으로 이동한다',()=>{
+  const hud={x:245,y:95,w:67.5,h:85};
+  const first={x:160,y:212,w:51,h:16,side:1};
+  const next=placeCombatLabel({...first,y:180},{width:320,height:640},[hud,first]);
+  assert.ok(next.x+next.w<=hud.x-hud.w+.5);
+  assert.ok(next.y+next.h<=first.y-first.h);
+});
+test('236 일지와 연속 치명타 사이에 공간이 부족해도 기술 바까지 숫자를 내리지 않는다',()=>{
+  const occupied=[
+    {x:245,y:95,w:67.5,h:85},{x:80,y:125,w:70,h:20},
+    {x:160,y:515,w:155,h:28},{x:160,y:210,w:52,h:17,side:1},
+  ];
+  const next=placeCombatLabel({x:165,y:180,w:52,h:17,side:1},{width:320,height:640},occupied);
+  assert.ok(Math.hypot(next.x-165,next.y-180)<85);
+  assert.ok(occupied.every(other=>Math.abs(other.x-next.x)>=other.w+next.w-.5 || Math.abs(other.y-next.y)>=other.h+next.h-.5));
+});

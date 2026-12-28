@@ -37,3 +37,40 @@ for(const touch of [true,false])test('235 '+(touch?'터치 수련':'PC 직업')+
     expect(await health()).toBe(end);
   }finally{await p.close();}
 });
+
+test('236 작은 화면 치명타와 피격이 동시에 떠도 글자 영역 분리',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.goto('/src/guide.html');
+  await page.addStyleTag({url:'/src/styles.css'});
+  const failures=await page.evaluate(async()=>{
+    const {createCombatTextLayer,showCombatText}=await import('/src/combat-text.js');
+    const layer=document.createElement('div');
+    layer.style='position:fixed;left:0;top:0;width:320px;height:640px';
+    document.body.append(layer);
+    const failures=[];
+    for(const reduced of [true,false])for(const zoom of [1,1.25,1.75])for(const x of [18,160,302]){
+      const g={effects:[],effectSerial:0};
+      const draw=createCombatTextLayer(layer);
+      const enemy={kind:'elite',x:x/zoom,y:350/zoom};
+      const player={classId:'hunter',x:enemy.x+(x>160?-30:30),y:enemy.y};
+      showCombatText(g,enemy,62,'skill','crit');
+      showCombatText(g,player,15,'hurt','crush');
+      showCombatText(g,enemy,23,'hit');
+      for(const progress of [.01,.13,.35,.72,.98]){
+        for(const e of g.effects)e.life=e.duration*(1-progress);
+        draw(g.effects,{x:0,y:0,zoom},reduced);
+        const rects=[...layer.children].map(el=>el.getBoundingClientRect());
+        if(rects.length!==3)failures.push('missing');
+        for(const [i,a] of rects.entries()){
+          if(a.left<0||a.right>320)failures.push('edge');
+          for(const b of rects.slice(i+1))
+            if(a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top)
+              failures.push({x,zoom,reduced,progress});
+        }
+      }
+      layer.replaceChildren();
+    }
+    return failures;
+  });
+  expect(failures).toEqual([]);
+});
