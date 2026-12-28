@@ -142,3 +142,27 @@ test('353 살금살금 돌아와 짧은 실을 건네면 나루가 마지막에 
   await page.locator('[data-place-action=finish-hunt]').tap();
   await expect(page.locator('#place-receipt')).toContainText('동전 +12 · 경험치 +20');
 });
+
+test('354 그림을 기다리면 미완성 실이 보이고 마지막 그림에서 수레까지 닿는다',async({page})=>{
+  let gate, audio;
+  const waitGate=new Promise(r=>gate=r), waitAudio=new Promise(r=>audio=r);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('**/land-gates.png',async route=>{await waitGate;await route.continue();});
+  await page.route('**/hit.wav',async route=>{await waitAudio;await route.continue();});
+  const thread=page.locator('#loading-thread');
+  try{
+    await page.goto('/',{waitUntil:'domcontentloaded'});
+    await expect(page.locator('.loading-cover')).toBeInViewport({ratio:1});
+    await expect(page.locator('#opening-seams use')).toHaveAttribute('stroke-linecap','butt');
+    await expect.poll(async()=>Number(await thread.getAttribute('stroke-dashoffset'))).toBeLessThan(100);
+    expect(Number(await thread.getAttribute('stroke-dashoffset'))).toBeGreaterThan(0);
+    await page.setViewportSize({width:568,height:320});
+    await expect(page.locator('.loading-cover')).toBeInViewport({ratio:1});
+    await expect(page.locator('#opening-seams use')).toHaveAttribute('stroke-linecap','butt');
+    gate();
+    await expect(thread).toHaveAttribute('stroke-dashoffset','0');
+    await expect(page.locator('#character-dialog')).toBeHidden();
+  }finally{gate();audio();}
+  await expect(page.locator('#character-dialog')).toBeVisible();
+  await expect(page.locator('#scene-loading')).toBeHidden();
+});

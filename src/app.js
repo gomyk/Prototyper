@@ -70,6 +70,7 @@ async function prepareScene() {
       loadSceneArt((ready, total) => {
         progress.max = total;
         progress.value = ready;
+        if(!progress.hidden)ui["loading-thread"].setAttribute("stroke-dashoffset",100*(total-ready)/total);
         if (!progress.hidden) ui['loading-count'].textContent = ready + ' / ' + total;
         if (ready === total && !progress.hidden) status.textContent = '마을을 준비하는 중…';
       }),

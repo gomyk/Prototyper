@@ -171,3 +171,25 @@
 }
 /* Leave the touched space empty so the next action never slides under a finger. */
 #arrival-ask:disabled {visibility:hidden;pointer-events:none;}
+
+/* Small sewn route, available before the scene and sound assets load. */
+.scene-loading{
+  background:radial-gradient(ellipse at 50% 42%,#332d32 0,#191820 56%,#0d0e15 100%);
+  font-size:12px;
+  color:#e9d8bc;
+  gap:7px;
+}
+.loading-cover{width:min(320px,78vw);text-align:center;}
+.loading-cover h2{font:800 clamp(38px,7svh,65px)/1.2 serif;letter-spacing:-.06em;color:#ffedc9;}
+.loading-cover svg{display:block;width:100%;max-height:24svh;margin:1.8svh 0;}
+#loading-count{font-size:11px;color:#d4ba95;font-variant-numeric:tabular-nums;}
+#loading-progress{appearance:none;display:block;background:#4c3d36;height:3px;border:none;}
+#loading-progress::-webkit-progress-bar{background:#4c3d36;}
+#loading-progress::-webkit-progress-value{background:#ecc788;}
+#loading-progress::-moz-progress-bar{background:#ecc788;}
+@media(prefers-reduced-motion:no-preference){
+  #loading-thread{transition:stroke-dashoffset .26s linear;}
+}
+@media(max-height:360px){
+  .loading-cover svg{margin:0 auto;max-height:19svh;}
+}
