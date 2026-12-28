@@ -1163,3 +1163,25 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   }
   #place-dialog::backdrop { background:linear-gradient(90deg,transparent 20%,#100c1ba8); }
 }
+
+.talk-controls { display:flex; align-items:center; justify-content:flex-start; gap:6px; margin:0 0 9px; }
+.talk-controls button,.preview-talk {
+  min-height:40px; padding:5px 11px; border:1px solid #977152; background:#382e3a;
+  color:#ffe3ae; font-size:13px; font-weight:700; border-radius:5px;
+}
+.talk-controls button:disabled { opacity:.48; }
+.talk-controls button:last-child { margin-left:auto; }
+.talk-controls button[aria-pressed="true"],#talk-next:not(:disabled) { background:#66442f; border-color:#efc27e; }
+.talk-controls span { color:#ddc8a5; font-size:12px; font-variant-numeric:tabular-nums; }
+#place-dialog #place-text { font-size:16px; line-height:1.65; margin:9px 0; white-space:pre-line; }
+.talk-body >span { display:block; }
+.talk-body >span+span:not([hidden]) { margin-top:5px; }
+.talk-body .hero-speaker { color:#a0ddff; }
+.talk-body .npc-speaker { color:#ffda87; }
+@media(max-width:480px),(max-height:580px){
+  #place-dialog #place-text { font-size:14px; line-height:1.53; margin:5px 0 8px; }
+  #place-dialog .dialog-top { padding-bottom:3px; }
+  #place-dialog .conversation-controls {margin-top:1px;}
+  .talk-controls button {padding:3px 8px;}
+  .talk-controls {margin-bottom:2px;}
+}

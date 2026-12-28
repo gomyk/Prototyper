@@ -16,3 +16,7 @@ test('246 대화 상대와 플레이어가 패널 바깥에 함께 보인다',()
     }
   }
 });
+import {dialogueLines} from '../../src/dialogue-reader.js';
+test('247 화자와 지문은 기존 텍스트로 복원된다',()=>{
+  assert.deepEqual(dialogueLines('나　안녕하세요.\n바람이 분다.'),[{speaker:'나',words:'안녕하세요.'},{speaker:'',words:'바람이 분다.'}]);
+});

@@ -1,3 +1,4 @@
+import {createReader} from './dialogue-reader.js';
 import { arrivalLines } from './arrival.js';
 import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
@@ -452,6 +453,13 @@ function userAction(action) {
   if (game.revision !== savedRevision) save();
 }
 
+const placeReader=createReader(ui['place-text'],'talk',speaker=>{
+  const place=ui['place-dialog'].dataset.place;
+  if(PLACES[place]?.kind==='person' && ui['place-receipt'].hidden){
+    renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:place);
+  }
+});
+
 function openPlace(id, patrolReport = false, supplyReward = null, preferred = null) {
   if (!id || distance(game.player, PLACES[id]) > INTERACTION_RANGE) return;
   const dialog = ui['place-dialog'];
@@ -464,6 +472,8 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
     menus.toggle('forge', game);
     return;
   }
+  dialog.dataset.place=id;
+  placeReader.reset();
   const recap = patrolReport || supplyReward;
   const nextSupply = currentProvision(game);
   const info = supplyReward ? {
@@ -529,14 +539,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
         'finish-hunt': '들판 순찰 · 보고', 'begin-training': '직업 훈련 · 첫 기술', 'learn-skill': '직업 훈련 · 실습 완료' })[option?.id];
     chapter.hidden = !heading;
     chapter.textContent = heading ?? '';
-    const lines = (option?.story ?? info.text ?? "").split(/^(나|모아|단|솔|한)　/m);
-    ui['place-text'].replaceChildren(...lines.map((part, i) => {
-      if (i % 2 === 0) return part;
-      const speaker = document.createElement('strong');
-      speaker.className = part === '나' ? 'hero-speaker' : 'npc-speaker';
-      speaker.textContent = part + '　';
-      return speaker;
-    }));
+    placeReader.show(option?.story ?? info.text ?? '');
     for (const row of ui['place-actions'].children) {
       row.dataset.emphasis = row.dataset.placeAction === option?.id ? 'primary' : 'secondary';
     }
@@ -768,6 +771,11 @@ function handleKey(event) {
     return;
   }
   if (ui['place-dialog'].open) {
+    if(['ArrowLeft','ArrowRight'].includes(event.code)){
+      event.preventDefault();
+      if(!event.repeat)placeReader.move(event.code==='ArrowLeft'?-1:1);
+      return;
+    }
     if (!['KeyE', 'Escape', 'ArrowUp', 'ArrowDown'].includes(event.code)) return;
     event.preventDefault();
     if (event.repeat) return;

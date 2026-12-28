@@ -1,0 +1,66 @@
+// Story strings are shared by dialogue, journal entries and the offline guide.
+export function dialogueLines(text) {
+  return text.trim().split('\n').filter(Boolean).map(line=>{
+    const match=line.match(/^([^　]{1,12})　(.+)$/u);
+    return match ? {speaker:match[1],words:match[2]} : {speaker:'',words:line};
+  });
+}
+
+export function createReader(body,prefix,portrait){
+  const controls=document.createElement('nav');
+  controls.className='talk-controls';
+  controls.setAttribute('aria-label','대화 읽기');
+  const label=document.createElement('span');
+  label.id=prefix+'-count';
+  function button(id,text,run){
+    const button=document.createElement('button');
+    button.id=prefix+'-'+id;
+    button.type='button';
+    button.textContent=text;
+    button.onclick=run;
+    return button;
+  }
+  const prev=button('prev','‹ 이전',()=>move(-1));
+  const next=button('next','다음 ›',()=>move(1));
+  const all=button('all','전체',()=>{expanded=!expanded;paint();});
+  controls.append(prev,label,next,all);
+  body.after(controls);
+  body.classList.add('talk-body');
+  let page=0, expanded=false, lines=[], source;
+  function paint(){
+    for(const [i,span] of [...body.children].entries())span.hidden=!expanded && page!==i;
+    controls.hidden=lines.length<2;
+    label.textContent=(page+1)+' / '+lines.length;
+    prev.disabled=page===0;
+    next.disabled=page===lines.length-1;
+    all.textContent=expanded?'한 쪽':'전체';
+    all.setAttribute('aria-pressed',String(expanded));
+    portrait?.(expanded?'':lines[page]?.speaker);
+  }
+  function move(step){
+    if(!lines.length)return;
+    expanded=false;
+    page=Math.max(0,Math.min(lines.length-1,page+step));
+    paint();
+  }
+  function show(text){
+    if(text===source)return;
+    source=text;
+    page=0;
+    expanded=false;
+    lines=dialogueLines(text);
+    body.replaceChildren(...lines.map(({speaker,words},i)=>{
+      const span=document.createElement('span');
+      if(speaker){
+        const name=document.createElement('strong');
+        name.className=speaker==='나'?'hero-speaker':'npc-speaker';
+        name.textContent=speaker+'　';
+        span.append(name);
+      }
+      span.append(words+(i===lines.length-1?'':'\n'));
+      return span;
+    }));
+    paint();
+  }
+  return {show,move,reset:()=>{source=undefined;}};
+}
