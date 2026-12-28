@@ -74,3 +74,24 @@ test('236 작은 화면 치명타와 피격이 동시에 떠도 글자 영역 �
   });
   expect(failures).toEqual([]);
 });
+
+test('237 방패 도발 거리 대기에서 같은 대상 첫 타격까지 이어진다',async({page})=>{
+  const g=createGame('knight');
+  g.quests.training='learned';
+  Object.assign(g.player,{x:1266,y:685});
+  for(const m of g.monsters)if(m.kind!=='elite')Object.assign(m,{health:0,respawn:25});
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  await expect(page.locator('#target-info')).toContainText('우두머리',{timeout:30000});
+  await page.evaluate(()=>{
+    window.attackStates=[];
+    const button=document.querySelector('#attack-button span');
+    new MutationObserver(()=>attackStates.push(button.textContent)).observe(button,{childList:true});
+  });
+  await page.keyboard.press('1');
+  await expect.poll(()=>page.evaluate(()=>attackStates)).toContain('거리 대기');
+  await expect(page.locator('#attack-button')).toContainText('공격 중');
+  await expect.poll(()=>page.locator('#target-health').evaluate(el=>el.value)).toBeLessThan(175);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#attack-button')).toContainText('기본 공격');
+});

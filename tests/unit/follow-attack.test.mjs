@@ -127,3 +127,50 @@ test('236 일지와 연속 치명타 사이에 공간이 부족해도 기술 바
   assert.ok(Math.hypot(next.x-165,next.y-180)<85);
   assert.ok(occupied.every(other=>Math.abs(other.x-next.x)>=other.w+next.w-.5 || Math.abs(other.y-next.y)>=other.h+next.h-.5));
 });
+
+import {updateFocus} from '../../src/game.js';
+test('237 도발한 적이 사거리 밖이어도 더 가까운 적으로 넘어가지 않고 기본 공격 직접 입력으로 전환한다',()=>{
+  const {g,m}=setup('knight');
+  g.player.x=m.x-105;
+  performSkill(g,m);
+  const close={...structuredClone(m),id:'near',x:g.player.x+10};
+  g.monsters.push(close);
+  assert.equal(updateFocus(g),m);
+  assert.equal(g.attackIntent,m.id);
+  requestBasicAttack(g);
+  assert.equal(g.attackIntent,close.id);
+});
+test('237 광역 기술만 닿는 거리에서도 적이 다가오면 한 번만 첫 타격',()=>{
+  const {g,m}=setup('rogue');
+  g.player.x=m.x-98;
+  assert.ok(useTechnique(g,'sweep',null));
+  assert.equal(updateFocus(g),m);
+  const hp=m.health;
+  g.swing.remaining=0;
+  step(g,.01);
+  assert.equal(m.health,hp);
+  m.x=g.player.x+51;
+  step(g,.01);
+  assert.ok(m.health<hp);
+  const after=m.health;
+  step(g,.01);
+  assert.equal(m.health,after);
+});
+for (const cause of ['거리','벽','귀환']) test('237 '+cause+' 때문에 놓친 적에게 자동으로 재공격하지 않는다',()=>{
+  const {g,m}=setup('knight');
+  manualSkill(g);
+  const pos={x:g.player.x,y:g.player.y};
+  const victim={x:m.x,y:m.y};
+  if(cause==='거리')g.player.x=m.x-180;
+  if(cause==='귀환')m.returning=true;
+  if(cause==='벽'){
+    Object.assign(g.player,{x:676,y:409});
+    Object.assign(m,{x:749,y:409});
+  }
+  assert.equal(updateFocus(g),undefined);
+  assert.equal(g.attackIntent,null);
+  Object.assign(g.player,pos);
+  Object.assign(m,victim,{returning:false});
+  assert.equal(updateFocus(g),m);
+  assert.equal(g.attackIntent,null);
+});

@@ -87,10 +87,12 @@ export function toggleAuto(game) {
   return true;
 }
 
-export function updateFocus(game) {
+export function updateFocus(game, retarget = false) {
   const { player } = game;
   const range = basicRange(player);
   const focusRange = Math.max(range + 24, SKILL_REACH[player.classId]);
+  // A sweep can land beyond a melee weapon's normal acquisition range.
+  const followRange = Math.max(focusRange, 100);
   const trainingNearby = game.training.active && distance(player, PLACES.trainer) < TRAINING_RANGE;
   const hunting = game.auto.state === 'hunting';
   let nearest;
@@ -101,7 +103,12 @@ export function updateFocus(game) {
         (trainingNearby ? enemy.kind !== 'training' : enemy.kind === 'training') ||
         (hunting && isBoss(enemy.kind))) continue;
     const gap = distance(player, enemy);
-    if (gap > focusRange || !clearSight(player, enemy)) continue;
+    const following = !hunting && !retarget && game.attackIntent === enemy.id;
+    if (gap > (following ? followRange : focusRange) || !clearSight(player, enemy)) continue;
+    if (following) {
+      game.selectedId = enemy.id;
+      return enemy;
+    }
     if (hunting && enemy.kind === 'echo' && gap <= range) {
       game.selectedId = enemy.id;
       return enemy;
@@ -112,6 +119,8 @@ export function updateFocus(game) {
     }
     if (game.selectedId === enemy.id) currentDistance = gap;
   }
+  // Once the target is lost, reacquiring it later must not restart combat.
+  if (!retarget) game.attackIntent = null;
   if (currentDistance === Infinity || (currentDistance > range && nearestDistance <= range)) {
     game.selectedId = nearest?.id ?? null;
   }
@@ -212,7 +221,7 @@ function swingAt(game, target, source) {
 }
 
 export function requestBasicAttack(game) {
-  const target = updateFocus(game);
+  const target = updateFocus(game, true);
   if (!target || target.kind === 'training') {
     notify(game, '기본 공격을 하려면 적에게 가까이 가세요.');
     return false;
@@ -228,9 +237,6 @@ export function requestBasicAttack(game) {
 
 function updateSwing(game, target, dt, canAttack) {
   if (game.swing) game.swing.remaining = Math.max(0, game.swing.remaining - dt);
-  if (game.attackIntent && !game.monsters.some(enemy => enemy.id === game.attackIntent && isTargetable(game, enemy))) {
-    game.attackIntent = null;
-  }
   if (!canAttack || game.swing?.remaining > 0) return;
   if (target && (game.auto.state === 'hunting' || game.attackIntent === target.id)) {
     swingAt(game, target, game.auto.state === 'hunting' ? 'auto' : 'manual');
