@@ -5,7 +5,7 @@ import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
 import { detailBounds, edgeWaypoint, overviewBounds, travelCamera } from './travel-camera.js';
 import { ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance } from './world.js';
 import { isVisibleEnemy } from './combat.js';
-import { basicRange, maxHealth } from './state.js';
+import { maxHealth } from './state.js';
 import { isProvisionDrop, provisionPlace } from './provisions.js';
 import { ITEMS, itemRarity, mostDamagedWornSlot, ownsGear } from './items.js';
 import { questPlace, trackedQuest, isPatrolDrop, questCategory, questMapMarkers, questMarkers, questMonsterAction } from './quests.js';
@@ -253,22 +253,6 @@ function drawQuestMarkers(ctx, game, id, place, nameY) {
   ctx.restore();
 }
 
-function drawAttackWarning(ctx, monster) {
-  const aim = Math.atan2(monster.facing.y, monster.facing.x);
-  const radius = isBoss(monster.kind) ? 82 : 53;
-  ctx.beginPath();
-  ctx.moveTo(monster.x, monster.y);
-  ctx.arc(monster.x, monster.y, radius, aim - Math.PI * 0.53, aim + Math.PI * 0.53);
-  ctx.closePath();
-  ctx.fillStyle = '#25252579';
-  ctx.fill();
-  ctx.strokeStyle = '#f0f0f0da';
-  ctx.setLineDash([5, 5]);
-  ctx.lineWidth = 1.7;
-  ctx.stroke();
-  ctx.setLineDash([]);
-}
-
 function drawEffects(ctx, effects) {
   for (const effect of effects) {
     if (effect.type === 'damage') continue;
@@ -487,7 +471,6 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     }
     const selected = monster.id === game.selectedId;
     if (monster.kind === 'echo') ellipse(ctx, monster.x, monster.y + 1, 21, 8, '#46e6db54');
-    if (monster.windup > 0) drawAttackWarning(ctx, monster);
     actors.push({ y: monster.y, draw() {
       const walking = monster.moving && !monster.windup;
       art.actor(ctx, monster.kind, monster, walking, game.time);
@@ -524,8 +507,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
         }
         ctx.restore();
         if (selected) {
-          const ready = distance(player, monster) <= basicRange(player);
-          ctx.fillStyle = ready ? '#f7d392' : '#f4f4f4';
+          ctx.fillStyle = '#f4f4f4';
           ctx.fillRect(monster.x - 22, barY - 2, 44, 7);
         }
         ctx.fillStyle = '#272727';
