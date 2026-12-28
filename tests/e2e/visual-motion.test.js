@@ -95,3 +95,22 @@ test('306 복원 전후 원화에서 보행 경계는 두 발 사이의 투명�
   expect(Object.keys(cuts)).toHaveLength(10);
   for(const [key,peak] of Object.entries(cuts))expect(peak,key).toBeLessThan(16);
 });
+
+test('307 상태창 초상화는 레벨 위에 정사각형으로 남는다',async({page})=>{
+  const game=createGame('knight');
+  game.quests.hunt='hunt';
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(game))]);
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  const portrait=page.locator('#hud-portrait');
+  await expect(portrait).toHaveAttribute('data-portrait','knight');
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,800]]){
+    await page.setViewportSize({width,height});
+    const face=await portrait.boundingBox();
+    const level=await page.locator('#level-info').boundingBox();
+    expect(face.width).toBeGreaterThanOrEqual(32);
+    expect(Math.abs(face.width-face.height)).toBeLessThan(1);
+    expect(face.y+face.height).toBeLessThanOrEqual(level.y+.1);
+    expect(Math.abs(face.x+face.width/2-level.x-level.width/2)).toBeLessThan(1);
+  }
+});

@@ -94,16 +94,18 @@ canvas { display: block; }
 }
 .portrait-frame {
   position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
   width: 64px;
   height: 64px;
   background: radial-gradient(ellipse at 50% 35%, #777074, #39313f 72%, #1d1a27);
   border: 1px solid #b29a6b;
   border-radius: var(--frame-radius);
 }
-.portrait-frame canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+.portrait-frame canvas { justify-self: center; width: auto; height: 100%; aspect-ratio: 1; }
 #level-info {
-  position: absolute;
-  inset: auto 0 0;
   color: var(--gold);
   font-size: 10px;
   text-align: center;
