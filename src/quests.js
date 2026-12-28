@@ -179,6 +179,19 @@ function questMapAction(game, id) {
   return expansionObjective(game, id)?.action ?? 'interact';
 }
 
+function herdWait(game,place){
+  let seconds=Infinity;
+  for(const m of game.monsters){
+    if(m.habitat?.habitatId!==place.habitatId)continue;
+    if(m.health>0 && m.returning)return place.name+' · 복귀 중';
+    if(m.health<=0 && m.respawn>0)seconds=Math.min(seconds,m.respawn);
+  }
+  const label=place.name+' · 재등장 대기';
+  if(!Number.isFinite(seconds))return label;
+  const unit=seconds>5?5:1;
+  return label+' '+(Math.ceil(seconds/unit)*unit)+'초\u00a0이내';
+}
+
 export function questNavigation(game, id = trackedQuest(game)) {
   const route = routeStep(game,id);
   if (!route) return null;
@@ -203,7 +216,7 @@ export function questNavigation(game, id = trackedQuest(game)) {
       return route;
     const place=route.point, gap=distance(player,place);
     const hint=gap>75 ? place.name+' 중심까지 '+Math.ceil(gap/10)+'m'
-      : place.waiting ? place.name+' · 재등장 대기' : place.name+' 도착 · 주변에서 사냥';
+      : place.waiting ? herdWait(game,place) : place.name+' 도착 · 주변에서 사냥';
     return {...route,hint};
   }
   const dx = next.x-player.x, dy = next.y-player.y;

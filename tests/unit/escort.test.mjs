@@ -170,3 +170,22 @@ test('343 여덟 조각을 조사할 때마다 달라지는 무늬와 두 매듭
   g.quests.provisionIndex++;
   assert.equal(clothNote(g),'');
 });
+
+import {questNavigation} from '../../src/quests.js';
+test('347 두 마리 중 빠른 재등장과 살아서 돌아오는 개체를 구분한다',()=>{
+  const g=offer();
+  Object.assign(g.quests,{provisionIndex:6,provisionStage:'active'});
+  Object.assign(g.player,{x:1121,y:625});
+  g.auto.state='hunting';
+  const herd=g.monsters.filter(m=>m.habitat?.habitatId==='boar-path');
+  for(const m of herd)Object.assign(m,{health:0,respawn:39});
+  const hint=()=>questNavigation(g,'provision').hint;
+  for(const [time,limit] of [[42,40],[20.2,25],[10,10],[4.1,5],[2,2],[.05,1]]){
+    herd[0].respawn=time;
+    assert.ok(hint().endsWith('대기 '+limit+'초\u00a0이내'),hint());
+  }
+  Object.assign(herd[0],{health:30,returning:true});
+  assert.match(hint(),/복귀 중/);
+  herd[0].returning=false;
+  assert.doesNotMatch(hint(),/복귀|대기/);
+});

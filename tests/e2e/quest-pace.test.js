@@ -236,3 +236,16 @@ test('346 가시등 쪽에서 시계탑으로 갈 때 먼저 가운데 숲길에
   await enter(page,g);
   await expect(page.locator('#quest-tracker')).toContainText('가운데 숲길에 합류');
 });
+
+test('347 빈 무리에서 재등장까지의 시간을 표시하고 돌아오면 지운다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:1121,y:625,level:3});
+  Object.assign(g.quests,{hunt:'done',training:'learned',provisionIndex:6,provisionStage:'active',provisionLoot:3});
+  g.pinnedQuest='provision';
+  for(const m of g.monsters)if(m.habitat?.habitatId==='boar-path')Object.assign(m,{health:0,respawn:m.id==='boar-path'?9:32});
+  await enter(page,g);
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText(/재등장 대기 \d+초\s이내/);
+  await expect(tracker).not.toContainText('재등장 대기',{timeout:30000});
+  await expect(tracker).toContainText('자루 조각');
+});
