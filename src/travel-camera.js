@@ -16,7 +16,7 @@ export function overviewBounds(player, open, local) {
   return { x:player.x-width*.5, y:player.y-width*.295, width, height:width*.59 };
 }
 
-export function travelCamera(player, width, height, open) {
+export function travelCamera(player, width, height, open, ratioX = 1, ratioY = ratioX) {
   const north = open ? smooth((210 - player.y) / 440) * smooth((910 - player.x) / 320) *
     (1-smooth((-player.y-490)/530)) : 0;
   const zoom = Math.max(0.60, width / (1100 - 320 * north), height / STARTER_MAP.height);
@@ -24,7 +24,9 @@ export function travelCamera(player, width, height, open) {
   const portrait = width < height;
   const x = player.x - w*(portrait ? .39 : .49);
   const y = player.y - h*(portrait ? .49 : .54);
-  return { x:Math.round(x), y:Math.round(y), zoom };
+  // Round the final translation, not the position in world units.
+  const sx = zoom * ratioX, sy = zoom * ratioY;
+  return { x:Math.round(x*sx)/sx, y:Math.round(y*sy)/sy, zoom };
 }
 
 export function detailBounds(player,open,aspect) {

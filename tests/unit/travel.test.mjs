@@ -1,3 +1,4 @@
+import { nameplateX } from '../../src/map-labels.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { overviewBounds, travelCamera } from '../../src/travel-camera.js';
@@ -37,4 +38,25 @@ test('숲 몬스터가 마을에서 보이지만 마을 안에서 자동 조준�
   assert.ok(!isTargetable(game,hare));
   game.player.y=-5;
   assert.ok(isTargetable(game,hare));
+});
+
+test('카메라 이동은 배율 적용 뒤 실제 화면 픽셀에 맞춘다', () => {
+  for (const [w,h,rx,ry] of [[390,844,2,2],[1280,800,1,1],[854,480,1.25,1.251]]) {
+    for (let i=0;i<80;i++) {
+      const player={x:292+i*0.3,y:75-i*1.4};
+      const {x,y,zoom}=travelCamera(player,w,h,true,rx,ry);
+      for(const t of [x*zoom*rx,y*zoom*ry])assert.ok(Math.abs(t-Math.round(t))<1e-8);
+      assert.ok(Math.abs((player.x-x)*zoom-w*(w < h ? .39 : .49))<=.5/rx+1e-8);
+      assert.ok(Math.abs((player.y-y)*zoom-h*(w < h ? .49 : .54))<=.5/ry+1e-8);
+    }
+  }
+});
+
+test('이름표는 주변의 체력바와 추적창을 피하고 화면 밖의 이름은 생략한다', () => {
+  const bar={left:670,right:750,top:190,bottom:212};
+  assert.equal(nameplateX(640,200,110,20,[bar]),615);
+  assert.equal(nameplateX(640,225,110,20,[bar]),640);
+  const hud={left:230,right:Infinity,top:0,bottom:270};
+  assert.equal(nameplateX(272,205,110,20,[hud]),null);
+  assert.equal(nameplateX(180,205,110,20,[hud]),175);
 });

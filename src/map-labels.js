@@ -21,3 +21,18 @@ export function mapLabels(width,height,names,icons) {
   }
   return placed;
 }
+
+// Keep each name near its own health bar. Try the nearest free horizontal
+// gap before letting a secondary name cover an action icon or the HUD.
+export function nameplateX(x, y, width, height, obstacles, priority) {
+  const half = width / 2;
+  const blocked = obstacles.filter(b => y + height/2 > b.top && y - height/2 < b.bottom);
+  const candidates = [x];
+  for (const b of blocked) candidates.push(b.left - half, b.right + half);
+  candidates.sort((a,b) => Math.abs(a-x) - Math.abs(b-x));
+  for (const center of candidates) {
+    if (Math.abs(center-x) > half) break;
+    if (blocked.every(b => center+half <= b.left || center-half >= b.right)) return center;
+  }
+  return priority ? x : null;
+}

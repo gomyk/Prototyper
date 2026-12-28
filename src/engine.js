@@ -12,6 +12,13 @@ const RATES = [1, 0.967, 1.029, 0.985];
 
 export function createEngine(canvas) {
   const mount = canvas.parentElement;
+  function renderSize() {
+    const w = Math.max(1, mount.clientWidth);
+    const h = Math.max(1, mount.clientHeight);
+    // Limit the extra work on large displays without reducing CSS resolution.
+    const scale = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3200000 / (w*h))));
+    return { width: Math.round(w*scale), height: Math.round(h*scale) };
+  }
   return new Promise(resolve => {
     let update = () => {};
     let tap = () => {};
@@ -31,19 +38,23 @@ export function createEngine(canvas) {
         const view = this.textures.createCanvas('wellside-view', this.scale.width, this.scale.height);
         this.add.image(0, 0, view).setOrigin(0);
         const resize = () => {
-          const width = Math.max(1, mount.clientWidth);
-          const height = Math.max(1, mount.clientHeight);
+          const { width, height } = renderSize();
           if (width === this.scale.width && height === this.scale.height) return;
           this.scale.resize(width, height);
           view.setSize(width, height);
         };
         const observer = new ResizeObserver(resize);
         observer.observe(mount);
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => observer.disconnect());
+        window.addEventListener('resize', resize);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+          observer.disconnect();
+          window.removeEventListener('resize', resize);
+        });
         this.input.on(Phaser.Input.Events.POINTER_UP, pointer => {
-          if (pointer.getDistance() > 14) return;
           const rect = canvas.getBoundingClientRect();
-          tap(rect.left + pointer.x * rect.width / this.scale.width, rect.top + pointer.y * rect.height / this.scale.height);
+          const sx = rect.width / this.scale.width, sy = rect.height / this.scale.height;
+          if (Math.hypot((pointer.upX - pointer.downX) * sx, (pointer.upY - pointer.downY) * sy) > 14) return;
+          tap(rect.left + pointer.x * sx, rect.top + pointer.y * sy);
         });
         canvas.dataset.engine = 'Phaser ' + Phaser.VERSION;
         canvas.dataset.sfx = String(EFFECTS.filter(effect => this.cache.audio.exists(effect)).length);
@@ -83,10 +94,9 @@ export function createEngine(canvas) {
     new Phaser.Game({
       type: Phaser.CANVAS,
       canvas,
-      width: Math.max(1, mount.clientWidth),
-      height: Math.max(1, mount.clientHeight),
+      ...renderSize(),
       scale: { mode: Phaser.Scale.NONE },
-      pixelArt: true,
+      pixelArt: false,
       autoFocus: false,
       disableContextMenu: true,
       banner: false,

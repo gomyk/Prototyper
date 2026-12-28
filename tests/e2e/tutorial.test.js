@@ -353,3 +353,49 @@ test.describe('320px에서 새 캐릭터', () => {
     await expect(page.locator('#character-name')).toHaveText('사냥꾼 · 딜러');
   });
 });
+
+test.describe('181 고밀도 화면', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+
+  test('화면 회전 후에도 마을 이름표의 터치 위치와 해상도가 맞는다', async ({page}) => {
+    await loadTutorial(page, () => {});
+    const world = page.locator('#world');
+    for (const [width,height] of [[390,844],[844,390],[390,844]]) {
+      await page.setViewportSize({width,height});
+      await expect.poll(() => world.evaluate(el => [el.clientWidth, el.clientHeight, el.width, el.height]))
+        .toEqual([Math.round(Math.min(width,height*16/9)),height,Math.round(Math.min(width,height*16/9))*2,height*2]);
+    }
+    await worldTap(page, PLACES.caretaker.x, PLACES.caretaker.y - 72);
+    await expect(page.getByRole('dialog', {name:'우물지기 모아'})).toBeVisible();
+  });
+
+  test('들판에서 이름표는 13px 이상이며 파란 방향 안내만 그린다', async ({page}) => {
+    await page.addInitScript(() => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const {fillText,fill,ellipse}=proto;
+      window.fieldCheck={tag:0,arrow:false,ring:false};
+      proto.fillText=function(text,...args){
+        if(String(text).startsWith('Lv. ')) {
+          const px=Number(this.font.match(/([\d.]+)px/)?.[1]);
+          window.fieldCheck.tag=px*this.getTransform().a;
+        }
+        return fillText.call(this,text,...args);
+      };
+      proto.fill=function(...args){
+        if(this.fillStyle==='#75ceff')window.fieldCheck.arrow=true;
+        return fill.apply(this,args);
+      };
+      proto.ellipse=function(x,y,rx,ry,...args){
+        if(rx===19 && ry===8)window.fieldCheck.ring=true;
+        return ellipse.call(this,x,y,rx,ry,...args);
+      };
+    });
+    await loadTutorial(page, game=>{
+      Object.assign(game.player,{x:780,y:465});
+      game.quests.hunt='hunt';
+    });
+    await expect.poll(()=>page.evaluate(()=>window.fieldCheck.tag)).toBeGreaterThanOrEqual(26);
+    await expect.poll(()=>page.evaluate(()=>window.fieldCheck.arrow)).toBe(true);
+    expect(await page.evaluate(()=>window.fieldCheck.ring)).toBe(false);
+  });
+});

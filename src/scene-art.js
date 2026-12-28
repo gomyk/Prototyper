@@ -180,6 +180,7 @@ export async function loadSceneArt(onProgress) {
       y: layer.depth,
       draw() {
         ctx.save();
+        ctx.imageSmoothingEnabled = true;
         outline(ctx, layer.points);
         ctx.clip();
         const source = phase === 'color' ? terrainColor : terrainGray;

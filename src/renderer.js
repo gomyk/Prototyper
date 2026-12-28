@@ -1,5 +1,5 @@
 import { drawWarning,drawIncantation } from './enemy-spells.js';
-import { mapLabels } from './map-labels.js';
+import { mapLabels, nameplateX } from './map-labels.js';
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
 import { detailBounds, edgeWaypoint, overviewBounds, travelCamera } from './travel-camera.js';
@@ -10,7 +10,7 @@ import { isProvisionDrop, provisionPlace } from './provisions.js';
 import { ITEMS, itemRarity, mostDamagedWornSlot, ownsGear } from './items.js';
 import { questPlace, trackedQuest, isPatrolDrop, questCategory, questMapMarkers, questMarkers, questMonsterAction } from './quests.js';
 import { drawQuestMapIcon } from './quest-map-icons.js';
-import { LOOT_RANGE, MONSTER_RULES, REVIVAL } from './rules.js';
+import { LOOT_RANGE, REVIVAL } from './rules.js';
 import { createCombatTextLayer } from './combat-text.js';
 import { drawSkillEffect } from './skill-effects.js';
 import { drawRevivalLight } from './revival-fx.js';
@@ -373,7 +373,7 @@ function worldPlaceQuests(ctx, art, game, id, nearby, markers) {
 
 function directionArrow(ctx, player, marker) {
   const angle = Math.atan2(marker.point.y - player.y, marker.point.x - player.x);
-  const tint = questCategory(marker.id)?.type === 'main' ? '#ffda78' : '#92e2ff';
+  const tint = '#75ceff';
   ctx.save();
   ctx.translate(player.x,player.y - 24);
   ctx.rotate(angle);
@@ -393,12 +393,15 @@ function directionArrow(ctx, player, marker) {
   ctx.restore();
 }
 
-function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
-  const activeMarkers = markers.filter(marker => marker.active);
+function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, trackerBox) {
+  const activeMarkers = markers.filter(marker => marker.active && marker.action !== 'travel');
   const player = game.player;
   const bloom = phase === 'color' && !reducedMotion && game.effects.find(e=>e.type==='restore' && e.restoresWorld);
   const wave = bloom && { x:bloom.x, y:bloom.y-42, radius: 36 + 1700 * (1-bloom.life/bloom.duration)**1.65 };
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
   art.landscape(ctx, phase, wave);
+  ctx.restore();
   watercourse(ctx,game,phase,reducedMotion,wave);
   if (wave) {
     ctx.save();
@@ -418,6 +421,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
   }
   const actors = art.foreground(ctx, phase, player);
   const floating = [];
+  const plates = [];
   for (const drop of game.drops) {
     const patrol = isPatrolDrop(game, drop);
     const supply = isProvisionDrop(game, drop);
@@ -484,19 +488,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
     const selected = monster.id === game.selectedId;
     if (monster.kind === 'echo') ellipse(ctx, monster.x, monster.y + 1, 21, 8, '#46e6db54');
     if (monster.windup > 0) drawAttackWarning(ctx, monster);
-    if (selected && !monster.target && MONSTER_RULES[monster.kind]) {
-      ctx.setLineDash([4, 7]);
-      ctx.lineWidth = 1.15;
-      const radius = MONSTER_RULES[monster.kind].notice;
-      ellipse(ctx, monster.x, monster.y, radius, radius, '#f2f2f2ae', true);
-      ctx.setLineDash([]);
-    }
     actors.push({ y: monster.y, draw() {
-      if (selected) {
-        ctx.lineWidth = 2;
-        const ready = distance(player, monster) <= basicRange(player);
-        ellipse(ctx, monster.x, monster.y + 2, 24, 10, ready ? '#f7d392' : '#f4f4f4', true);
-      }
       const walking = monster.moving && !monster.windup;
       art.actor(ctx, monster.kind, monster, walking, game.time);
     } });
@@ -504,29 +496,55 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
     const action = questMonsterAction(game, monster) ?? objective?.action;
     const nearbyObjective = action && (objective || distance(player, monster) <= 245);
     if (!monster.returning && (selected || monster.target || isBoss(monster.kind) || nearbyObjective)) {
-      floating.push(() => {
-        const barY = monster.y - art.actorHeight(monster.kind) + 1;
-        if(monster.casting)drawIncantation(ctx,monster.casting,monster.x,barY-41);
+      const above = monster.y - art.actorHeight(monster.kind) + 1;
+      // A monster emerging from beneath the tracker needs the whole plate,
+      // including its action icon, on the visible side of the HUD.
+      const below = trackerBox && above < trackerBox.bottom + 32 &&
+        monster.x + 28 > trackerBox.left && monster.y >= trackerBox.bottom - 4;
+      const barY = below ? monster.y + 18 : above;
+      obstacles.push({left:monster.x-(action?45:24), right:monster.x+24,
+        top:barY-(action?10:4), bottom:barY+(action?14:7)});
+      const priority = selected || monster.target || isBoss(monster.kind);
+      const drawPlate = () => {
+        if(monster.casting)drawIncantation(ctx,monster.casting,monster.x,below ? barY+58 : barY-41);
         const life = monster.health / monster.hp;
-        label(ctx, 'Lv. ' + monster.level + ' ' + monster.name, monster.x, barY - 18);
+        const scale = Math.max(1, 1 / zoom);
+        const text = 'Lv. ' + monster.level + ' ' + monster.name;
+        ctx.save();
+        ctx.font = '700 13px "Malgun Gothic", sans-serif';
+        const half = (ctx.measureText(text).width / 2 + 9) * scale;
+        const y = below ? barY + 14 + 10 * scale : barY - 10 - 10 * scale;
+        const x = nameplateX(monster.x, y, half * 2, 20 * scale, obstacles, priority);
+        if (x !== null) {
+          const t = ctx.getTransform();
+          ctx.setTransform(t.a * scale, 0, 0, t.d * scale,
+            Math.round(t.a * x + t.e), Math.round(t.d * y + t.f));
+          label(ctx, text, 0, 0, '#fff', true, 13);
+          obstacles.push({left:x-half, right:x+half, top:y-10*scale, bottom:y+10*scale});
+        }
+        ctx.restore();
+        if (selected) {
+          const ready = distance(player, monster) <= basicRange(player);
+          ctx.fillStyle = ready ? '#f7d392' : '#f4f4f4';
+          ctx.fillRect(monster.x - 22, barY - 2, 44, 7);
+        }
         ctx.fillStyle = '#272727';
         ctx.fillRect(monster.x - 20, barY, 40, 3);
-        ctx.fillStyle = '#d5d5d5';
+        ctx.fillStyle = selected ? '#985044' : '#d5d5d5';
         ctx.fillRect(monster.x - 20, barY, 40 * life, 3);
         if (action) worldQuestIcon(ctx, action, monster.x - 33, barY + 1.5, '#8ee5ff');
-      });
+      };
+      if (priority) plates.unshift(drawPlate);
+      else plates.push(drawPlate);
     }
   }
+  floating.push(...plates);
   actors.push({ y: player.y, draw() {
     const elapsed = game.revival?.elapsed;
     const arrived = game.revival && elapsed >= game.revival.arrival;
     const rise = arrived && !game.revival.reducedMotion ? Math.min(1, Math.max(0, (elapsed - game.revival.arrival - 0.12) / 0.46)) : 1;
     const fallen = game.fallen ? (game.fallElapsed ?? REVIVAL.fallDuration) / REVIVAL.fallDuration : 1 - rise;
     if (game.revival) drawRevivalLight(ctx, player, game.revival);
-    if (!game.fallen && !game.revival) {
-      ctx.lineWidth = 1.5;
-      ellipse(ctx, player.x, player.y + 2, 19, 8, '#edededcc', true);
-    }
     ctx.save();
     if (fallen > 0 && !reducedMotion) {
       const fall = fallen * (2 - fallen);
@@ -551,9 +569,9 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
 
   actors.sort((first, second) => first.y - second.y);
   for (const actor of actors) actor.draw();
-  const guide = activeMarkers.find(marker => marker.tracked);
+  const guide = markers.find(marker => marker.active && marker.tracked);
   if (guide && guide.point !== PLACES[nearby] && !game.fallen && !game.revival && !player.lastHit && !game.attackIntent &&
-      game.auto.state === 'off' && distance(player,guide.point)>(guide.path?24:110)) {
+      game.auto.state === 'off' && distance(player, guide.point) > (guide.action === 'travel' || guide.path ? 24 : 110)) {
     directionArrow(ctx,player,guide);
   }
   drawEffects(ctx, game.effects);
@@ -567,16 +585,14 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase) {
     }
   }
   for (const { action, point } of activeMarkers) {
-    if (action !== 'travel' && (action !== 'search' || Object.values(PLACES).includes(point))) continue;
-    if (action==='travel' && (distance(point,player)<58 ||
-        Math.hypot(point.x-player.x,point.y-player.y+28)<48)) continue;
-    const angle = action === 'travel' ? Math.atan2(point.y - player.y, point.x - player.x) : 0;
-    worldQuestIcon(ctx, action, point.x, point.y - 14, '#e7cf90', angle);
+    if (action === 'search' && !Object.values(PLACES).includes(point))
+      worldQuestIcon(ctx, action, point.x, point.y - 14, '#e7cf90');
   }
 }
 
 export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const ctx = surface.getContext('2d');
+  const tracker = document.getElementById('quest-tracker');
   const combatText = createCombatTextLayer(document.getElementById('combat-text'));
   let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -585,14 +601,24 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const rect = canvas.getBoundingClientRect();
     const ratioX = surface.width / rect.width;
     const ratioY = surface.height / rect.height;
-    const { x, y, zoom } = travelCamera(game.player, rect.width, rect.height, forestOpen(game));
+    const { x, y, zoom } = travelCamera(game.player, rect.width, rect.height, forestOpen(game), ratioX, ratioY);
     camera = { x, y, zoom, left: rect.left, top: rect.top };
     canvas.dataset.camera = [x, y, zoom].join(',');
-    ctx.setTransform(ratioX * zoom, 0, 0, ratioY * zoom, -x * ratioX * zoom, -y * ratioY * zoom);
+    ctx.setTransform(ratioX * zoom, 0, 0, ratioY * zoom, Math.round(-x * ratioX * zoom), Math.round(-y * ratioY * zoom));
     ctx.imageSmoothingEnabled = false;
     const questGoals = questMapMarkers(game);
     const phase = forestOpen(game) ? 'color' : game.quests.well === 'restored' ? 'moss' : 'gray';
-    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase);
+    const hud = tracker.getBoundingClientRect();
+    const obstacles = [
+      {left:-Infinity, right:x, top:-Infinity, bottom:Infinity},
+      {left:x+rect.width/zoom, right:Infinity, top:-Infinity, bottom:Infinity},
+    ];
+    const trackerBox = hud.width ? {
+      left:x+(hud.left-rect.left-3)/zoom, right:Infinity,
+      top:y, bottom:y+(hud.bottom-rect.top+3)/zoom,
+    } : null;
+    if (trackerBox) obstacles.push(trackerBox);
+    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, trackerBox);
     const cast=game.monsters.find(m=>m.casting)?.casting?.name??'';
     if(canvas.dataset.enemyCast!==cast)canvas.dataset.enemyCast=cast;
     canvas.dataset.skillEffect = game.effects.findLast(effect => effect.type.startsWith('skill-'))?.type ?? '';
