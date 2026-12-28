@@ -51,3 +51,19 @@ test('300 빛의 중심은 대화 속 실제 화자를 따르고 지문·전체 
   g.talkZoom=0;
   assert.equal(spot(),null);
 });
+
+import {travelCamera,heroOffset,travelFocus} from '../../src/travel-camera.js';
+test('304 다리 확대 중에도 발밑 중심과 피격 흔들림이 물리 픽셀에 맞는다',()=>{
+  for(const [w,h,rx,ry] of [[390,844,2,2],[1280,720,1,1],[844,390,1.25,1.251]]){
+    const focus=travelFocus(w,h);
+    for(let i=0;i<420;i++){
+      const player={x:292+.2*i,y:225-1.6*i};
+      const {x,y,zoom}=travelCamera(player,w,h,true,rx,ry);
+      const t={a:rx*zoom,d:ry*zoom,e:Math.round(-x*rx*zoom),f:Math.round(-y*ry*zoom)};
+      const shift=i%2?{x:3,y:-2}:{x:0,y:0};
+      const delta=heroOffset(player,t,focus,shift,rx,ry);
+      assert.ok(Math.abs((player.x+delta.x)*t.a+t.e-Math.round((focus.x+shift.x)*rx))<1e-6);
+      assert.ok(Math.abs((player.y+delta.y)*t.d+t.f-Math.round((focus.y+shift.y)*ry))<1e-6);
+    }
+  }
+});

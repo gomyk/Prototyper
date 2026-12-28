@@ -7,7 +7,7 @@ import { mapLabels, placeMonsterLabel, hudBox, plateBelow } from './map-labels.j
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
 import { shakeOffset } from './impact.js';
-import { detailBounds, edgeWaypoint, overviewBounds, travelCamera } from './travel-camera.js';
+import { detailBounds, edgeWaypoint, overviewBounds, travelCamera, travelFocus, heroOffset } from './travel-camera.js';
 import { ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance } from './world.js';
 import { isVisibleEnemy } from './combat.js';
 import { maxHealth } from './state.js';
@@ -388,7 +388,7 @@ function conversationOffset(player,place,amount,trio){
   return (dx<0?-1:1)*Math.max(0,(trio?77:52)-Math.abs(dx))*amount/2;
 }
 
-function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, hud) {
+function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, hud, offset) {
   const activeMarkers = markers.filter(marker => marker.active && marker.action !== 'travel');
   const player = game.player;
   const bloom = phase === 'color' && !reducedMotion && game.effects.find(e=>e.type==='restore' && e.restoresWorld);
@@ -557,6 +557,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     const fallen = game.fallen ? (game.fallElapsed ?? REVIVAL.fallDuration) / REVIVAL.fallDuration : 1 - rise;
     if (game.revival) drawRevivalLight(ctx, player, game.revival);
     ctx.save();
+    if(offset)ctx.translate(offset.x,offset.y);
     if (fallen > 0 && !reducedMotion) {
       const fall = fallen * (2 - fallen);
       ctx.translate(player.x, player.y);
@@ -574,13 +575,14 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     ctx.restore();
   } });
   if (!game.fallen && !game.revival && player.health < maxHealth(player)) {
-    const y = player.y - art.actorHeight(player.classId) - 7;
-    obstacles.push({left:player.x-18,right:player.x+18,top:y-3,bottom:y+6});
+    const x=player.x+(offset?.x??0);
+    const y=player.y+(offset?.y??0)-art.actorHeight(player.classId)-7;
+    obstacles.push({left:x-18,right:x+18,top:y-3,bottom:y+6});
     floating.push(() => {
       ctx.fillStyle = '#292929';
-      ctx.fillRect(player.x - 15, y, 30, 3);
+      ctx.fillRect(x - 15, y, 30, 3);
       ctx.fillStyle = '#ededed';
-      ctx.fillRect(player.x - 15, y, 30 * player.health / maxHealth(player), 3);
+      ctx.fillRect(x - 15, y, 30 * player.health / maxHealth(player), 3);
     });
   }
 
@@ -652,7 +654,9 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     ];
     const plateStart = obstacles.length;
     obstacles.push(...hud);
-    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, hud);
+    const offset=view===base ? heroOffset(game.player,ctx.getTransform(),
+      travelFocus(rect.width,rect.height),shift,ratioX,ratioY) : null;
+    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, hud, offset);
     const cast=game.monsters.find(m=>m.casting)?.casting?.name??'';
     if(canvas.dataset.enemyCast!==cast)canvas.dataset.enemyCast=cast;
     canvas.dataset.skillEffect = game.effects.findLast(effect => effect.type.startsWith('skill-'))?.type ?? '';

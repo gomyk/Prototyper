@@ -16,14 +16,26 @@ export function overviewBounds(player, open, local) {
   return { x:player.x-width*.5, y:player.y-width*.295, width, height:width*.59 };
 }
 
+export function travelFocus(width,height){
+  return width<height?{x:width*.39,y:height*.49}:{x:width*.49,y:height*.54};
+}
+
+// Use a separate translation for the hero so terrain snapping never
+// rounds the foot position a second time. Retain deliberate impact shake.
+export function heroOffset(player,t,focus,shift,rx,ry){
+  return {
+    x:(Math.round((focus.x+shift.x)*rx)-t.e)/t.a-player.x,
+    y:(Math.round((focus.y+shift.y)*ry)-t.f)/t.d-player.y,
+  };
+}
+
 export function travelCamera(player, width, height, open, ratioX = 1, ratioY = ratioX) {
   const north = open ? smooth((210 - player.y) / 440) * smooth((910 - player.x) / 320) *
     (1-smooth((-player.y-490)/530)) : 0;
   const zoom = Math.max(0.60, width / (1100 - 320 * north), height / STARTER_MAP.height);
-  const w = width / zoom, h = height / zoom;
-  const portrait = width < height;
-  const x = player.x - w*(portrait ? .39 : .49);
-  const y = player.y - h*(portrait ? .49 : .54);
+  const focus=travelFocus(width,height);
+  const x=player.x-focus.x/zoom;
+  const y=player.y-focus.y/zoom;
   // Round the final translation, not the position in world units.
   const sx = zoom * ratioX, sy = zoom * ratioY;
   return { x:Math.round(x*sx)/sx, y:Math.round(y*sy)/sy, zoom };

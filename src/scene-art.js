@@ -246,7 +246,8 @@ export async function loadSceneArt(onProgress) {
     const dy = push * poseDirection.y + recoil * (impact?.facing.y ?? 0);
 
     ctx.save();
-    ctx.translate(Math.round(entity.x + dx), Math.round(entity.y + dy));
+    if(entity.classId)ctx.translate(entity.x+dx,entity.y+dy);
+    else ctx.translate(Math.round(entity.x+dx),Math.round(entity.y+dy));
     const rx=Math.min(35,width*.52),ry=Math.min(12,width*.22);
     ctx.drawImage(shadowMap,-rx,-ry,rx*2,ry*2);
     if (poseDirection.x * spriteFacing < 0) ctx.scale(-1, 1);
