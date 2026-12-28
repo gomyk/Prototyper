@@ -195,6 +195,17 @@ function moveInDirection(player, dx, dy, dt, topSpeed, canEnterForest) {
   }
 }
 
+function sampleTrail(dust,player) {
+  // Sample by travelled distance, including slides along collision edges.
+  let last = dust.trail.at(-1) ?? dust;
+  let gap = distance(last, player);
+  while (gap >= 10) {
+    last = { x: last.x + (player.x-last.x)*10/gap, y: last.y + (player.y-last.y)*10/gap };
+    dust.trail.push(last);
+    gap -= 10;
+  }
+}
+
 function pauseHunt(game, risk) {
   if (!risk) return false;
   game.auto.state = 'paused';
@@ -280,14 +291,12 @@ export function step(game, dt, input = {}) {
   if (game.dodge) {
     const dash = game.dodge;
     const elapsed = Math.min(dt, dash.remaining);
-    moveInDirection(game.player, dash.x, dash.y, elapsed, DODGE.speed, forestOpen(game));
-    // Sample by travelled distance, including slides along collision edges.
-    let last = dash.dust.trail.at(-1) ?? dash.dust;
-    let gap = distance(last, game.player);
-    while (gap >= 10) {
-      last = { x: last.x + (game.player.x-last.x)*10/gap, y: last.y + (game.player.y-last.y)*10/gap };
-      dash.dust.trail.push(last);
-      gap -= 10;
+    // A single blocked frame used to discard up to 29 units of motion.
+    const parts = Math.max(1,Math.ceil(elapsed * DODGE.speed));
+    const open = forestOpen(game);
+    for(let i=0;i<parts;i++){
+      moveInDirection(game.player,dash.x,dash.y,elapsed/parts,DODGE.speed,open);
+      sampleTrail(dash.dust,game.player);
     }
     dash.remaining -= elapsed;
     if (dash.remaining <= 0) game.dodge = null;

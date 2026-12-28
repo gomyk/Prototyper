@@ -100,3 +100,17 @@ test('327 회피 먼지는 프레임 수와 무관하게 실제 이동 거리만
   assert.ok(g.player.x<690);
   assert.ok(g.effects.find(e=>e.type==='dodge').trail.every(p=>p.x<=g.player.x));
 });
+
+test('328 성벽에서 멈추는 회피는 프레임 간격에 따라 한 칸 이상 어긋나지 않는다',()=>{
+  const stops=[1/120,1/60,1/30,.07,.21].map(dt=>{
+    const g=createGame('knight');
+    Object.assign(g.player,{x:682,y:566});
+    assert.ok(startDodge(g,{x:0,y:-1}));
+    for(let i=0;i<Math.ceil(.21/dt);i++)step(g,dt);
+    assert.equal(g.player.x,682);
+    assert.ok(!blocks(g.player));
+    assert.equal(g.effects.find(e=>e.type==='dodge').trail.length,4);
+    return g.player.y;
+  });
+  assert.ok(Math.max(...stops)-Math.min(...stops)<1);
+});
