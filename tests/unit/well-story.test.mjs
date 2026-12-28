@@ -74,3 +74,15 @@ test('293 솔에게 나무를 보고하기 전에는 칼을 쓴 횟수를 기록
   assert.match(tree().text,/딱 한 번/);
   assert.doesNotMatch(tree().text,/탁본을 보여/);
 });
+
+test('294 이름을 손끝으로 읽은 캐릭터의 명부에만 서명이 남는다',()=>{
+  const g=forestVisit('caretaker',true);
+  const recorded=()=>villageMemories(fromSnapshot(snapshot(g))).filter(m=>m.signature);
+  g.quests.forest='done';
+  assert.deepEqual(recorded(),[]);
+  g.quests.homecomingRead=true;
+  assert.equal(recorded().length,1);
+  assert.match(recorded()[0].text,/나루의 이름/);
+  g.quests.forest='final';
+  assert.deepEqual(recorded(),[]);
+});

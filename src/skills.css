@@ -41,7 +41,7 @@
 #skill-page { background:linear-gradient(#455369,#232438); color:#d6e8ff; }
 .scene-bottom { bottom:calc(193px + env(safe-area-inset-bottom)); }
 #auto-status { top:auto; bottom:8px; left:calc(100% + 6px); white-space:nowrap; }
-@media (pointer:coarse), (max-width:820px) {
+@media (pointer:coarse), (max-width:820px), (max-height:460px) {
   #skill-bar { grid-column:1/-1; justify-self:stretch; padding:3px; gap:3px; }
   #skill-keys { flex:1; min-width:0; grid-template-columns:repeat(5,minmax(0,1fr)); }
   #skill-bar .skill-slot { min-height:48px; grid-template-rows:28px auto; }
@@ -206,4 +206,22 @@ body[data-resource="energy"] #skill-bar .slot-cost { color:#ffdc65; }
   .quest-tracker.in-battle,
   .hud:has(.quest-tracker.in-battle) .zone { display:none; }
   .hud:has(.quest-tracker.in-battle) .target-banner { top:8px; }
+}
+
+/* A short desktop window can have a much narrower playfield than the viewport. */
+@media (pointer:fine) and (orientation:landscape) and (max-height:460px) {
+  .hud {container-type:inline-size;}
+  .hud-east {top:6px;right:8px;width:156px;gap:3px;}
+  .hud-east .map-card {height:60px;padding:2px;}
+  .quick-menu,.character-menu,.quick-links {gap:2px;}
+  .menu-sigil {min-height:34px;padding:2px;grid-template-columns:14px auto;font-size:10px;}
+  .menu-sigil kbd {display:none;}
+  .menu-sigil canvas {width:14px;height:16px;}
+  .character-menu .menu-sigil {grid-template-columns:14px auto;gap:1px;}
+  .controls {left:auto;right:8px;bottom:5px;translate:none;width:min(62%,358px);gap:2px;}
+  .controls .action {min-height:43px;grid-template-rows:24px auto;}
+  .controls .action canvas {width:23px;height:23px;}
+  .hud-east .quest-tracker {position:absolute;top:104px;right:calc(100cqw - 16px - 34cqw);width:34cqw;}
+  .quest-tracker h1,.objective:not(.tracked) {display:none;}
+  .scene-bottom {left:8px;right:65%;bottom:18px;}
 }

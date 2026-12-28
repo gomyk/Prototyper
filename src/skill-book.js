@@ -8,7 +8,7 @@ import {skillHint} from './feedback.js';
 import {manualSkill,manualFieldSkill,updateFocus} from './game.js';
 import {useTechnique,interruptTarget} from './combat.js';
 
-const compact=matchMedia('(pointer:coarse), (max-width:820px)');
+const compact=matchMedia('(pointer:coarse), (max-width:820px), (max-height:460px)');
 const node=(tag, text='')=>{
   const el=document.createElement(tag);
   if(text)el.textContent=text;

@@ -103,3 +103,33 @@ test('293 탁본과 같은 자국이 갈라진 나무 안쪽에 남아 있다',a
   await action.click();
   await expect(page.locator('#quest-list')).toContainText('솔');
 });
+
+test('294 나루가 읽어 주는 마지막 쪽에서만 이름이 드러난다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await visit(page,'caretaker',{...forest,forest:'done',towerRead:true});
+  const sheet=page.locator('#place-text .household-list:visible');
+  const next=page.locator('#talk-next');
+  const read=()=>page.evaluate(key=>!!JSON.parse(localStorage.getItem(key)).quests.homecomingRead,SAVE_KEY);
+  for(let i=1;i<8;i++)await next.click();
+  await expect(sheet.locator('.house')).toHaveCount(8);
+  await expect(sheet.locator('.signature')).toHaveCount(0);
+  await next.click();
+  await expect(sheet).toHaveAccessibleName(/눌린 종이/);
+  expect(await read()).toBe(false);
+  await page.setViewportSize({width:568,height:320});
+  await next.click();
+  await expect(sheet).toHaveAccessibleName(/나루 두 글자/);
+  await expect(sheet).toBeInViewport({ratio:1});
+  await expect(sheet.locator('.signature')).toHaveCount(1);
+  expect(await read()).toBe(true);
+  await page.locator('#talk-prev').click();
+  await expect(sheet.locator('.signature')).toHaveCount(0);
+  await page.locator('#close-dialog').click();
+  await page.setViewportSize({width:844,height:320});
+  await expect(page.locator("#skill-keys button:visible")).toHaveCount(5);
+  await page.locator("#journal-toggle").click({trial:true});
+  await page.setViewportSize({width:568,height:320});
+  await page.locator('#journal-toggle').click();
+  await page.locator('#toggle-memory').click();
+  await expect(page.locator('#memory-pages .signature')).toHaveCount(1);
+});

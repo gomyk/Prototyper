@@ -54,7 +54,7 @@ export function villageMemories(game) {
   if(q.forest==='done') add('forestboss','그늘뿔이 놓아준 실',
     '첫 줄에 빵집과 작은 발자국 두 개를 그렸다. 솔은 어떻게 강아지가 태어난 걸 알았을까?'+(q.homecomingRead?'':' 우물가에서 나루에게 물어봐야겠다.'));
   if(q.forest==='done' && q.homecomingRead)add('child','여덟째 집 옆의 이름',
-    '나루가 내 손을 잡아 명부 위에 놓았다. 비어 있던 여덟째 집 옆에 손끝으로만 읽히는 이름이 있었다. 마지막 획이 한 번 더 꺾여 있었다.');
+    '나루가 내 손을 잡아 명부 위에 놓았다. 여덟째 집 옆 빈칸을 손끝으로 더듬으니 나루의 이름이 읽혔다. 마지막 획이 한 번 더 꺾여 있었다.',{signature:true});
   if(game.player.learned?.length) add('trainer','다시 찾은 훈련장',
     '단은 수레바퀴에 검을 댔을 때 다친 손목을 보여 주었다. 그와 함께 익힌 호위 기술은 '+game.player.learned.length+'개다.');
   return list;

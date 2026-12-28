@@ -1,3 +1,4 @@
+import {householdList} from './handwriting.js';
 import {rubbing} from './rubbing.js';
 import {ledgerPrints} from './ledger.js';
 import {signalMark} from './signal-mark.js';
@@ -104,6 +105,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       if(entry.cloth)article.append(cartCloth(HUNT_GOAL,true));
       if(entry.ledger)article.append(ledgerPrints(true));
       if(entry.rubbing || entry.tree)article.append(rubbing(3,entry.tree));
+      if(entry.signature)article.append(householdList(true));
       if(entry.signal)article.append(signalMark());
       if(entry.letter){
         const quote=document.createElement('blockquote');
