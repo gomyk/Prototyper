@@ -68,16 +68,22 @@ export function createEngine(canvas) {
           run(frame, onTap) { update = frame; tap = onTap; },
           mute: value => {if(value)cancelSignal();this.sound.setMute(value);},
           cancelSignal,
-          signal: pulses => {
+          signal: (pulses,after) => {
             const id=++signalId;
             const key='quest-next';
             if(document.hidden || this.sound.mute || !volume || !this.cache.audio.exists(key))return;
-            for(const {delay,duration} of pulses){
+            if(after){
+              const last=pulses.at(-1);
+              this.time.delayedCall(last.delay+last.duration+60,()=>{
+                if(id===signalId && !document.hidden && !this.sound.mute && volume>0)after();
+              });
+            }
+            for(const {delay,duration,tag} of pulses){
               this.time.delayedCall(delay,()=>{
                 if(id!==signalId || document.hidden || this.sound.mute || !volume)return;
                 const rate=385/duration; // length of the existing switch click in ms
                 if(this.sound.play(key,{rate,volume:volume*MIX[key]})){
-                  canvas.dataset.lastSound=duration>230?'horn-long':'horn-short';
+                  canvas.dataset.lastSound=tag??(duration>230?'horn-long':'horn-short');
                 }
               });
             }

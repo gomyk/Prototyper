@@ -1,3 +1,4 @@
+import {wellPulses,showWellClicks} from './well-sound.js';
 import {hornPulses,drawPulses} from './horn-signal.js';
 import {roster} from './roster.js';
 import {snapshot} from './state.js';
@@ -430,6 +431,7 @@ function paintUI() {
     savedMessage = game.message.id;
     messageAt = game.time;
     ui.toast.textContent = game.message.text;
+    if(game.message.crank)showWellClicks(ui.toast,game.message.crank);
     if(game.message.signal)drawPulses(ui.toast,hornPulses(game.message.signal));
   }
   ui.toast.hidden = (paused && game.message.text.startsWith('집중 사냥 일시 정지')) || !game.message.text || (!superseded && game.time - messageAt > 4.6);
@@ -664,7 +666,12 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       reopenPlaceAt = performance.now() + QUEST_READ_MS;
       const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'horn-accept','lesson-start'].includes(option.id);
       const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish','lesson-report'].includes(option.id);
-      if (game.message.signal===option.id)engine.signal(hornPulses(option.id));
+      if(game.message.crank===option.id){
+        const chimes=['quest-complete'];
+        const promotion=game.soundEvents.indexOf('level-up');
+        if(complete && promotion>=0)chimes.push(...game.soundEvents.splice(promotion,1));
+        engine.signal(wellPulses(option.id),complete?()=>engine.play(chimes):null);
+      }else if (game.message.signal===option.id)engine.signal(hornPulses(option.id));
       else if (!option.id.startsWith('exp-')) game.soundEvents.push(accept ? 'quest-accept' : complete ? 'quest-complete' : 'quest-next');
       if (option.id === 'finish-hunt') openPlace(id, true);
       else if (reward) openPlace(id, false, reward);

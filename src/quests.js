@@ -538,7 +538,8 @@ export function performInteraction(game, place, action) {
       break;
     case 'inspect-well':
       quests.well = 'workshop';
-      notify(game, '손잡이 축의 고정쇠가 없습니다. 북쪽 작업장에서 부품을 찾으세요.');
+      notify(game, '고정쇠가 빠졌다. 북쪽 작업장을 찾아보자.');
+      game.message.crank=action;
       break;
     case 'take-pin':
       quests.well = 'repair';
@@ -552,6 +553,7 @@ export function performInteraction(game, place, action) {
         title: '우물에 물이 차오른다', text: '두레박이 올라오자 모아가 첫 물동이를 받쳐 듭니다.', until: game.time + 5,
       };
       notify(game, '우물 수리 보상 · 경험치 +' + QUEST_XP.well);
+      game.message.crank=action;
       break;
     case 'accept-hunt':
       quests.hunt = 'hunt';
