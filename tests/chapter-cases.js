@@ -55,6 +55,10 @@ export function chapterCases(round){
   if(round===261)read('well',{restore:'seed'});
   game.player.level=8;
   q.restore='restored';
+  if(round===261){
+    read('caretaker',{mantleClaimed:false});
+    read('caretaker',{mantleClaimed:true,well:'restored'});
+  }
   if(round===262)for(const forest of ['enter','intro','scout'])read('ranger',{forest});
   if(round===263){
     read('tower',{forest:'inspect',towerRead:false});

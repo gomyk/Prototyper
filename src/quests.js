@@ -436,6 +436,10 @@ function originalPlace(game, id) {
   const skill = kit.skill;
   switch (id) {
     case 'caretaker': {
+      if(quests.restore==='restored' && quests.well==='restored')return {
+        text:'모아　빵집에서 저녁 빵을 보내왔어요. 나루가 한쪽을 벌써 뜯어 먹었지만요.\n나　개울 건너에서도 빵집 지붕이 보이더군요. 저렇게 따뜻한 빛이었나요?\n모아　글쎄요. 분명 어제도 거기서 빵을 샀는데… 그게 잘 생각이 안 나네요.',
+        actions:[],
+      };
       const actions = [];
       if (quests.hunt === 'available') actions.push({ id: 'accept-hunt', label: '들판 순찰 의뢰 받기', emphasis: 'primary', detail: '동쪽 성문 밖 · 사냥과 시체 조사 각 16회 · 동전 12 · 경험치 20' });
       if (quests.hunt === 'hunt' && huntReady(game)) {

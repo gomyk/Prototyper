@@ -212,7 +212,7 @@ export function expansionPlace(game, id) {
     actions: [{ id: 'exp-plant', label: '우물에 빛실 씨앗 심기', emphasis: 'primary', detail: '우물가에서 방울 소리 확인' }],
   };
   if (id === 'caretaker' && quests.restore === 'restored' && !quests.mantleClaimed) return {
-    text: '이웃들이 당신 몫으로 어깨덮개를 준비했어요. 가방 한 칸을 비워 오면 바로 드릴게요.',
+    text: '모아　잠깐만요. 저 지붕 좀 봐요. 빵집이랑 작업장이랑, 늘 같은 기와를 쓴 줄 알았는데…\n나　저도 그래요. 그런데 멀리서도 어느 집인지 금방 알겠어요.\n모아　아차, 이웃들이 당신 몫으로 어깨덮개를 지었어요. 가방 한 칸만 비워 줘요.',
     actions: [{ id: 'exp-mantle', label: '우물빛 어깨덮개 받기', gear: mantle, detail: '모아가 맡아 둔 복원 보상' }],
   };
   if (!forestOpen(game)) return null;
