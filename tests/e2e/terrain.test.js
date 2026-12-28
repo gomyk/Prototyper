@@ -73,3 +73,42 @@ test('298 마을과 동문 길의 축소 타일이 이동 중 같은 픽셀을 �
   });
   expect(results).toEqual([true,true,true,true]);
 });
+
+test('302 화면 경계를 넘는 첫 프레임부터 진행 방향 타일을 쓴다',async({page})=>{
+  await page.goto('/src/landscape.js');
+  const result=await page.evaluate(async()=>{
+    const {terrainCache}=await import('/src/terrain-cache.js');
+    const ctx=document.createElement('canvas').getContext('2d');
+    ctx.canvas.width=320;
+    ctx.canvas.height=320;
+    const keys=[];
+    window.Worker=class extends Worker {
+      constructor(...args){
+        super(...args);
+        this.addEventListener('message',e=>keys.push(e.data.key));
+      }
+    };
+    let direct=0;
+    const draw=terrainCache(g=>{
+      if(g===ctx)direct++;
+      g.fillStyle='#333333';
+      g.fillRect(0,0,448,448);
+      g.fillStyle='#eeeeee';
+      g.fillRect(448,0,448,448);
+    });
+    async function prepare(x,n){
+      ctx.setTransform(1,0,0,1,x,0);
+      for(let i=0;i<250 && keys.length<n;i++){
+        draw(ctx,true);
+        await new Promise(r=>setTimeout(r,25));
+      }
+    }
+    await prepare(0,1);
+    await prepare(-12,2);
+    const before=direct;
+    ctx.setTransform(1,0,0,1,-145,0);
+    draw(ctx,true);
+    return {paints:direct-before,keys,gray:ctx.getImageData(318,40,1,1).data[0]};
+  });
+  expect(result).toEqual({paints:0,keys:['1/1/true/0/0','1/1/true/448/0'],gray:238});
+});

@@ -1,4 +1,4 @@
-import {PAD,SIZE,TILE,visibleTiles} from './terrain-detail.js';
+import {PAD,SIZE,TILE,visibleTiles,upcomingTiles} from './terrain-detail.js';
 
 export function terrainCache(paint) {
   if(typeof OffscreenCanvas==='undefined'||typeof Worker==='undefined')return paint;
@@ -6,6 +6,7 @@ export function terrainCache(paint) {
   let worker,stage,previous='',stable=0,disabled=false;
   // At most 40 RGBA tiles (~32 MiB). Avoid allocating a full high-DPI world.
   const limit=40;
+  let lastX,lastY;
   function disable() {
     disabled=true;
     worker?.terminate();
@@ -52,7 +53,10 @@ export function terrainCache(paint) {
     const {a,d,e,f}=ctx.getTransform();
     const {width,height}=ctx.canvas;
     const group=[a,d,lit].join('/');
-    if(previous!==group){previous=group;stable=0;}
+    if(previous!==group){previous=group;stable=0;lastX=e;lastY=f;}
+    const dx=e-lastX,dy=f-lastY;
+    lastX=e;
+    lastY=f;
     // While the bridge camera zooms or during the colour wave the base
     // pass is already scaled for this frame. No transient tiles are needed.
     if(disabled || ++stable<3 || !Number.isInteger(e)||!Number.isInteger(f))return paint(ctx,lit);
@@ -73,6 +77,15 @@ export function terrainCache(paint) {
       }
     }
     if(missing)paint(ctx,lit);
+    else if(!pending.size && (dx || dy)){
+      for(const {x,y} of upcomingTiles(width,height,e,f,dx,dy,tiles,limit)){
+        const key=group+'/'+x+'/'+y;
+        if(!ready.has(key)){
+          enqueue(group,key,x,y,a,d,lit);
+          break;
+        }
+      }
+    }
     ctx.save();
     ctx.resetTransform();
     ctx.imageSmoothingEnabled=false;

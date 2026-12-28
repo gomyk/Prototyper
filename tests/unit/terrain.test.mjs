@@ -66,3 +66,17 @@ test('298 작은 화면의 교차 무늬만 억제하고 담장 경계와 원색
     }
   }
 });
+
+import {upcomingTiles} from '../../src/terrain-detail.js';
+
+test('302 이동 방향의 경계만 준비하고 정지·순간이동·용량 초과는 건너뛴다',()=>{
+  const next=(dx,dy,limit=40)=>upcomingTiles(320,320,-12,-12,dx,dy,visibleTiles(320,320,-12,-12),limit).map(t=>[t.x,t.y]);
+  assert.deepEqual(next(0,0),[]);
+  assert.deepEqual(next(218,0),[]);
+  assert.deepEqual(next(-8,0),[[TILE,0]]);
+  assert.deepEqual(next(4,0),[[-TILE,0]]);
+  assert.deepEqual(next(0,-4),[[0,TILE]]);
+  assert.equal(next(-4,-4).length,3);
+  assert.equal(next(-4,-4,2).length,1);
+  assert.deepEqual(next(0,-4,1),[]);
+});

@@ -54,3 +54,14 @@ export function resolveTerrain(pixels,scale) {
     pixels[k+2]+=delta;
   }
 }
+
+// Return just the strip about to enter view. A camera jump or a stationary
+// viewport should never allocate scenery. Keep room for every visible tile.
+export function upcomingTiles(width,height,tx,ty,dx,dy,visible,limit){
+  const speed=Math.max(Math.abs(dx),Math.abs(dy));
+  if(!speed || speed>=160 || visible.length>=limit)return [];
+  const left=Math.round(160*dx/speed),top=Math.round(160*dy/speed);
+  const ahead=visibleTiles(width,height,tx+left,ty+top).filter(({x,y})=>
+    x+tx>=width || y+ty>=height || x+tx+TILE<=0 || y+ty+TILE<=0);
+  return ahead.slice(0,limit-visible.length);
+}
