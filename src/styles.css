@@ -1358,13 +1358,13 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
 @media(max-width:680px) and (orientation:portrait){
   #world[data-enemy-cast]:not([data-enemy-cast=""]) ~ .hud #quest-tracker {display:none;}
 }
-.ledger-prints {display:block; width:min(100%,264px);margin:5px auto 0;fill:#78432b;grid-column:1/-1;}
+:is(.ledger-prints,.rubbing) {display:block; width:min(100%,264px);margin:5px auto 0;fill:#78432b;grid-column:1/-1;}
 @media(max-height:420px) {
-  .ledger-prints {max-width:154px;}
-  #place-dialog:has(.ledger-prints) #place-actions button {padding-block:2px;}
+  :is(.ledger-prints,.rubbing) {max-width:154px;}
+  #place-dialog:has(.ledger-prints,.rubbing) #place-actions button {padding-block:2px;}
 }
 @media(max-width:480px),(max-height:420px) {
-  #place-dialog:has(.ledger-prints) #place-chapter {margin:1px 0;}
-  #place-dialog:has(.ledger-prints) .conversation-controls {display:none;}
-  #place-dialog:has(.ledger-prints) #place-text {margin:3px 0;line-height:1.4;}
+  #place-dialog:has(.ledger-prints,.rubbing) #place-chapter {margin:1px 0;}
+  #place-dialog:has(.ledger-prints,.rubbing) .conversation-controls {display:none;}
+  #place-dialog:has(.ledger-prints,.rubbing) #place-text {margin:3px 0;line-height:1.4;}
 }

@@ -36,3 +36,28 @@ test('291 장부의 작은 앞발은 모아에게 보고한 뒤에만 기록된�
   assert.ok(performInteraction(g,'caretaker','provision-complete'));
   assert.equal(villageMemories(fromSnapshot(snapshot(g))).filter(m=>m.ledger).length,1);
 });
+
+function forestVisit(site,towerRead=false){
+  const g=createGame('knight');
+  Object.assign(g.player,{x:PLACES[site].x,y:PLACES[site].y+41,level:10});
+  Object.assign(g.quests,{hunt:'done',well:'restored',restore:'restored',provisionIndex:8,
+    forest:'inspect',secondSkill:true,mantleClaimed:true,towerRead});
+  return fromSnapshot(snapshot(g));
+}
+
+test('292 바늘을 읽기만 하면 기록이 생기지 않는다',()=>{
+  const g=forestVisit('tower');
+  assert.match(describePlace(g,'tower').text,/두 겹 더/);
+  assert.ok(!villageMemories(g).some(m=>m.rubbing));
+  assert.ok(performInteraction(g,'tower','exp-tower'));
+  const notes=villageMemories(fromSnapshot(snapshot(g))).filter(m=>m.rubbing);
+  assert.equal(notes.length,1);
+  assert.doesNotMatch(notes[0].text,/칼|나이테/);
+});
+
+import {SPRITES} from '../../src/scene-art-layout.js';
+test('292 탁본을 받은 캐릭터의 모든 기록에 초상화가 있다',()=>{
+  const notes=villageMemories(forestVisit('graytree',true));
+  for(const {id,title} of notes)assert.ok(SPRITES[id]?.source,title);
+  assert.equal(notes.filter(m=>m.text.includes('탁본')).length,1);
+});

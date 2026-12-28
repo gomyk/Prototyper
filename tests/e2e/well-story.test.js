@@ -4,6 +4,7 @@ import {PLACES} from '../../src/world.js';
 
 async function visit(page,site,quests){
   const g=createGame('knight');
+  if(quests.forest)g.player.level=10;
   Object.assign(g.player,{x:PLACES[site].x,y:PLACES[site].y+41});
   Object.assign(g.quests,quests);
   await page.addInitScript(([key,data])=>{
@@ -59,4 +60,27 @@ test('291 장부를 넘기고 돌아가면 작은 자국 두 개만 다시 가�
   await page.locator('[data-place-action=provision-inspect]').click();
   await expect(page.locator('#place-dialog')).toBeHidden();
   await expect(page.locator('#quest-list')).toContainText('모아');
+});
+
+const forest={hunt:'done',well:'restored',restore:'restored',provisionIndex:8,
+  forest:'inspect',secondSkill:true,mantleClaimed:true};
+
+test('292 시계탑의 탁본을 뜨면 세 자국이 마을 기록에 남는다',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  await visit(page,'tower',forest);
+  const drawing=page.locator('#place-text .rubbing:visible');
+  await expect(drawing).toHaveCount(0);
+  await page.locator('#talk-next').click();
+  await expect(drawing.locator('.cut')).toHaveCount(1);
+  await expect(drawing.locator('.knot')).toHaveCount(8);
+  const action=page.locator('[data-place-action=exp-tower]');
+  await expect(action).toBeInViewport({ratio:1});
+  await page.locator('#talk-next').click();
+  await expect(drawing.locator('.cut')).toHaveCount(3);
+  await page.setViewportSize({width:320,height:568});
+  await expect(action).toBeInViewport({ratio:1});
+  await action.click();
+  await page.locator('#journal-toggle').click();
+  await page.locator('#toggle-memory').click();
+  await expect(page.locator('#memory-pages .rubbing .cut')).toHaveCount(3);
 });

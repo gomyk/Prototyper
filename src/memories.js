@@ -35,7 +35,7 @@ export function villageMemories(game) {
   if(q.horn==='done') add('child','나루의 구조 신호',
     '수레 옆판에서 꺼낸 답장이다. 종이를 접을 때 수레 밑에서 짧게 두 번만 울렸다. 나루가 적어 둔 마지막 한 번은 들리지 않았다.',{signal:true,letter:NARU_REPLY});
   if(q.towerRead) add('ranger','멈춘 해시계',
-    '바늘 뒷면을 한 번만 문질렀다. 종이에는 같은 선이 세 번 나타났다.');
+    '바늘 뒷면에 종이를 대고 한 번만 문질렀다. 탁본에는 같은 선이 세 번 나타났다.',{rubbing:true});
   if(q.provisionIndex>=5) add('caretaker','물동이에 묶은 매듭',
     '모아와 솔은 큰물 때 밧줄의 매듭을 더듬어 집을 찾았다. 그 매듭으로 묶은 어깨끈은 무거운 짐에도 풀리지 않는다.');
   if(q.provisionIndex>=8 && !currentProvision(game)) add('caretaker','여덟 폭의 순찰복',

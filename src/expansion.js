@@ -206,7 +206,7 @@ export function expansionPlace(game, id) {
     return {text,actions:[{id:'exp-trace',label,emphasis:'primary',detail:'물길 조사 '+(quests.traceStep+1)+' / 3'}]};
   }
   if(id==='tower' && quests.forest==='inspect' && !quests.towerRead)
-    return {text:'해시계 곁에 바늘이 부러져 있다. 뒷면에 나무 한 그루와 여덟 매듭이 새겨져 있다.\n나　종이를 대고 문지르면… 나무 한쪽에 패인 자국까지 나오네.\n처음 뜬 자국 옆으로 똑같은 선이 두 겹 더 드러난다.\n나　종이는 움직이지 않았는데. 이대로 가져가서 숲 서쪽 나무에 맞춰 보자.',actions:[{id:'exp-tower',label:'바늘의 탁본 뜨기',emphasis:'primary',detail:'회색 나무와 대조'}]};
+    return {text:voices.tower,actions:[{id:'exp-tower',label:'바늘의 탁본 뜨기',emphasis:'primary',detail:'회색 나무와 대조'}]};
   if (id === 'well' && quests.restore === 'seed') return {
     text: voices.seed,
     actions: [{ id: 'exp-plant', label: '우물에 빛실 씨앗 심기', emphasis: 'primary', detail: '우물가에서 방울 소리 확인' }],
