@@ -36,3 +36,10 @@ test('183 주문 범위와 거리 판정 표시 정리', async ({page}) => {
   expect(hints[0]).toBe('undefined');
   expect(hints.join('')).not.toMatch(/고리|푸른 원/);
 });
+
+test('184 도감과 실제 회피 안내 일치', async ({page}) => {
+  await field(page);
+  await page.locator('#field').click();
+  await expect(page.locator('#pack')).toContainText('처음 서 있던 자리');
+  await expect(page.locator('#spell-diagram')).toHaveCount(0);
+});

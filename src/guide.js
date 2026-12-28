@@ -224,31 +224,6 @@ for(const land of FIELD_NOTES)for(const {spell} of land.packs)if(spell)spellType
 for(const [key,name] of spellTypes)$('spell-filter').add(new Option(name,key));
 let activeLand=FIELD_NOTES[0];
 $('spell-filter').onchange=()=>showRange(activeLand);
-function spellDiagram(spell){
-  const healing=spell.key==='bloom';
-  const inner=32*(spell.inner||0)/spell.radius;
-  const label=healing?'원 안의 같은 무리 회복':inner?'고리 중심 또는 바깥으로':'표시된 원 밖으로 이동';
-  const box=element('div');
-  box.id='spell-diagram';
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 116 84');
-  svg.setAttribute('aria-hidden','true');
-  const draw=(tag,attrs)=>{
-    const shape=document.createElementNS(svg.namespaceURI,tag);
-    for(const [key,value] of Object.entries(attrs))shape.setAttribute(key,value);
-    svg.append(shape);
-  };
-  draw('circle',{cx:46,cy:42,r:32,fill:spell.color,'fill-opacity':.24,stroke:spell.color});
-  if(inner)draw('circle',{cx:46,cy:42,r:inner,fill:'#141922',stroke:spell.color});
-  if(healing){
-    draw('path',{d:'M46 30v24M34 42h24',stroke:spell.color,'stroke-width':5});
-  }else{
-    draw('path',{d:'M66 42H103m-8 -8 8 8-8 8'+(inner?' M66 42H44l6 -6m-6 6 6 6':''),stroke:'#fff',fill:'none','stroke-width':3});
-    draw('circle',{cx:66,cy:42,r:5,fill:'#fff'});
-  }
-  box.append(svg,element('b',label));
-  return box;
-}
 function showRange(land){
   activeLand=land;
   const filter=$('spell-filter').value;
@@ -268,8 +243,8 @@ function showRange(land){
     const pack=land.packs[i],s=pack.spell;
     for(const b of document.querySelectorAll('[data-pack]'))pressed(b,Number(b.dataset.pack)===i);
     const set=pack.kind==='moss'?ARMOR_SETS[0]:pack.kind==='briar'?ARMOR_SETS[1]:null;
-    const advice={frost:'발밑에 원이 생기면 바로 옆으로 이동하세요. 처음 찍힌 위치에만 떨어집니다.',
-      crack:'주황색 고리의 안쪽으로 파고들거나 고리 바깥으로 물러나세요.',
+    const advice={frost:'시전이 시작되면 옆으로 피하세요. 서리는 처음 서 있던 자리에 떨어집니다.',
+      crack:'시전자에게 바짝 붙거나 멀리 물러나세요. 중간 거리에서 지진에 맞습니다.',
       bloom:'같은 무리의 체력을 최대치의 28%만큼 회복시킵니다. 꽃술사를 먼저 노리세요.'};
     const horizontal=pack.left<100/3?'서':pack.left>200/3?'동':'';
     const vertical=pack.top<100/3?'북':pack.top>200/3?'남':'';
@@ -278,7 +253,6 @@ function showRange(land){
       element('h2',pack.name),element('strong',s?s.name+' · '+s.cast+'초 시전':'일반 무리'),
       element('p',s?advice[s.key]:'주문을 쓰는 적이 없습니다. 무리 바깥을 도는 한 마리부터 상대하세요.'),
       element('b',set?set.name+' · 계열 드롭 '+Math.round(set.chance*100)+'%':'초보 순찰 · 시체에서 전리품 조사'));
-    if(s)$('pack').append(spellDiagram(s));
     if(set){
       const link=element('button',set.name+' 장비 보기');
       link.id='pack-gear';
