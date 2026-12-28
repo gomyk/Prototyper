@@ -1,4 +1,4 @@
-import {impactProgress} from './motion.js';
+import {impactProgress,anchorActor} from './motion.js';
 import {coverTerrain} from './terrain-cache.js';
 import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
 import { buildValleys, valleyImages, terrainView, visible } from './landscape.js';
@@ -262,7 +262,7 @@ export async function loadSceneArt(onProgress) {
 
     ctx.save();
     if(entity.classId)ctx.translate(entity.x+dx,entity.y+dy);
-    else ctx.translate(Math.round(entity.x+dx),Math.round(entity.y+dy));
+    else anchorActor(ctx,entity.x+dx,entity.y+dy);
     const rx=Math.min(35,width*.52),ry=Math.min(12,width*.22);
     ctx.drawImage(shadowMap,-rx,-ry,rx*2,ry*2);
     if (poseDirection.x * spriteFacing < 0) ctx.scale(-1, 1);

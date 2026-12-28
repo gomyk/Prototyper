@@ -94,3 +94,19 @@ test('311 나루의 덮개와 두 매듭, 순찰 뒤 개의 꼬리를 대사 순
   assert.equal(threadCue({talkChild:true,talkPlace:'caretaker'}),null);
   assert.equal(threadCue({talkChild:true,talkPlace:'smith',tailThread:true}),null);
 });
+
+import {anchorActor} from '../../src/motion.js';
+test('318 몸과 그림자는 최종 물리 픽셀에 고정하고 축과 반동을 보존한다',()=>{
+  for(const a of [1,1.25,2,3.9,-2]){
+    const t={a,b:0,c:0,d:1.7,e:-101,f:40};
+    let matrix;
+    const ctx={getTransform:()=>t,setTransform:(...args)=>{matrix=args;}};
+    for(let i=-40;i<=40;i++){
+      const x=i/8,y=i/7;
+      anchorActor(ctx,x,y);
+      assert.deepEqual(matrix.slice(0,4),[a,0,0,t.d]);
+      assert.ok(Math.abs(matrix[4]-(x*a+t.e))<=.5);
+      assert.ok(Math.abs(matrix[5]-(y*t.d+t.f))<=.5);
+    }
+  }
+});

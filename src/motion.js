@@ -25,3 +25,9 @@ export function impactProgress(impact,time){
 export function awaitingContact(effects,drop){
   return effects.some(e=>e.life>e.duration && e.fallingId===drop.id && e.fallingId);
 }
+
+// Preserve the projected axes and snap only the final screen-space foot point.
+export function anchorActor(ctx,x,y){
+  const {a,b,c,d,e,f}=ctx.getTransform();
+  ctx.setTransform(a,b,c,d,Math.round(a*x+c*y+e),Math.round(b*x+d*y+f));
+}

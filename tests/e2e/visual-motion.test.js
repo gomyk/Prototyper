@@ -274,3 +274,42 @@ test('317 연속 사격 시 불꽃이 피격 자세보다 먼저 터지지 않�
   });
   expect(frames).toEqual([[false,0],[false,0],[false,0],[true,5],[true,5]]);
 });
+
+test('318 늑대가 천천히 걸을 때 발밑과 체력바 중심은 같은 픽셀에 있다',async({page})=>{
+  await page.goto('/src/scene-art.js');
+  const result=await page.evaluate(async()=>{
+    const art=await (await import('/src/scene-art.js')).loadSceneArt();
+    const {monsterHealth,plateStyle}=await import('/src/monster-plate.js');
+    const ctx=document.createElement('canvas').getContext('2d');
+    const image=ctx.drawImage,fill=ctx.fillRect;
+    let foot,bar;
+    ctx.drawImage=function(img,...args){
+      if(img.width===128 && args.length===4)foot=this.getTransform().e;
+      return image.call(this,img,...args);
+    };
+    ctx.fillRect=function(x,y,w,h){
+      if(this.fillStyle==='#211821')bar=this.getTransform().e+x+w/2;
+      return fill.call(this,x,y,w,h);
+    };
+    const frames=[];
+    for(const scale of [1,1.35,2,3,3.9]){
+      ctx.setTransform(scale,0,0,scale,-21,7);
+      let gap=0,jump=0,prev;
+      for(let i=0;i<=60;i++){
+        const m={kind:'wolf',x:32+i/8,y:36,facing:{x:1,y:0}};
+        art.actor(ctx,'wolf',m,true,i/60);
+        monsterHealth(ctx,m.x,10,.5,plateStyle(false,false));
+        gap=Math.max(gap,Math.abs(foot-bar));
+        if(prev!==undefined)jump=Math.max(jump,Math.abs(foot-prev));
+        prev=foot;
+      }
+      frames.push({scale,gap,jump});
+    }
+    return frames;
+  });
+  console.log(result);
+  for(const {jump,gap} of result){
+    expect(gap).toBeLessThanOrEqual(.5);
+    expect(jump).toBeLessThanOrEqual(1);
+  }
+});
