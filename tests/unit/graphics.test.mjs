@@ -155,3 +155,11 @@ test('332 나루의 발 위치는 도입과 순찰 대화의 중간을 지나간
     assert.equal(p.alpha,1);
   }
 });
+
+import {castTime} from '../../src/enemy-spells.js';
+test('333 남은 시전 시간은 부동소수점 잔차를 빼고 올리되 발동 전에는 0이 아니다',()=>{
+  assert.equal(castTime(1.8000000000000003),'1.8초');
+  assert.equal(castTime(1.8001),'1.9초');
+  assert.equal(castTime(.00000000001),'0.1초');
+  assert.equal(castTime(0),'0.0초');
+});

@@ -1,3 +1,4 @@
+import {castTime} from './enemy-spells.js';
 import {advanceWalk} from './walk-cycle.js';
 import {wellPulses,showWellClicks} from './well-sound.js';
 import {hornPulses,drawPulses} from './horn-signal.js';
@@ -386,7 +387,7 @@ function paintUI() {
     ui['target-info'].textContent = 'Lv. ' + target.level + ' ' + target.name + ' · ' + Math.ceil(target.health) + ' / ' + target.hp;
     ui['target-health'].max = target.hp;
     ui['target-health'].value = target.health;
-    ui['target-state'].textContent = cast ? cast.name+' · '+(Math.ceil(cast.remaining*10)/10).toFixed(1)+'초' : target.target === 'trainer' ? '훈련관 주시' :
+    ui['target-state'].textContent = cast ? cast.name+' · '+castTime(cast.remaining) : target.target === 'trainer' ? '훈련관 주시' :
       (isBoss(target.kind) ? '정예 · ' : '') + (target.windup > 0 ? '공격 준비' :
         target.target === 'player' ? '나를 주시' : '조준 중');
   }

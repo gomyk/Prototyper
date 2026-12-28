@@ -457,3 +457,25 @@ test('332 도입 축소 중 대화가 이어져도 나루는 한 번만 그린�
   });
   expect(frames).toEqual([[1],[1],[1],[1],[1]]);
 });
+
+test('333 시전 중 미세 이동은 글자와 진행 막대의 경계를 흔들지 않는다',async({page})=>{
+  await page.goto('/src/enemy-spells.js');
+  const result=await page.evaluate(async()=>{
+    const {drawIncantation,INCANTATIONS}=await import('/src/enemy-spells.js');
+    const c=document.createElement('canvas');
+    c.width=400;c.height=120;
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    return [.6,1.125,2.3].map(zoom=>{
+      ctx.setTransform(zoom,0,0,zoom,200,60);
+      const draw=offset=>{
+        ctx.clearRect(-200/zoom,-60/zoom,400/zoom,120/zoom);
+        drawIncantation(ctx,{...INCANTATIONS.crack,remaining:.85},offset/zoom,offset/zoom,zoom);
+        return ctx.getImageData(0,0,400,120).data;
+      };
+      const a=draw(-.42),b=draw(.42);
+      if(!a.some(Boolean))throw Error('시전 누락');
+      return b.reduce((n,v,i)=>n+(v!==a[i]),0);
+    });
+  });
+  expect(result).toEqual([0,0,0]);
+});

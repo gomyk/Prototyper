@@ -30,18 +30,30 @@ export function interruptSpell(m) {
   return true;
 }
 
+// Ignore floating-point residue at tenths, never announce zero before impact.
+export function castTime(remaining){
+  const ticks=remaining>0?Math.max(1,Math.ceil(remaining*10-1e-9)):0;
+  return (ticks/10).toFixed(1)+'초';
+}
+
 export function drawIncantation(ctx,c,x,y,zoom=1){
   ctx.save();
-  ctx.translate(x,y);
+  const t=ctx.getTransform();
   const scale=Math.max(1,1/zoom);
-  ctx.scale(scale,scale);
-  x=0;y=0;
+  const sx=t.a*scale,sy=t.d*scale;
+  const cx=Math.round(t.a*x+t.e),cy=Math.round(t.d*y+t.f);
+  ctx.setTransform(sx,0,0,sy,cx,cy);
   ctx.font='bold 13px "Malgun Gothic", sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  const name=c.name+' '+(Math.ceil(c.remaining*10)/10).toFixed(1)+'초';
+  const name=c.name+' '+castTime(c.remaining);
   const w=Math.max(104,Math.ceil(ctx.measureText(name).width+14));
-  ctx.fillStyle='#16171eee';ctx.fillRect(x-w/2,y-11,w,23);
-  ctx.fillStyle=c.color;ctx.fillRect(x-w/2+2,y+7,(w-4)*(1-c.remaining/c.cast),3);
-  ctx.fillText(name,x,y-1);
+  const half=Math.round(w*sx/2),inner=half-Math.round(2*sx);
+  ctx.resetTransform();
+  ctx.fillStyle='#16171eee';
+  ctx.fillRect(cx-half,cy-Math.round(11*sy),2*half,Math.round(23*sy));
+  ctx.fillStyle=c.color;
+  ctx.fillRect(cx-inner,cy+Math.round(7*sy),Math.round(2*inner*(1-c.remaining/c.cast)),Math.round(3*sy));
+  ctx.setTransform(sx,0,0,sy,cx,cy-Math.round(sy));
+  ctx.fillText(name,0,0);
   ctx.restore();
 }
