@@ -78,7 +78,7 @@ test('269 나루가 짚은 이름은 보고 뒤에만 드러나며 어깨덮개 
   Object.assign(g.quests,{hunt:'done',well:'restored',provisionIndex:8,restore:'restored',forest:'final',mantleClaimed:true});
   const story=()=>describePlace(g,'caretaker');
   assert.doesNotMatch(story().text,/제 이름/);
-  assert.match(describePlace(g,'ranger').text,/한 뼘/);
+  assert.match(describePlace(g,'ranger').text,/개가 문 앞에서 자거든요/);
   g.quests.forest='done';
   assert.match(story().text,/제 이름/);
   g.quests.mantleClaimed=false;
@@ -120,4 +120,25 @@ test('330 아래에서 모아에게 다가가도 나루 양옆의 화자와 조�
       assert.equal(player.y,point.y+59);
     }
   }
+});
+
+import {homecomingFor,isHomecoming,voices,trailNotes} from '../../src/chronicle.js';
+test('365 두 가지 귀환 모두 마지막 세 쪽에서 이름을 찾는다',()=>{
+  for(const askedNaru of [true,false]){
+    const g=createGame('knight');
+    Object.assign(g.quests,{askedNaru,hunt:'done',well:'restored',restore:'restored',
+      provisionIndex:8,mantleClaimed:true,forest:'done',towerRead:true});
+    const saved=fromSnapshot(snapshot(g));
+    const text=homecomingFor(saved.quests);
+    assert.ok(isHomecoming(text));
+    assert.equal(text.includes('밤이 더 많은 쪽'),askedNaru);
+    assert.match(text,/성벽에 딱 붙어서/);
+    const lines=dialogueLines(text);
+    assert.equal(lines.length,10);
+    assert.match(lines.at(-1).words,/제 이름/);
+    assert.ok(lines.slice(0,-1).every(l=>!l.words.includes('제 이름')));
+    assert.equal(saved.quests.homecomingRead,undefined);
+  }
+  assert.ok(!isHomecoming(voices.ending));
+  assert.doesNotMatch([voices.tower,voices.tree,voices.boots,trailNotes.trace].join(' '),/매듭|풍차 밧줄|여덟 갈래/);
 });

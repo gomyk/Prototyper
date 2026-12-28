@@ -1,6 +1,6 @@
 import { slotLearned } from './techniques.js';
 import { forestGround } from './habitats.js';
-import { voices, scoutNote } from './chronicle.js';
+import { voices, homecomingFor, scoutNote } from './chronicle.js';
 import { FIELD_SKILLS } from './field-skills.js';
 import { FOREST_PASS, PLACES, INTERACTION_RANGE, distance } from './world.js';
 import { ITEMS, grantGear, ownsGear } from './items.js';
@@ -11,8 +11,8 @@ export const RESTORATION_STEPS = ['locked', 'trace', 'hunt', 'loot', 'seed', 're
 export const FOREST_STEPS = ['enter', 'intro', 'scout', 'inspect', 'report', 'boss', 'final', 'done'];
 export const ECHO_RADIUS = 212;
 const trace=[
-  ['mill','물레방아에 걸린 실 풀기','톱니가 맞물릴 때마다 소매가 조금씩 당겨진다. 물레방아에 실 한 올이 감겨 있다.\n나　여기였구나. 날개가 물 밖으로 올라올 때 풀어야겠어.\n깨진 날개 끝에서 물방울 하나가 떨어진다. 물 위에는 배 한 척이 비친다.\n나　강 위에는 아무것도 없는데… 저 뱃머리, 갈대밭에 처박힌 배랑 똑같아.','실을 풀자 물 아래 작은 배가 비쳤다.'],
-  ['skiff','난파선의 매듭 맞추기','갈대에 묻힌 난파선은 뱃머리가 반쯤 잘려 있다. 물에 비쳤던 배는 멀쩡했다.\n나　밧줄은 성하네. 여덟 번째 고리가 풀렸어. 풍차에서처럼 반대로 감으면…\n매듭 사이에서 꽃잎이 한 장 떨어진다. 마른 갑판에 닿자 물결이 번진다.\n나　여기서 흰 꽃이 피는 곳은 저 샘가뿐이야.','매듭을 묶자 흰꽃나무에 방울이 맺혔다.'],
+  ['mill','물레방아에 걸린 실 풀기','물레방아 날개 끝에 잔털과 실이 감겨 있다. 손가락만 한 틈이 벌어져 있다.\n나　여기에 꼬리가 끼었구나. 물레가 멎으면 실부터 풀어야겠다.\n깨진 날개 끝에서 물방울 하나가 떨어진다. 물 위에는 배 한 척이 비친다.\n나　강 위에는 아무것도 없는데… 저 뱃머리, 갈대밭에 처박힌 배랑 똑같아.','실을 풀자 물 아래 작은 배가 비쳤다.'],
+  ['skiff','난파선의 뱃머리 확인하기','갈대에 묻힌 난파선은 뱃머리가 반쯤 잘려 있다. 물에 비쳤던 배는 멀쩡했다.\n나　저만큼 부서진 배가 물에선 왜 멀쩡했지? 틈에 뭐가 끼었네.\n갈라진 판자 사이에서 꽃잎이 한 장 떨어진다. 마른 갑판에 닿자 물결이 번진다.\n나　여기서 흰 꽃이 피는 곳은 저 샘가뿐이야.','배에서 나온 흰 꽃잎을 따라 샘으로 가자.'],
   ['spring','흰꽃나무 샘에 귀 기울이기','젖은 발자국 한 줄이 샘에서 끝난다. 물 아래 작은 담비 한 마리가 고개를 든다.\n나　가만있어 봐. 한 마리인 줄 알았는데…\n꼬리 하나가 움직이자 조금씩 늦게 따라 움직이는 꼬리가 일곱 개 더 보인다.\n나　나루가 풀어 줬다는 실이 아직 걸려 있어. 먼저 저 잔상부터 하나씩 걷어 내자.','여덟 겹의 발소리! 일곱 잔상과 담비에서 빛실을 거두자.']
 ];
 export function traceSite(game){return trace[game.quests.traceStep][0];}
@@ -143,7 +143,7 @@ export function plantEchoSeed(game) {
 }
 
 const restoreText = {
-  trace: ['장부의 마지막 기록', '동쪽 샘터에서 실의 흔적 찾기', 'search'],
+  trace: ['나루가 만난 담비', '동쪽 물레방아 살펴보기', 'search'],
   hunt: ['빛실 담비', '빛실 담비 처치 후 시체 조사', 'loot'],
   loot: ['빛실 담비', '빛실 담비의 시체에서 씨앗 얻기', 'loot'],
   seed: ['빛실 씨앗', '광장 우물에 빛실 씨앗 심기', 'interact'],
@@ -216,25 +216,25 @@ export function expansionPlace(game, id) {
     actions: [{ id: 'exp-mantle', label: '우물빛 어깨덮개 받기', gear: mantle, detail: '모아가 맡아 둔 복원 보상' }],
   };
   if (!forestOpen(game)) return null;
-  if(id==='caretaker' && quests.forest==='done')return {text:voices.homecoming,actions:[]};
+  if(id==='caretaker' && quests.forest==='done')return {text:homecomingFor(quests),actions:[]};
   if (id === 'graytree') {
     const ready = quests.forest === 'inspect' && quests.towerRead;
     if(!ready && !quests.towerRead)return {
-      text:'나무껍질 사이로 낡은 끈이 늘어져 있다.\n나　덜컥 당겼다간 끊어지겠어. 매듭이 어떻게 묶였는지부터 확인하자.',actions:[],
+      text:'나무껍질 사이로 낡은 끈이 늘어져 있다.\n나　갈라진 나무가 이거 하나는 아닐 텐데. 시계탑에 있던 그림부터 베껴 오자.',actions:[],
     };
     return { text: voices.tree,
       actions: ready ? [{ id: 'exp-tree', label: '빛이 멎은 나무 살펴보기', detail: '경험치 +' + storyReward(game,64,7) + ' · 숲지기 솔에게 보고', emphasis: 'primary' }] : [] };
   }
   if (id !== 'ranger') return null;
   const script = {
-    enter: ['솔　우물에서 오셨어요? 다리 한가운데에서 뭘 들었는지 말해 봐요.\n나　이쪽에서 방울이 한 번 울렸어요.\n솔　그럴 리가… 쇠구슬을 빼 놨는데. 숲에서 소리가 끊기는 곳을 찾아야겠어요. 짐승 열여섯 마리를 상대할 기술부터 알려 드릴게요.', '솔의 이야기 듣기', 'exp-intro'],
+    enter: ['솔　우물에서 오셨어요? 다리 한가운데에서 뭘 들었는지 말해 봐요.\n나　이쪽에서 방울이 한 번 울렸어요.\n솔　어젯밤에 하도 울려서 쇠구슬은 제가 빼 놨는데요. 좀 같이 봐 주실래요? 숲길로 가기 전에 하나 알려 드릴 게 있어요.', '솔의 이야기 듣기', 'exp-intro'],
     intro: [voices.ranger, '숲의 의뢰 받고 두 번째 기술 배우기', 'exp-intro'],
-    scout: ['솔　큰물 뒤로 모아와 전 방울로 안부를 물었어요. 모아가 한 번 울리면 저는 두 번 답했죠.\n나　그런데 오늘은 한 번만 돌아왔어요.\n솔　그래서 마음에 걸려요. 이끼뿔 토끼와 가시등 멧돼지를 합쳐 열여섯 마리예요. 쓰러진 자리에 빛이 남는지 봐 주세요.'],
-    inspect: ['솔　북서쪽에 껍질이 갈라진 나무가 있어요. 그 옆을 지나면 늘 방울이 잠잠해지죠.\n나　나무를 어떻게 알아보죠?\n솔　해시계 회랑의 시계탑에 그 나무를 새긴 바늘이 남아 있어요. 탁본을 떠서 나무에 맞춰 보세요.'],
+    scout: ['솔　큰물 뒤로 모아와 전 방울로 안부를 물었어요. 모아가 한 번 울리면 저는 두 번 답했죠.\n나　그런데 오늘은 한 번만 돌아왔어요.\n솔　저도 그게 걸려요. 이끼뿔 토끼랑 가시등 멧돼지 때문에 길이 막혔던데, 그쪽 좀 맡아 줄래요?'],
+    inspect: ['솔　북서쪽에 껍질이 갈라진 나무가 있어요. 그 옆을 지나면 늘 방울이 잠잠해지죠.\n나　나무를 어떻게 알아보죠?\n솔　시계탑에 부러진 바늘 하나 있죠? 뒤에 그림이 있어요. 종이에 대고 문질러서 가져가면 찾기 쉬울 거예요.'],
     report: [voices.boots, '보고하고 길잡이 장화 받기', 'exp-boots'],
     boss: ['솔　그늘뿔은 큰물 때 물에 쓸려 가던 씨앗을 뿔에 걸어 건져 냈어요.\n나　지금도 지키려고 그러는 거라면요?\n솔　그럴지도 모르죠. 하지만 끈이 뿔에 감긴 채로 계속 조여들고 있어요. 먼저 해시계의 파수꾼 일곱을 막아 주세요.\n나　봉인이 풀리면 북동쪽 둔덕으로 갈게요.\n솔　뿔을 낮추면 옆으로 피하세요. 정면에서 힘으로 버티긴 어려워요.'],
     final: [voices.ending, '그늘뿔 조사 보고하기', 'exp-finish'],
-    done: ['솔　저기요. 방금 들었죠? 이번엔 우물에서 두 번 울렸어요.\n나　모아 어르신도 우리가 여기 있다는 걸 아시겠네요.\n솔　다녀오세요. 전 여기 남아서 이름을 적을게요. 혹시라도 제가 잊어버린 사람이 있으면, 돌아와서 꼭 말해 줘요.'],
+    done: ['솔　저기요. 방금 들었죠? 이번엔 우물에서 두 번 울렸어요.\n나　모아 어르신도 우리가 여기 있다는 걸 아시겠네요.\n솔　다녀오세요. 저도 그동안 빠뜨린 집이 있나 생각해 볼게요. 나루한테 안부 전해 줘요.'],
   }[quests.forest];
   if (!script) return null;
   const [text, label, action] = script;

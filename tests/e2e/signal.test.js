@@ -91,7 +91,7 @@ test('280 수레에서 간직한 답장은 재접속 뒤에도 원문으로 검�
   await expect(page.locator('#world')).toBeFocused();
   await page.keyboard.press('j');
   await page.locator('#toggle-memory').click();
-  await page.locator('#memory-search').fill('내가 늦으면');
+  await page.locator('#memory-search').fill('저 늦으면');
   await expect(page.locator('#memory-count')).toHaveText('기록 1건');
   const quote=page.locator('#memory-pages blockquote');
   await expect(quote).toBeVisible();

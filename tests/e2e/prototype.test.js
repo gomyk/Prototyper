@@ -83,7 +83,7 @@ test('새 순찰은 모아의 부탁을 읽고 수락할 때만 시작한다', a
   await expect(page.locator('#arrival')).toBeVisible({timeout:40000});
   await readArrival(page,1);
   await page.keyboard.press("j");
-  await expect(page.locator("#journal-page")).toContainText("빵집 화덕");
+  await expect(page.locator("#journal-page")).toContainText("장작");
   await page.keyboard.press("Escape");
   await expect(page.getByText('동쪽 성문 밖으로 이동', { exact: true })).toBeVisible();
 });
@@ -159,9 +159,9 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('prototyper-rpg-save-v1')).player.scraps)).toBeGreaterThanOrEqual(2);
   await page.keyboard.press('d', { delay: 160 });
   await expect(page.locator('#auto-status')).toBeHidden();
-  // Rotate among three wolf homes with real movement. Wait for respawns if needed.
+  // Alternate the two homes nearest the road so a return trip avoids the second pack.
   for(let i=2;i<16;i++){
-    const [x,y]=[[819,592],[836,351],[927,307]][(i-1)%3];
+    const [x,y]=[[819,592],[836,351]][(i-1)%2];
     // Recover on the road between pulls. A pursuing wolf blocks recovery
     // until the player fights back or escapes.
     await walkAxis(page,'x',846);

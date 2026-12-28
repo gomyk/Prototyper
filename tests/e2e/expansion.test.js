@@ -162,3 +162,37 @@ test('146 시체 옆 희귀 아이콘 가장자리를 누르면 그 장비를 �
   await expect(page.locator('#bag-grid canvas[data-trail-item=moss-grips]')).toBeVisible();
   await expect(page.locator('#bag-grid canvas[data-trail-item=moss-fiber]')).toBeVisible();
 });
+
+import {PLACES} from '../../src/world.js';
+for(const [step,site,detail,next] of [
+  [0,'mill','꼬리가 끼었구나','난파선의 뱃머리'],
+  [1,'skiff','물에선 왜 멀쩡했지','흰꽃나무'],
+  [2,'spring','늦게 따라 움직이는','담비 잔상'],
+]){
+  test('365 나루가 만난 담비의 길 '+site+' 조사 전후 저장',async({page})=>{
+    await page.setViewportSize({width:320,height:568});
+    const game=createGame('hunter');
+    Object.assign(game.player,{x:PLACES[site].x,y:PLACES[site].y+36,level:4});
+    setCampaign(game,{well:'restored',restore:'trace',traceStep:step});
+    game.pinnedQuest='restore';
+    await load(page,game);
+    await page.keyboard.press('e');
+    const action=page.locator('[data-place-action="exp-trace"]');
+    await expect(action).toBeInViewport({ratio:.98,timeout:5000});
+    await page.locator('#talk-next').click();
+    if(site==='spring')await page.locator('#talk-next').click();
+    await expect(page.locator('#place-text span:visible')).toContainText(detail,{timeout:4000});
+    await page.keyboard.press('Escape');
+    expect(await saved(page,'traceStep')).toBe(step);
+    expect(await saved(page,'restore')).toBe('trace');
+    await page.setViewportSize({width:568,height:320});
+    await page.keyboard.press('e');
+    await expect(action).toBeInViewport({ratio:.98,timeout:5000});
+    await action.click();
+    await expect(page.locator('#quest-list')).toContainText(next,{timeout:5000});
+    await page.reload();
+    await expect(page.locator('#world')).toBeFocused();
+    expect(await saved(page,'restore')).toBe(step===2?'hunt':'trace');
+    expect(await saved(page,'traceStep')).toBe(Math.min(2,step+1));
+  });
+}

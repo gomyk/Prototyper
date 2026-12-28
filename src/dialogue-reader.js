@@ -1,7 +1,7 @@
 import {householdList} from './handwriting.js';
 import {rubbing} from './rubbing.js';
 import {ledgerEntry,ledgerPrints} from './ledger.js';
-import {voices,isPatrolReport} from './chronicle.js';
+import {voices,isPatrolReport,isHomecoming} from './chronicle.js';
 import {cartCloth} from './cart-cloth.js';
 import {HUNT_GOAL} from './rules.js';
 import {signalMark} from './signal-mark.js';
@@ -87,7 +87,7 @@ export function createReader(body,prefix,portrait,heroName){
       if(source===ledgerEntry && i<2)span.append(ledgerPrints(i===1));
       if(source===voices.tower && (i===1 || i===2))span.append(rubbing(i===1?1:3));
       if(source===voices.tree && (i===0 || i===2 || i===3))span.append(rubbing(3,i>0));
-      if(source===voices.homecoming && i>=lines.length-3)span.append(householdList(i===lines.length-1));
+      if(isHomecoming(source) && i>=lines.length-3)span.append(householdList(i===lines.length-1));
       return span;
     }));
     paint();

@@ -64,14 +64,14 @@ export function questPlace(game, id) {
 }
 
 const siteNotes={
-  hornWest:'빗물이 마른 뿔에 수레 덮개와 같은 천이 묶여 있다. 남쪽 초지의 쓰러진 수레에서 고삐를 살펴보자.',
-  hornEast:'바람이 서쪽에서 불 때마다 끈이 기둥에 부딪힌다. 건너편 뿔에 매듭이 남았다.',
-  market:'기둥의 물금 아래로 사과 상자를 기댄 자국이 길게 남았다.',
+  hornWest:'기둥에 작은 수레가 그려져 있다. 남쪽 초지에서 본 것과 비슷하다.',
+  hornEast:'바람이 서쪽에서 불 때마다 끈이 기둥에 부딪힌다. 건너편 기둥까지 줄이 이어진다.',
+  market:'기둥 아래쪽에 사과 그림과 긁힌 자국 세 개가 있다.',
   press:'사과즙을 짠 날짜와 배달할 집이 장부에 적혀 있다.',
-  windmill:'초지에서 바람이 오면 날개에 묶인 방울이 울렸다. 지금은 소리가 없다.',
-  cart:'수레 옆판에 나루가 그린 길이 있다. 줄의 끝에는 작은 담비가 그려졌다.',
+  windmill:'밀가루 포대가 한 줄로 늘어서 있다. 주위가 온통 하얗다.',
+  cart:'부러진 바퀴에 낡은 고삐가 끼어 있다. 옆판에 누가 연필로 그림을 그렸다.',
   mill:'톱니 하나에 실이 감겼다. 물레가 느려질 때마다 물결이 사라진다.',
-  skiff:'노를 묶은 밧줄 사이에 여덟 집의 표식이 있다.',
+  skiff:'갈대밭에 작은 배가 처박혀 있다. 뱃머리가 반쯤 부서졌다.',
   spring:'샘 바닥에 접힌 나뭇잎이 있다. 작은 이빨 자국이 뚜렷하다.',
   tower:'시침이 항구 쪽을 가리킨 채 멈췄다.',
   bell:'종문 너머로 소금 냄새가 넘어온다. 문에는 여덟째 집의 이름을 적을 홈이 있다.',
@@ -461,7 +461,7 @@ function originalPlace(game, id) {
     const passed=['hunt','loot','seed','restored'].includes(q.restore);
     const visited={
       mill:(passed||q.traceStep>0)&&'실이 풀린 톱니 사이로 난파선의 뱃머리가 비친다.',
-      skiff:(passed||q.traceStep>1)&&'묶어 둔 매듭이 단단하다. 밧줄 끝이 흰꽃나무 쪽으로 흔들린다.',
+      skiff:(passed||q.traceStep>1)&&'판자 틈에 흰 꽃잎이 조금 남았다. 샘에 핀 꽃과 똑같다.',
       spring:passed&&'여덟 겹의 파문이 물레방아를 따라 서쪽으로 번진다.',
       tower:q.towerRead&&'탁본을 뜬 자리에서 방울 끈 자국이 선명하게 드러난다.',
       cart:q.horn==='done'?'낮은뿔이 잠잠하다. 옆판에는 구조 신호가 남았다.':(q.provisionIndex>5||q.provisionIndex===5&&q.provisionStep>0)&&'옆판의 표시 · · ━ 옆에 남쪽 제단 서쪽 뿔이 그려져 있다.',

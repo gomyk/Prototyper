@@ -72,7 +72,8 @@ test('292 시계탑의 탁본을 뜨면 세 자국이 마을 기록에 남는다
   await expect(drawing).toHaveCount(0);
   await page.locator('#talk-next').click();
   await expect(drawing.locator('.cut')).toHaveCount(1);
-  await expect(drawing.locator('.knot')).toHaveCount(8);
+  await expect(drawing).toHaveAccessibleName(/집 여덟 채/);
+  await expect(drawing.locator('.house-mark')).toHaveCount(8);
   const action=page.locator('[data-place-action=exp-tower]');
   await expect(action).toBeInViewport({ratio:1});
   await page.locator('#talk-next').click();
@@ -162,4 +163,25 @@ test('363 우물과 장부를 함께 의뢰할 때 두 선택지가 모두 보�
       await expect(page.locator('[data-place-action='+id+']')).toBeInViewport({ratio:.99,timeout:4000});
     }
   }
+});
+
+test('365 나루와 밤빵을 나눈 뒤 귀환 마지막 쪽과 이름을 저장한다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await visit(page,'caretaker',{...forest,forest:'done',towerRead:true,askedNaru:true});
+  const next=page.locator('#talk-next');
+  await next.click();
+  await expect(page.locator('#place-text span:visible')).toContainText('밤이 더 많은 쪽');
+  const read=()=>page.evaluate(k=>Boolean(JSON.parse(localStorage[k]).quests.homecomingRead),SAVE_KEY);
+  for(let i=2;i<=8;i++)await next.click();
+  await expect(page.locator('.household-list:visible .signature')).toHaveCount(0);
+  expect(await read()).toBe(false);
+  await page.setViewportSize({width:568,height:320});
+  await next.click();
+  await expect(page.locator('.household-list:visible .signature')).toHaveCount(1);
+  await expect.poll(read).toBe(true);
+  await page.reload();
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('j');
+  await page.locator('#toggle-memory').click();
+  await expect(page.locator('#memory-pages .signature')).toHaveCount(1);
 });

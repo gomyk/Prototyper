@@ -47,7 +47,7 @@ function forestVisit(site,towerRead=false){
 
 test('292 바늘을 읽기만 하면 기록이 생기지 않는다',()=>{
   const g=forestVisit('tower');
-  assert.match(describePlace(g,'tower').text,/두 겹 더/);
+  assert.match(describePlace(g,'tower').text,/똑같은 자국이 나란히 세 개/);
   assert.ok(!villageMemories(g).some(m=>m.rubbing));
   assert.ok(performInteraction(g,'tower','exp-tower'));
   const notes=villageMemories(fromSnapshot(snapshot(g))).filter(m=>m.rubbing);
