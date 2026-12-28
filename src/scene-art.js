@@ -1,3 +1,4 @@
+import {coverTerrain} from './terrain-cache.js';
 import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
 import { buildValleys, valleyImages } from './landscape.js';
 import { PANORAMA } from './crossings.js';
@@ -154,11 +155,12 @@ export async function loadSceneArt(onProgress) {
     expansion,
   };
   const coloredAtlases = { people: colorPeople, creatures: colorMobs, roles: colorRoles, knight: colorKnight, wolf: colorWolf, cast };
-  const layers = OCCLUDERS.map(detail => ({ ...detail, source: bounds(detail.points) }));
+  const layers = OCCLUDERS.map(detail => ({ ...detail, source: bounds(detail.points), patches:[] }));
 
-  let ring;
+  let ring,frameTiles;
   function landscape(ctx, phase, wave) {
     ring = wave;
+    frameTiles=null;
     worldColored = phase === 'color';
     if (worldColored && wave && wave.radius < 1400) {
       terrain.fill(ctx,false);
@@ -168,7 +170,7 @@ export async function loadSceneArt(onProgress) {
       ctx.clip();
       terrain.fill(ctx,true);
       ctx.restore();
-    } else terrain.fill(ctx,worldColored);
+    } else frameTiles=terrain.fill(ctx,worldColored);
     if (phase === 'moss') ctx.drawImage(mossGround,175,395);
   }
 
@@ -184,11 +186,15 @@ export async function loadSceneArt(onProgress) {
         ctx.imageSmoothingEnabled = true;
         outline(ctx, layer.points);
         ctx.clip();
-        const source = phase === 'color' ? terrainColor : terrainGray;
+        const lit = phase === 'color';
         const [x, y, width, height] = layer.source;
         const gap = Math.max(x - player.x, player.x - x - width, y - player.y, player.y - y - height - 45);
         ctx.globalAlpha = Math.min(1, .17 + Math.max(0, gap) / 32);
-        ctx.drawImage(source, x-PANORAMA.x, y-PANORAMA.y, width,height,x,y,width,height);
+        coverTerrain(ctx,frameTiles,layer.source,()=>{
+          if(ctx.globalAlpha===1)return terrain.cover(ctx,layer.source,lit);
+          const source=layer.patches[Number(lit)]??=terrain.patch(layer.source,lit);
+          ctx.drawImage(source,x-1,y-1);
+        });
         if(phase==='moss' && layer.depth===542) ctx.drawImage(mossGround,175,395);
         ctx.restore();
       },

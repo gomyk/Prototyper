@@ -112,3 +112,70 @@ test('302 화면 경계를 넘는 첫 프레임부터 진행 방향 타일을 �
   });
   expect(result).toEqual({paints:0,keys:['1/1/true/0/0','1/1/true/448/0'],gray:238});
 });
+
+test('312 우물 위 가림 그림도 보정된 배경과 같은 픽셀을 쓴다',async({page})=>{
+  await page.goto('/src/scene-art.js');
+  const result=await page.evaluate(async()=>{
+    const art=await (await import('/src/scene-art.js')).loadSceneArt();
+    const c=document.createElement('canvas');
+    c.width=288;c.height=288;
+    const g=c.getContext('2d',{willReadFrequently:true});
+    g.setTransform(2,0,0,2,-416,-756);
+    const read=()=>g.getImageData(56,72,205,195).data;
+    const diff=(a,b)=>a.reduce((count,v,i)=>count+(i%4===1 && v!==b[i]),0);
+    const rows=[];
+    for(const phase of ['gray','color']){
+      art.landscape(g,phase);
+      const raw=read();
+      for(let n=0;n<24;n++){
+        await new Promise(resolve=>setTimeout(resolve,35));
+        art.landscape(g,phase);
+      }
+      const processed=read();
+      const cover=player=>art.foreground(g,phase,player).find(layer=>layer.y===542).draw();
+      cover({x:600,y:400});
+      const changed=diff(processed,read());
+      g.fillStyle='#ff00ff';
+      g.fillRect(276,445,12,12);
+      cover({x:280,y:450});
+      const near=g.getImageData(146,146,1,1).data[1];
+      cover({x:600,y:400});
+      const far=g.getImageData(146,146,1,1).data[1];
+      rows.push({phase,detail:diff(raw,processed),changed,near,far});
+    }
+    return rows;
+  });
+  console.log(result);
+  for(const {detail,changed,near,far} of result){
+    expect(detail).toBeGreaterThan(1000);
+    expect(changed).toBe(0);
+    expect(near).toBeGreaterThan(0);
+    expect(near).toBeLessThan(far);
+  }
+});
+
+test('312 지형 워커가 없어도 서쪽 건물 위에 연결부 밝기를 유지한다',async({page})=>{
+  await page.goto('/src/scene-art.js');
+  const error=await page.evaluate(async()=>{
+    window.Worker=undefined;
+    const art=await (await import('/src/scene-art.js')).loadSceneArt();
+    const c=document.createElement('canvas');
+    c.width=c.height=144;
+    const g=c.getContext('2d',{willReadFrequently:true});
+    const read=()=>g.getImageData(52,52,40,40).data;
+    let peak=0;
+    for(const phase of ['gray','color']){
+      for(let dx=-6;dx<=6;dx++){
+        g.setTransform(1.5,0,0,1.5,72-132+dx,72-1035);
+        art.landscape(g,phase);
+        const before=read();
+        art.foreground(g,phase,{x:440,y:465}).find(layer=>layer.y===817).draw();
+        const after=read();
+        for(let i=0;i<after.length;i++)peak=Math.max(peak,Math.abs(before[i]-after[i]));
+      }
+    }
+    return peak;
+  });
+  console.log('west roof max channel delta',error);
+  expect(error).toBeLessThanOrEqual(3);
+});

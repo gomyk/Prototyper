@@ -92,5 +92,31 @@ export function terrainCache(paint) {
     for(const {x,y,image} of tiles)if(image)
       ctx.drawImage(image,PAD,PAD,TILE,TILE,x+e,y+f,TILE,TILE);
     ctx.restore();
+    // Borrow these images only until the next terrain pass (LRU eviction).
+    return tiles;
   };
+}
+
+// Replay the same pixels through the foreground mask. Use disjoint screen
+// rectangles so a partially transparent roof never covers its actor twice.
+export function coverTerrain(ctx,tiles,bounds,original){
+  if(!tiles?.length)return original();
+  const {a,d,e,f}=ctx.getTransform();
+  const [left,top,w,h]=bounds;
+  for(const {x,y,image} of tiles){
+    if(x+TILE<=left*a || x>=(left+w)*a || y+TILE<=top*d || y>=(top+h)*d)continue;
+    ctx.save();
+    ctx.resetTransform();
+    if(image){
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(image,PAD,PAD,TILE,TILE,x+e,y+f,TILE,TILE);
+    }else{
+      ctx.beginPath();
+      ctx.rect(x+e,y+f,TILE,TILE);
+      ctx.clip();
+      ctx.setTransform(a,0,0,d,e,f);
+      original();
+    }
+    ctx.restore();
+  }
 }

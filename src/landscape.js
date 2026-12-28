@@ -100,5 +100,22 @@ export function buildValleys(images, color, gray) {
     }
     return cache[i];
   }
-  return {fill:terrainCache(fill),mini};
+  // Composite paths and the panorama once before applying actor occlusion.
+  // A one-pixel gutter keeps bilinear sampling intact on the mask boundary.
+  function patch([x,y,w,h],lit){
+    const c=make(w+2,h+2);
+    const g=c.getContext('2d');
+    g.translate(1-x,1-y);
+    fill(g,lit);
+    return c;
+  }
+  // With opaque masks, sample each layer at display scale just as fill does.
+  function cover(ctx,bounds,lit){
+    const [x,y,w,h]=bounds;
+    const box={left:x,right:x+w,top:y,bottom:y+h};
+    for(const layer of layers){
+      if(visible(layer,box))ctx.drawImage(layer.art[Number(lit)],layer.x,layer.y,layer.w,layer.h);
+    }
+  }
+  return {fill:terrainCache(fill),mini,patch,cover};
 }
