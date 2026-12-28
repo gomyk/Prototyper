@@ -46,25 +46,74 @@ const camps=[
   ['north','briar',836,245],['north','moss',220,187],
 ];
 
-// Each pack has fixed, reproducible homes. Wander and notice radii are
-// smaller than their clearance from the nearest main path.
+
+// Find space for the whole group before placing any member. One home at
+// the centre and three around it keep the caster, guide and route aligned.
+function formation(origin,blocks,others) {
+  const clear=p=>!blocks(p,30) && roadDistance(p)>=126 &&
+    others.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>=111);
+  const offset=(p,r,a)=>({x:Math.round(p.x+r*Math.cos(a)),y:Math.round(p.y+r*Math.sin(a))});
+  for(let i=0;i<640;i++){
+    const center=offset(origin,Math.sqrt(i)*13,i*2.39996);
+    if(!clear(center))continue;
+    for(let k=0;k<12;k++){
+      const ring=[0,1,2].map(j=>offset(center,112,k*Math.PI/18+j*2*Math.PI/3));
+      if(ring.every(clear))return [center,...ring];
+    }
+  }
+  throw Error('군집 중심을 찾지 못했습니다 '+JSON.stringify(origin));
+}
+
 export function populate(templates,blocks){
   const out=[];
   for(const [index,[land,kind,x,y]] of camps.entries()){
     const base=templates.find(t=>t.kind===kind);
-    const origin=at(land,x,y);
     const levels=land==='north'?(y>860?[6,7]:y>510?[7,8]:[9,10]):[1,3];
-    let count=0;
-    for(let i=0;i<72 && count<4;i++){
-      const angle=i*2.39996;
-      const radius=Math.sqrt(i)*39;
-      const p={x:Math.round(origin.x+Math.cos(angle)*radius),y:Math.round(origin.y+Math.sin(angle)*radius)};
-      if(blocks(p,30)||roadDistance(p)<126||out.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<111)) continue;
+    const homes=formation(at(land,x,y),blocks,out);
+    for(const [count,p] of homes.entries()){
       const spell=count===0 && index%3!==0 ? ({wolf:'frost',boar:'crack',moss:'bloom',briar:'crack'})[kind] : undefined;
       const title=({frost:'서리숨 들짐승',crack:kind==='briar'?'뿌리울림 가시등':'돌발굽 멧돼지',bloom:'꽃술사 이끼뿔'})[spell];
       out.push({...base,...p,levels,spell,pack:land+'-'+index,id:land+'-'+index+'-'+count,name:title??base.name});
-      count++;
     }
   }
   return out;
+}
+
+const groups=[
+  ['wolf-west','wolf-north'], ['wolf-south','wolf-east'], ['boar-path','boar-east'],
+  ['spring-wolf','basin-wolf'], ['spring-boar','basin-boar'],
+  ['forest-hare','grove-hare'], ['forest-briar','grove-briar'], ['ridge-hare','ridge-mate']
+];
+const species={wolf:'들짐승',boar:'멧돼지',moss:'이끼뿔',briar:'가시등'};
+
+export function assignHabitats(creatures) {
+  const byId=new Map(creatures.map(m=>[m.id,m]));
+  function assign(id,members) {
+    const mean=key=>Math.round(members.reduce((n,m)=>n+m[key],0)/members.length);
+    const kind=members[0].kind;
+    const place=Object.freeze({x:mean('x'),y:mean('y'),kind,habitatId:id,name:species[kind]+' 무리'});
+    for(const member of members)member.habitat=place;
+  }
+  for(const ids of groups)assign(ids[0],ids.map(id=>byId.get(id)));
+  const packs=new Map();
+  for(const m of creatures)if(m.pack){
+    if(!packs.has(m.pack))packs.set(m.pack,[]);
+    packs.get(m.pack).push(m);
+  }
+  for(const [id,members] of packs)assign(id,members);
+}
+
+// Keep the destination independent of patrols, aggro, and respawn timers.
+// Only loot, named targets and quest NPCs need individual coordinates.
+export function huntingGround(game,eligible){
+  let closest, distance=Infinity;
+  for(const monster of game.monsters){
+    const place=monster.habitat;
+    if(!place || !eligible(monster))continue;
+    const d=(game.player.x-place.x)**2+(game.player.y-place.y)**2;
+    if(d<distance){closest=place;distance=d;}
+  }
+  if(!closest)return;
+  return game.monsters.some(m=>m.habitat===closest && m.health>0 && !m.returning)
+    ? closest : {...closest,waiting:true};
 }

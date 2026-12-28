@@ -195,7 +195,7 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
       ctx.lineJoin='round';ctx.lineCap='round';
       ctx.strokeStyle='#352436b0';ctx.lineWidth=4;ctx.stroke();
       ctx.strokeStyle='#ffdc80';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.restore();
-    } else if(waypoint.action==='travel' && distance(start,end)>24){
+    } else if((local || waypoint.action==='travel') && distance(start,end)>(local?5:24)){
       ctx.save();
       ctx.setLineDash([2,4]);
       ctx.lineCap='round';
@@ -203,12 +203,12 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
       line(ctx,playerX,playerY,end.x,end.y,'#fff1c7',1.8);
       ctx.restore();
     }
-    if((local||detail) && outside){
+    if(!local && detail && outside){
       edgeIcon={...end,radius:13};
       mapQuestMarker(ctx,end.x,end.y,{...waypoint,action:'travel'},angle);
     }
   }
-  const pins=paintMapQuests(ctx, markers, canvas.clientWidth, canvas.clientHeight, mapPoint, playerX, playerY);
+  const pins=local ? [] : paintMapQuests(ctx, markers, canvas.clientWidth, canvas.clientHeight, mapPoint, playerX, playerY);
   if (!local) {
     const icons=[...pins.map(({x,y})=>({x,y,radius:12})),{x:playerX,y:playerY,radius:7},
       {x:shopX,y:shopY,radius:5},{x:smithX,y:smithY,radius:6}];

@@ -94,13 +94,13 @@ function markerPixels(map, color) {
   }, color);
 }
 
-test('93 미니맵과 확대 지도가 실제 추적 퀘스트의 범주와 다음 행동을 보여 준다', async ({ page }) => {
+test('93 미니맵은 경로만, 확대 지도는 추적 범주와 다음 행동을 보여 준다', async ({ page }) => {
   const tutorial = [142, 229, 255];
   const main = [255, 223, 85];
   await loadKnight(page);
   const mini = page.locator('#mini-map');
   const large = page.locator('#large-map');
-  await expect.poll(() => markerPixels(mini, tutorial)).toBeGreaterThan(5);
+  await expect.poll(() => markerPixels(mini, tutorial)).toBe(0);
   await page.keyboard.press('m');
   await expect(page.locator('#map-goal-type')).toHaveText('튜토리얼');
   await expect.poll(() => markerPixels(large, tutorial)).toBeGreaterThan(5);
@@ -108,7 +108,7 @@ test('93 미니맵과 확대 지도가 실제 추적 퀘스트의 범주와 다�
 
   await page.keyboard.press('e');
   await page.getByRole('button', { name: '우물 수리 의뢰 받기' }).click();
-  await expect.poll(() => markerPixels(mini, main)).toBeGreaterThan(5);
+  await expect.poll(() => markerPixels(mini, main)).toBe(0);
   await page.keyboard.press('m');
   await expect(page.locator('#map-goal-type')).toHaveText('메인 퀘스트');
   await expect(page.locator('#map-goal-text')).toHaveText('광장 우물의 손잡이 조사');

@@ -565,7 +565,7 @@ function roam(monster, rule, dt) {
   if (!monster.roamTarget) {
     monster.roamStep++;
     const angle = monster.roamStep * 2.4;
-    const strength = monster.roamStep % 2 === 0 ? 0.69 : 1;
+    const strength = (monster.roamStep % 2 === 0 ? 0.69 : 1) * (monster.habitat ? .56 : 1);
     const point = {
       x: monster.home.x + Math.cos(angle) * rule.wander * strength,
       y: monster.home.y + Math.sin(angle) * rule.wander * strength,

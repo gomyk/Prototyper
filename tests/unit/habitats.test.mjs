@@ -101,3 +101,46 @@ test('서식지 도감은 실제 무리의 모든 시전자와 30개 위치를 �
     }
   }
 });
+
+import {huntingGround} from '../../src/habitats.js';
+import {questNavigation} from '../../src/quests.js';
+import {lessonPoint,acceptLesson} from '../../src/lessons.js';
+import {provisionPoint,provisionQuests} from '../../src/provisions.js';
+import {expansionObjective} from '../../src/expansion.js';
+import {fromSnapshot,snapshot} from '../../src/state.js';
+
+test('227 일반 몬스터는 통행 가능한 같은 종 군집의 중앙에서 113 이내에 생성',()=>{
+  const ordinary=CREATURES.filter(m=>['wolf','boar','briar','moss'].includes(m.kind)&&m.seal===undefined);
+  assert.equal(new Set(ordinary.map(m=>m.habitat)).size,38);
+  for(const m of ordinary){
+    const center=m.habitat;
+    assert.ok(center && !blocks(center),m.id);
+    const group=ordinary.filter(n=>n.habitat===center);
+    assert.equal(group.length,m.pack?4:2);
+    assert.ok(group.every(n=>n.kind===center.kind));
+    for(const k of ['x','y'])assert.equal(center[k],Math.round(group.reduce((s,n)=>s+n[k],0)/group.length));
+    assert.ok(Math.hypot(center.x-m.x,center.y-m.y)<113);
+  }
+});
+
+test('227 순찰, 보급, 수련과 숲의 안내는 개체 대신 무리 중앙을 유지',()=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:844,y:369,level:5});
+  Object.assign(g.quests,{hunt:'hunt',provisionIndex:provisionQuests.findIndex(q=>q.loot==='boar'),provisionStage:'active'});
+  assert.ok(acceptLesson(g,'opener'));
+  const wolf=g.monsters[0].habitat;
+  const boar=g.monsters.find(m=>m.id==='boar-path').habitat;
+  assert.equal(questNavigation(g,'hunt').point,wolf);
+  assert.equal(lessonPoint(g),wolf);
+  for(const m of g.monsters.filter(m=>m.habitat===wolf))Object.assign(m,{health:0,x:1500,y:1500});
+  const waiting=questNavigation(g,'hunt').point;
+  assert.deepEqual(waiting,{...wolf,waiting:true});
+  assert.equal(huntingGround(g,m=>m.kind==='wolf').x,wolf.x);
+  const loaded=fromSnapshot(snapshot(g));
+  assert.equal(loaded.monsters[0].x,loaded.monsters[0].home.x);
+  g.quests.hunt='done';
+  assert.equal(provisionPoint(g),boar);
+  Object.assign(g.quests,{restore:'restored',forest:'scout'});
+  Object.assign(g.player,{x:145,y:-196});
+  assert.equal(expansionObjective(g,'forest').point,g.monsters.find(m=>m.id==='forest-hare').habitat);
+});

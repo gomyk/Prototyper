@@ -1,3 +1,4 @@
+import { huntingGround } from './habitats.js';
 import { voices } from './chronicle.js';
 import { FIELD_SKILLS } from './field-skills.js';
 import { FOREST_PASS, PLACES, INTERACTION_RANGE, distance } from './world.js';
@@ -172,10 +173,7 @@ export function expansionObjective(game, id) {
     action = 'travel';
   } else if (forest === 'scout') {
     text = '숲의 짐승 처치 ' + forestKills + ' / 16';
-    const enemies = game.monsters.filter(monster => isForestMonster(monster.kind) && !isBoss(monster.kind));
-    const targets = enemies.filter(monster => monster.health > 0 && !monster.returning);
-    point = (targets.length ? targets : enemies.map(monster => monster.home))
-      .sort((first, second) => distance(game.player, first) - distance(game.player, second))[0];
+    point = huntingGround(game,m=>isForestMonster(m.kind));
     action = 'kill';
   } else if (forest === 'inspect') {
     title = '멎어버린 빛';

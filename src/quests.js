@@ -1,3 +1,4 @@
+import { huntingGround } from './habitats.js';
 import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective, lessonPoint, lessonTarget, nextLesson } from './lessons.js';
 import { catalogue } from './techniques.js';
 import { resourceName } from './resource.js';
@@ -139,11 +140,8 @@ function gateRoute(player, returning) {
 
 function huntDestination(game) {
   const corpses = game.drops.filter(drop => isPatrolDrop(game, drop));
-  const enemies = game.monsters.filter(enemy => enemy.kind === 'wolf' || enemy.kind === 'boar');
-  const live = enemies.filter(enemy => enemy.health > 0 && !enemy.returning);
-  const waiting = !corpses.length && !live.length;
-  const targets = corpses.length ? corpses : waiting ? enemies.map(enemy => ({ ...enemy.home, waiting })) : live;
-  return targets.sort((a, b) => distance(game.player, a) - distance(game.player, b))[0];
+  return corpses.sort((a,b)=>distance(game.player,a)-distance(game.player,b))[0] ??
+    huntingGround(game,m=>m.kind==='wolf'||m.kind==='boar');
 }
 
 function questDestination(game, id) {
@@ -188,7 +186,15 @@ export function questNavigation(game, id = trackedQuest(game)) {
     return {...route, point:next ?? route.point,
       hint:'방울다리 끝까지 올라가 오른쪽의 솔 찾기'};
   }
-  if (!next) return route;
+  if (!next) {
+    if (!route.point.habitatId) return route;
+    if (id==='hunt' && !route.point.waiting && (game.auto.state!=='off' || game.selectedId))
+      return route;
+    const place=route.point, gap=distance(player,place);
+    const hint=gap>75 ? place.name+' 중심까지 '+Math.ceil(gap/10)+'m'
+      : place.waiting ? place.name+' · 재등장 대기' : place.name+' 도착 · 주변에서 사냥';
+    return {...route,hint};
+  }
   const dx = next.x-player.x, dy = next.y-player.y;
   const direction = (Math.abs(dy) > Math.abs(dx)*.4 ? dy < 0 ? '북' : '남' : '') +
     (Math.abs(dx) > Math.abs(dy)*.4 ? dx < 0 ? '서' : '동' : '');
@@ -331,12 +337,12 @@ function firstAttackGuide(game) {
     return {hint:'길에서 쉬면 전투 종료 후 체력이 회복돼요'};
   if((game.auto.state==='hunting'||game.quests.huntKills>0||game.selectedId) && player.x>740){
     const nearest=huntDestination(game);
-    if(nearest&&!nearest.waiting){
-      const gap=distance(player,nearest)-basicRange(player);
+    if(!game.selectedId && nearest&&!nearest.waiting && distance(player,nearest)>75){
+      const gap=distance(player,nearest);
       if(gap>1){
         const angle=Math.round(Math.atan2(nearest.y-player.y,nearest.x-player.x)*4/Math.PI);
         const side=['동','남동','남','남서','서','북서','북','북동'][(angle+8)%8];
-        return {hint:side+'쪽 '+(nearest.kind==='boar'?'멧돼지':'들짐승')+' · '+Math.ceil(gap/10)+'m 더 접근'+(game.auto.state==='hunting'?' 또는 재등장 대기':'')};
+        return {hint:side+'쪽 '+(nearest.kind==='boar'?'멧돼지':'들짐승')+' 무리 · '+Math.ceil(gap/10)+'m 더 접근'+(game.auto.state==='hunting'?' 또는 재등장 대기':'')};
       }
     }
   }

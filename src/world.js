@@ -1,4 +1,4 @@
-import { populate } from './habitats.js';
+import { populate, assignHabitats } from './habitats.js';
 import { at, district, LAND_WALLS, insideLand, WIDE, HORN_RING, SUN_COURT } from './lands.js';
 export const STARTER_MAP = { x: 0, y: 0, width: 1536, height: 900 };
 export const EAST_MEADOW = { x: 1536, y: 0, width: 704, height: 900 };
@@ -94,27 +94,29 @@ export const BLOCKERS = [
 
 export const CREATURES = [
   { id: 'wolf-west', name: '잿빛 들짐승', kind: 'wolf', x: 836, y: 351, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
-  { id: 'wolf-north', name: '잿빛 들짐승', kind: 'wolf', x: 961, y: 308, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
+  { id: 'wolf-north', name: '잿빛 들짐승', kind: 'wolf', x: 927, y: 307, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
   { id: 'boar-path', name: '검은 멧돼지', kind: 'boar', x: 1071, y: 621, hp: 50, damage: 8, speed: PLAYER_SPEED + 10 },
   { id: 'wolf-south', name: '잿빛 들짐승', kind: 'wolf', x: 819, y: 607, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
-  { id: 'boar-east', name: '검은 멧돼지', kind: 'boar', x: 1190, y: 422, hp: 50, damage: 8, speed: PLAYER_SPEED + 10 },
-  { id: 'wolf-east', name: '잿빛 들짐승', kind: 'wolf', x: 1265, y: 414, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
+  { id: 'boar-east', name: '검은 멧돼지', kind: 'boar', x: 1170, y: 628, hp: 50, damage: 8, speed: PLAYER_SPEED + 10 },
+  { id: 'wolf-east', name: '잿빛 들짐승', kind: 'wolf', x: 819, y: 710, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
   { id: 'elite', name: '회색뿔 우두머리', kind: 'elite', x: 1380, y: 685, hp: 175, damage: 29, speed: PLAYER_SPEED + 14 },
   { id: 'spring-wolf', name: '잿빛 들짐승', kind: 'wolf', x: 1635, y: 454, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
   { id: 'spring-boar', name: '검은 멧돼지', kind: 'boar', x: 1991, y: 194, hp: 50, damage: 8, speed: PLAYER_SPEED + 10 },
-  { id: 'basin-wolf', name: '잿빛 들짐승', kind: 'wolf', x: 1644, y: 688, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
-  { id: 'basin-boar', name: '검은 멧돼지', kind: 'boar', x: 1907, y: 441, hp: 50, damage: 8, speed: PLAYER_SPEED + 10 },
+  { id: 'basin-wolf', name: '잿빛 들짐승', kind: 'wolf', x: 1716, y: 386, hp: 37, damage: 6, speed: PLAYER_SPEED + 22 },
+  { id: 'basin-boar', name: '검은 멧돼지', kind: 'boar', x: 2096, y: 239, hp: 50, damage: 8, speed: PLAYER_SPEED + 10 },
   { id: 'echo', name: '빛실 담비', kind: 'echo', x: 1934, y: 527, hp: 89, damage: 11, speed: PLAYER_SPEED + 12 },
   { id: 'forest-hare', name: '이끼뿔 토끼', kind: 'moss', x: 166, y: -195, hp: 78, damage: 12, speed: PLAYER_SPEED + 16, levels: [5, 6] },
   { id: 'forest-briar', name: '가시등 멧돼지', kind: 'briar', x: 413, y: -201, hp: 91, damage: 15, speed: PLAYER_SPEED + 12, levels: [5, 6] },
   { id: 'grove-hare', name: '이끼뿔 토끼', kind: 'moss', x: 140, y: -250, hp: 87, damage: 14, speed: PLAYER_SPEED + 16, levels: [7, 8] },
-  { id: 'grove-briar', name: '가시등 멧돼지', kind: 'briar', x: 488, y: -313, hp: 105, damage: 17, speed: PLAYER_SPEED + 12, levels: [7, 8] },
+  { id: 'grove-briar', name: '가시등 멧돼지', kind: 'briar', x: 478, y: -284, hp: 105, damage: 17, speed: PLAYER_SPEED + 12, levels: [7, 8] },
   { id: 'ridge-hare', name: '이끼뿔 토끼', kind: 'moss', x: 400, y: -548, hp: 99, damage: 17, speed: PLAYER_SPEED + 16, levels: [9, 10] },
   { id: 'ridge-keeper', name: '그늘뿔 수호수', kind: 'forestboss', x: 511, y: -551, hp: 238, spell: 'crack', damage: 24, speed: PLAYER_SPEED + 8 },
   { id: 'practice', name: '훈련용 골렘', kind: 'training', x: 406, y: 676, hp: 125, damage: 0, speed: 0 },
 ];
 
+CREATURES.push({...CREATURES.find(c=>c.id==='ridge-hare'),id:'ridge-mate',x:400,y:-488});
 CREATURES.push(...populate(CREATURES,blocks));
+assignHabitats(CREATURES);
 CREATURES.push({...CREATURES.find(c=>c.kind==='elite'),...at('south',718,1110),
   name:'제단의 낮은뿔',id:'low-horn',spell:'crack',damage:17,hp:162});
 // The real marten remains at the original spring. Only one reflection is awake.

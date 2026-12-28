@@ -522,11 +522,11 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - 감지 65 · 추격 한계 390 · 재등장 24초
 - 군집 10개 · 군집당 4마리 · 주문 개체 7마리
 - wolf-west  (836, 351)  Lv.1–3  HP 37–41  공격 6
-- wolf-north  (961, 308)  Lv.1–3  HP 37–41  공격 6
+- wolf-north  (927, 307)  Lv.1–3  HP 37–41  공격 6
 - wolf-south  (819, 607)  Lv.1–3  HP 37–41  공격 6
-- wolf-east  (1265, 414)  Lv.1–3  HP 37–41  공격 6
+- wolf-east  (819, 710)  Lv.1–3  HP 37–41  공격 6
 - spring-wolf  (1635, 454)  Lv.1–3  HP 37–41  공격 6
-- basin-wolf  (1644, 688)  Lv.1–3  HP 37–41  공격 6
+- basin-wolf  (1716, 386)  Lv.1–3  HP 37–41  공격 6
 
 연결　hunt · provision.3 · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
@@ -552,9 +552,9 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - 감지 56 · 추격 한계 370 · 재등장 30초
 - 군집 9개 · 군집당 4마리 · 주문 개체 5마리
 - boar-path  (1071, 621)  Lv.1–3  HP 50–54  공격 8
-- boar-east  (1190, 422)  Lv.1–3  HP 50–54  공격 8
+- boar-east  (1170, 628)  Lv.1–3  HP 50–54  공격 8
 - spring-boar  (1991, 194)  Lv.1–3  HP 50–54  공격 8
-- basin-boar  (1907, 441)  Lv.1–3  HP 50–54  공격 8
+- basin-boar  (2096, 239)  Lv.1–3  HP 50–54  공격 8
 
 연결　hunt · provision.3 · provision.7 · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
@@ -653,6 +653,7 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - forest-hare  (166, -195)  Lv.5–6  HP 78–80  공격 12
 - grove-hare  (140, -250)  Lv.7–8  HP 87–89  공격 14
 - ridge-hare  (400, -548)  Lv.9–10  HP 99–101  공격 17
+- ridge-mate  (400, -488)  Lv.9–10  HP 99–101  공격 17
 
 연결　forest.intro
 
@@ -678,7 +679,7 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - 파수꾼 7마리 · 겹그늘 봉인 14%
 - 회랑 군집 · 엇갈린 등끈 12%
 - forest-briar  (413, -201)  Lv.5–6  HP 91–93  공격 15
-- grove-briar  (488, -313)  Lv.7–8  HP 105–107  공격 17
+- grove-briar  (478, -284)  Lv.7–8  HP 105–107  공격 17
 
 연결　forest.intro · forest.boss
 

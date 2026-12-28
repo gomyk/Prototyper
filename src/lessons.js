@@ -1,5 +1,6 @@
+import { huntingGround } from './habitats.js';
 import {LESSONS, catalogue, known, lessonById} from './techniques.js';
-import {PLACES, distance} from './world.js';
+import {PLACES} from './world.js';
 
 const objectives = {
   kill:'적 처치', wolf:'잿빛 들짐승 처치', boar:'검은 멧돼지 처치',
@@ -71,16 +72,7 @@ export function lessonTarget(game,enemy) {
 export function lessonPoint(game) {
   const entry=activeLesson(game);
   if(!entry || entry.ready)return PLACES.trainer;
-  let best, nearest=Infinity;
-  for(const enemy of game.monsters) {
-    if(!lessonTarget(game,enemy) || (enemy.y<0 && game.player.y>=0))continue;
-    const cost=distance(game.player,enemy)+(enemy.health<=0 || enemy.returning ? 2000 : 0);
-    if(cost<nearest) {
-      nearest=cost;
-      best=enemy.health>0&&!enemy.returning ? enemy : {...enemy.home,waiting:true};
-    }
-  }
-  return best;
+  return huntingGround(game,m=> (game.player.y<0 || m.home.y>=0) && lessonTarget(game,m));
 }
 
 export function lessonAction(game) {

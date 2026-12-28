@@ -1,3 +1,4 @@
+import { huntingGround } from './habitats.js';
 import { ITEMS, canAddGear, grantGear, ownsGear } from './items.js';
 import { PLACES, distance, inRect } from './world.js';
 
@@ -89,10 +90,8 @@ export function provisionPoint(game) {
   if (entry.gate) return { x: 777, y: 465 };
   const eligible = kind => entry.loot === 'ordinary' ? kind === 'wolf' || kind === 'boar' : kind === entry.loot;
   const drops = game.drops.filter(drop => isProvisionDrop(game, drop));
-  const enemies = game.monsters.filter(enemy => eligible(enemy.kind));
-  const monsters = enemies.filter(enemy => !enemy.returning && enemy.health > 0);
-  const targets = drops.length ? drops : monsters.length ? monsters : enemies.map(enemy => ({ ...enemy.home, waiting: true }));
-  return targets.sort((a, b) => distance(game.player, a) - distance(game.player, b))[0];
+  return drops.sort((a,b)=>distance(game.player,a)-distance(game.player,b))[0] ??
+    huntingGround(game,m=>eligible(m.kind));
 }
 
 export function provisionDialogue(game, id) {

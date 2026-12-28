@@ -344,6 +344,9 @@ export function fromSnapshot(data) {
       Object.assign(monster, data.campaign!==2 && !saved.engaged ? monster.home : usablePosition(saved, monster.home), creatureStats(monster, saved.level ?? baseLevel));
       monster.health = number(saved.health, monster.hp, 0, monster.hp);
       const rule = MONSTER_RULES[monster.kind];
+      // Migrate idle actors from older, scattered homes without ending a fight.
+      if (monster.habitat && !saved.engaged && !saved.returning && distance(monster,monster.home)>rule.wander+1)
+        Object.assign(monster,monster.home);
       monster.respawn = monster.health > 0 ? 0 : number(saved.respawn, rule.respawn, 0, rule.respawn);
       monster.returning = monster.health > 0 && saved.returning === true;
       if (!game.fallen && monster.health > 0 && !monster.returning && saved.engaged === true &&
