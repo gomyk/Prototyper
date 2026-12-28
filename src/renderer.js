@@ -1,3 +1,4 @@
+import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera} from './arrival.js';
 import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
@@ -520,6 +521,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       const priority = selected || monster.target || isBoss(monster.kind);
       const drawPlate = () => {
         const scale = Math.max(1, 1 / zoom);
+        const style=plateStyle(selected,isBoss(monster.kind));
         const life = monster.health / monster.hp;
         const text = 'Lv. ' + monster.level + ' ' + monster.name;
         ctx.save();
@@ -535,17 +537,10 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
           const t = ctx.getTransform();
           ctx.setTransform(t.a * scale, 0, 0, t.d * scale,
             Math.round(t.a * x + t.e), Math.round(t.d * y + t.f));
-          label(ctx, text, 0, 0, '#fff', true, 13);
+          monsterTitle(ctx,text,style);
         }
         ctx.restore();
-        if (selected) {
-          ctx.fillStyle = '#f4f4f4';
-          ctx.fillRect(monster.x - 22, barY - 2, 44, 7);
-        }
-        ctx.fillStyle = '#272727';
-        ctx.fillRect(monster.x - 20, barY, 40, 3);
-        ctx.fillStyle = selected ? '#985044' : '#d5d5d5';
-        ctx.fillRect(monster.x - 20, barY, 40 * life, 3);
+        monsterHealth(ctx,monster.x,barY,life,style);
         if (action) worldQuestIcon(ctx, action, monster.x - 33, barY + 1.5, '#8ee5ff');
       };
       if (monster.casting || selected) plates.unshift(drawPlate);
@@ -578,8 +573,9 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     ctx.restore();
   } });
   if (!game.fallen && !game.revival && player.health < maxHealth(player)) {
+    const y = player.y - art.actorHeight(player.classId) - 7;
+    obstacles.push({left:player.x-18,right:player.x+18,top:y-3,bottom:y+6});
     floating.push(() => {
-      const y = player.y - art.actorHeight(player.classId) - 7;
       ctx.fillStyle = '#292929';
       ctx.fillRect(player.x - 15, y, 30, 3);
       ctx.fillStyle = '#ededed';

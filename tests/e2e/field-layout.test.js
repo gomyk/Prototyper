@@ -58,18 +58,32 @@ test('275 일지와 마을 기록의 마지막 항목에서도 헤더가 닿고 
 
 test('278 작은 세로 화면에서 그린 몬스터 이름 전체가 대상창과 메뉴 밖에 놓인다',async({page})=>{
   const g=createGame('knight');
-  Object.assign(g.player,{level:7,x:815,y:362});
+  Object.assign(g.player,{level:7,x:815,y:362,health:80});
   Object.assign(g.quests,{hunt:'hunt',huntLoot:15,huntKills:16});
   await page.setViewportSize({width:320,height:568});
   await page.addInitScript(([key,data])=>{
     localStorage.setItem(key,data);
     window.plates=[];
+    const rect=CanvasRenderingContext2D.prototype.fillRect;
+    CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){
+      if(this.fillStyle==='#292929' && w===30 && h===3){
+        const t=this.getTransform(), scene=document.querySelector('#world').getBoundingClientRect();
+        const left=scene.left+(t.a*x+t.e)*scene.width/this.canvas.width;
+        const top=scene.top+(t.d*y+t.f)*scene.height/this.canvas.height;
+        for(const name of this.drawnNames??[]){
+          if(left<name.cx+name.w && left+w*t.a*scene.width/this.canvas.width>name.cx-name.w &&
+            top<name.cy+name.h && top+h*t.d*scene.height/this.canvas.height>name.cy-name.h)name.cover.push('player HP');
+        }
+        this.drawnNames=[];
+      }
+      return rect.call(this,x,y,w,h);
+    };
     const draw=CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...args){
       if(/^Lv\. \d+ /.test(text) && this.textBaseline==='middle' && x===0 && y===0){
         const t=this.getTransform(), scene=document.querySelector('#world').getBoundingClientRect();
         const sx=scene.width/this.canvas.width,sy=scene.height/this.canvas.height;
-        const w=(this.measureText(text).width/2+7)*t.a*sx,h=9*t.d*sy;
+        const w=(this.measureText(text).width/2+9)*t.a*sx,h=9*t.d*sy;
         const cx=t.e*sx+scene.left,cy=t.f*sy+scene.top;
         const cover=[...document.querySelectorAll('.vitals,#target-banner,#zone,#map-toggle,.quick-menu,#quest-tracker,#skill-bar')].filter(el=>{
           const r=el.getBoundingClientRect();
@@ -77,6 +91,7 @@ test('278 작은 세로 화면에서 그린 몬스터 이름 전체가 대상창
             cx+w>r.left && cx-w<r.right && cy+h>r.top && cy-h<r.bottom;
         }).map(el=>el.id||el.className);
         window.plates.push({text,cx,cy,cover});
+        (this.drawnNames??=[]).push({cx,cy,w,h,cover});
       }
       return draw.call(this,text,x,y,...args);
     };
