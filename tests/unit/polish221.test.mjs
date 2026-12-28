@@ -56,3 +56,10 @@ import {enemyLabels,ENEMY_MIX} from '../../src/enemy-audio.js';
 test('210 공격음과 주문음 선택 청취',()=>{
   assert.deepEqual(Object.keys(enemyLabels).sort(),Object.keys(ENEMY_MIX).sort());
 });
+import {createEnemyMixer} from '../../src/enemy-audio.js';
+
+test('211 무리 전투에서 주문음 우선',()=>{
+  const mix=createEnemyMixer();
+  assert.deepEqual(mix(['enemy-boar','enemy-wolf','enemy-frost'],1),['enemy-frost','enemy-boar']);
+  assert.deepEqual(mix(['enemy-frost','hit'],50),['hit']);
+});

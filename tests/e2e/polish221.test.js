@@ -82,3 +82,11 @@ test('210회 공격음과 주문음 선택 청취', async ({page}) => {
   await page.locator('#enemy-preview').click();
   await expect(page.locator('#world')).toHaveAttribute('data-last-sound','enemy-crack');
 });
+
+test('211회 무리 전투에서 주문음 우선', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const mix=(await import('/src/enemy-audio.js')).createEnemyMixer();
+    return [0,89,90].map(t=>mix(['enemy-wolf'],t).length);
+  })).toEqual([1,0,1]);
+});

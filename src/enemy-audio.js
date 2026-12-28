@@ -21,3 +21,22 @@ export const enemyLabels = {
   'enemy-forestboss':'그늘뿔 수호수', 'enemy-frost':'서리 낙인',
   'enemy-crack':'뿌리 지진', 'enemy-bloom':'생명의 꽃가루',
 };
+
+const spells = new Set(['enemy-frost','enemy-crack','enemy-bloom']);
+export function createEnemyMixer() {
+  const last = new Map();
+  return (effects, now) => {
+    const unique = [...new Set(effects)];
+    const result = unique.filter(key => !Object.hasOwn(ENEMY_MIX,key));
+    const enemies = unique.filter(key => Object.hasOwn(ENEMY_MIX,key))
+      .sort((a,b) => Number(spells.has(b)) - Number(spells.has(a)));
+    let count = 0;
+    for (const key of enemies) {
+      if (now - (last.get(key) ?? -Infinity) < 90) continue;
+      result.push(key);
+      last.set(key,now);
+      if (++count === 2) break;
+    }
+    return result;
+  };
+}

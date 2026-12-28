@@ -1,5 +1,5 @@
 import Phaser from '/vendor/phaser.js';
-import { ENEMY_MIX, enemyGain } from './enemy-audio.js';
+import { ENEMY_MIX, enemyGain, createEnemyMixer } from './enemy-audio.js';
 const MIX = {
   ...ENEMY_MIX,
   hit: 0.83, claw: 0.78, dagger: 0.76, bow: 0.77, spell: 0.72, thorn: 0.74, loot: 0.55,
@@ -24,6 +24,7 @@ export function createEngine(canvas) {
   return new Promise(resolve => {
     let update = () => {};
     let tap = () => {};
+    const mix = createEnemyMixer();
     let cue = 0;
     let volume = 1, enemyVolume = 1;
 
@@ -68,9 +69,9 @@ export function createEngine(canvas) {
           enemyVolume: value => { enemyVolume = value; },
           play: effects => {
             if (this.sound.mute || volume === 0) return;
-            let attacks=0;
-            const ready = [...new Set(effects)].filter(effect => enemyGain(effect, enemyVolume) > 0 && this.cache.audio.exists(effect) &&
-              (!Object.hasOwn(ENEMY_MIX,effect) || ++attacks<=2));
+            const ready = mix(effects.filter(effect => enemyGain(effect, enemyVolume) > 0 &&
+              this.cache.audio.exists(effect)), performance.now());
+            if (!ready.length) return;
             const headroom = Math.min(1, 1.15 / Math.sqrt(ready.length));
             const sequence = ready.includes('quest-complete') && ready.includes('level-up');
             for (const effect of ready) {

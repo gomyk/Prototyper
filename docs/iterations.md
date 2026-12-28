@@ -1126,3 +1126,8 @@ F 후 Esc로 공격을 해제해도 이동 중 준비 완료로 표시됐다. �
 - 발견·기획 및 구현 — 적별 음량 차이를 전투 전에 비교할 수 있도록 일곱 공격음과 세 주문음을 선택할 수 있게 한다.
 - 자동 검사 — node --test tests/unit/polish221.test.mjs와 Playwright polish221.test.js 210번 통과.
 - 독립 검수 — Chromium 1280px PC에서 적 효과음 10종 목록과 두 번째·마지막 선택 재생 일치 확인. 가로 넘침 없음.
+
+### 211 · 무리 전투에서 주문음 우선
+- 발견·기획 및 구현 — 여러 마리가 돌진할 때 주문음이 묻힌다. 주문을 먼저 재생하고 90ms 안에 반복되는 동일 적 소리만 걸러 낸다.
+- 자동 검사 — node --test tests/unit/polish221.test.mjs와 Playwright polish221.test.js 211번 통과.
+- 독립 검수 — Chromium 320px 터치에서 70ms 중복 억제·100ms 후 재생 및 서리 우선 최대 두 효과음 확인. 가로 넘침 없음.
