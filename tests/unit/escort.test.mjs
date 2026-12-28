@@ -146,3 +146,27 @@ test('342 샘터에서 동문으로 돌아가는 굽은 길의 중간점에서�
     assert.equal(provisionPoint(g),target);
   }
 });
+
+import {clothNote} from '../../src/provisions.js';
+test('343 여덟 조각을 조사할 때마다 달라지는 무늬와 두 매듭은 일지에 남는다',()=>{
+  const g=offer();
+  Object.assign(g.quests,{provisionIndex:6,provisionStage:'active'});
+  assert.equal(clothNote(g),'');
+  const pickup=()=>{
+    const d={kind:'boar',coins:1,provision:6,x:g.player.x,y:g.player.y};
+    g.drops.push(d);
+    assert.ok(collectDrop(g,d));
+    assert.equal(collectDrop(g,d),false);
+  };
+  for(const mark of ['빵집','물동이','바퀴','수레','널빤지','배달길','마지막 집','나루네']){
+    pickup();
+    assert.match(g.message.text,new RegExp(mark));
+    assert.equal(clothNote(fromSnapshot(snapshot(g))),g.message.text);
+  }
+  assert.equal(g.quests.provisionStage,'report');
+  pickup();
+  assert.doesNotMatch(g.message.text,/자루 조각/);
+  assert.equal(g.quests.provisionLoot,8);
+  g.quests.provisionIndex++;
+  assert.equal(clothNote(g),'');
+});

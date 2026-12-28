@@ -7,7 +7,7 @@ import {cartCloth} from './cart-cloth.js';
 import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject, resourceLabel } from './resource.js';
 import { villageMemories } from './memories.js';
-import { currentProvision } from './provisions.js';
+import { currentProvision, clothNote } from './provisions.js';
 import { trailNotes, groveNotes, prologue } from './chronicle.js';
 import { HUNT_GOAL, HUNT_REWARD, QUEST_XP } from './rules.js';
 import { CLASSES } from './world.js';
@@ -191,6 +191,12 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       badge.textContent = category.label;
     }
     ui['journal-page'].replaceChildren(badge, title, note, progress, route, reward);
+    if(active.id==='provision' && clothNote(game)){
+      const patch=document.createElement('p');
+      patch.id='cloth-note';
+      patch.textContent=clothNote(game);
+      note.after(patch);
+    }
     if(active.id==='horn')note.after(signalMark());
     if(active.id==='hunt' && game.quests.hunt==='hunt'){
       const routeNote=document.createElement('p');

@@ -143,6 +143,22 @@ export function advanceProvision(game, id, action) {
   return { text: '보급 의뢰 완료 · ' + ITEMS[entry.item].name, xp: 6, reward: entry.item };
 }
 
+const stitches=[
+  '빵집 앞에서 조는 개다. 귀 한쪽이 접혔네.',
+  '물동이 옆에 작은 발자국이 있다.',
+  '바퀴 자국이 천 끝에서 끊겼다.',
+  '두 장을 맞대니 수레가 한 대 된다.',
+  '개울을 건너는 널빤지가 네 장이다.',
+  '풍차까지 이어진 길… 나루의 배달길이다.',
+  '마지막 집 자리만 비었다. 실 끝이 두 갈래다.',
+  '매듭 두 개. 나루네 집이다! 단에게 보여 주자.',
+];
+export function clothNote(game){
+  const {provisionLoot:count,provisionStage:stage}=game.quests;
+  if(currentProvision(game)?.loot!=='boar'||(stage!=='active'&&stage!=='report')||!stitches[count-1])return '';
+  return '자루 조각 '+count+'/8 · '+stitches[count-1];
+}
+
 export function tagProvisionDrop(game, kind) {
   const { provisionStage, provisionIndex } = game.quests;
   const loot = currentProvision(game)?.loot;

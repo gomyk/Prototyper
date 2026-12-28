@@ -11,7 +11,7 @@ import { roadDistance } from './habitats.js';
 import { CLASSES, EAST_MEADOW, PLACES, SPAWN, blocks, clearSight, distance, inRect, move } from './world.js';
 import { attackPower, basicAction, basicRange, damageTakenScale, gainXp, maxHealth, maxMana, notify, recoveryRates, respawnCreatureStats } from './state.js';
 import { completePractice, huntReady, isPatrolDrop } from './quests.js';
-import { checkProvisionGoal, tagProvisionDrop } from './provisions.js';
+import { checkProvisionGoal, tagProvisionDrop, isProvisionDrop, clothNote } from './provisions.js';
 import { impact, pose } from './motion.js';
 import { attackMatchup, combatStats, rollStrike, enemyStrike, incomingSpell } from './stats.js';
 import { registerImpact } from './impact.js';
@@ -528,7 +528,11 @@ export function collectDrop(game, drop) {
   game.player.coins += drop.coins;
   logLoot(game,[[lootMaterial(drop.kind),1],...gear.map(key=>[key,1]),['coin',drop.coins]]);
   const patrol = isPatrolDrop(game, drop);
+  const supply = isProvisionDrop(game,drop);
   const provision = checkProvisionGoal(game, drop);
+  const supplyText = supply && (clothNote(game) || (provision
+    ? '보급 재료를 확보했습니다. 마을에서 의뢰를 보고하세요.'
+    : '보급 재료 수집 · '+game.quests.provisionLoot+' / 8'));
   if (patrol) logLoot(game,[['stitch',++game.quests.huntLoot]]);
   const bonus=patrol && threadReward(game.quests.huntLoot);
   if(bonus)gainXp(game,bonus);
@@ -536,9 +540,9 @@ export function collectDrop(game, drop) {
   const reward=bonus?' · 경험치 +'+bonus:'';
   game.soundEvents.push('loot');
   effect(game, 'loot', drop, drop, 0.28);
-  notify(game, provision ? '보급 재료를 확보했습니다. 마을에서 의뢰를 보고하세요.' : drop.provision===game.quests.provisionIndex && game.quests.provisionStage==='active' ? '보급 재료 수집 · '+game.quests.provisionLoot+' / 8' : patrol && huntReady(game) ? '순찰 완료 · 짧은 실을 장갑에 넣고 모아에게 돌아가자.'+reward :
+  notify(game, supplyText || (patrol && huntReady(game) ? '순찰 완료 · 짧은 실을 장갑에 넣고 모아에게 돌아가자.'+reward :
     patrol ? '덮개 실밥 발견 ' + game.quests.huntLoot + ' / ' + HUNT_GOAL + ' · ' + (clue || '동전 ' + drop.coins + '개')+reward :
-    gear.length ? gear.map(key => ITEMS[key].name).join(', ') + ' 획득 · 동전 ' + drop.coins + '개' : '시체 조사 · 동전 ' + drop.coins + '개');
+    gear.length ? gear.map(key => ITEMS[key].name).join(', ') + ' 획득 · 동전 ' + drop.coins + '개' : '시체 조사 · 동전 ' + drop.coins + '개'));
   game.revision++;
   return true;
 }

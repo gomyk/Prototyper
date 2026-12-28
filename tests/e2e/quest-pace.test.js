@@ -188,3 +188,18 @@ test('342 자루 조각이 부족하면 샘터 쪽 무리로 안내하고 집중
   await expect(tracker).toContainText('재등장 대기');
   await expect(page.locator('#world')).toHaveAttribute('data-position-x','1121');
 });
+
+test('343 여섯 번째 천에 수놓인 풍차와 나루의 길을 재접속 뒤에도 읽는다',async({page})=>{
+  const g=createGame('hunter');
+  Object.assign(g.player,{x:850,y:465,level:3});
+  Object.assign(g.quests,{hunt:'done',training:'learned',provisionIndex:6,provisionStage:'active',provisionLoot:5});
+  g.pinnedQuest='provision';
+  g.drops.push({id:'boar-path-6',kind:'boar',x:852,y:466,coins:2,provision:6,lifetime:60});
+  await enter(page,g);
+  await page.keyboard.press('e');
+  await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage[k]).quests.provisionLoot,SAVE_KEY)).toBe(6);
+  await page.reload();
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('j');
+  await expect(page.locator('#cloth-note')).toHaveText(/6\/8.*풍차.*나루의 배달길/);
+});
