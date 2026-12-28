@@ -1388,3 +1388,17 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
 #arrival[data-speaker="player"] #arrival-face {--portrait-glow:#55798f;border-color:#accfde;}
 #arrival[data-speaker="player"] #arrival-speaker {color:#bfe3ff;}
 #arrival[data-speaker="child"] #arrival-speaker {color:#ffcf7b;}
+
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px),
+       (max-width:480px) and (orientation:portrait) {
+  .quick-menu .menu-sigil {
+    grid-template-columns:minmax(0,1fr);grid-template-rows:20px 14px;
+    gap:1px;justify-items:center;align-content:center;
+    padding:2px 1px;min-height:44px;font-size:10px;white-space:nowrap;
+  }
+  .quick-menu .menu-sigil canvas,.quick-menu #sound-button canvas {
+    display:block;width:19px;height:19px;image-rendering:auto;
+  }
+  .quick-menu .menu-sigil span {line-height:14px;}
+  .quick-menu #sound-button[aria-pressed="false"] span {color:#dbcaba;}
+}

@@ -185,3 +185,29 @@ test('295 늑대가 휘두르기 직전 회피하면 체력 손실 없이 회피
   await expect(page.locator('#health-meter')).toHaveAttribute('value',String(g.player.health));
   await expect(label).toHaveCount(0);
 });
+
+test('301 작은 세로·가로의 메뉴 그림 아래 한 줄 제목과 터치 영역',async({page})=>{
+  const g=createGame('knight');
+  await page.setViewportSize({width:568,height:320});
+  await page.addInitScript(([k,v])=>localStorage.setItem(k,v),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  for(const [width,height] of [[568,320],[320,568]]){
+    await page.setViewportSize({width,height});
+    const checks=await page.locator('.quick-menu button').evaluateAll(buttons=>buttons.map(b=>{
+      const rect=b.getBoundingClientRect();
+      const icon=b.querySelector('canvas').getBoundingClientRect();
+      const text=b.querySelector('span').getBoundingClientRect();
+      const skills=document.getElementById('skill-bar').getBoundingClientRect();
+      return icon.width>0 && icon.bottom<=text.top && text.height===14 && rect.height>=44 &&
+        text.left>=rect.left && text.right<=rect.right && rect.bottom<=skills.top;
+    }));
+    expect(checks).toEqual(Array(5).fill(true));
+    await page.locator('#journal-toggle').tap();
+    await expect(page.locator('#journal-dialog')).toBeVisible();
+    await page.locator('#close-journal').tap();
+    await page.locator('#bag-toggle').tap();
+    await expect(page.locator('#bag-dialog')).toBeVisible();
+    await page.locator('#close-bag').tap();
+  }
+});
