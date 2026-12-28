@@ -23,11 +23,11 @@ function tinted(src,filter){
   const c=make(src.width,src.height),g=c.getContext('2d');
   g.filter=filter;g.drawImage(src,0,0);return c;
 }
-function view(ctx){
+export function terrainView(ctx){
   const t=ctx.getTransform();
   return {left:-t.e/t.a,top:-t.f/t.d,right:(ctx.canvas.width-t.e)/t.a,bottom:(ctx.canvas.height-t.f)/t.d};
 }
-const visible=(b,v)=>b.x<v.right&&b.y<v.bottom&&b.x+b.w>v.left&&b.y+b.h>v.top;
+export const visible=(b,v)=>b.x<v.right&&b.y<v.bottom&&b.x+b.w>v.left&&b.y+b.h>v.top;
 
 export const valleyImages = Object.fromEntries(
   [...Object.keys(LANDS), 'gates'].map(key => [key, './art/land-' + key + '.png'])
@@ -72,7 +72,7 @@ export function buildValleys(images, color, gray) {
   }
   const layers=[core,...lands,...joins,{x:790,y:407,w:274,h:266,art:[tinted(turn,'grayscale(1)'),turn]}];
   const fill=(ctx,lit,isMap=false)=>{
-    const v=view(ctx),i=Number(lit);
+    const v=terrainView(ctx),i=Number(lit);
     if(isMap){
       ctx.fillStyle=lit?'#172c22':'#262527';
       ctx.fillRect(WIDE.x-1000,WIDE.y-1000,WIDE.width+2000,WIDE.height+2000);

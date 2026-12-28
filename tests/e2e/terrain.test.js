@@ -179,3 +179,18 @@ test('312 지형 워커가 없어도 서쪽 건물 위에 연결부 밝기를 �
   console.log('west roof max channel delta',error);
   expect(error).toBeLessThanOrEqual(3);
 });
+
+test('313 마을에서 화면 밖으로 나간 지붕은 가림 목록에서 빠진다',async({page})=>{
+  await page.goto('/src/scene-art.js');
+  const count=await page.evaluate(async()=>{
+    const art=await (await import('/src/scene-art.js')).loadSceneArt();
+    const c=document.createElement('canvas');
+    c.width=320;c.height=568;
+    const g=c.getContext('2d');
+    return [100,619,817,1100].map(x=>{
+      g.setTransform(2,0,0,2,-2*x,-600);
+      return art.foreground(g,'gray',{x,y:400}).map(layer=>layer.y);
+    });
+  });
+  expect(count).toEqual([[542,817],[513,513,847],[],[]]);
+});

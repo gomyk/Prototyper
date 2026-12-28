@@ -80,3 +80,19 @@ test('302 이동 방향의 경계만 준비하고 정지·순간이동·용량 �
   assert.equal(next(-4,-4,2).length,1);
   assert.deepEqual(next(0,-4,1),[]);
 });
+
+import {terrainView,visible} from '../../src/landscape.js';
+test('313 가림 경로가 화면 가장자리에 한 픽셀이라도 남으면 그린다',()=>{
+  for(const [width,height] of [[320,568],[568,320],[1280,800]]){
+    for(const zoom of [1,1.5,2,3.9]){
+      const view=terrainView({canvas:{width,height},getTransform:()=>({a:zoom,d:zoom,e:-530,f:-990})});
+      const b={x:view.left,y:view.top,w:80,h:75};
+      assert.equal(visible({...b,x:view.right},view),false);
+      assert.equal(visible({...b,y:view.bottom},view),false);
+      assert.equal(visible({...b,x:view.right-1/zoom},view),true);
+      assert.equal(visible({...b,y:view.bottom-1/zoom},view),true);
+      assert.equal(visible({...b,x:view.left-80+1/zoom},view),true);
+      assert.equal(visible({...b,y:view.top-75+1/zoom},view),true);
+    }
+  }
+});

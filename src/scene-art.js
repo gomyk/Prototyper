@@ -1,6 +1,6 @@
 import {coverTerrain} from './terrain-cache.js';
 import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
-import { buildValleys, valleyImages } from './landscape.js';
+import { buildValleys, valleyImages, terrainView, visible } from './landscape.js';
 import { PANORAMA } from './crossings.js';
 import { OCCLUDERS, MOSS, SPRITES, portraitCrop } from './scene-art-layout.js';
 import { drawSetItem, paintExpansionItem, drawTrailItem } from './equipment-icons.js';
@@ -155,7 +155,11 @@ export async function loadSceneArt(onProgress) {
     expansion,
   };
   const coloredAtlases = { people: colorPeople, creatures: colorMobs, roles: colorRoles, knight: colorKnight, wolf: colorWolf, cast };
-  const layers = OCCLUDERS.map(detail => ({ ...detail, source: bounds(detail.points), patches:[] }));
+  const layers = OCCLUDERS.map(detail => {
+    const source=bounds(detail.points);
+    const [x,y,w,h]=source;
+    return {...detail,source,x,y,w,h,patches:[]};
+  });
 
   let ring,frameTiles;
   function landscape(ctx, phase, wave) {
@@ -179,7 +183,8 @@ export async function loadSceneArt(onProgress) {
   }
 
   function foreground(ctx, phase, player) {
-    return layers.map(layer => ({
+    const view=terrainView(ctx);
+    return layers.filter(layer=>visible(layer,view)).map(layer => ({
       y: layer.depth,
       draw() {
         ctx.save();
