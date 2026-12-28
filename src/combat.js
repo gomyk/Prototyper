@@ -1,3 +1,5 @@
+import { known, lessonById, remaining, skillPower, skillRank, techniqueValues } from './techniques.js';
+import { recordLesson } from './lessons.js';
 import { resourceSubject } from './resource.js';
 import { enemySound } from './enemy-audio.js';
 import { beginSpell, inSpell, interruptSpell } from './enemy-spells.js';
@@ -99,6 +101,7 @@ function strike(game, monster, damage, source, skill = false, periodic = false) 
   monster.windup = 0;
   const ordinary = monster.kind === 'wolf' || monster.kind === 'boar';
   player.kills++;
+  recordLesson(game,'kill',monster);
   if (source === 'auto') player.autoKills++;
   else player.manualKills++;
   const questHunt = ordinary && game.quests.hunt === 'hunt';
@@ -160,6 +163,8 @@ export function applyHeal(game, target, amount) {
 export function performSkill(game, monster, source = 'manual') {
   const player = game.player;
   const kit = CLASSES[player.classId];
+  const bonus = skillRank(player,'first')-1;
+  const scale = value=>skillPower(player,'first',value);
   const practicing = game.training.active && distance(player, PLACES.trainer) < TRAINING_RANGE;
   if ((game.quests.training !== 'learned' && !practicing) || player.skillCooldown > 0 || player.mana < kit.manaCost) return false;
   const target = monster && isTargetable(game, monster) ? monster : null;
@@ -174,7 +179,7 @@ export function performSkill(game, monster, source = 'manual') {
     case 'knight':
       if (!target || distance(player, target) > 132) return false;
       target.threat.player = Math.max(1, ...Object.values(target.threat)) + 1;
-      target.forced = 2.4;
+      target.forced = 2.4 + .1*bonus;
       target.target = 'player';
       pose(player, 'shield', target, game.time, 0.46);
       effect(game, skillEffect, player, target, 0.6);
@@ -184,7 +189,7 @@ export function performSkill(game, monster, source = 'manual') {
       const targets = game.monsters.filter(enemy => isTargetable(game, enemy) && distance(player, enemy) <= 108);
       if (targets.length === 0) return false;
       for (const enemy of targets) {
-        addThreat(enemy, 'player', 22);
+        addThreat(enemy, 'player', scale(22));
         enemy.target = threatTarget(enemy);
         if (enemy.kind === 'training' && practicing) completePractice(game);
       }
@@ -199,8 +204,8 @@ export function performSkill(game, monster, source = 'manual') {
       const recipient = receiver === 'trainer' ? PLACES.trainer : player;
       pose(player, 'cast', recipient, game.time, 0.43);
       effect(game, skillEffect, player, recipient, player.classId === 'priest' ? 0.85 : 0.77);
-      if (player.classId === 'priest') applyHeal(game, receiver, 29);
-      else game.healing.push({ target: receiver, ticks: 4, next: 0.35 });
+      if (player.classId === 'priest') applyHeal(game, receiver, scale(29));
+      else game.healing.push({ target: receiver, ticks: 4, next: 0.35, amount:scale(7) });
       break;
     }
     case 'rogue': {
@@ -214,7 +219,7 @@ export function performSkill(game, monster, source = 'manual') {
       pose(player, 'slash', target, game.time, 0.42);
       effect(game, skillEffect, player, target, 0.44);
       if (onGolem) completePractice(game);
-      else if (target.kind !== 'training') strike(game, target, position <= 0.25 ? 27 : 18, source, true);
+      else if (target.kind !== 'training') strike(game, target, scale(position <= 0.25 ? 27 : 18), source, true);
       break;
     }
     case 'hunter':
@@ -223,7 +228,7 @@ export function performSkill(game, monster, source = 'manual') {
       effect(game, skillEffect, player, target, 0.65);
       if (onGolem) completePractice(game);
       else if (target.kind !== 'training') {
-        strike(game, target, 17, source, true);
+        strike(game, target, scale(17), source, true);
         target.slow = 3.2;
       }
       break;
@@ -238,6 +243,7 @@ export function performSkill(game, monster, source = 'manual') {
     }
   }
   game.soundEvents.push(skillEffect);
+  if(source==='manual' && !practicing && inCombat(game))recordLesson(game,'skill');
   player.mana -= kit.manaCost;
   player.skillCooldown = game.quests.training === 'report' ? 0 : kit.cooldown;
   return true;
@@ -287,6 +293,7 @@ export function performFieldSkill(game, target) {
     }
   }
 
+  if(inCombat(game))recordLesson(game,'skill');
   player.mana -= skill.mana;
   player.secondCooldown = skill.cooldown;
   pose(player, aim === player ? 'cast' : classId === 'hunter' ? 'release' : 'slash', aim, game.time, 0.42);
@@ -294,6 +301,115 @@ export function performFieldSkill(game, target) {
   game.soundEvents.push(skillEffect);
   game.revision++;
   return '';
+}
+
+// Success commits cost and cooldown once, after all targeting checks.
+export function useTechnique(game,id,target) {
+  const player=game.player;
+  const spec=lessonById(id);
+  const reject=text=>{ notify(game,text); return false; };
+  if(game.fallen || game.revival)return false;
+  if(!spec || !known(game,id))return reject('아직 배우지 않은 기술입니다.');
+  if(remaining(player,id)>0)return reject('기술이 다시 준비되는 중입니다.');
+  if(player.mana<spec.cost)return reject(resourceSubject(player)+' 부족합니다.');
+  const valid=m=>m && m.kind!=='training' && isTargetable(game,m);
+  const ranged=CLASSES[player.classId].range>=100;
+  const reach=ranged?210:83;
+  const unit=['opener','snare','cut','drain','sting','finish','ripple'].includes(id);
+  if(unit) {
+    if(!valid(target) || !game.monsters.includes(target))return reject('먼저 적을 조준하세요.');
+    if(distance(player,target)>(id==='cut'?190:reach))return reject('대상에게 조금 더 가까이 가세요.');
+    if(player.classId==='hunter' && id!=='cut' && !isEquipped(player,'weapon'))return reject('활을 장착하세요.');
+  }
+  const values=techniqueValues(player,id,attackPower(player),maxHealth(player),maxMana(player));
+  const wasFighting=inCombat(game);
+  const offensive=unit || id==='sweep';
+  const hit=(m,amount)=>strike(game,m,amount,'manual',true);
+  let fx=ranged?'skill-snare':'skill-ambush';
+  const aim=unit?target:player;
+  switch(id) {
+    case 'opener':
+      hit(target,values.damage);
+      fx=FIRST_SKILL_SOUND[player.classId];
+      break;
+    case 'breath':
+      if(player.health>=maxHealth(player))return reject('생명력이 가득 찼습니다.');
+      applyHeal(game,'player',values.heal);
+      fx='skill-grace';
+      break;
+    case 'sweep': {
+      const targets=game.monsters.filter(m=>valid(m) && distance(m,player)<=100)
+        .sort((a,b)=>distance(a,player)-distance(b,player)).slice(0,values.targets);
+      if(!targets.length)return reject('가까운 적이 없습니다.');
+      for(const m of targets)hit(m,values.damage);
+      fx='skill-roar';
+      break;
+    }
+    case 'snare':
+      hit(target,values.damage);
+      if(target.health>0)target.slow=Math.max(target.slow??0,3);
+      fx='skill-snare';
+      break;
+    case 'ward':
+      if(game.guarding?.until>game.time && game.guarding.reduction>=values.percent/100)
+        return reject('이미 더 강한 방어 효과가 있습니다.');
+      game.guarding={reduction:values.percent/100,until:game.time+4};
+      fx='skill-guard';
+      break;
+    case 'cut':
+      if(!interruptSpell(target))return reject('적이 주문을 시전할 때 사용하세요.');
+      notify(game,target.name+' 시전 차단');
+      fx='skill-guard';
+      break;
+    case 'drain': {
+      const hp=target.health;
+      hit(target,values.damage);
+      applyHeal(game,'player',Math.round((hp-target.health)*.3));
+      break;
+    }
+    case 'step':
+      if(player.dodgeCooldown<=0)return reject('이미 회피가 준비됐습니다.');
+      player.dodgeCooldown=0;
+      fx='skill-salve';
+      break;
+    case 'sting':
+      hit(target,values.damage);
+      if(target.health>0)game.bleeding.push({target,next:1,ticks:3,amount:values.tick});
+      break;
+    case 'spring':
+      if(player.mana>=maxMana(player))return reject(resourceSubject(player)+' 가득 찼습니다.');
+      game.refreshment={next:1,ticks:4,amount:values.restore};
+      fx='skill-salve';
+      break;
+    case 'finish':
+      hit(target,target.health<=target.hp*.35?values.execute:values.damage);
+      break;
+    case 'ripple': {
+      const other=game.monsters.filter(m=>m!==target && valid(m) && distance(m,target)<=96)
+        .sort((a,b)=>distance(a,target)-distance(b,target))[0];
+      hit(target,values.damage);
+      if(other) {
+        hit(other,values.bounce);
+        effect(game,'projectile',target,other,.3);
+      }
+      break;
+    }
+    case 'sanctuary':
+      if(player.health>=maxHealth(player))return reject('생명력이 가득 찼습니다.');
+      game.healing.push({target:'player',next:2,interval:2,ticks:3,amount:values.tick});
+      fx='skill-grace';
+      break;
+    default: return false;
+  }
+  player.mana-=spec.cost;
+  player.techCooldowns[id]=spec.cooldown;
+  player.techLock=.8;
+  pose(player,unit?(ranged?'release':'slash'):'cast',aim,game.time,.4);
+  effect(game,fx,player,aim,.55);
+  game.soundEvents.push(fx);
+  if(wasFighting || offensive)recordLesson(game,'skill');
+  game.revision++;
+  return true;
 }
 
 export function lootMaterial(kind) {
@@ -370,6 +486,7 @@ export function defeat(game) {
   }
   game.healing = [];
   game.guarding = null;
+  game.refreshment = null;
   game.bleeding = [];
   game.revision++;
   return true;
@@ -386,7 +503,7 @@ export function beginRevival(game, reducedMotion = false) {
 export function resurrect(game) {
   if (!game.fallen) return false;
   const player = game.player;
-  Object.assign(player, SPAWN, { health: maxHealth(player), mana: maxMana(player), skillCooldown: 0, secondCooldown: 0, dodgeCooldown: 0 });
+  Object.assign(player, SPAWN, { health: maxHealth(player), mana: maxMana(player), skillCooldown: 0, secondCooldown: 0, techCooldowns:{}, techLock:0, dodgeCooldown: 0 });
   game.fallen = false;
   game.fallElapsed = null;
   game.deathWear = {};
@@ -468,6 +585,17 @@ function roam(monster, rule, dt) {
 export function updateCombat(game, dt) {
   const player = game.player;
   player.skillCooldown = Math.max(0, player.skillCooldown - dt);
+  player.techLock=Math.max(0,player.techLock-dt);
+  for(const id in player.techCooldowns) {
+    player.techCooldowns[id]-=dt;
+    if(player.techCooldowns[id]<=0)delete player.techCooldowns[id];
+  }
+  const refresh=game.refreshment;
+  if(refresh && (refresh.next-=dt)<=0) {
+    player.mana=Math.min(maxMana(player),player.mana+refresh.amount);
+    refresh.next+=1;
+    if(--refresh.ticks<=0)game.refreshment=null;
+  }
   player.secondCooldown = Math.max(0, player.secondCooldown - dt);
   player.dodgeCooldown = Math.max(0, player.dodgeCooldown - dt);
   player.lastHit = Math.max(0, player.lastHit - dt);
@@ -478,7 +606,7 @@ export function updateCombat(game, dt) {
     if (recovery.next <= 0 && recovery.ticks > 0) {
       applyHeal(game, recovery.target, recovery.amount ?? 7);
       recovery.ticks--;
-      recovery.next += 0.8;
+      recovery.next += recovery.interval ?? 0.8;
     }
   }
   game.healing = game.healing.filter(recovery => recovery.ticks > 0);

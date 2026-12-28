@@ -1,3 +1,5 @@
+import { initialSlots, known, skillRank, restoreTechniques, catalogue } from './techniques.js';
+import { restoreLesson } from './lessons.js';
 import { growthOf, combatStats } from './stats.js';
 import { HORN_STAGES } from './horns.js';
 import { CLASSES, CREATURES, PLACES, SPAWN, blocks, distance } from './world.js';
@@ -77,11 +79,12 @@ export function createGame(classId) {
       repairVoucher: false,
       skillCooldown: 0,
       secondCooldown: 0,
+      slots:initialSlots(), skillPage:0, learned:[], techCooldowns:{}, techLock:0,
       dodgeCooldown: 0,
       lastHit: 0,
       facing: { x: 1, y: 0 },
     },
-    quests: { well: 'available', hunt: 'available', huntKills: 0, huntLoot: 0, training: 'available', forge: 'available', provisionIndex: 0, provisionStage: 'offer',
+    quests: { lesson:null, well: 'available', hunt: 'available', huntKills: 0, huntLoot: 0, training: 'available', forge: 'available', provisionIndex: 0, provisionStage: 'offer',
       horn:'quiet', hornPeace:0, provisionStep: 0, provisionLoot: 0, echoCount: 0, seals: 0, traceStep: 0, towerRead: false,
       restore: 'locked', forest: 'enter', forestKills: 0, mantleClaimed: false, secondSkill: false },
     monsters: CREATURES.map(createCreature),
@@ -191,7 +194,11 @@ export function gainXp(game, amount) {
       mana: maxMana(player) - maxMana(before),
       power: attackPower(player) - attackPower(before),
     };
-    game.levelUp = { level: player.level, gains, until: game.time + 3.8 };
+    const skills=catalogue(player.classId);
+    const promoted=skills.filter(s=>known(game,s.id) && skillRank(before,s.id)<skillRank(player,s.id))
+      .map(s=>s.name+' '+skillRank(player,s.id)+'등급');
+    const lessons=skills.filter(s=>s.task && s.level>previousLevel && s.level<=player.level).map(s=>s.name);
+    game.levelUp = {level:player.level, gains, promoted, lessons, until:game.time+4.5};
     game.soundEvents.push('level-up');
   }
 }
@@ -204,8 +211,8 @@ export function snapshot(game) {
   const { pose, impact, ...player } = game.player;
   return {
     version: 3, campaign: 2,
-    player: { ...player, gear: { ...player.gear }, gearItems: { ...player.gearItems }, reserveGear: { ...player.reserveGear }, durability: { ...player.durability }, upgrades: { ...player.upgrades }, materials: [...player.materials] },
-    quests: { ...game.quests },
+    player: { ...player, slots:[...player.slots], learned:[...player.learned], techCooldowns:{...player.techCooldowns}, gear: { ...player.gear }, gearItems: { ...player.gearItems }, reserveGear: { ...player.reserveGear }, durability: { ...player.durability }, upgrades: { ...player.upgrades }, materials: [...player.materials] },
+    quests: { ...game.quests, lesson:game.quests.lesson ? {...game.quests.lesson} : null },
     monsters: game.monsters.filter(monster => monster.kind !== 'training').map(monster => ({
       id: monster.id, x: monster.x, y: monster.y, level: monster.level, health: monster.health, respawn: monster.respawn,
       returning: monster.returning, engaged: monster.target === 'player' && !monster.returning,
@@ -316,6 +323,8 @@ export function fromSnapshot(data) {
   }
   game.quests.mantleClaimed = savedQuests?.mantleClaimed === true;
   game.quests.secondSkill = savedQuests?.secondSkill === true;
+  restoreTechniques(game,savedPlayer);
+  restoreLesson(game,savedQuests?.lesson);
   revealRestoration(game);
   if (data.trainingActive === true && game.quests.training === 'practice' && !game.fallen &&
       distance(player, PLACES.trainer) < TRAINING_RANGE) activatePractice(game);

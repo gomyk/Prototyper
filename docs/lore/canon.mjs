@@ -72,6 +72,7 @@ export const storyOnly = {
   maker:{name:'측량사 · 개발자',source:[566,537,360,465]},
   agent:{name:'관리 Agent',source:[1030,536,444,462]},
 };
+export const lessonCast = 'trainer knight beast priest herbalist rogue hunter wolf boar';
 export const questLinks = [
  ['hunt','들판 순찰','town plain','caretaker child merchant wolf boar','나루를 구한 뒤 수레의 안전을 확인한다.','16마리 처치와 시체 조사 각 16회 → 모아 보고','동전 12와 경험치 20, 보급 개방'],
  ['well','돌 틈의 색','town','caretaker smith','세월을 버틴 손잡이가 왜 멎었을까?','우물 조사 → 작업장 고정쇠 → 우물 수리','이끼의 초록과 경험치 12. 독립 선택 의뢰'],

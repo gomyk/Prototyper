@@ -7,7 +7,9 @@ import { entries, steps, roster, regionNames } from './model.mjs';
 const out=resolve(process.argv[2]??'docs/lore');
 mkdirSync(out,{recursive:true});
 mkdirSync('docs/lore/plates',{recursive:true});
-const browser=await chromium.launch({channel:process.env.PROTOTYPER_TEST_CHANNEL || 'chrome'});
+const browser=await chromium.launch(process.env.PROTOTYPER_BROWSER_PATH
+  ? {executablePath:process.env.PROTOTYPER_BROWSER_PATH}
+  : {channel:process.env.PROTOTYPER_TEST_CHANNEL || 'chrome'});
 const page=await browser.newPage();
 const art={};
 const regionPlay=Object.fromEntries(regions.map(z=>[z[0],z[7]]));

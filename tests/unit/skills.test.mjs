@@ -16,3 +16,98 @@ test('222 직업 자원 이름과 저장 호환',()=>{
     assert.equal(skillHint(0,p.mana,17,resourceName(p)),energy?'기력 부족':'마나 부족');
   }
 });
+
+import {LESSONS, catalogue, skillRank, rankProgress, known, skillPower, remaining} from '../../src/techniques.js';
+import {acceptLesson, activeLesson, recordLesson} from '../../src/lessons.js';
+import {basicAttack, useTechnique, updateCombat} from '../../src/combat.js';
+import {PLACES} from '../../src/world.js';
+import {performInteraction, questMapMarkers, objectives} from '../../src/quests.js';
+
+test('223 경험치 공유, 성장 제한과 연속 승급',()=>{
+  const g=createGame('hunter'),p=g.player;
+  p.level=3;p.learned=['opener'];
+  const before=rankProgress(p,'opener',xpToLevel);
+  gainXp(g,21);
+  assert.equal(rankProgress(p,'opener',xpToLevel).earned,21);
+  gainXp(g,before.required-21);
+  assert.equal(p.level,10);
+  assert.deepEqual(g.levelUp.promoted,['매의 일격 2등급']);
+  for(const [level,rank] of [[3,1],[9,1],[10,2],[19,2],[20,3],[30,4],[40,5],[100,5]]){
+    p.level=level;
+    assert.equal(skillRank(p,'opener'),rank);
+    assert.equal(skillRank(p,'cut'),1);
+    assert.ok(skillPower(p,'opener',100)<=120);
+  }
+  assert.equal(skillRank({...p,level:12},'breath'),1);
+  assert.equal(skillRank({...p,level:13},'breath'),2);
+});
+
+test('223 단에게 수락 후 사냥, 기존 슬롯 보존, 보고 중복 차단',()=>{
+  const g=createGame('knight'),p=g.player;
+  Object.assign(p,PLACES.trainer);
+  assert.equal(acceptLesson(g,'opener'),false);
+  p.level=3;
+  assert.equal(performInteraction(g,'trainer','lesson-start'),true);
+  assert.equal(performInteraction(g,'trainer','lesson-report'),false);
+  assert.equal(acceptLesson(g,'opener'),false);
+  assert.ok(questMapMarkers(g).some(m=>m.id==='lesson'&&m.tracked));
+  for(const m of g.monsters.filter(m=>m.kind==='wolf').slice(0,3)){
+    Object.assign(p,{x:m.x+8,y:m.y});
+    for(let i=0;i<8 && m.health>0;i++)assert.equal(basicAttack(g,m),true);
+  }
+  assert.ok(activeLesson(g).ready);
+  const restored=fromSnapshot(snapshot(g));
+  Object.assign(restored.player,{x:PLACES.trainer.x,y:PLACES.trainer.y});
+  assert.ok(performInteraction(restored,'trainer','lesson-report'));
+  assert.equal(performInteraction(restored,'trainer','lesson-report'),false);
+  assert.ok(known(restored,'opener'));
+  assert.equal(restored.player.slots[2],'opener');
+  assert.ok(!objectives(restored).some(o=>o.id==='lesson'));
+});
+
+test('223 3레벨 간격 수련 13종과 잘못된 저장 복구',()=>{
+  const g=createGame('beast');g.player.level=39;
+  assert.equal(catalogue('beast').length,15);
+  for(const [i,s] of LESSONS.entries()){
+    assert.equal(s.level,(i+1)*3);
+    assert.ok(acceptLesson(g,s.id));
+    for(let j=0;j<s.goal;j++)recordLesson(g,['boar','wolf'].includes(s.task)?'kill':s.task,{kind:s.task});
+    Object.assign(g.player,{x:PLACES.trainer.x,y:PLACES.trainer.y});
+    assert.ok(performInteraction(g,'trainer','lesson-report'));
+  }
+  assert.equal(g.player.learned.length,13);
+  assert.equal(g.player.slots.length,10);
+  const data=snapshot(g);data.player.level=3;
+  data.player.slots.fill('opener');data.player.techCooldowns.opener=Infinity;
+  const restored=fromSnapshot(data);
+  assert.deepEqual(restored.player.learned,['opener']);
+  assert.equal(restored.player.slots.filter(id=>id==='opener').length,1);
+  assert.equal(remaining(restored.player,'opener'),0);
+});
+
+for(const skill of LESSONS)test('223 '+skill.id+' 성공 시 한 번만 자원과 재사용 시간 적용',()=>{
+  const g=createGame('rogue'),p=g.player;
+  p.level=skill.level;p.learned=[skill.id];p.health=20;p.mana=30;p.dodgeCooldown=2;
+  const m=g.monsters.find(m=>m.kind==='wolf');
+  Object.assign(m,{hp:500,health:500,casting:{key:'frost',remaining:1}});
+  Object.assign(p,{x:m.x+12,y:m.y});
+  assert.ok(useTechnique(g,skill.id,m));
+  assert.equal(useTechnique(g,skill.id,m),false);
+  assert.equal(p.mana,30-skill.cost);
+  assert.equal(remaining(p,skill.id),skill.cooldown);
+  const restored=fromSnapshot(snapshot(g));
+  assert.equal(remaining(restored.player,skill.id),skill.cooldown);
+  updateCombat(g,.02);
+  assert.ok(remaining(p,skill.id)<skill.cooldown);
+});
+
+test('223 실패하면 자원과 대기 시간 유지',()=>{
+  const g=createGame('hunter'),p=g.player;
+  p.level=18;p.learned=['opener','cut','breath'];p.health=maxHealth(p);p.mana=maxMana(p);
+  const mana=p.mana;
+  for(const id of ['opener','cut','breath','ward']){
+    assert.equal(useTechnique(g,id,null),false);
+    assert.equal(p.mana,mana);
+    assert.equal(remaining(p,id),0);
+  }
+});

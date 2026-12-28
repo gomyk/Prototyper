@@ -44,5 +44,7 @@ export function villageMemories(game) {
     '회색 나무의 여덟 번째 매듭이 풀려 있었다. 그 아래 같은 해의 나이테가 세 번이나 겹쳐 있었다.');
   if(q.forest==='done') add('forestboss','그늘뿔이 놓아준 실',
     '큰물 때 씨앗을 구한 그늘뿔은 빛마저 붙잡고 있었다. 풀려난 실에 쪽지가 남았다. “다시 짓기 전에, 이름을 먼저 적어 둬.”');
+  if(game.player.learned?.length) add('trainer','다시 찾은 훈련장',
+    '단은 수레바퀴에 검을 댔을 때 다친 손목을 보여 주었다. 그와 함께 익힌 호위 기술은 '+game.player.learned.length+'개다.');
   return list;
 }

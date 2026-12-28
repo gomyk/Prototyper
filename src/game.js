@@ -1,7 +1,8 @@
+import { recordLesson } from './lessons.js';
 import { resourceSubject } from './resource.js';
 import { district, HORN_RING, SUN_COURT } from './lands.js';
 import { CLASSES, ELITE_AREA, FIELD, FOREST, FOREST_BOSS_AREA, PLACES, PLAYER_SPEED, blocks, distance, inRect, move } from './world.js';
-import { basicAttack, canCollectDrop, collectDrop, lootMaterial, performFieldSkill, isTargetable, performSkill, resurrect, selectedMonster, updateCombat } from './combat.js';
+import { inCombat, basicAttack, canCollectDrop, collectDrop, lootMaterial, performFieldSkill, isTargetable, performSkill, resurrect, selectedMonster, updateCombat } from './combat.js';
 import { attackInterval, basicRange, maxHealth, notify } from './state.js';
 import { pose } from './motion.js';
 import { checkProvisionGoal } from './provisions.js';
@@ -150,6 +151,7 @@ export function startDodge(game, input = {}) {
   }
   stopAuto(game);
   game.dodge = { x: direction.x ?? 0, y: direction.y ?? 0, remaining: DODGE.duration };
+  if(inCombat(game))recordLesson(game,'dodge');
   player.dodgeCooldown = DODGE.cooldown;
   if (game.message.text === blockedDodgeMessage) notify(game, '');
   pose(player, 'evade', { x: player.x + direction.x, y: player.y + direction.y }, game.time, 0.26);

@@ -1,3 +1,4 @@
+import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject } from './resource.js';
 import { villageMemories } from './memories.js';
 import { currentProvision } from './provisions.js';
@@ -13,6 +14,7 @@ import { createForgeView } from './forge-view.js';
 import { canPlantEchoSeed, plantEchoSeed } from './expansion.js';
 
 function questNotes(game, entry) {
+  if(entry.id==='lesson')return [activeLesson(game).story,'훈련관 단에게 보고 · '+entry.next];
   if(entry.id==='horn')return ['나루가 수레에 그린 신호는 짧게 두 번, 길게 한 번이다. 남쪽 뿔 제단을 돌아 동쪽 뿔로 응답하거나 제단 안에서 낮은뿔과 싸울 수 있다.', '선택 보상 · 동전 18개와 경험치 26'];
   if (entry.id === 'restore') return [trailNotes[game.quests.restore], '복원 · 우물가와 동쪽 들판 · 겹빛 숲길 개방'];
   if (entry.id === 'forest') return [groveNotes[game.quests.forest], '숲 보상 · 직업 기술 · 희귀 장비 · 레벨 5~10'];

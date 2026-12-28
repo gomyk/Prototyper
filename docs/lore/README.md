@@ -98,7 +98,7 @@
 
 나루의 귀환, 장부와 장비 보급, 선택 우물 수리와 직업 실습. 북쪽 돌계단 위 방울다리는 씨앗 복원 뒤 열린다.
 
-연결 의뢰　hunt · well · training · forge · provision.1 · provision.2 · provision.3 · provision.4 · provision.5 · provision.6 · provision.7 · provision.8 · restore
+연결 의뢰　hunt · well · training · forge · provision.1 · provision.2 · provision.3 · provision.4 · provision.5 · provision.6 · provision.7 · provision.8 · restore · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 ### 회색 들판 · Lv. 1–3
 
@@ -110,7 +110,7 @@
 
 첫 순찰과 시체 조사 뒤 모아에게 보고한다. 포석 답사와 헤진 끈, 자루 회수로 같은 장소의 새 용도를 보여준다.
 
-연결 의뢰　hunt · provision.2 · provision.3 · provision.7 · restore
+연결 의뢰　hunt · provision.2 · provision.3 · provision.7 · restore · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 ### 회색뿔의 풀밭 · 정예 Lv. 3
 
@@ -194,7 +194,7 @@
 - 단의 훈련 / 방패 도발 · 적 하나를 도발해 자신을 보게 합니다.
 - 솔의 전수 / 돌버팀 · 5초 동안 받는 피해 35% 감소.
 
-연결　training
+연결　training · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/people-restored.png　[152, 64, 193, 331]　높이 64px
 
@@ -216,7 +216,7 @@
 - 단의 훈련 / 위협의 포효 · 주변 적 여러 마리의 위협도를 올립니다.
 - 솔의 전수 / 뿌리 울림 · 반경 97 안 적에게 피해를 주고 위협을 높입니다.
 
-연결　training
+연결　training · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/people-restored.png　[514, 48, 286, 353]　높이 69px
 
@@ -238,7 +238,7 @@
 - 단의 훈련 / 응급 치유 · 자신 또는 바로 옆의 훈련 교관을 즉시 치유합니다.
 - 솔의 전수 / 새벽 장막 · 자신을 치유하고 5초 동안 받는 피해 22% 감소.
 
-연결　training
+연결　training · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/people-restored.png　[967, 63, 282, 342]　높이 63px
 
@@ -260,7 +260,7 @@
 - 단의 훈련 / 회복 연고 · 자신 또는 바로 옆의 훈련 교관을 잠시 치유합니다.
 - 솔의 전수 / 이끼 찜질 · 4초 동안 매초 체력을 되돌립니다.
 
-연결　training
+연결　training · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/people-restored.png　[1401, 63, 243, 341]　높이 61px
 
@@ -282,7 +282,7 @@
 - 단의 훈련 / 기습 · 측면이나 등 뒤에서 더 큰 피해를 줍니다.
 - 솔의 전수 / 가시 자국 · 근접 적에게 첫 피해와 3초 동안의 추가 피해를 줍니다.
 
-연결　training
+연결　training · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/people-restored.png　[127, 499, 224, 343]　높이 62px
 
@@ -304,7 +304,7 @@
 - 단의 훈련 / 발목 사격 · 원거리에서 피해를 주고 대상의 발을 묶습니다.
 - 솔의 전수 / 가지 사이 사격 · 원거리 적을 쏘고 근처 적 하나에게 화살을 튕깁니다.
 
-연결　training
+연결　training · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/people-restored.png　[544, 495, 259, 349]　높이 63px
 
@@ -354,7 +354,7 @@
 
 - 상호작용 위치 (349, 683) · 실습·보고·장비 보급
 
-연결　training · forge · provision.2 · provision.3 · provision.4 · provision.5 · provision.6 · provision.7 · provision.8 · horn
+연결　training · forge · provision.2 · provision.3 · provision.4 · provision.5 · provision.6 · provision.7 · provision.8 · horn · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/people-restored.png　[1414, 480, 289, 367]　높이 66px
 
@@ -528,7 +528,7 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - spring-wolf  (1635, 454)  Lv.1–3  HP 37–41  공격 6
 - basin-wolf  (1644, 688)  Lv.1–3  HP 37–41  공격 6
 
-연결　hunt · provision.3
+연결　hunt · provision.3 · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/creatures-restored.png　[145, 156, 385, 316]　높이 43px
 
@@ -556,7 +556,7 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - spring-boar  (1991, 194)  Lv.1–3  HP 50–54  공격 8
 - basin-boar  (1907, 441)  Lv.1–3  HP 50–54  공격 8
 
-연결　hunt · provision.3 · provision.7
+연결　hunt · provision.3 · provision.7 · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
 그림　src/art/creatures-restored.png　[716, 161, 416, 314]　높이 46px
 
@@ -978,6 +978,188 @@ src/expansion.js
 
 
 src/expansion.js
+
+### lesson.opener · 첫 호위
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+수레를 미는 동안 뒤에서 짐승이 달려들어요. 세 번만 길을 터 주면, 한 호흡에 반격하는 법을 보여 줄게요.
+
+Lv. 3 · 적 처치 0 / 3 → 단에게 보고
+
+방패 밀치기 / 앞발 후려치기 / 여명 섬광 / 쐐기풀 가루 / 교차 베기 / 매의 일격
+
+
+
+src/techniques.js
+
+### lesson.breath · 바퀴 사이로
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+수레 앞을 막아도 옆에서 밀려올 수 있어요. 싸우는 중에 두 번 몸을 피하고 숨을 골라 봐요.
+
+Lv. 6 · 전투 중 회피 사용 0 / 2 → 단에게 보고
+
+고른 숨
+
+
+
+src/techniques.js
+
+### lesson.sweep · 빈틈을 잇는 손
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+한 번 막고 나서 손을 놓으면 다음 수레가 막혀요. 실전에서 배운 기술을 세 번 성공시켜 봐요.
+
+Lv. 9 · 직접 전투 기술 성공 0 / 3 → 단에게 보고
+
+물결 베기
+
+
+
+src/techniques.js
+
+### lesson.snare · 끊어진 고삐
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+멧돼지가 고삐를 끊고 달아나는 바람에 물통이 깨졌어요. 검은 멧돼지 세 마리를 막아 주세요.
+
+Lv. 12 · 검은 멧돼지 처치 0 / 3 → 단에게 보고
+
+덩굴 매듭
+
+
+
+src/techniques.js
+
+### lesson.ward · 한 발 뒤로
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+골렘이 한 발 뒤로 빠져야 내 손목도 버틸 수 있더군요. 전투 중 네 번 물러나는 연습을 해 봐요.
+
+Lv. 15 · 전투 중 회피 사용 0 / 4 → 단에게 보고
+
+겹방벽
+
+
+
+src/techniques.js
+
+### lesson.cut · 소리를 듣는 법
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+시끄러운 들판에서도 적이 숨을 들이킬 때를 골라야 해요. 전투 기술 다섯 번으로 박자를 익혀 봐요.
+
+Lv. 18 · 직접 전투 기술 성공 0 / 5 → 단에게 보고
+
+울림 끊기
+
+
+
+src/techniques.js
+
+### lesson.drain · 메마른 길목
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+잿빛 들짐승 여섯 마리를 막아 주세요. 긴 싸움에도 기운을 아껴 두는 법을 알려 줄게요.
+
+Lv. 21 · 잿빛 들짐승 처치 0 / 6 → 단에게 보고
+
+이슬 거두기
+
+
+
+src/techniques.js
+
+### lesson.step · 두 번째 발걸음
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+한 번 피한 뒤에도 발을 멈추지 마세요. 전투 중 회피 다섯 번이면 다음 발걸음이 가벼워질 거예요.
+
+Lv. 24 · 전투 중 회피 사용 0 / 5 → 단에게 보고
+
+가벼운 발
+
+
+
+src/techniques.js
+
+### lesson.sting · 갈대 끝의 가시
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+멧돼지 다섯 마리를 상대하며 긴 털 사이의 빈틈을 찾아보세요. 가는 갈대도 때로는 창이 됩니다.
+
+Lv. 27 · 검은 멧돼지 처치 0 / 5 → 단에게 보고
+
+갈대 가시
+
+
+
+src/techniques.js
+
+### lesson.spring · 마지막 한 모금
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+샘터까지 자원을 아껴야 해요. 실전에서 기술을 일곱 번 쓰고 돌아오면 물 한 모금의 비결을 나눌게요.
+
+Lv. 30 · 직접 전투 기술 성공 0 / 7 → 단에게 보고
+
+샘물 호흡
+
+
+
+src/techniques.js
+
+### lesson.finish · 마지막 쐐기
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+수레가 멎어도 바퀴에 쐐기를 박을 때까지는 끝난 게 아니에요. 여덟 번 길을 지켜 주세요.
+
+Lv. 33 · 적 처치 0 / 8 → 단에게 보고
+
+쐐기 일격
+
+
+
+src/techniques.js
+
+### lesson.ripple · 돌아오는 메아리
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+방울이 한 번 울려도 메아리는 둘이에요. 전투 중 기술을 여덟 번 성공시키면 그 이치를 알게 될 거예요.
+
+Lv. 36 · 직접 전투 기술 성공 0 / 8 → 단에게 보고
+
+메아리
+
+
+
+src/techniques.js
+
+### lesson.sanctuary · 끝까지 함께
+
+훈련관 단 · 기사 · 야수 · 사제 · 약초술사 · 도적 · 사냥꾼 · 잿빛 들짐승 · 검은 멧돼지
+
+마지막 수레가 마을에 닿을 때까지 버티는 게 호위의 몫이죠. 열 번 길을 지키고 내 마지막 수업을 받으러 오세요.
+
+Lv. 39 · 적 처치 0 / 10 → 단에게 보고
+
+단의 결의
+
+
+
+src/techniques.js
 
 ## 이어서 개발하기
 

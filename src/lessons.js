@@ -1,0 +1,112 @@
+import {LESSONS, catalogue, known, lessonById} from './techniques.js';
+import {PLACES, distance} from './world.js';
+
+const objectives = {
+  kill:'적 처치', wolf:'잿빛 들짐승 처치', boar:'검은 멧돼지 처치',
+  dodge:'전투 중 회피 사용', skill:'직접 전투 기술 성공',
+};
+
+export function nextLesson(game) {
+  return LESSONS.find(e=>e.level<=game.player.level && !known(game,e.id));
+}
+
+export function activeLesson(game) {
+  const state=game.quests.lesson;
+  const lesson=lessonById(state?.id);
+  if (!lesson) return null;
+  return {...lesson, progress:state.progress, ready:state.progress>=lesson.goal};
+}
+
+export function acceptLesson(game,id) {
+  const lesson=lessonById(id);
+  if (game.fallen || game.revival || !lesson || game.quests.lesson ||
+      game.player.level<lesson.level || known(game,id)) return false;
+  game.quests.lesson={id,progress:0};
+  game.pinnedQuest='lesson';
+  game.revision++;
+  return true;
+}
+
+export function restoreLesson(game,saved) {
+  const lesson=lessonById(saved?.id);
+  if (!lesson || game.player.level<lesson.level || known(game,lesson.id)) return;
+  const progress=Number.isFinite(saved.progress) ? Math.trunc(saved.progress) : 0;
+  game.quests.lesson={id:lesson.id,progress:Math.max(0,Math.min(progress,lesson.goal))};
+}
+
+export function recordLesson(game,event,enemy) {
+  const state=game.quests.lesson;
+  if(!state || game.fallen || enemy?.kind==='training') return;
+  const lesson=lessonById(state.id);
+  if(state.progress>=lesson.goal) return;
+  if(lesson.task!==event && !(event==='kill' && lesson.task===enemy?.kind))return;
+  state.progress++;
+  game.revision++;
+  if(state.progress===lesson.goal) {
+    game.soundEvents.push('quest-next');
+    game.lessonNotice={text:'수련 완료 · 훈련관 단에게 보고',until:game.time+4};
+  }
+}
+
+export function lessonGoal(entry) {
+  return objectives[entry.task]+' '+(entry.progress??0)+' / '+entry.goal;
+}
+
+export function lessonObjective(game) {
+  const entry=activeLesson(game);
+  if(!entry)return null;
+  const skill=catalogue(game.player.classId).find(s=>s.id===entry.id);
+  return {id:'lesson',title:entry.title,text:entry.ready?'마을 남쪽 훈련관 단에게 보고':lessonGoal(entry),
+    hint:entry.ready?skill.name+' 배우기':'실습 골렘 제외 · '+skill.name+' 수련',
+    next:skill.name+' 습득',stage:entry.ready?'보고 가능':'수련 중',done:false};
+}
+
+export function lessonTarget(game,enemy) {
+  const entry=activeLesson(game);
+  if(!entry || entry.ready || enemy.kind==='training')return false;
+  return ['wolf','boar'].includes(entry.task) ? entry.task===enemy.kind :
+    ['wolf','boar','moss','briar'].includes(enemy.kind);
+}
+
+export function lessonPoint(game) {
+  const entry=activeLesson(game);
+  if(!entry || entry.ready)return PLACES.trainer;
+  let best, nearest=Infinity;
+  for(const enemy of game.monsters) {
+    if(!lessonTarget(game,enemy) || (enemy.y<0 && game.player.y>=0))continue;
+    const cost=distance(game.player,enemy)+(enemy.health<=0 || enemy.returning ? 2000 : 0);
+    if(cost<nearest) {
+      nearest=cost;
+      best=enemy.health>0&&!enemy.returning ? enemy : {...enemy.home,waiting:true};
+    }
+  }
+  return best;
+}
+
+export function lessonAction(game) {
+  const current=activeLesson(game);
+  const lesson=current??nextLesson(game);
+  if(!lesson || (current&&!current.ready) || game.quests.training==='practice')return null;
+  const skill=catalogue(game.player.classId).find(s=>s.id===lesson.id);
+  const reporting=Boolean(current);
+  return {
+    id:reporting?'lesson-report':'lesson-start',
+    label:reporting?skill.name+' 배우기':lesson.title+' 수락',
+    detail:reporting?skill.description:lessonGoal(lesson)+' · 보상 '+skill.name,
+    topic:'기술 수련 · '+lesson.title,
+    story:reporting?'수고했어요. 이제 '+skill.name+' 기술을 맡길 수 있겠군요. 기술서에서 손에 맞는 칸을 골라 보세요.':lesson.story,
+  };
+}
+
+export function finishLesson(game) {
+  const current=activeLesson(game);
+  if(!current?.ready || known(game,current.id))return false;
+  const p=game.player;
+  p.learned.push(current.id);
+  const index=p.slots.indexOf(null);
+  if(index>=0)p.slots[index]=current.id;
+  game.quests.lesson=null;
+  if(game.pinnedQuest==='lesson')game.pinnedQuest=null;
+  game.revision++;
+  return true;
+}

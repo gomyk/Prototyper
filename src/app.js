@@ -328,7 +328,10 @@ function paintUI() {
   ui['level-up'].hidden = !levelUp;
   if (levelUp) {
     const {health, mana, power} = game.levelUp.gains;
-    const text = '레벨 ' + game.levelUp.level + ' 달성\n생명력 +' + health + ' · ' + resource + ' +' + mana + ' · 공격력 +' + power;
+    const {promoted,lessons} = game.levelUp;
+    const bonus = [promoted.length && '승급 · '+promoted.slice(0,2).join(', ')+(promoted.length>2?' 외 '+(promoted.length-2)+'개':''),
+      lessons.length && '새 수련 · '+lessons[0]+' (기술서)'].filter(Boolean);
+    const text = '레벨 ' + game.levelUp.level + ' 달성\n생명력 +' + health + ' · ' + resource + ' +' + mana + ' · 공격력 +' + power + (bonus.length?'\n'+bonus.join('\n'):'');
     if (ui['level-up'].textContent !== text) ui['level-up'].textContent = text;
   }
   const capacityLabel = '가방 ' + bagSlotsUsed(player) + ' / ' + bagCapacity(player) + '칸';
@@ -601,8 +604,8 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       }
       lastConfirmedPlace = id;
       reopenPlaceAt = performance.now() + QUEST_READ_MS;
-      const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'horn-accept'].includes(option.id);
-      const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish'].includes(option.id);
+      const accept = ['accept-hunt', 'accept-well', 'begin-training', 'provision-accept', 'horn-accept','lesson-start'].includes(option.id);
+      const complete = ['finish-hunt', 'repair-well', 'learn-skill', 'provision-complete', 'horn-finish','lesson-report'].includes(option.id);
       if (!option.id.startsWith('exp-')) game.soundEvents.push(accept ? 'quest-accept' : complete ? 'quest-complete' : 'quest-next');
       if (option.id === 'finish-hunt') openPlace(id, true);
       else if (reward) openPlace(id, false, reward);

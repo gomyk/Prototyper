@@ -1,4 +1,6 @@
-import { actors, storyOnly, questLinks, supplyLinks, ties, regions } from './canon.mjs';
+import { LESSONS, catalogue } from '../../src/techniques.js';
+import { lessonGoal } from '../../src/lessons.js';
+import { lessonCast, actors, storyOnly, questLinks, supplyLinks, ties, regions } from './canon.mjs';
 import { CLASSES, CREATURES, PLACES } from '../../src/world.js';
 import { MONSTER_RULES } from '../../src/rules.js';
 import { FIELD_SKILLS } from '../../src/field-skills.js';
@@ -14,7 +16,12 @@ quests.splice(4,0,...provisionQuests.map((e,i)=>[
   'provision.'+(i+1),e.title, i===3||i===4?'town west':i===5?'town south':e.loot || e.gate ? 'town plain south east':'town',supplyLinks[i],
   e.story, PLACES[e.giver].name+' → '+({3:'물동이 → 장터 물금 → 창고 배급 장부',5:'남쪽 수레 고삐 → 작업대 대조'}[i]??e.goal)+' → '+PLACES[e.report].name,ITEMS[e.item].name+' · 경험치 6',e.thanks
 ]));
-const sourceFile=id=>id==='horn'?'horns':id.startsWith('provision')?'provisions':id.startsWith('forest')||id==='restore'?'expansion':id==='forge'?'forge':'quests';
+for(const lesson of LESSONS) {
+  const reward=lesson.id==='opener'?Object.keys(CLASSES).map(k=>catalogue(k)[2].name).join(' / '):lesson.name;
+  quests.push(['lesson.'+lesson.id,lesson.title,'town plain',lessonCast,lesson.story,
+    'Lv. '+lesson.level+' · '+lessonGoal(lesson)+' → 단에게 보고',reward]);
+}
+const sourceFile=id=>id.startsWith('lesson.')?'techniques':id==='horn'?'horns':id.startsWith('provision')?'provisions':id.startsWith('forest')||id==='restore'?'expansion':id==='forge'?'forge':'quests';
 export const steps=quests.map(([id,name,zones,cast,why,action,result,reply])=>({
  id,name,zones:zones.split(' '),cast:cast.split(' '),why,action,result,reply,source:'src/'+sourceFile(id)+'.js'
 }));

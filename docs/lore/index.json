@@ -278,7 +278,20 @@
         "town"
       ],
       "tasks": [
-        "training"
+        "training",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/knight.png",
       "motion": [
@@ -336,7 +349,20 @@
         "town"
       ],
       "tasks": [
-        "training"
+        "training",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/beast.png",
       "motion": [
@@ -393,7 +419,20 @@
         "town"
       ],
       "tasks": [
-        "training"
+        "training",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/priest.png",
       "motion": [
@@ -450,7 +489,20 @@
         "town"
       ],
       "tasks": [
-        "training"
+        "training",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/herbalist.png",
       "motion": [
@@ -507,7 +559,20 @@
         "town"
       ],
       "tasks": [
-        "training"
+        "training",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/rogue.png",
       "motion": [
@@ -564,7 +629,20 @@
         "town"
       ],
       "tasks": [
-        "training"
+        "training",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/hunter.png",
       "motion": [
@@ -663,7 +741,20 @@
         "provision.6",
         "provision.7",
         "provision.8",
-        "horn"
+        "horn",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/trainer.png",
       "motion": [],
@@ -1015,7 +1106,20 @@
       ],
       "tasks": [
         "hunt",
-        "provision.3"
+        "provision.3",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/wolf.png",
       "motion": [
@@ -1061,7 +1165,20 @@
       "tasks": [
         "hunt",
         "provision.3",
-        "provision.7"
+        "provision.7",
+        "lesson.opener",
+        "lesson.breath",
+        "lesson.sweep",
+        "lesson.snare",
+        "lesson.ward",
+        "lesson.cut",
+        "lesson.drain",
+        "lesson.step",
+        "lesson.sting",
+        "lesson.spring",
+        "lesson.finish",
+        "lesson.ripple",
+        "lesson.sanctuary"
       ],
       "image": "plates/boar.png",
       "motion": [],
@@ -1699,6 +1816,305 @@
       "action": "파수꾼 7마리 → 수호수 처치 → 솔에게 보고",
       "result": "최소 Lv.10, 쪽지 단서. 수호갑은 시체 별도 확률",
       "source": "src/expansion.js"
+    },
+    {
+      "id": "lesson.opener",
+      "name": "첫 호위",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "수레를 미는 동안 뒤에서 짐승이 달려들어요. 세 번만 길을 터 주면, 한 호흡에 반격하는 법을 보여 줄게요.",
+      "action": "Lv. 3 · 적 처치 0 / 3 → 단에게 보고",
+      "result": "방패 밀치기 / 앞발 후려치기 / 여명 섬광 / 쐐기풀 가루 / 교차 베기 / 매의 일격",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.breath",
+      "name": "바퀴 사이로",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "수레 앞을 막아도 옆에서 밀려올 수 있어요. 싸우는 중에 두 번 몸을 피하고 숨을 골라 봐요.",
+      "action": "Lv. 6 · 전투 중 회피 사용 0 / 2 → 단에게 보고",
+      "result": "고른 숨",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.sweep",
+      "name": "빈틈을 잇는 손",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "한 번 막고 나서 손을 놓으면 다음 수레가 막혀요. 실전에서 배운 기술을 세 번 성공시켜 봐요.",
+      "action": "Lv. 9 · 직접 전투 기술 성공 0 / 3 → 단에게 보고",
+      "result": "물결 베기",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.snare",
+      "name": "끊어진 고삐",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "멧돼지가 고삐를 끊고 달아나는 바람에 물통이 깨졌어요. 검은 멧돼지 세 마리를 막아 주세요.",
+      "action": "Lv. 12 · 검은 멧돼지 처치 0 / 3 → 단에게 보고",
+      "result": "덩굴 매듭",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.ward",
+      "name": "한 발 뒤로",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "골렘이 한 발 뒤로 빠져야 내 손목도 버틸 수 있더군요. 전투 중 네 번 물러나는 연습을 해 봐요.",
+      "action": "Lv. 15 · 전투 중 회피 사용 0 / 4 → 단에게 보고",
+      "result": "겹방벽",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.cut",
+      "name": "소리를 듣는 법",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "시끄러운 들판에서도 적이 숨을 들이킬 때를 골라야 해요. 전투 기술 다섯 번으로 박자를 익혀 봐요.",
+      "action": "Lv. 18 · 직접 전투 기술 성공 0 / 5 → 단에게 보고",
+      "result": "울림 끊기",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.drain",
+      "name": "메마른 길목",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "잿빛 들짐승 여섯 마리를 막아 주세요. 긴 싸움에도 기운을 아껴 두는 법을 알려 줄게요.",
+      "action": "Lv. 21 · 잿빛 들짐승 처치 0 / 6 → 단에게 보고",
+      "result": "이슬 거두기",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.step",
+      "name": "두 번째 발걸음",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "한 번 피한 뒤에도 발을 멈추지 마세요. 전투 중 회피 다섯 번이면 다음 발걸음이 가벼워질 거예요.",
+      "action": "Lv. 24 · 전투 중 회피 사용 0 / 5 → 단에게 보고",
+      "result": "가벼운 발",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.sting",
+      "name": "갈대 끝의 가시",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "멧돼지 다섯 마리를 상대하며 긴 털 사이의 빈틈을 찾아보세요. 가는 갈대도 때로는 창이 됩니다.",
+      "action": "Lv. 27 · 검은 멧돼지 처치 0 / 5 → 단에게 보고",
+      "result": "갈대 가시",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.spring",
+      "name": "마지막 한 모금",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "샘터까지 자원을 아껴야 해요. 실전에서 기술을 일곱 번 쓰고 돌아오면 물 한 모금의 비결을 나눌게요.",
+      "action": "Lv. 30 · 직접 전투 기술 성공 0 / 7 → 단에게 보고",
+      "result": "샘물 호흡",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.finish",
+      "name": "마지막 쐐기",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "수레가 멎어도 바퀴에 쐐기를 박을 때까지는 끝난 게 아니에요. 여덟 번 길을 지켜 주세요.",
+      "action": "Lv. 33 · 적 처치 0 / 8 → 단에게 보고",
+      "result": "쐐기 일격",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.ripple",
+      "name": "돌아오는 메아리",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "방울이 한 번 울려도 메아리는 둘이에요. 전투 중 기술을 여덟 번 성공시키면 그 이치를 알게 될 거예요.",
+      "action": "Lv. 36 · 직접 전투 기술 성공 0 / 8 → 단에게 보고",
+      "result": "메아리",
+      "source": "src/techniques.js"
+    },
+    {
+      "id": "lesson.sanctuary",
+      "name": "끝까지 함께",
+      "zones": [
+        "town",
+        "plain"
+      ],
+      "cast": [
+        "trainer",
+        "knight",
+        "beast",
+        "priest",
+        "herbalist",
+        "rogue",
+        "hunter",
+        "wolf",
+        "boar"
+      ],
+      "why": "마지막 수레가 마을에 닿을 때까지 버티는 게 호위의 몫이죠. 열 번 길을 지키고 내 마지막 수업을 받으러 오세요.",
+      "action": "Lv. 39 · 적 처치 0 / 10 → 단에게 보고",
+      "result": "단의 결의",
+      "source": "src/techniques.js"
     }
   ]
 }

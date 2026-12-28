@@ -1,3 +1,5 @@
+import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective, lessonPoint, lessonTarget, nextLesson } from './lessons.js';
+import { catalogue } from './techniques.js';
 import { resourceName } from './resource.js';
 import {hornStage,hornSite,hornObjective,hornDialogue,performHorn,HORN_ID} from './horns.js';
 import { voices } from './chronicle.js';
@@ -14,6 +16,7 @@ const mainQuest = { type: 'main', label: '메인 퀘스트' };
 const tutorialQuest = { type: 'tutorial', label: '튜토리얼' };
 
 export function questCategory(id) {
+  if(id==='lesson')return {type:'side',label:'기술 수련'};
   if(id==='horn')return {type:'side',label:'선택 의뢰'};
   if (['well', 'restore', 'forest'].includes(id)) return mainQuest;
   if (['hunt', 'training', 'provision', 'forge'].includes(id)) return tutorialQuest;
@@ -40,6 +43,7 @@ export function questPlace(game, id) {
     case 'hunt': return quests.hunt === 'available' || huntReady(game) ? 'caretaker' : null;
     case 'well': return { available: 'caretaker', inspect: 'well', workshop: 'workshop', repair: 'well' }[quests.well];
     case 'training': return practicingNearTrainer(game) && CLASSES[game.player.classId].role !== '힐러' ? null : 'trainer';
+    case 'lesson': return activeLesson(game)?.ready ? 'trainer' : null;
     case 'forge': return 'smith';
     case 'provision': return provisionPlace(game);
     case 'horn': return hornSite(game);
@@ -84,6 +88,7 @@ export function isPatrolDrop(game, drop) {
 const completedStage = { hunt: 'done', training: 'learned', well: 'restored', forge: 'done' };
 
 export function canTrackQuest(game, id) {
+  if(id==='lesson')return Boolean(activeLesson(game));
   if(id==='horn')return Boolean(hornStage(game));
   if (id === 'provision') return Boolean(currentProvision(game));
   if (id === 'restore' || id === 'forest') return Boolean(expansionObjective(game, id));
@@ -93,6 +98,7 @@ export function canTrackQuest(game, id) {
 export function trackedQuest(game) {
   const { quests, pinnedQuest } = game;
   if (canTrackQuest(game, pinnedQuest)) return pinnedQuest;
+  if (activeLesson(game)) return 'lesson';
   if (canTrackQuest(game, 'restore')) return 'restore';
   if (canTrackQuest(game, 'forest')) return 'forest';
   if (quests.training === 'practice' || quests.training === 'report') return 'training';
@@ -141,6 +147,7 @@ function huntDestination(game) {
 }
 
 function questDestination(game, id) {
+  if (id==='lesson')return lessonPoint(game);
   const place = questPlace(game, id);
   let point = PLACES[place] ?? expansionObjective(game, id)?.point;
   if (!point && id === 'hunt') point = huntDestination(game);
@@ -150,6 +157,7 @@ function questDestination(game, id) {
 }
 
 function questMapAction(game, id) {
+  if(id==='lesson')return activeLesson(game)?.ready?'interact':'kill';
   const { quests } = game;
   if (id === 'hunt' && quests.hunt === 'hunt' && !huntReady(game)) {
     return quests.huntLoot < HUNT_GOAL ? 'loot' : 'kill';
@@ -247,6 +255,7 @@ export function questMapMarkers(game) {
   const tracked = trackedQuest(game);
   const { quests } = game;
   const inProgress = [
+    activeLesson(game) && 'lesson',
     quests.hunt === 'hunt' && 'hunt',
     ['inspect', 'workshop', 'repair'].includes(quests.well) && 'well',
     ['practice', 'report'].includes(quests.training) && 'training',
@@ -270,6 +279,7 @@ export function questMapMarkers(game) {
 
 export function questMonsterAction(game, monster) {
   if (monster.returning || monster.health <= 0) return null;
+  if (game.pinnedQuest==='lesson' && lessonTarget(game,monster))return 'kill';
   if(monster.id===HORN_ID && game.quests.horn==='answer')return 'kill';
   if (monster.kind === 'echo' && game.quests.restore === 'hunt') return 'loot';
   if (isForestMonster(monster.kind) && game.quests.forest === 'scout' && monster.kind !== 'forestboss') return 'kill';
@@ -282,6 +292,10 @@ export function questMonsterAction(game, monster) {
 
 export function questMarkers(game, id) {
   const existing = originalQuestMarkers(game, id);
+  if (id==='trainer' && !existing.length) {
+    if(activeLesson(game))return [activeLesson(game).ready?'ready':'pending'];
+    if(nextLesson(game))return ['offer'];
+  }
   if (id === 'ranger') {
     const stage = game.quests.forest;
     if (['enter', 'intro'].includes(stage)) return ['offer'];
@@ -368,13 +382,17 @@ export function describePlace(game, id, preferred) {
     ...action,
     story: ['accept-hunt','accept-well'].includes(action.id) ? caretakerStory(game, action.id) : original.text,
   }));
+  if(id==='trainer'){
+    const lesson=lessonAction(game);
+    if(lesson)actions.push(lesson);
+  }
   if (provision) actions.push({ ...provision.action, story: provision.text, topic: provision.title });
   if (!actions.length) return original;
   const tracked = trackedQuest(game);
   const desired = preferred ?? (tracked === 'provision' ? provision?.action.id :
     tracked === 'well' ? 'accept-well' : tracked === 'training' ? 'begin-training' : null);
   const priority = action => {
-    if (action.id === 'finish-hunt') return 0;
+    if (action.id === 'finish-hunt' || action.id === 'lesson-report') return 0;
     if (action.id === 'provision-complete' || action.id === 'learn-skill') return 1;
     if (action.id === desired) return 2;
     return 3;
@@ -448,6 +466,19 @@ export function performInteraction(game, place, action) {
   if (!Object.hasOwn(PLACES, place) || distance(game.player, PLACES[place]) > INTERACTION_RANGE ||
       !describePlace(game, place).actions.some(option => option.id === action)) return false;
   const quests = game.quests;
+  if (action==='lesson-start') {
+    if(!acceptLesson(game,nextLesson(game)?.id))return false;
+    notify(game,lessonObjective(game).text);
+    return true;
+  }
+  if (action==='lesson-report') {
+    const id=activeLesson(game)?.id;
+    if(game.fallen || !finishLesson(game))return false;
+    const index=game.player.slots.indexOf(id);
+    const skill=catalogue(game.player.classId).find(s=>s.id===id);
+    notify(game,skill.name+' 습득 · '+(index<0?'기술서에서 등록':(index+1)+'번 칸 등록'));
+    return true;
+  }
   if(action.startsWith('horn-'))return performHorn(game,action);
   if (action.startsWith('exp-')) return performExpansion(game, action);
   if (action.startsWith('provision-')) {
@@ -580,6 +611,7 @@ export function objectives(game) {
     { id: 'forge', title: '순찰대의 장비 손질', text: forge[quests.forge],
       stage: { available: '수락 가능', repair: '수리 실습', upgrade: '강화 실습', report: '보고 가능', done: '완료' }[quests.forge],
       done: quests.forge === 'done' },
+    ...(activeLesson(game) ? [lessonObjective(game)] : []),
     ...(supply ? [supply] : []),
     ...(hornStage(game)?[hornObjective(game)]:[]),
     ...['restore', 'forest'].map(id => expansionObjective(game, id)).filter(Boolean).map(({ point, ...entry }) => entry),
