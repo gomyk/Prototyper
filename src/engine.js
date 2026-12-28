@@ -1,5 +1,7 @@
 import Phaser from '/vendor/phaser.js';
+import { ENEMY_MIX } from './enemy-audio.js';
 const MIX = {
+  ...ENEMY_MIX,
   hit: 0.83, claw: 0.78, dagger: 0.76, bow: 0.77, spell: 0.72, thorn: 0.74, loot: 0.55,
   hurt: 0.67, fall: 0.72, revive: 0.77, 'revive-short': 0.77,
   'skill-guard': 0.89, 'skill-roar': 0.85, 'skill-grace': 0.77,
@@ -7,7 +9,7 @@ const MIX = {
   'quest-accept': 0.57, 'quest-complete': 0.68, 'level-up': 0.77,
 };
 const EFFECTS = Object.keys(MIX);
-const VARIED = new Set(['hit', 'claw', 'dagger', 'bow', 'spell', 'thorn', 'hurt']);
+const VARIED = new Set([...Object.keys(ENEMY_MIX), 'hit', 'claw', 'dagger', 'bow', 'spell', 'thorn', 'hurt']);
 const RATES = [1, 0.967, 1.029, 0.985];
 
 export function createEngine(canvas) {

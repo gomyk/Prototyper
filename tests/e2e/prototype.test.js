@@ -1,3 +1,4 @@
+import { ENEMY_MIX } from '../../src/enemy-audio.js';
 import { test, expect } from '@playwright/test';
 import { QUEST_READ_MS } from '../../src/quest-input.js';
 import { createGame, snapshot } from '../../src/state.js';
@@ -7,7 +8,7 @@ async function start(page, profession = '기사', acceptPatrol = true) {
   await page.getByRole('button', { name: profession, exact: true }).click();
   await expect(page.locator('#character-name')).toContainText(profession);
   await expect(page.locator('#world')).toHaveAttribute('data-engine', 'Phaser 4.3.0');
-  await expect(page.locator('#world')).toHaveAttribute('data-sfx', '21');
+  await expect(page.locator('#world')).toHaveAttribute('data-sfx', String(21 + Object.keys(ENEMY_MIX).length));
   if (acceptPatrol) await interact(page, '우물지기 모아', '들판 순찰 의뢰 받기');
 }
 

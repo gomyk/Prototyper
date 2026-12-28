@@ -17,3 +17,9 @@
 `src/audio/hurt.wav`의 낮은 충격에는 **Kenney — Impact Sounds 1.0**의 `impactSoft_heavy_000.ogg`를 섞었다. 원본은 **CC0 1.0 Universal**이다. 원본 구간을 잘라 저역을 남겨 타격에 맞춘 뒤 생성 효과음과 합쳤다. [Kenney 배포자 페이지](https://kenney.itch.io/kenney-game-assets), [팩 라이선스 사본](https://github.com/GeorgeQLe/assets-sfx-combat/blob/main/LICENSES/kenney-impact-sounds-license.txt), [가져온 공개 사본과 크레디트](https://github.com/Barty-Bart/motion-graphics/blob/main/skills/sound-effects/LICENSES.md#bundled-sound-effects-sfx-all-cc0-10-public-domain-dedication), [CC0 라이선스 전문](https://creativecommons.org/publicdomain/zero/1.0/).
 
 RPG 소리 후속 후보로는 [Action Game SFX Starter](https://sfxmint.itch.io/action-game-sfx-starter)의 CC0 검격·방패·활·마법 샘플을 살펴봤다. 이번 빌드의 런타임 파일에는 포함되지 않는다. 무료 다운로드와 소스 자산 재배포 범위는 팩별로 확인한다.
+
+## 186~193회차 · 적의 공격과 주문
+
+OpenAI Sound로 이 프로젝트에서 새로 만든 동물 소리와 숲 효과음, 얼음과 회복 소리를 사용했다. 개별 동작의 시작에 맞춰 무음을 자르고 속도와 높낮이를 조정했다. 짧은 페이드와 음량 정규화를 적용한 48kHz 모노 PCM WAV다. 아래 파일의 위치는 src/audio다.
+
+- `enemy-wolf.wav` — 잿빛 들짐승 · 짧은 짖음과 물어뜯는 바람 소리

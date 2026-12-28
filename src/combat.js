@@ -1,3 +1,4 @@
+import { enemySound } from './enemy-audio.js';
 import { beginSpell, inSpell, interruptSpell } from './enemy-spells.js';
 import { district } from './lands.js';
 import { roadDistance } from './habitats.js';
@@ -554,6 +555,8 @@ export function updateCombat(game, dt) {
         monster.windup -= dt;
         if (monster.windup > 0) continue;
         pose(monster, 'lunge', null, game.time, elite ? 0.43 : 0.32);
+        const sound=enemySound(monster.kind);
+        if(sound)game.soundEvents.push(sound);
         const forward = (player.x - monster.x) * monster.facing.x + (player.y - monster.y) * monster.facing.y;
         if (range <= (elite ? 82 : 53) && forward >= -8) {
           const received = Math.min(player.health, monster.damage * damageScale);

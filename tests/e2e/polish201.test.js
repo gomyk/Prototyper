@@ -58,3 +58,22 @@ test('185 모바일 시전명과 남은 시간', async ({page}) => {
   expect(text[1]).toContain('13px');
   expect(text[2]).toBeGreaterThan(1.6);
 });
+
+async function verifyClip(page, kind) {
+  await field(page);
+  const result=await page.evaluate(async kind=>{
+    const {enemySound}=await import('/src/enemy-audio.js');
+    const id=enemySound(kind);
+    const res=await fetch('/src/audio/'+id+'.wav');
+    const ctx=new OfflineAudioContext(1,48000,48000);
+    const wav=await ctx.decodeAudioData(await res.arrayBuffer());
+    return [id,wav.duration,wav.getChannelData(0).slice(0,2400).some(x=>Math.abs(x)>.01)];
+  },kind);
+  expect(result[0]).toBe('enemy-'+kind);
+  expect(result[1]).toBeLessThan(1.2);
+  expect(result[2]).toBe(true);
+}
+
+test('186 잿빛 들짐승 공격음', async ({page}) => {
+  await verifyClip(page,'wolf');
+});
