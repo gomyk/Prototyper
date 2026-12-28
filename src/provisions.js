@@ -1,3 +1,4 @@
+import {ledgerEntry} from './ledger.js';
 import { huntingGround } from './habitats.js';
 import { ITEMS, canAddGear, grantGear, ownsGear } from './items.js';
 import { PLACES, distance, inRect } from './world.js';
@@ -7,7 +8,7 @@ export const provisionQuests = [
   {
     title: '수레의 빈 장부', giver: 'caretaker', target: 'workshop', report: 'caretaker', item: 'guard-gloves',
     story: '모아　나루가 장부를 빌리러 왔을 때 왜 개 발자국을 몇 개 그려도 되느냐고 묻나 했어요.\n나　빵집 앞에 누워 있다던 그 개 말이죠? 저도 보고 싶네요.\n모아　작업장 선반에 장부가 있어요. 수레 덮개의 물길을 따라가면 여덟 집이 천을 이은 순서도 알 수 있을 거예요.',
-    inspect: '장부 끝에 빵 부스러기가 낀다. 털어 내니 발바닥 모양이 보인다.\n나　앞발 두 개, 뒷발 두 개. 그런데 옆에 한 쌍이 더 있네?\n종이를 비스듬히 세우자 눌린 선들이 드러난다. 동쪽 문에서 시작한 길이 여덟 갈래로 갈라진다.',
+    inspect: ledgerEntry,
     thanks: '나　발자국이 여섯 개예요. 이 둘은 누구 거죠?\n모아　빵집 개가 새끼를 낳았어요. 나루가 그 조그만 발까지 그려 뒀네요.\n나　하마터면 못 보고 넘길 뻔했어요. 앗, 종이 모서리가 꽤 날카롭네요.\n모아　장부를 넘길 땐 이 장갑을 껴요. 류가 동전 셀 때만 쓰던 건데, 손끝이 아주 얇아요.',
     goal: '작업장에서 수레 장부 찾기', action: '수레 장부 챙기기',
   },

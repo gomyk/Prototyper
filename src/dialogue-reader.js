@@ -1,3 +1,4 @@
+import {ledgerEntry,ledgerPrints} from './ledger.js';
 import {voices} from './chronicle.js';
 import {cartCloth} from './cart-cloth.js';
 import {HUNT_GOAL} from './rules.js';
@@ -75,6 +76,7 @@ export function createReader(body,prefix,portrait,heroName){
       }
       span.append(words+(i===lines.length-1?'':'\n'));
       if(i===handoff || i===reveal)span.append(cartCloth(HUNT_GOAL,i===reveal));
+      if(source===ledgerEntry && i<2)span.append(ledgerPrints(i===1));
       return span;
     }));
     paint();

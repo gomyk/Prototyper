@@ -37,3 +37,26 @@ for(const [stage,action,n] of [['inspect','inspect-well',2],['repair','repair-we
     await expect(page.locator('#toast')).toBeInViewport({ratio:1});
   });
 }
+
+test('291 장부를 넘기고 돌아가면 작은 자국 두 개만 다시 가려진다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await visit(page,'workshop',{hunt:'done',well:'restored',provisionStage:'active'});
+  const drawing=page.locator('#place-text .ledger-prints:visible');
+  const action=page.locator("[data-place-action=provision-inspect]");
+  await expect(action).toBeInViewport({ratio:1});
+  await expect(drawing).toHaveAccessibleName(/부스러기/);
+  await expect(drawing.locator('g')).toHaveCount(4);
+  await page.locator('#talk-next').click();
+  await expect(drawing.locator('g')).toHaveCount(6);
+  await expect(drawing).toHaveAccessibleName(/작은 앞발/);
+  await page.setViewportSize({width:568,height:320});
+  await expect(drawing).toBeInViewport({ratio:1});
+  await expect(action).toBeInViewport({ratio:1});
+  await page.locator('#talk-prev').click();
+  await expect(drawing.locator('g')).toHaveCount(4);
+  await page.locator('#talk-all').click();
+  await expect(drawing).toHaveCount(2);
+  await page.locator('[data-place-action=provision-inspect]').click();
+  await expect(page.locator('#place-dialog')).toBeHidden();
+  await expect(page.locator('#quest-list')).toContainText('모아');
+});

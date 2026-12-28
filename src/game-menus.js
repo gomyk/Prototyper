@@ -1,3 +1,4 @@
+import {ledgerPrints} from './ledger.js';
 import {signalMark} from './signal-mark.js';
 import {cartCloth} from './cart-cloth.js';
 import { activeLesson } from './lessons.js';
@@ -100,6 +101,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       detail.textContent = entry.text;
       article.append(art,title,detail);
       if(entry.cloth)article.append(cartCloth(HUNT_GOAL,true));
+      if(entry.ledger)article.append(ledgerPrints(true));
       if(entry.signal)article.append(signalMark());
       if(entry.letter){
         const quote=document.createElement('blockquote');

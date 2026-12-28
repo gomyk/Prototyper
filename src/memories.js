@@ -27,7 +27,7 @@ export function villageMemories(game) {
   if(q.hunt==='done') add('merchant','류의 돌아온 수레',
     '류는 장부의 빈 장을 나루에게 내주었다. 아이는 길을 잃지 않으려고 수레 덮개의 물길을 손톱으로 꾹꾹 눌러 그렸다.');
   if(q.provisionIndex>=1) add('caretaker','작은 발자국 두 개',
-    '나루의 그림에서 발자국 여섯 개를 세었다. 빵집 개가 낳은 새끼는 장부 모퉁이에 앞발만 올려놓고 있었다.');
+    '나루의 그림에서 발자국 여섯 개를 세었다. 빵집 개가 낳은 새끼는 장부 모퉁이에 앞발만 올려놓고 있었다.',{ledger:true});
   if(q.provisionIndex>=2) add('trainer','동쪽 문 밖의 돌길',
     '피난 수레가 지나던 자리에 놓은 포석이다. 바퀴가 한쪽으로 쏠려 수레 끈이 닳았다. 지금도 돌 틈에 천 조각이 끼어 있다.');
   if(q.provisionIndex>=4) add('merchant','사과즙 창고의 손도장',
