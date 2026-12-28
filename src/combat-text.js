@@ -1,4 +1,11 @@
-const HEAD_HEIGHT = { wolf: 43, boar: 46, elite: 74, training: 53 };
+import { SPRITES } from './scene-art-layout.js';
+
+const labels = {crit:'치명타', crush:'강타', resist:'저항'};
+export function combatLabel({tone, outcome, value}) {
+  if (outcome === 'resist') return labels.resist;
+  const prefix = tone === 'heal' ? '+' : tone === 'hurt' ? '−' : '';
+  return (outcome ? labels[outcome] + ' ' : '') + prefix + value;
+}
 
 export function showCombatText(game, target, value, tone, outcome = null) {
   if (!(value > 0) && tone !== 'resist') return;
@@ -7,7 +14,7 @@ export function showCombatText(game, target, value, tone, outcome = null) {
   const duration = tone === 'skill' ? 1.05 : 0.92;
   game.effects.push({
     type: 'damage', id: ++game.effectSerial, tone, outcome, value: Math.ceil(value), x: target.x, y: target.y,
-    lane: nearby % 3, head: HEAD_HEIGHT[target.kind] ?? 62, life: duration, duration,
+    lane: nearby % 3, head: SPRITES[target.kind ?? target.classId]?.height ?? (target.kind === 'training' ? 53 : 62), life: duration, duration,
   });
 }
 
@@ -28,14 +35,15 @@ export function createCombatTextLayer(layer) {
         node = document.createElement('span');
         node.className = 'combat-number';
         node.dataset.tone = effect.tone;
-        const prefix = effect.tone === 'heal' ? '+' : effect.tone === 'hurt' ? '−' : '';
-        node.textContent = prefix + effect.value;
+        if (effect.outcome) node.dataset.outcome = effect.outcome;
+        node.textContent = combatLabel(effect);
         layer.append(node);
         nodes.set(effect.id, node);
       }
       const p = 1 - effect.life / effect.duration;
       const laneShift = [0, 18, -18][effect.lane];
-      const targetX = Math.max(18, Math.min(width - 18, screenX + laneShift + p * laneShift * 0.55));
+      const margin = effect.outcome ? Math.min(width/2, 88) : 18;
+      const targetX = Math.max(margin, Math.min(width - margin, screenX + laneShift + p * laneShift * 0.55));
       const targetY = Math.max(29, screenY - effect.head * camera.zoom - 35 - 25 * p - effect.lane * 8);
       const pop = 1 + 0.37 * Math.max(0, 1 - Math.abs(p - 0.13) * 5);
       node.style.transform = 'translate(' + Math.round(targetX) + 'px,' + Math.round(targetY) + 'px) translate(-50%,-50%) scale(' + pop.toFixed(2) + ')';

@@ -51,3 +51,9 @@ test('저항 시 무효, 실패 시 장비와 수비 적용',()=>{
   assert.equal(incomingSpell(100,s,.25,.09),0);
   assert.equal(incomingSpell(100,s,.25,.1),60);
 });
+
+import {combatLabel} from '../../src/combat-text.js';
+test('특수 판정 문자와 방향',()=>{
+  assert.equal(combatLabel({tone:'hurt',outcome:'crush',value:8}),'강타 −8');
+  assert.equal(combatLabel({outcome:'resist',value:0}),'저항');
+});

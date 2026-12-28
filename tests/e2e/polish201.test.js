@@ -188,3 +188,15 @@ test('199 적대 주문 저항 판정', async ({page}) => {
   expect(result[0]).toEqual(['resist',0,false]);
   expect(result[2][1]).toBe(10);
 });
+
+test('200 전투 결과를 글자와 색으로 구분', async ({page}) => {
+  await field(page);
+  expect(await page.evaluate(async()=>{
+    const {showCombatText,createCombatTextLayer}=await import('/src/combat-text.js');
+    const el=document.createElement('div'),g={effects:[],effectSerial:0};
+    el.style='position:fixed;inset:0';document.body.append(el);
+    showCombatText(g,{x:0,y:100},24,'hit','crit');
+    createCombatTextLayer(el)(g.effects,{x:0,y:0,zoom:1});
+    return el.firstChild.textContent;
+  })).toBe('치명타 24');
+});

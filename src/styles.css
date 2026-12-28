@@ -999,3 +999,9 @@ input { accent-color: #c99f64; }
 #stat-help summary{padding:9px 0;color:#f7d395;cursor:pointer}
 #stat-help p{margin:6px 0}
 @media(max-width:400px){#stats-pane .stat-rows{font-size:11px;gap:2px 6px}#stats-pane dt{word-break:keep-all}}
+
+.combat-number[data-outcome] { font-size:clamp(18px, 4vw, 23px); }
+.combat-number[data-outcome="crit"] { color:#ffdf50; }
+.combat-number[data-outcome="crush"] { color:#ffab69; }
+.combat-number[data-outcome="resist"] { color:#99ecff; }
+.combat-number[data-tone="hurt"][data-outcome] { color:#ff9288; }
