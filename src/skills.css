@@ -151,3 +151,11 @@ body[data-resource="energy"] #chosen-cost { color:#ffe07e; }
   .objective p,.objective-hint { font-size:10px; line-height:1.25; }
   .scene-bottom { right:400px; }
 }
+
+#bind-slots button.destination {
+  outline:2px solid #91ded7;
+  outline-offset:-4px;
+  background:#254748;
+}
+#quick-bind { background:linear-gradient(#36665e,#25413d); border-color:#87c5af; color:#f2fff3; }
+#skill-keys { -webkit-touch-callout:none; user-select:none; }

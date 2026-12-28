@@ -1,3 +1,4 @@
+import { slotLearned } from './techniques.js';
 import { huntingGround } from './habitats.js';
 import { voices } from './chronicle.js';
 import { FIELD_SKILLS } from './field-skills.js';
@@ -266,8 +267,9 @@ export function performExpansion(game, action) {
   } else if (action === 'exp-intro') {
     quests.forest = 'scout';
     quests.secondSkill = true;
+    const slot=slotLearned(game.player,'field');
     const xp = storyExperience(game, 50, 6);
-    notify(game, FIELD_SKILLS[game.player.classId].name + ' 습득 · 두 번째 기술 슬롯 · 경험치 +' + xp);
+    notify(game, FIELD_SKILLS[game.player.classId].name + ' 습득 · '+(slot<0?'기술서에서 등록':(slot+1)+'번 칸 등록')+' · 경험치 +' + xp);
     game.soundEvents.push('quest-accept');
   } else if (action === 'exp-tree') {
     quests.forest = 'report';

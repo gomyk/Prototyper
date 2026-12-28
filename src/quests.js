@@ -531,6 +531,7 @@ export function performInteraction(game, place, action) {
       break;
     case 'begin-training': {
       quests.training = 'practice';
+      game.player.skillPage = 0;
       game.training.health = 34;
       game.player.skillCooldown = 0;
       game.player.mana = maxMana(game.player);

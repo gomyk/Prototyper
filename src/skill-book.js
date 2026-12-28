@@ -50,7 +50,7 @@ function description(p,s) {
 }
 
 export function createSkillBook(ui,getGame,menus,apply) {
-  let hero, skills, byId, selected, feedback='', bookKey='', press, suppressUntil=0;
+  let hero, skills, byId, selected, feedback='', bookKey='', press, suppressClick=false, destination=-1;
   const book=ui['skills-dialog'];
   const slots=[],bindings=[];
   const list=ui['skill-list'];
@@ -87,11 +87,13 @@ export function createSkillBook(ui,getGame,menus,apply) {
     bookKey='';
   }
 
-  function toggle(id) {
+  function toggle(id,slot=-1) {
     const game=getGame();
     initialize(game.player);
     if(!book.open) {
-      selected=id || activeLesson(game)?.id || skills.find(s=>s.task && !known(game,s.id) && s.level<=game.player.level)?.id || selected || 'first';
+      destination=slot;
+      const available=slot>=0 && skills.find(s=>known(game,s.id) && !game.player.slots.includes(s.id));
+      selected=id || available?.id || (slot>=0 && skills.find(s=>known(game,s.id))?.id) || activeLesson(game)?.id || skills.find(s=>s.task && !known(game,s.id) && s.level<=game.player.level)?.id || selected || 'first';
       feedback='';
       bookKey='';
       paintBook();
@@ -107,7 +109,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
     if(id==='first' && (known(game,id) || ['practice','report'].includes(game.quests.training)))manualSkill(game);
     else if(id==='field' && known(game,id))manualFieldSkill(game);
     else if(id && known(game,id)) useTechnique(game,id,updateFocus(game));
-    else toggle(id);
+    else toggle(id,id?-1:index);
   }
 
   function bind(index) {
@@ -119,6 +121,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
     if(assignSlot(game,selected,index)){
       if(compact.matches)setPage(Math.floor(index/PAGE_SIZE));
       feedback=byId.get(selected).name+' · '+(index+1)+'번 등록';
+      destination=-1;
     } else feedback='첫 실습 전에는 1번을 유지합니다';
     bookKey='';
   }
@@ -139,12 +142,12 @@ export function createSkillBook(ui,getGame,menus,apply) {
     clock.id=prefix+'-clock';
     b.append(c,clock,key,label,status);
     b.addEventListener('click',event=>{
-      if(event.detail && performance.now()<suppressUntil)return;
+      if(event.detail && suppressClick)return;
       apply(()=>activate(i));
     });
     b.addEventListener('contextmenu',event=>{
       event.preventDefault();
-      if(!compact.matches)apply(()=>toggle(getGame().player.slots[i]));
+      if(!compact.matches && !book.open)apply(()=>toggle(getGame().player.slots[i],i));
     });
     ui['skill-keys'].append(b);
     slots.push({b,c,clock,label,status,key});
@@ -161,20 +164,48 @@ export function createSkillBook(ui,getGame,menus,apply) {
   ui['skill-page'].onclick=()=>apply(togglePage);
   const strip=ui['skill-keys'];
   strip.addEventListener('pointerdown',e=>{
-    if(compact.matches && !press)press={id:e.pointerId,x:e.clientX,y:e.clientY};
+    suppressClick=false;
+    if(!compact.matches || press || e.button!==0)return;
+    const slot=e.target.closest('.skill-slot');
+    if(!slot)return;
+    const index=Number(slot.dataset.index);
+    press={id:e.pointerId,x:e.clientX,y:e.clientY};
+    press.timer=setTimeout(()=>{
+      suppressClick=true;
+      press=null;
+      if(!book.open&&!menus.isOpen()&&!getGame().fallen)apply(()=>toggle(getGame().player.slots[index],index));
+    },480);
   });
-  strip.addEventListener('pointercancel',e=>{if(press?.id===e.pointerId)press=null;});
+  function cancelPress() {
+    clearTimeout(press?.timer);
+    press=null;
+  }
+  strip.addEventListener('pointermove',e=>{
+    if(press?.id===e.pointerId && Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){
+      clearTimeout(press.timer);
+      suppressClick=true;
+    }
+  });
+  strip.addEventListener('pointercancel',e=>{if(press?.id===e.pointerId)cancelPress();});
+  window.addEventListener('blur',cancelPress);
+  document.addEventListener('visibilitychange',cancelPress);
   strip.addEventListener('pointerup',e=>{
+    if(suppressClick)e.preventDefault();
     if(press?.id!==e.pointerId)return;
     const dx=e.clientX-press.x, dy=e.clientY-press.y;
-    press=null;
+    cancelPress();
     if(Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)*1.5) {
       e.preventDefault();
-      suppressUntil=performance.now()+300;
+      suppressClick=true;
       apply(togglePage);
     }
   });
 
+  ui['quick-bind'].onclick=()=>apply(()=>{
+    if(destination<0)return;
+    bind(destination);
+    book.close();
+  });
   ui['unbind-skill'].onclick=()=>apply(()=>{
     const game=getGame();
     const index=game.player.slots.indexOf(selected);
@@ -233,7 +264,15 @@ export function createSkillBook(ui,getGame,menus,apply) {
     const action=ui['lesson-action'];
     action.hidden=unlocked;
     action.disabled=false;
-    ui['unbind-skill'].hidden=!unlocked || index<0;
+    const editable=destination>=0 && (destination!==0 || known(game,'first'));
+    const quick=ui['quick-bind'];
+    quick.hidden=!unlocked || !editable || index===destination;
+    if(!quick.hidden) {
+      const old=p.slots[destination];
+      const verb=old && known(game,old) ? (index<0?'교체':'맞교환') : '등록';
+      put(quick,(destination+1)+'번에 '+verb+' 후 닫기');
+    }
+    ui['unbind-skill'].hidden=!unlocked || index<0 || !quick.hidden;
     let detail='';
     if(!unlocked) {
       if(s.id==='first'){
@@ -253,12 +292,13 @@ export function createSkillBook(ui,getGame,menus,apply) {
     } else if(!s.grows)detail='효과가 고정된 기술입니다.';
     ui['lesson-detail'].hidden=!detail;
     put(ui['lesson-detail'],detail);
-    put(ui['bind-feedback'],feedback || (unlocked?'등록할 칸을 선택하세요':'습득 후 등록 가능'));
+    put(ui['bind-feedback'],feedback || (editable?(destination+1)+'번에 넣을 기술 선택':unlocked?'등록할 칸을 선택하세요':'습득 후 등록 가능'));
     bindings.forEach((cell,i)=>{
       const linked=byId.get(p.slots[i]);
       cell.title=(i+1)+'번 · '+(linked?.name??'빈 칸');
       cell.setAttribute('aria-label',cell.title);
       cell.setAttribute('aria-pressed',String(i===index));
+      cell.classList.toggle('destination',editable && destination===i);
       cell.classList.toggle('locked',Boolean(linked&&!known(game,linked.id)));
       cell.disabled=i===0&&!known(game,'first')&&unlocked;
       paintSkill(cell.firstChild,linked?.icon??'');
@@ -271,6 +311,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
     const small=compact.matches;
     ui['skill-page'].hidden=!small;
     put(ui['skill-page'].firstElementChild,(p.skillPage+1)+'/2');
+    ui['skill-page'].setAttribute('aria-label',(p.skillPage===0?'6~10':'1~5')+'번 기술로 전환');
     const quest=activeLesson(game);
     ui['skill-book-toggle'].classList.toggle('new-lesson',Boolean(quest?.ready || (!quest && skills.some(s=>s.task&&!known(game,s.id)&&s.level<=p.level))));
     slots.forEach(({b,c,clock,label,status,key},i)=>{

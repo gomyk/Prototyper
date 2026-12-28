@@ -72,6 +72,7 @@ test('226 두 손가락으로 스틱을 유지하고 기술·전환·회피 후 
   const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
   const g=createGame('knight');
   g.quests.training='learned';g.quests.secondSkill=true;
+  Object.assign(g.player,{x:448,y:465}); // Open lane for a sustained two-finger gesture.
   await load(p,g);
   const cdp=await p.context().newCDPSession(p);
   const center=async (id,pointer)=>{
@@ -79,7 +80,7 @@ test('226 두 손가락으로 스틱을 유지하고 기술·전환·회피 후 
     return {x:box.x+box.width/2,y:box.y+box.height/2,id:pointer};
   };
   const stick=await center('touch-stick',1);
-  stick.x+=21;
+  stick.x+=7;
   const held=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
   const tap=async id=>{
     const second=await center(id,2);
@@ -118,4 +119,40 @@ test('226 키보드 이동 중 기본 공격 버튼으로 즉시 타격',async({
   await page.locator('#attack-button').click();
   await expect(page.locator('#attack-time')).toContainText(/초.*이동/);
   await page.keyboard.up('ArrowRight');
+});
+
+test('229 빈 칸 지정, 눌러서 편집과 즉시 교환, 쓸기 다음 누르기',async({browser})=>{
+  const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:320,height:640}});
+  const g=createGame('knight');
+  g.quests.training='learned';
+  g.quests.secondSkill=true;
+  Object.assign(g.player,{level:6,learned:['opener','breath']});
+  g.player.health=maxHealth(g.player);
+  await load(p,g);
+  await p.tap('#skill-page');
+  await p.tap('#slot-7-button');
+  await expect(p.locator('#bind-feedback')).toContainText('7번에');
+  await p.tap('[data-skill-id="breath"]');
+  await p.tap('#quick-bind');
+  await expect(p.locator('#slot-7-button')).toContainText('고른 숨');
+  const cdp=await p.context().newCDPSession(p);
+  const press=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const rect=await p.locator('#slot-7-button').boundingBox();
+  const at={x:rect.x+rect.width*.5,y:rect.y+rect.height*.5,id:3};
+  await press('touchStart',at);
+  await expect(p.locator('#skills-dialog')).toBeVisible();
+  await press('touchEnd');
+  await expect(p.locator('#chosen-name')).toContainText('고른 숨');
+  await p.tap('[data-skill-id="field"]');
+  await expect(p.locator('#quick-bind')).toContainText('맞교환');
+  await p.tap('#quick-bind');
+  await expect(p.locator('#slot-7-button')).toContainText('돌버팀');
+  await press('touchStart',at);
+  await press('touchMove',{...at,x:at.x+64});
+  await press('touchEnd');
+  await expect(p.locator('#skill-two-button')).toContainText('고른 숨');
+  await expect(p.locator('#skills-dialog')).toBeHidden();
+  await p.tap('#slot-3-button');
+  await expect(p.locator('#bind-feedback')).toContainText('3번에');
+  await p.close();
 });

@@ -1,5 +1,5 @@
 import { huntingGround } from './habitats.js';
-import {LESSONS, catalogue, known, lessonById} from './techniques.js';
+import {LESSONS, slotLearned, catalogue, known, lessonById} from './techniques.js';
 import {PLACES} from './world.js';
 
 const objectives = {
@@ -95,8 +95,7 @@ export function finishLesson(game) {
   if(!current?.ready || known(game,current.id))return false;
   const p=game.player;
   p.learned.push(current.id);
-  const index=p.slots.indexOf(null);
-  if(index>=0)p.slots[index]=current.id;
+  slotLearned(p,current.id);
   game.quests.lesson=null;
   if(game.pinnedQuest==='lesson')game.pinnedQuest=null;
   game.revision++;

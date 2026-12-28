@@ -131,3 +131,16 @@ test('224 칸 교환·해제와 대기 시간 보존',()=>{
   assert.equal(remaining(saved,'opener'),2);
   for(const index of [-1,10,1.5])assert.equal(assignSlot(g,'first',index),false);
 });
+
+test('229 솔 기술 예약 칸을 썼어도 빈 칸에 한 번 등록하고 열 칸이 차면 덮어쓰지 않는다',async()=>{
+  const {slotLearned}=await import('../../src/techniques.js');
+  const g=createGame('knight');
+  g.player.slots[1]='opener';
+  assert.equal(slotLearned(g.player,'field'),2);
+  assert.equal(slotLearned(g.player,'field'),2);
+  assert.equal(g.player.slots[1],'opener');
+  g.player.slots=LESSONS.slice(0,10).map(s=>s.id);
+  const before=[...g.player.slots];
+  assert.equal(slotLearned(g.player,'field'),-1);
+  assert.deepEqual(g.player.slots,before);
+});

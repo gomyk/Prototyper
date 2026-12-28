@@ -86,6 +86,13 @@ export function rankProgress(player,id,xpToLevel) {
   return {rank,next,earned,required};
 }
 
+export function slotLearned(player,id) {
+  let index=player.slots.indexOf(id);
+  if(index<0)index=player.slots.indexOf(null);
+  if(index>=0)player.slots[index]=id;
+  return index;
+}
+
 export function assignSlot(game,id,index) {
   const slots=game.player.slots;
   if (!Number.isInteger(index) || index<0 || index>=SLOT_COUNT || (id!==null && !known(game,id))) return false;
