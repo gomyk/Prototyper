@@ -81,3 +81,7 @@ test('186 잿빛 들짐승 공격음', async ({page}) => {
 test('187 검은 멧돼지 공격음', async ({page}) => {
   await verifyClip(page,'boar');
 });
+
+test('188 회색뿔 정예 공격음', async ({page}) => {
+  await verifyClip(page,'elite');
+});

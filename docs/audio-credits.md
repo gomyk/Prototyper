@@ -24,3 +24,4 @@ OpenAI Sound로 이 프로젝트에서 새로 만든 동물 소리와 숲 효과
 
 - `enemy-wolf.wav` — 잿빛 들짐승 · 짧은 짖음과 물어뜯는 바람 소리
 - `enemy-boar.wav` — 검은 멧돼지 · 거친 콧소리와 짧은 발굽 충격
+- `enemy-elite.wav` — 회색뿔 정예 · 낮게 내린 포효와 묵직한 충돌
