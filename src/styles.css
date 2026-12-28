@@ -183,7 +183,7 @@ meter::-webkit-meter-bar { border: 1px solid #221e25; border-radius: 0; backgrou
   box-shadow: inset 0 0 0 2px #25212d;
   border-radius: var(--frame-radius);
 }
-#mini-map { width: 100%; height: 100%; image-rendering: pixelated; }
+#mini-map { width: 100%; height: 100%; image-rendering: auto; }
 .quick-menu { display: grid; gap: 5px; }
 .character-menu, .quick-links { display: grid; gap: 4px; }
 .character-menu { grid-template-columns: 1.3fr 1fr; }

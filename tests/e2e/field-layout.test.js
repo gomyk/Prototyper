@@ -211,3 +211,22 @@ test('301 작은 세로·가로의 메뉴 그림 아래 한 줄 제목과 터치
     await page.locator('#close-bag').tap();
   }
 });
+
+test('303 회전 후 작은 지도 경로가 두 배 해상도와 부드러운 축소를 유지한다',async({page})=>{
+  const g=createGame('knight');
+  g.quests.hunt='hunt';
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(([k,v])=>localStorage.setItem(k,v),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  const map=page.locator('#mini-map');
+  await expect(page.locator('#world')).toBeFocused();
+  for(const [width,height] of [[320,568],[568,320]]){
+    await page.setViewportSize({width,height});
+    await expect(map).toHaveCSS('image-rendering','auto');
+    await expect.poll(()=>map.evaluate(c=>[c.width/c.clientWidth,c.height/c.clientHeight])).toEqual([2,2]);
+    await map.tap();
+    await expect(page.locator('#large-map')).toBeVisible();
+    await page.getByRole('button',{name:'큰 지도 닫기'}).tap();
+    await expect(page.locator('#world')).toBeFocused();
+  }
+});

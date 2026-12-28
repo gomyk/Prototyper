@@ -659,7 +659,8 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     combatText(game.effects, camera, prefersReducedMotion.matches, obstacles, plateStart);
     const mapRatio = Math.min(2, window.devicePixelRatio || 1);
     const mapArt = art.minimapView(phase);
-    paintMapOverview(miniMap, mapArt, game, questGoals, mapRatio, true);
+    // Supersample the small moving map even on 1x screens. Keep the large map at native density.
+    paintMapOverview(miniMap, mapArt, game, questGoals, 2, true);
     if (largeMap.closest('dialog').open) paintMapOverview(largeMap, mapArt, game, questGoals, mapRatio);
   }
 
