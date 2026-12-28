@@ -125,7 +125,6 @@ canvas { display: block; }
 meter { width: 100%; display: block; height: 12px; }
 meter::-webkit-meter-bar { border: 1px solid #221e25; border-radius: 0; background: #322a36; }
 .health meter::-webkit-meter-optimum-value { background: linear-gradient(#df7e66,#b54543 38%,#7c3338); border-radius: 0; }
-.mana meter::-webkit-meter-optimum-value { background: linear-gradient(#83c1d9,#457fab 38%,#355279); border-radius: 0; }
 .experience { height: 5px; }
 .experience::-webkit-meter-optimum-value { background: #bd9856; border-radius: 0; }
 .zone {
@@ -1059,8 +1058,6 @@ input { accent-color: #c99f64; }
 /* Class resource bars */
 body { --resource-light:#55caff; --resource-fill:#2677e3; --resource-dark:#103984; }
 body[data-resource="energy"] { --resource-light:#fff687; --resource-fill:#ffc724; --resource-dark:#bc7511; }
-.mana meter::-webkit-meter-optimum-value { background:linear-gradient(var(--resource-light),var(--resource-fill) 45%,var(--resource-dark)); }
-.mana meter::-moz-meter-bar { background:var(--resource-fill); }
 #mana-number { text-shadow:0 1px 2px #131121,1px 0 #131121,-1px 0 #131121,0 -1px #131121; }
 body[data-resource="energy"] .sheet-resources #sheet-mana,
 body[data-resource="energy"] .action small.low-mana { color:#ffe480; background:#483721; }
@@ -1141,3 +1138,12 @@ dialog input, dialog textarea { -webkit-user-select:text; user-select:text; }
 
 #place-text .hero-speaker { color: #a0ddff; }
 #place-text .npc-speaker { color: #ffda87; }
+
+/* Keep native meter semantics without platform-specific tinting. */
+.resource-line.mana { background:#322a36; border:1px solid #221e25; }
+#mana-meter { position:absolute; inset:0; height:100%; opacity:0; }
+#resource-fill {
+  display:block; height:100%; transform-origin:left; transform:scaleX(var(--remaining,1));
+  background:linear-gradient(var(--resource-light),var(--resource-fill) 45%,var(--resource-dark));
+}
+#mana-number { line-height:1; display:grid; place-items:center; }

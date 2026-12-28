@@ -13,7 +13,7 @@
 <body>
   <main class="app" aria-label="우물가">
     <section class="scene" id="scene" aria-label="우물가 게임 화면">
-      <canvas id="world" aria-label="흑백 마을과 회색 들판" tabindex="0"></canvas>
+      <canvas id="world" aria-label="우물가 마을과 동쪽 들판" tabindex="0"></canvas>
       <div class="scene-loading" id="scene-loading">
         <span id="loading-status" role="status">마을을 불러오는 중…</span>
         <progress id="loading-progress" aria-label="마을 그림 준비"></progress>
@@ -29,7 +29,7 @@
           <div class="vital-bars">
             <strong id="character-name">직업 선택</strong>
             <div class="resource-line health"><meter id="health-meter" min="0" max="100" value="100" aria-label="체력"></meter><span id="health-number">100 / 100</span></div>
-            <div class="resource-line mana"><meter id="mana-meter" min="0" max="100" value="100" aria-label="마나"></meter><span id="mana-number">100 / 100</span></div>
+            <div class="resource-line mana"><meter id="mana-meter" min="0" max="100" value="100" aria-label="마나"></meter><i id="resource-fill" aria-hidden="true"></i><span id="mana-number">100 / 100</span></div>
             <meter class="experience" id="xp-meter" min="0" max="58" value="0" aria-label="경험치"></meter>
             <div class="xp-line"><small id="xp-label" class="xp-label">경험치 0 / 58</small><small id="xp-delta" class="xp-delta" hidden></small></div>
           </div>

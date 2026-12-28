@@ -265,3 +265,23 @@ test('234 브라우저 클릭이 없는 터치와 후속 클릭 모두 한 번�
     expect(await p.evaluate(()=>window.slotClicks)).toBe(2);
   }finally{await p.close();}
 });
+
+for(const [hero,resource,color] of [['hunter','기력','rgb(255, 199, 36)'],['knight','마나','rgb(38, 119, 227)']]){
+  test('245 '+resource+' 막대 색과 남은 양',async({page})=>{
+    const game=createGame(hero);
+    game.player.mana=Math.floor(maxMana(game.player)/2);
+    await load(page,game);
+    const meter=page.locator('#mana-meter');
+    await expect(meter).toHaveAccessibleName(resource);
+    await expect(meter).toHaveCSS('opacity','0');
+    const fill=page.locator('#resource-fill');
+    await expect(fill).toBeVisible();
+    await expect(fill).toHaveCSS('background-image',new RegExp(color.replaceAll('(','\\(').replaceAll(')','\\)')));
+    const [ratio,actual]=await fill.evaluate(el=>{
+      const meter=document.querySelector('#mana-meter');
+      return [el.getBoundingClientRect().width/el.offsetWidth,meter.value/meter.max];
+    });
+    expect(ratio).toBeCloseTo(actual,1);
+    expect(ratio).toBeLessThan(1);
+  });
+}

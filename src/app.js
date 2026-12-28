@@ -49,7 +49,7 @@ window.addEventListener('message',event=>{
 });
 ui['journal-dialog'].addEventListener('close',()=>guide.close());
 const profile = new URLSearchParams(window.location.search).get('profile');
-const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158','level1-243'].includes(profile);
+const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158','level1-243','level1-245'].includes(profile);
 const saveKey = levelOneProfile ? SAVE_KEY + '-' + profile : SAVE_KEY;
 const storage = browserStorage(saveKey);
 ui['profile-note'].hidden = !levelOneProfile;
@@ -309,6 +309,9 @@ function paintUI() {
   ui['health-number'].textContent = Math.ceil(player.health) + ' / ' + health;
   ui['mana-meter'].max = mana;
   ui['mana-meter'].value = player.mana;
+  const ratio = String(ui['mana-meter'].value / mana);
+  const fill = ui['resource-fill'];
+  if (fill.style.getPropertyValue('--remaining') !== ratio) fill.style.setProperty('--remaining', ratio);
   ui['mana-number'].textContent = resource + ' ' + Math.floor(player.mana) + ' / ' + mana;
   ui['combat-status'].textContent = fighting ? '전투 중' : '';
   ui['level-info'].textContent = 'Lv. ' + player.level;
@@ -481,7 +484,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
     info.actions.push({ id: 'track-trainer', label: '훈련관 단 추적', detail: '일지와 미니맵에서 첫 직업 기술 안내' });
   }
   if (patrolReport && game.quests.well === 'available') {
-    info.actions.push({ id: 'hear-well', label: '우물 고장 이야기 듣기', detail: '모아의 선택 의뢰를 읽고 수락 여부 결정' });
+    info.actions.push({ id: 'hear-well', label: '우물 고장 이야기 듣기', detail: '메인 퀘스트 · 나중에 수락 가능' });
   }
   ui['place-title'].textContent = supplyReward ? '보급 보상' : patrolReport ? '들판 순찰 완료' : PLACES[id].name;
   if (supplyReward) renderer.paintIcon(ui['place-icon'], ITEMS[supplyReward].icon, supplyReward);
@@ -522,7 +525,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   const chapter = ui['place-chapter'];
   function showStory(option) {
     const heading = supplyReward ? nextSupply ? '다음 의뢰 · ' + PLACES[id].name + '의 ' + nextSupply.title : '새로운 단서 · 빛실 담비'
-      : option?.topic ?? ({ 'accept-hunt': '첫 순찰 · 동쪽 짐수레 길', 'accept-well': '돌 틈의 색 · 광장 우물',
+      : option?.topic ?? ({ 'accept-hunt': '첫 순찰 · 동쪽 짐수레 길', 'accept-well': '헛도는 손잡이 · 광장 우물',
         'finish-hunt': '들판 순찰 · 보고', 'begin-training': '직업 훈련 · 첫 기술', 'learn-skill': '직업 훈련 · 실습 완료' })[option?.id];
     chapter.hidden = !heading;
     chapter.textContent = heading ?? '';
@@ -554,7 +557,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       preview.className='choice-story';
       preview.textContent = ({
         'accept-hunt':'나루가 짐수레를 놓고 도망쳐 왔어요. 아이가 돌아갈 길을 열어 주세요.',
-        'accept-well':'신탁의 날부터 우물이 멎었어요. 큰물에도 버틴 손잡이인데, 물은 오늘치뿐이에요.',
+        'accept-well':'오늘 아침부터 우물이 멎었어요. 큰물에도 버틴 손잡이인데, 물은 오늘치뿐이에요.',
         'begin-training':'수레를 막다 다친 제 손 때문입니다. 한이 만든 골렘으로 연습해 봅시다.',
       })[option.id] ?? option.story.split('\n')[0];
       button.append(preview);
@@ -715,6 +718,7 @@ function paintArrival() {
   const npc=who==='caretaker';
   renderer.paintPortrait(ui['arrival-face'],npc?'caretaker':game.player.classId,false);
   ui['arrival-speaker'].textContent=npc?'우물지기 모아':'나 · '+CLASSES[game.player.classId].name;
+  ui['arrival-line'].closest('.arrival-panel').scrollTop=0;
   ui['arrival-line'].textContent=text;
   ui['arrival-page'].textContent=(game.arrival+1)+' / '+arrivalLines.length;
   ui['arrival-next'].textContent=game.arrival===arrivalLines.length-1?'들판 순찰 시작':'다음 대화  ▸';

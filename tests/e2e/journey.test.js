@@ -112,7 +112,7 @@ test.describe('세로 화면 이야기',()=>{
     await page.goto('/');
     await expect(page.locator('#world')).toBeFocused();
     await page.locator('#interact-button').tap();
-    await expect(page.locator('[data-place-action="accept-well"] .choice-story')).toContainText('신탁의 날');
+    await expect(page.locator('[data-place-action="accept-well"] .choice-story')).toContainText('오늘 아침부터');
     await page.locator('[data-place-action="accept-hunt"]').tap();
     await page.reload();
     await expect(page.locator('#world')).toBeFocused();
@@ -120,7 +120,7 @@ test.describe('세로 화면 이야기',()=>{
     await page.locator('#toggle-memory').tap();
     const pages=page.locator('#memory-pages');
     await expect(pages).toContainText('나루');
-    await expect(pages).not.toContainText('담비');
+    await expect(pages).not.toContainText(/담비|색|신탁|버그|복원/);
     await expect(pages.locator('canvas')).toHaveCount(2);
     await page.locator('#toggle-memory').tap();
     await expect(page.locator('#journal-pages')).toBeVisible();

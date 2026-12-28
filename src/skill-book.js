@@ -306,7 +306,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
         detail='마을 남쪽의 훈련관 단에게서 실습을 마치고 보고하세요.';
         put(action,'단 추적');
       } else if(s.id==='field'){
-        detail='우물 복원 후 5레벨부터 방울다리 너머 숲지기 솔의 의뢰를 진행하세요.';
+        detail='북쪽 숲길이 열리면 5레벨부터 방울다리 너머 숲지기 솔의 의뢰를 진행하세요.';
         put(action,'숲지기 솔 추적');
         action.disabled=game.quests.restore!=='restored' || p.level<5;
       } else {

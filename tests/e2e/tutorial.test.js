@@ -87,7 +87,7 @@ test('56 순찰 보고에 기본 확인을 적용하고 보상과 첫 기술 안
   await expect(report.getByRole('button', { name: '우물 수리 의뢰 받기' })).toBeVisible();
 });
 
-test('61 순찰 보상에서 선택 의뢰 이야기를 열고 직접 수락한다', async ({ page }) => {
+test('61 순찰 보상에서 우물 이야기를 열고 직접 수락한다', async ({ page }) => {
   await loadTutorial(page, game => Object.assign(game.quests, { hunt: 'hunt', huntKills: 16, huntLoot: 16 }));
   await page.keyboard.press('e');
   await expect(page.getByRole('button', { name: '순찰 보고하고 보상 받기' })).toBeEnabled();
@@ -332,7 +332,7 @@ test.describe('320px에서 새 캐릭터', () => {
     await expect(gear.locator('#equipment-slots')).toContainText('길잡이 장갑');
   });
 
-  test('52 첫 대화의 터치 입력과 순찰·선택 의뢰를 보여준다', async ({ page }) => {
+  test('52 첫 대화의 터치 입력과 순찰·우물 의뢰를 보여준다', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByText('왼쪽 스틱으로 이동 · 주민 이름을 탭해 대화')).toBeVisible();
     await page.getByRole('button', { name: '기사', exact: true }).tap();
@@ -342,7 +342,7 @@ test.describe('320px에서 새 캐릭터', () => {
     await readArrival(page,1);
     await page.locator('#interact-button').tap();
     const dialog = page.getByRole('dialog', { name: '우물지기 모아' });
-    await expect(dialog.getByRole('button', { name: '우물 수리 의뢰 받기' })).toHaveAccessibleDescription(/선택 의뢰/);
+    await expect(dialog.getByRole('button', { name: '우물 수리 의뢰 받기' })).toHaveAccessibleDescription(/메인 퀘스트/);
   });
 
   test('51 각 직업의 사거리와 기술을 시작 전에 비교한다', async ({ page }) => {

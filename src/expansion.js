@@ -143,7 +143,7 @@ export function plantEchoSeed(game) {
 }
 
 const restoreText = {
-  trace: ['장부의 마지막 기록', '동쪽 샘터의 색 흔적 찾기', 'search'],
+  trace: ['장부의 마지막 기록', '동쪽 샘터에서 실의 흔적 찾기', 'search'],
   hunt: ['빛실 담비', '빛실 담비 처치 후 시체 조사', 'loot'],
   loot: ['빛실 담비', '빛실 담비의 시체에서 씨앗 얻기', 'loot'],
   seed: ['빛실 씨앗', '광장 우물에 빛실 씨앗 심기', 'interact'],
@@ -209,7 +209,7 @@ export function expansionPlace(game, id) {
     return {text:'부러진 바늘이 가리키는 건 시간이 아니다. 뒷면에 숲 입구의 회색 나무와 방울 끈이 새겨져 있다.',actions:[{id:'exp-tower',label:'바늘의 탁본 뜨기',emphasis:'primary',detail:'회색 나무와 대조'}]};
   if (id === 'well' && quests.restore === 'seed') return {
     text: voices.seed,
-    actions: [{ id: 'exp-plant', label: '우물에 빛실 씨앗 심기', emphasis: 'primary', detail: '마을과 들판 복원 · 북쪽 숲길 개방' }],
+    actions: [{ id: 'exp-plant', label: '우물에 빛실 씨앗 심기', emphasis: 'primary', detail: '우물가에서 방울 소리 확인' }],
   };
   if (id === 'caretaker' && quests.restore === 'restored' && !quests.mantleClaimed) return {
     text: '이웃들이 당신 몫으로 어깨덮개를 준비했어요. 가방 한 칸을 비워 오면 바로 드릴게요.',

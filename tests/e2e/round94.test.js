@@ -54,6 +54,6 @@ test('94 들판에서 우물 목표는 성문 귀환 안내와 함께 표시하�
   await page.keyboard.press('j');
   const journal = page.getByRole('dialog', { name: '퀘스트 일지' });
   await expect(journal.getByRole('button', { name: /들판 순찰/ })).toHaveCount(0);
-  await expect(journal.getByRole('button', { name: /돌 틈의 색/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(journal.getByRole('button', { name: /헛도는 손잡이/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(journal.getByRole('button', { name: /직업 기술/ })).toBeVisible();
 });

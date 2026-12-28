@@ -1,3 +1,4 @@
+import {prologue} from './chronicle.js';
 import { CLASSES } from './world.js';
 import { currentProvision } from './provisions.js';
 import { forestOpen } from './expansion.js';
@@ -9,7 +10,7 @@ export function villageMemories(game) {
   const add=(id,title,text)=>list.unshift({id,title,text});
   const hero=game.player.classId;
   add(hero,'우물가의 '+CLASSES[hero].name,
-    '길표지가 새로 선 아침, 세상의 색이 사라졌다. 사람들은 길이 고쳐지고 불편이 사라지는 날을 신탁의 날이라고 부른다.');
+    q.hunt==='available' ? '동쪽 문을 지나 광장에 들어서자 우물가에서 누군가 나를 불렀다.' : prologue);
   if(q.hunt!=='available') add('caretaker','모아와 손자 나루',
     '장작 수레를 몰던 나루가 빈손으로 돌아왔다. 모아는 수레 덮개의 매듭만 보면 손자가 묶은 걸 알아본다. 풀리지 말라고 언제나 두 번씩 묶는단다.');
   if(q.well!=='available' && q.well!=='restored') add('caretaker','큰물에도 버틴 우물',
@@ -35,7 +36,7 @@ export function villageMemories(game) {
   if(q.provisionIndex>=8 && !currentProvision(game)) add('caretaker','여덟 폭의 순찰복',
     '여덟 집이 보탠 천을 한 벌로 이었다. 그중 한 올이 빛난다. 나루는 동쪽 샘터에서 같은 빛을 봤다.');
   if(['hunt','loot','seed','restored'].includes(q.restore)) add('echo','샘터의 외로운 빛',
-    '우물가로 흐르는 물이 처음 갈라지는 동쪽 샘터. 그곳에 사는 작은 담비의 털에는 세상이 잊은 색이 남아 있었다.');
+    '우물가로 흐르는 물이 처음 갈라지는 동쪽 샘터. 담비가 풀숲을 지날 때마다 순찰복에 붙은 실이 반짝였다.');
   if(forestOpen(game)) add('caretaker','돌턱에서 온 답장',
     '빛실 씨앗을 심자 여덟 물길이 드러났다. 광장 우물에 매달린 방울에 북쪽 숲이 답했다.');
   if(q.secondSkill) add('ranger','솔의 반쪽 방울',

@@ -2,7 +2,7 @@ import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject, resourceLabel } from './resource.js';
 import { villageMemories } from './memories.js';
 import { currentProvision } from './provisions.js';
-import { trailNotes, groveNotes } from './chronicle.js';
+import { trailNotes, groveNotes, prologue } from './chronicle.js';
 import { HUNT_GOAL, HUNT_REWARD, QUEST_XP } from './rules.js';
 import { CLASSES } from './world.js';
 import { canTrackQuest, objectives, questCategory, trackedQuest } from './quests.js';
@@ -16,7 +16,7 @@ import { canPlantEchoSeed, plantEchoSeed } from './expansion.js';
 function questNotes(game, entry) {
   if(entry.id==='lesson')return [activeLesson(game).story,'훈련관 단에게 보고 · '+entry.next];
   if(entry.id==='horn')return ['나루가 수레에 그린 신호는 짧게 두 번, 길게 한 번이다. 남쪽 뿔 제단을 돌아 동쪽 뿔로 응답하거나 제단 안에서 낮은뿔과 싸울 수 있다.', '선택 보상 · 동전 18개와 경험치 26'];
-  if (entry.id === 'restore') return [trailNotes[game.quests.restore], '복원 · 우물가와 동쪽 들판 · 겹빛 숲길 개방'];
+  if (entry.id === 'restore') return [trailNotes[game.quests.restore], '샘터 조사 · 겹빛 숲길 개방'];
   if (entry.id === 'forest') return [groveNotes[game.quests.forest], '숲 보상 · 직업 기술 · 희귀 장비 · 레벨 5~10'];
   if (entry.id === 'hunt') {
     const note = entry.done
@@ -33,7 +33,7 @@ function questNotes(game, entry) {
   if (entry.id === 'provision') return [currentProvision(game)?.story ?? '여덟 집이 함께 순찰복을 지었습니다.', entry.done ? '기초 장비 8부위' : entry.next];
   if (entry.id === 'forge') return ['작업장 앞 대장장이 한의 연습용 장비로 수리와 강화를 익히세요.', '보상 · 무료 수리권 1장과 경험치 8'];
   return ['우물에서 손잡이를 조사하고, 옆 작업장에서 받은 고정쇠로 우물을 수리하세요.',
-    '복원 · 광장 우물의 이끼 · 경험치 ' + QUEST_XP.well];
+    '우물 수리 보상 · 경험치 ' + QUEST_XP.well];
 }
 
 export function createGameMenus(ui, renderer, resetInput, focusWorld, applyAction) {
@@ -149,6 +149,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     const note = document.createElement('p');
     const reward = document.createElement('p');
     [note.textContent, reward.textContent] = questNotes(game, active);
+    if(active.id==='hunt' && game.quests.hunt==='hunt')note.textContent='프롤로그 · '+prologue+' '+note.textContent;
     reward.className = 'reward';
     const progress = document.createElement('p');
     progress.className = 'current';

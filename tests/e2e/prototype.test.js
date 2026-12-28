@@ -82,6 +82,9 @@ test('새 순찰은 모아의 부탁을 읽고 수락할 때만 시작한다', a
   await page.reload();
   await expect(page.locator('#arrival')).toBeVisible({timeout:40000});
   await readArrival(page,1);
+  await page.keyboard.press("j");
+  await expect(page.locator("#journal-page")).toContainText("빵집 화덕");
+  await page.keyboard.press("Escape");
   await expect(page.getByText('동쪽 성문 밖으로 이동', { exact: true })).toBeVisible();
 });
 
@@ -198,7 +201,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await walkAxis(page, 'y', 558);
   await interact(page, '광장 우물', '고정쇠를 끼워 우물 수리하기');
   await expect(page.locator('#quest-list [data-quest="well"]')).toHaveCount(0);
-  await expect(page.getByText('첫 색 · 초록', { exact: true })).toBeVisible();
+  await expect(page.getByText('우물에 물이 차오른다', { exact: true })).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'restored');
   expect(gameplayRequests).toEqual([]);
 

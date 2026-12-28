@@ -58,7 +58,7 @@ const siteNotes={
   hornWest:'빗물이 마른 뿔에 수레 덮개와 같은 천이 묶여 있다. 남쪽 초지의 쓰러진 수레에서 고삐를 살펴보자.',
   hornEast:'바람이 서쪽에서 불 때마다 끈이 기둥에 부딪힌다. 건너편 뿔에 매듭이 남았다.',
   market:'기둥의 물금 아래로 사과 상자를 기댄 자국이 길게 남았다.',
-  press:'향은 그대로인데, 사과즙의 빛깔을 적은 칸이 유독 비었다.',
+  press:'사과즙을 짠 날짜와 배달할 집이 장부에 적혀 있다.',
   windmill:'초지에서 바람이 오면 날개에 묶인 방울이 울렸다. 지금은 소리가 없다.',
   cart:'수레 옆판에 나루가 그린 길이 있다. 줄의 끝에는 작은 담비가 그려졌다.',
   mill:'톱니 하나에 실이 감겼다. 물레가 느려질 때마다 물결이 사라진다.',
@@ -374,7 +374,7 @@ function caretakerStory(game, topic) {
     inspect: '우물 손잡이를 천천히 돌려봐요. 안쪽에서 헛도는 소리가 날 거예요.',
     workshop: '빠진 고정쇠라면 작업장 상자에 같은 것이 있어요. 한이 수레 축에도 쓰던 부품이에요.',
     repair: '고정쇠를 찾았군요. 우물에 끼워 보고 물통을 내려봐요.',
-    restored: '우물에서 다시 물을 길어요. 돌 틈에 돌아온 빛은 옛 노래에서 들었던 초록 같아요.',
+    restored: '우물에서 다시 물을 길어요. 아까부터 물동이 든 사람들이 줄을 섰어요.',
   };
   if (topic === 'accept-hunt') return patrol;
   if (topic === 'accept-well') return water[well];
@@ -436,7 +436,7 @@ function originalPlace(game, id) {
         return { text: voices.patrolReport +
           (quests.well === 'restored' ? '\n우물 물도 돌아왔으니, 이제 아이에게 따뜻한 차를 건넬 수 있겠어요.' : ''), actions };
       }
-      if (quests.well === 'available') actions.push({ id: 'accept-well', label: '우물 수리 의뢰 받기', detail: '선택 의뢰 · 멈춘 우물 조사 · 이끼 복원 · 경험치 12' });
+      if (quests.well === 'available') actions.push({ id: 'accept-well', label: '우물 수리 의뢰 받기', detail: '메인 퀘스트 · 손잡이 수리 · 경험치 12' });
       return { text: caretakerStory(game), actions };
     }
     case 'well':
@@ -446,9 +446,9 @@ function originalPlace(game, id) {
       };
       if (quests.well === 'repair') return {
         text: '작업장의 고정쇠가 홈에 꼭 맞는다. 축을 맞물리면 모아가 물동이를 다시 채울 수 있다.',
-        actions: [{ id: 'repair-well', label: '고정쇠를 끼워 우물 수리하기', detail: '이끼 색 복원 · 경험치 ' + QUEST_XP.well }],
+        actions: [{ id: 'repair-well', label: '고정쇠를 끼워 우물 수리하기', detail: '우물 수리 · 경험치 ' + QUEST_XP.well }],
       };
-      return { text: quests.well === 'restored' ? '손잡이가 다시 돈다. 돌 틈 사이의 이끼는 초록이다.' : '손잡이가 헛돈다. 우물지기 모아에게 물어볼 수 있다.', actions: [] };
+      return { text: quests.well === 'restored' ? '두레박에서 떨어진 물방울이 돌 틈의 이끼에 맺혔다.' : '손잡이가 헛돈다. 우물지기 모아에게 물어볼 수 있다.', actions: [] };
     case 'workshop':
       return quests.well === 'workshop'
         ? { text: voices.pin, actions: [{ id: 'take-pin', label: '고정쇠 받기' }] }
@@ -515,9 +515,9 @@ export function performInteraction(game, place, action) {
       game.effects.push({ type: 'restore', x: PLACES.well.x, y: PLACES.well.y, life: 2.3, duration: 2.3 });
       gainXp(game, QUEST_XP.well);
       game.storyBeat = {
-        title: '첫 색 · 초록', text: '손잡이가 돌자 물이 올랐습니다. 젖은 이끼에만 오랜 빛이 돌아왔습니다.', until: game.time + 5,
+        title: '우물에 물이 차오른다', text: '두레박이 올라오자 모아가 첫 물동이를 받쳐 듭니다.', until: game.time + 5,
       };
-      notify(game, '우물 복원 보상 · 경험치 +' + QUEST_XP.well);
+      notify(game, '우물 수리 보상 · 경험치 +' + QUEST_XP.well);
       break;
     case 'accept-hunt':
       quests.hunt = 'hunt';
@@ -568,7 +568,7 @@ export function objectives(game) {
     inspect: '광장 우물의 손잡이 조사',
     workshop: '작업장에서 우물 고정쇠 받기',
     repair: '광장 우물에 고정쇠 끼우기',
-    restored: '우물 복원 완료',
+    restored: '우물 수리 완료',
   };
   const hunt = quests.hunt === 'done' ? '들판 순찰 완료' : huntReady(game)
     ? '우물지기 모아에게 순찰 보고'
@@ -612,7 +612,7 @@ export function objectives(game) {
       touchHint: practicingNearTrainer(game) ? '첫 기술 슬롯을 탭해 실습' : '',
       stage: { available: '수락 가능', practice: '실습 중', report: '보고 가능', learned: '완료' }[quests.training],
       done: quests.training === 'learned' },
-    { id: 'well', title: '돌 틈의 색', text: well[quests.well],
+    { id: 'well', title: '헛도는 손잡이', text: well[quests.well],
       stage: { available: '수락 가능', inspect: '진행 중', workshop: '진행 중', repair: '수리 가능', restored: '완료' }[quests.well],
       done: quests.well === 'restored' },
     { id: 'forge', title: '순찰대의 장비 손질', text: forge[quests.forge],

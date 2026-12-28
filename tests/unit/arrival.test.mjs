@@ -25,3 +25,12 @@ test('243 작은 가로·세로와 PC에서 두 사람 모두 대화창 위에 �
     }
   }
 });
+
+test('245 첫 배달과 장작 수레 이야기만으로 순찰에 나선다',async()=>{
+  const {prologue,voices}=await import('../../src/chronicle.js');
+  const text=arrivalLines.map(([,line])=>line).join(' ');
+  assert.match(text,/빵집 화덕/);
+  assert.match(text,/열여섯 마리/);
+  assert.ok(arrivalLines.every(([who])=>['caretaker','player'].includes(who)));
+  assert.doesNotMatch(text+prologue+voices.water+voices.patrolReport,/복원|신탁|색|흑백|버그|패치|초록/);
+});
