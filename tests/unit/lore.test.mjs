@@ -82,3 +82,15 @@ test('인수인계용 색인의 그림, 인물 관계와 퀘스트가 최신 원
     assert.ok(zone.intro && zone.past && zone.play && existsSync('docs/lore/'+zone.image));
   }
 });
+
+test('보급 여덟 의뢰의 부탁과 보고에서 담당 주민과 주인공이 서로 대답한다',()=>{
+  for(const quest of provisionQuests) {
+    for(const [role,dialogue] of [[quest.giver,quest.story],[quest.report,quest.thanks]]) {
+      const lines=dialogue.split('\n');
+      assert.ok(lines.length>=3,quest.title);
+      const speakers=lines.map(line=>line.split('　')[0]);
+      assert.deepEqual(new Set(speakers),new Set(['나',PLACES[role].name.split(' ').at(-1)]));
+      assert.ok(speakers.every((speaker,i)=>speaker!==speakers[i-1]));
+    }
+  }
+});

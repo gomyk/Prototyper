@@ -37,6 +37,7 @@ test('basic attacks obey range and cooldown', () => {
   const game = createGame('knight');
   game.combatRandom = () => .99;
   const wolf = game.monsters[0];
+  wolf.level = game.player.level; // Range and cooldown use the full base damage.
   assert.equal(basicAttack(game, wolf), false);
   approach(game, wolf.x - 38, wolf.y);
   const interval = attackInterval(game.player);
@@ -91,6 +92,7 @@ test('manual attack lands during movement, repeated swings wait for movement to 
   const game = createGame('knight');
   game.combatRandom = () => .99;
   const wolf = game.monsters[0];
+  wolf.level = game.player.level; // Exercise cadence independently of randomized spawn levels.
   approach(game, wolf.home.x - 92, wolf.home.y);
   const start = game.player.x;
   tick(game, 0.5);
@@ -381,6 +383,7 @@ test('kills create a local corpse, and examination advances the hunt once', () =
   assert.equal(performInteraction(game, 'caretaker', 'accept-hunt'), true);
   const wolf = game.monsters[0];
   approach(game, wolf.x - 73, wolf.y);
+  game.accuracyRandom = () => 0; // Test the corpse after a successful hit.
   wolf.health = 1;
   assert.equal(basicAttack(game, wolf), true);
   const corpse = game.drops[0];

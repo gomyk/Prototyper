@@ -1138,3 +1138,6 @@ dialog input, dialog textarea { -webkit-user-select:text; user-select:text; }
   #arrival-line{font-size:13px;}
   #arrival-next{grid-column:3;min-width:0;}
 }
+
+#place-text .hero-speaker { color: #a0ddff; }
+#place-text .npc-speaker { color: #ffda87; }

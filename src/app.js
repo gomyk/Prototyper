@@ -526,7 +526,14 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
         'finish-hunt': '들판 순찰 · 보고', 'begin-training': '직업 훈련 · 첫 기술', 'learn-skill': '직업 훈련 · 실습 완료' })[option?.id];
     chapter.hidden = !heading;
     chapter.textContent = heading ?? '';
-    ui['place-text'].textContent = option?.story ?? info.text;
+    const lines = (option?.story ?? info.text ?? "").split(/^(나|모아|단|솔|한)　/m);
+    ui['place-text'].replaceChildren(...lines.map((part, i) => {
+      if (i % 2 === 0) return part;
+      const speaker = document.createElement('strong');
+      speaker.className = part === '나' ? 'hero-speaker' : 'npc-speaker';
+      speaker.textContent = part + '　';
+      return speaker;
+    }));
     for (const row of ui['place-actions'].children) {
       row.dataset.emphasis = row.dataset.placeAction === option?.id ? 'primary' : 'secondary';
     }
@@ -549,7 +556,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
         'accept-hunt':'나루가 짐수레를 놓고 도망쳐 왔어요. 아이가 돌아갈 길을 열어 주세요.',
         'accept-well':'신탁의 날부터 우물이 멎었어요. 큰물에도 버틴 손잡이인데, 물은 오늘치뿐이에요.',
         'begin-training':'수레를 막다 다친 제 손 때문입니다. 한이 만든 골렘으로 연습해 봅시다.',
-      })[option.id] ?? option.story;
+      })[option.id] ?? option.story.split('\n')[0];
       button.append(preview);
     }
     if (option.detail || needsRoom) {

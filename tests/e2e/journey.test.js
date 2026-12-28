@@ -26,6 +26,8 @@ test('보급 보고에 엉뚱한 인사가 섞이지 않고 같은 대화에서 
   const report=page.locator('[data-place-action="provision-complete"]');
   await expect(report).toBeFocused();
   await expect(page.locator('#place-text')).toHaveText(provisionQuests[0].thanks);
+  await expect(page.locator("#place-text .hero-speaker").first()).toHaveText("나");
+  await expect(page.locator("#place-text .npc-speaker").first()).toHaveText("모아");
   await report.click();
   await page.keyboard.press('e');
   expect((await state(page)).quests.provisionStage).toBe('offer');
