@@ -59,7 +59,7 @@ function face(entity, target) {
 
 function effect(game, type, origin, target, time = 0.35, delay = 0) {
   const visual={ type, x: origin.x, y: origin.y, tx: target.x, ty: target.y, life: time + delay, duration: time };
-  if(type==='projectile' && origin===game.player)visual.role=origin.classId;
+  if((type==='projectile' || type==='slash') && origin===game.player)visual.role=origin.classId;
   game.effects.push(visual);
   return visual;
 }
@@ -153,15 +153,15 @@ export function basicAttack(game, monster, source = 'manual') {
   const attack = basicAction(player);
   pose(player, attack.effect === 'projectile' ? 'release' : 'slash', monster, game.time);
   const flight = attack.effect === 'projectile' ? 0.16 : 0;
-  const bolt=effect(game, attack.effect, player, monster, flight || 0.35);
+  const attackVisual=effect(game, attack.effect, player, monster, flight || 0.35);
   game.soundEvents.push(attack.sound);
   if (strike(game, monster, attackPower(player), source)) {
     const delay=flight*contactPhase;
     monster.impact.time+=delay;
     const spark=effect(game, 'weapon-impact', player, monster, 0.24, delay);
     if(delay && monster.health<=0)spark.fallingId=game.drops.at(-1)?.id;
-    else if(delay)spark.flight={target:monster,bolt};
-  }
+    else if(delay)spark.flight={target:monster,bolt:attackVisual};
+  } else if(!flight)attackVisual.missed=true;
   return true;
 }
 

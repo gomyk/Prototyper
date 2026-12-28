@@ -1,3 +1,4 @@
+import {drawSlash} from './melee-art.js';
 import {bossLayer,faceOverlap} from './boss-layer.js';
 import {terrainView} from './landscape.js';
 import {actorVisible} from './scene-art-layout.js';
@@ -279,22 +280,7 @@ export function drawEffects(ctx, effects, reducedMotion=false) {
       const next = Math.min(1, progress + 0.14);
       line(ctx, x, y, effect.x + (effect.tx - effect.x) * next, effect.y + (effect.ty - effect.y) * next - 24, '#f6f6f6', 2.4);
     } else if (effect.type === 'slash') {
-      const angle = Math.atan2(effect.ty - effect.y, effect.tx - effect.x);
-      const reach = Math.max(32, Math.min(67, distance({ x: effect.x, y: effect.y }, { x: effect.tx, y: effect.ty })));
-      const from = angle - 1.2 + progress * 0.66;
-      const to = from + 1.48;
-      ctx.beginPath();
-      ctx.arc(effect.x, effect.y - 23, reach, from, to);
-      ctx.arc(effect.x, effect.y - 23, reach - 12 * (1 - progress), to, from + 0.35, true);
-      ctx.closePath();
-      ctx.fillStyle = progress < 0.35 ? '#f7efde' : '#bbb6ae';
-      ctx.fill();
-      ctx.globalAlpha *= 0.58;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(effect.x, effect.y - 23, reach + 5, from + 0.23, to - 0.14);
-      ctx.strokeStyle = '#f3e7cd';
-      ctx.stroke();
+      drawSlash(ctx,effect,progress,reducedMotion);
     } else if (effect.type === 'weapon-impact') {
       const angle = Math.atan2(effect.ty - effect.y, effect.tx - effect.x);
       ctx.fillStyle = '#f6dea9';

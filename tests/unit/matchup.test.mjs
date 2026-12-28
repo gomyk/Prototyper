@@ -153,3 +153,17 @@ test('317 연속 공격은 프레임 길이에 관계없이 발사부터 시작�
     }
   }
 });
+
+test('326 근접 기본 공격은 직업과 빗나감만 궤적에 전달한다',()=>{
+  for(const role of ['knight','beast','rogue'])for(const missed of [true,false]){
+    const g=createGame(role),m=g.monsters[0];
+    Object.assign(g.player,{x:m.x-21,y:m.y});
+    m.level=6;
+    g.accuracyRandom=()=>missed?.99:0;
+    assert.ok(basicAttack(g,m));
+    const slash=g.effects.find(e=>e.type==='slash');
+    assert.equal(slash.role,role);
+    assert.equal(Boolean(slash.missed),missed);
+    assert.equal(g.effects.some(e=>e.type==='weapon-impact'),!missed);
+  }
+});

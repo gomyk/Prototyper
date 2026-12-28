@@ -386,3 +386,30 @@ test('322 보스 뿔의 겹침만 줄이고 몸통과 그림자는 그대로 유
     expect([body,feet,ground]).toEqual([0,0,255]);
   }
 });
+
+test('326 근접 궤적 세 종류와 정지 모션을 픽셀로 구분한다',async({page})=>{
+  await page.goto('/src/renderer.js');
+  const result=await page.evaluate(async()=>{
+    const {drawEffects}=await import('/src/renderer.js');
+    const canvas=document.createElement('canvas');
+    canvas.width=120;canvas.height=110;
+    const ctx=canvas.getContext('2d');
+    function paint(role,p,reduced=false,missed=false){
+      ctx.clearRect(0,0,120,110);
+      drawEffects(ctx,[{type:'slash',x:49,y:80,tx:70,ty:80,life:1-p,duration:1,role,missed}],reduced);
+      return Array.from(ctx.getImageData(0,0,120,110).data).flatMap((v,i)=>i%4===3 && v>8?[i]:[]);
+    }
+    const roles=['knight','beast','rogue'];
+    return roles.map(role=>({
+      pixels:paint(role,.3).length,miss:paint(role,.3,false,true).length,
+      still:String(paint(role,.2,true))===String(paint(role,.05,true)),
+      moves:String(paint(role,.2))!==String(paint(role,.05))
+    }));
+  });
+  expect(new Set(result.map(r=>r.pixels)).size).toBe(3);
+  for(const r of result){
+    expect(r.miss).toBeGreaterThan(0);
+    expect(r.pixels).toBeGreaterThan(r.miss);
+    expect(r.still && r.moves).toBeTruthy();
+  }
+});
