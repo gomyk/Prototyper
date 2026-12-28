@@ -20,3 +20,7 @@ test('203 가장자리 숫자 잘림 방지',()=>{
   assert.equal(textMargin(320,200),141);
   assert.equal(textMargin(100,200),50);
 });
+
+test('204 동작 줄이기에서 고정 전투 문자',()=>{
+  assert.deepEqual(shakeOffset({strength:3,start:0},.05,true),{x:0,y:0});
+});

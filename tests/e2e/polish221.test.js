@@ -32,3 +32,7 @@ test('203회 가장자리 숫자 잘림 방지', async ({page}) => {
   expect((await numbers(page,1,0))[0].left).toBeGreaterThanOrEqual(0);
   expect((await numbers(page,1,319))[0].right).toBeLessThanOrEqual(320);
 });
+
+test('204회 동작 줄이기에서 고정 전투 문자', async ({page}) => {
+  expect((await numbers(page,2,150,true))[0].style).toContain('scale(1)');
+});

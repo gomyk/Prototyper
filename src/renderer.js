@@ -607,7 +607,7 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const cast=game.monsters.find(m=>m.casting)?.casting?.name??'';
     if(canvas.dataset.enemyCast!==cast)canvas.dataset.enemyCast=cast;
     canvas.dataset.skillEffect = game.effects.findLast(effect => effect.type.startsWith('skill-'))?.type ?? '';
-    combatText(game.effects, camera);
+    combatText(game.effects, camera, prefersReducedMotion.matches);
     const mapRatio = Math.min(2, window.devicePixelRatio || 1);
     const mapArt = art.minimapView(phase);
     paintMapOverview(miniMap, mapArt, game, questGoals, mapRatio, true);

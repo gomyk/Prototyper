@@ -26,7 +26,7 @@ export function textMargin(width, textWidth) {
 export function createCombatTextLayer(layer) {
   const nodes = new Map();
 
-  return function paint(effects, camera) {
+  return function paint(effects, camera, reduced = false) {
     const active = new Set();
     const width = layer.clientWidth;
     const height = layer.clientHeight;
@@ -46,12 +46,12 @@ export function createCombatTextLayer(layer) {
         node.labelWidth = node.offsetWidth;
         nodes.set(effect.id, node);
       }
-      const p = 1 - effect.life / effect.duration;
+      const p = reduced ? 0 : 1 - effect.life / effect.duration;
       const laneShift = [0, 12, -12, 6][effect.lane];
       const margin = textMargin(width, node.labelWidth);
       const targetX = Math.max(margin, Math.min(width - margin, screenX + laneShift + p * laneShift * 0.55));
       const targetY = Math.max(29, screenY - effect.head * camera.zoom - 35 - 25 * p - effect.lane * 34);
-      const pop = 1 + 0.37 * Math.max(0, 1 - Math.abs(p - 0.13) * 5);
+      const pop = reduced ? 1 : 1 + 0.37 * Math.max(0, 1 - Math.abs(p - 0.13) * 5);
       node.style.transform = 'translate(' + Math.round(targetX) + 'px,' + Math.round(targetY) + 'px) translate(-50%,-50%) scale(' + pop.toFixed(2) + ')';
       node.style.opacity = String(Math.min(1, effect.life / 0.23));
       active.add(effect.id);
