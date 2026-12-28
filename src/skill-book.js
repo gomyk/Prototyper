@@ -6,7 +6,7 @@ import {resourceName} from './resource.js';
 import {paintSkill} from './skill-icons.js';
 import {skillHint} from './feedback.js';
 import {manualSkill,manualFieldSkill,updateFocus} from './game.js';
-import {useTechnique} from './combat.js';
+import {useTechnique,interruptTarget} from './combat.js';
 
 const compact=matchMedia('(pointer:coarse), (max-width:820px)');
 const node=(tag, text='')=>{
@@ -346,7 +346,9 @@ export function createSkillBook(ui,getGame,menus,apply) {
       const id=p.slots[i],s=byId.get(id);
       const unlocked=known(game,id) || (id==='first' && game.training.active);
       const time=unlocked?remaining(p,id):0;
-      const text=!id?'':unlocked?skillHint(time,p.mana,s.cost,resourceName(p)):
+      const canCut=id==='cut' && unlocked && !time && p.mana>=s.cost && Boolean(interruptTarget(game));
+      b.classList.toggle('can-interrupt',canCut);
+      const text=canCut?'차단 가능':!id?'':unlocked?skillHint(time,p.mana,s.cost,resourceName(p)):
         id==='first'?(game.quests.training==='report'?'보고 대기':'훈련 필요'):'숲 훈련';
       put(label,s?.name??'빈 칸');
       put(status,text);

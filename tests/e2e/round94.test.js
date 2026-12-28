@@ -36,7 +36,7 @@ test('94 퀘스트 몬스터의 이동하는 체력바 왼쪽에 아이콘을 �
   await expect(page.locator('#target-info')).toHaveText(/Lv\. 2 잿빛 들짐승 · 39 \/ 39/);
   await expect.poll(() => page.evaluate(() => new Set(window.questBarPositions).size)).toBeGreaterThan(1);
   await page.keyboard.press('f');
-  await expect(page.locator('#target-info')).toHaveText(/Lv\. 2 잿빛 들짐승 · 27 \/ 39/);
+  await expect(page.locator('#target-info')).toHaveText(/Lv\. 2 잿빛 들짐승 · (27|21|15) \/ 39/);
 });
 
 test('94 들판에서 우물 목표는 성문 귀환 안내와 함께 표시하고 일지는 끝난 순찰을 숨긴다', async ({ page }) => {

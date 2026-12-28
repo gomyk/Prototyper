@@ -172,3 +172,12 @@ export function move(entity, dx, dy, radius = PLAYER_RADIUS, forestOpen = true) 
   if (!blocks({ x: entity.x + dx, y: entity.y }, radius, forestOpen)) entity.x += dx;
   if (!blocks({ x: entity.x, y: entity.y + dy }, radius, forestOpen)) entity.y += dy;
 }
+
+export function clearSight(from, to) {
+  const sections = Math.ceil(distance(from, to) / 10);
+  for (let index = 1; index < sections; index++) {
+    const part = index / sections;
+    if (blocks({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part }, 4)) return false;
+  }
+  return true;
+}

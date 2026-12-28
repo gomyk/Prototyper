@@ -5,7 +5,7 @@ import { enemySound } from './enemy-audio.js';
 import { beginSpell, inSpell, interruptSpell } from './enemy-spells.js';
 import { district } from './lands.js';
 import { roadDistance } from './habitats.js';
-import { CLASSES, EAST_MEADOW, PLACES, SPAWN, blocks, distance, inRect, move } from './world.js';
+import { CLASSES, EAST_MEADOW, PLACES, SPAWN, blocks, clearSight, distance, inRect, move } from './world.js';
 import { attackPower, basicAction, basicRange, damageTakenScale, gainXp, maxHealth, maxMana, notify, recoveryRates, respawnCreatureStats } from './state.js';
 import { completePractice, huntReady, isPatrolDrop } from './quests.js';
 import { checkProvisionGoal, tagProvisionDrop } from './provisions.js';
@@ -304,6 +304,20 @@ export function performFieldSkill(game, target) {
   return '';
 }
 
+const interruptReach=190;
+
+export function interruptTarget(game,preferred=selectedMonster(game)) {
+  let closest, best=interruptReach;
+  for(const m of game.monsters) {
+    if(!m.casting || m.kind==='training' || !isTargetable(game,m))continue;
+    const gap=distance(m,game.player);
+    if(gap>interruptReach || !clearSight(game.player,m))continue;
+    if(m===preferred)return m;
+    if(gap<=best){closest=m;best=gap;}
+  }
+  return closest;
+}
+
 // Success commits cost and cooldown once, after all targeting checks.
 export function useTechnique(game,id,target) {
   const player=game.player;
@@ -317,9 +331,14 @@ export function useTechnique(game,id,target) {
   const ranged=CLASSES[player.classId].range>=100;
   const reach=ranged?210:83;
   const unit=['opener','snare','cut','drain','sting','finish','ripple'].includes(id);
+  if(id==='cut'){
+    target=interruptTarget(game,target);
+    if(!target)return reject('차단할 수 있는 시전자가 없습니다.');
+  }
   if(unit) {
     if(!valid(target) || !game.monsters.includes(target))return reject('먼저 적을 조준하세요.');
-    if(distance(player,target)>(id==='cut'?190:reach))return reject('대상에게 조금 더 가까이 가세요.');
+    if(distance(player,target)>(id==='cut'?interruptReach:reach))return reject('대상에게 조금 더 가까이 가세요.');
+    if(!clearSight(player,target))return reject('장애물이 가로막고 있습니다.');
     if(player.classId==='hunter' && id!=='cut' && !isEquipped(player,'weapon'))return reject('활을 장착하세요.');
   }
   const values=techniqueValues(player,id,attackPower(player),maxHealth(player),maxMana(player));
@@ -339,7 +358,7 @@ export function useTechnique(game,id,target) {
       fx='skill-grace';
       break;
     case 'sweep': {
-      const targets=game.monsters.filter(m=>valid(m) && distance(m,player)<=100)
+      const targets=game.monsters.filter(m=>valid(m) && distance(m,player)<=100 && clearSight(player,m))
         .sort((a,b)=>distance(a,player)-distance(b,player)).slice(0,values.targets);
       if(!targets.length)return reject('가까운 적이 없습니다.');
       for(const m of targets)hit(m,values.damage);
@@ -386,7 +405,7 @@ export function useTechnique(game,id,target) {
       hit(target,target.health<=target.hp*.35?values.execute:values.damage);
       break;
     case 'ripple': {
-      const other=game.monsters.filter(m=>m!==target && valid(m) && distance(m,target)<=96)
+      const other=game.monsters.filter(m=>m!==target && valid(m) && distance(m,target)<=96 && clearSight(target,m))
         .sort((a,b)=>distance(a,target)-distance(b,target))[0];
       hit(target,values.damage);
       if(other) {

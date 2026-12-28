@@ -176,3 +176,40 @@ test('230 여섯 직업의 첫 기술은 매 등급 증가하고 약초술사는
   }
   assert.equal(firstValues({classId:'herbalist',level:10}).heal,29);
 });
+
+test('232 차단은 가까운 일반 적을 건너뛰고 시전 중인 대상부터 찾는다',async()=>{
+  const {interruptTarget}=await import('../../src/combat.js');
+  const g=createGame('rogue'),p=g.player;
+  Object.assign(p,{level:18,x:835,y:465,mana:39,learned:['cut']});
+  const [near,a,b]=g.monsters;
+  Object.assign(near,{x:839,y:465});
+  Object.assign(a,{x:1015,y:465,casting:{key:'frost',recovery:7}});
+  Object.assign(b,{x:980,y:465,casting:{key:'crack',recovery:8}});
+  assert.equal(interruptTarget(g,near),b);
+  assert.equal(interruptTarget(g,a),a);
+  b.returning=true;
+  assert.ok(useTechnique(g,'cut',near));
+  assert.equal(a.casting,null);
+  assert.equal(a.spellWait,7);
+  assert.equal(p.mana,30);
+  assert.equal(b.casting.key,'crack');
+});
+
+test('232 울타리 뒤의 적은 차단·연쇄·광역 대상에서 제외하고 실패 시 비용 보존',async()=>{
+  const g=createGame('priest'),p=g.player;
+  Object.assign(p,{level:36,x:676,y:409,mana:80,learned:['cut','sweep','ripple']});
+  const [blocked]=g.monsters;
+  Object.assign(blocked,{x:749,y:409,casting:{key:'frost',recovery:7}});
+  g.monsters=[blocked];
+  assert.equal(useTechnique(g,'cut',blocked),false);
+  assert.equal(useTechnique(g,'sweep'),false);
+  assert.equal(useTechnique(g,'ripple',blocked),false);
+  assert.equal(p.mana,80);
+  assert.equal(p.techLock,0);
+  const visible={...blocked,id:'outside',x:672,casting:null,threat:{}};
+  g.monsters.push(visible);
+  const hp=blocked.health;
+  assert.ok(useTechnique(g,'ripple',visible));
+  assert.equal(blocked.health,hp);
+  assert.ok(blocked.casting);
+});

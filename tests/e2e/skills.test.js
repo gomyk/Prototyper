@@ -175,3 +175,17 @@ test('230 수련 진행 저장, 재접속 후 복귀·첫 기술 다음 등급 �
   await page.locator('#lesson-action').click();
   await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).quests.lesson,SAVE_KEY)).toEqual({id:'opener',progress:2});
 });
+
+test('232 차단 가능한 주문만 강조하고 기술로 시전 중단',async({page})=>{
+  const g=createGame('rogue');
+  const m=g.monsters.find(m=>m.spell==='frost');
+  Object.assign(g.player,{x:m.x-45,y:m.y,level:18,learned:['cut']});
+  g.player.slots[2]='cut';
+  g.quests.training='learned';
+  await load(page,g);
+  await expect(page.locator('#slot-3-button')).toContainText('차단 가능');
+  await page.keyboard.press('3');
+  await expect(page.locator('#toast')).toContainText('시전 차단');
+  await expect(page.locator('#slot-3-clock')).toBeVisible();
+  await expect(page.locator('#world')).toHaveAttribute('data-enemy-cast','');
+});

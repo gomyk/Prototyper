@@ -1,7 +1,7 @@
 import { recordLesson } from './lessons.js';
 import { resourceSubject } from './resource.js';
 import { district, HORN_RING, SUN_COURT } from './lands.js';
-import { CLASSES, ELITE_AREA, FIELD, FOREST, FOREST_BOSS_AREA, PLACES, PLAYER_SPEED, blocks, distance, inRect, move } from './world.js';
+import { CLASSES, ELITE_AREA, FIELD, FOREST, FOREST_BOSS_AREA, PLACES, PLAYER_SPEED, clearSight, distance, inRect, move } from './world.js';
 import { inCombat, basicAttack, canCollectDrop, collectDrop, lootMaterial, performFieldSkill, isTargetable, performSkill, resurrect, selectedMonster, updateCombat } from './combat.js';
 import { attackInterval, basicRange, maxHealth, notify } from './state.js';
 import { pose } from './motion.js';
@@ -84,15 +84,6 @@ export function toggleAuto(game) {
   game.auto.state = 'hunting';
   game.auto.pause = '';
   notify(game, '집중 사냥 · 제자리에서 싸우며 가까운 시체를 조사합니다.');
-  return true;
-}
-
-function clearSight(from, to) {
-  const sections = Math.ceil(distance(from, to) / 10);
-  for (let index = 1; index < sections; index++) {
-    const part = index / sections;
-    if (blocks({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part }, 4)) return false;
-  }
   return true;
 }
 
