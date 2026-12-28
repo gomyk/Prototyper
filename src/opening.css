@@ -193,3 +193,18 @@
 @media(max-height:360px){
   .loading-cover svg{margin:0 auto;max-height:19svh;}
 }
+
+.opening-sound {
+  position:absolute;right:10px;top:10px;
+  display:grid;place-items:center;
+  width:40px;height:40px;
+  border-radius:50%;border:1px solid #f1cf8288;
+  background:#17131fd9;color:#ffe0a1;
+}
+#arrival-sound {right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));}
+.opening-sound[aria-pressed="false"] {color:#e7dcd0;}
+.opening-sound[aria-pressed="true"] .quiet,
+.opening-sound[aria-pressed="false"] .waves {display:none;}
+@media(max-width:400px),(max-height:430px){
+  .opening-sound{top:4px;right:4px;width:36px;height:36px;}
+}

@@ -111,6 +111,7 @@ function updateEnemyPreview() {
 }
 for (const [key, label] of Object.entries(enemyLabels)) ui['enemy-choice'].add(new Option(label, key));
 ui['enemy-preview'].addEventListener('click', () => engine.play([ui['enemy-choice'].value]));
+const openingSoundButtons=[ui['title-sound'],ui['arrival-sound']];
 function updateSoundToggle() {
   updateEnemyPreview();
   engine.mute(muted);
@@ -119,19 +120,33 @@ function updateSoundToggle() {
   ui['sound-volume'].value = volume;
   ui['sound-volume-value'].value = volume + '%';
   ui['sound-preview'].disabled = muted || volume === 0;
-  ui['sound-label'].textContent = muted || volume === 0 ? '음소거' : '음향';
+  const audible=!muted && volume>0;
+  ui['sound-label'].textContent = audible ? '음향' : '음소거';
+  for(const button of openingSoundButtons){
+    button.setAttribute('aria-pressed',String(audible));
+    button.title=audible?'효과음 끄기':volume===0?'효과음 켜기 · 음량 85%':'효과음 켜기';
+  }
 }
 updateSoundToggle();
-ui['sound-mute'].addEventListener('change', () => {
-  muted = ui['sound-mute'].checked;
+function setMuted(value) {
+  muted=value;
   updateSoundToggle();
   try { window.localStorage.setItem(soundKey, muted ? '1' : '0'); } catch { /* Keep the current session preference. */ }
-});
-ui['sound-volume'].addEventListener('input', () => {
-  volume = Number(ui['sound-volume'].value);
+}
+ui['sound-mute'].addEventListener('change',()=>setMuted(ui['sound-mute'].checked));
+function setVolume(value) {
+  volume=value;
   updateSoundToggle();
   try { window.localStorage.setItem(volumeKey, String(volume)); } catch { /* Keep the current session preference. */ }
-});
+}
+ui['sound-volume'].addEventListener('input',()=>setVolume(Number(ui['sound-volume'].value)));
+function toggleOpeningSound(){
+  if(!volume){
+    setVolume(85);
+    setMuted(false);
+  }else setMuted(!muted);
+}
+for(const b of openingSoundButtons)b.addEventListener('click',toggleOpeningSound);
 ui['sound-preview'].addEventListener('click', () => engine.play([basicAction(game.player).sound]));
 function preference(id, apply) {
   const input = ui[id], key = 'prototyper-' + id;
@@ -873,7 +888,8 @@ function handleKey(event) {
   if(arrival.open){
     if(event.code!=='Tab')event.preventDefault();
     if(!event.repeat){
-      if(event.code==='ArrowLeft' || (event.target===ui['arrival-prev'] && ['Enter','Space'].includes(event.code)))readPrevious();
+      if(event.target===ui['arrival-sound'] && ['Enter','Space'].includes(event.code))toggleOpeningSound();
+      else if(event.code==='ArrowLeft' || (event.target===ui['arrival-prev'] && ['Enter','Space'].includes(event.code)))readPrevious();
       else if(event.target===ui['arrival-ask'] && ['Enter','Space'].includes(event.code))readReply();
       else if(['KeyE','Enter','Space','ArrowRight'].includes(event.code))readNext();
     }

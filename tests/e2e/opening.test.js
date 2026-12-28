@@ -186,3 +186,29 @@ for(const muted of [false,true]){
     expect(await sound()).toBe(muted?null:'map-cloth');
   });
 }
+
+test('356 시작 화면과 도입의 효과음 버튼은 저장된 음량과 대화 진행을 구분한다',async({page})=>{
+  await page.addInitScript(()=>{if(!localStorage['prototyper-sound-volume'])localStorage['prototyper-sound-volume']='0';});
+  await page.goto('/');
+  const button=page.locator('#title-sound');
+  await expect(button).toHaveAttribute('aria-pressed','false');
+  await button.tap();
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'기사',exact:true}).tap();
+  const s=page.locator('#arrival-sound');
+  await expect(s).toHaveAttribute('aria-pressed','true');
+  await s.focus();
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Space');
+  await expect(s).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#arrival-page')).toHaveText('1 / 10');
+  await stepPage(page);
+  expect(await page.locator('#world').getAttribute('data-last-sound')).toBe(null);
+  await page.reload();
+  await expect(s).toHaveAttribute('aria-pressed','false');
+  await page.setViewportSize({width:568,height:320});
+  await s.tap();
+  await expect(s).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#arrival-page')).toHaveText('2 / 10');
+  expect(await page.evaluate(()=>localStorage['prototyper-sound-volume'])).toBe('85');
+});
