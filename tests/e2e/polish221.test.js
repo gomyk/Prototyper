@@ -75,3 +75,10 @@ test('209회 몬스터 음량 미리 듣기', async ({page}) => {
   await page.locator('#sound-mute').check();
   await expect(page.locator('#enemy-preview')).toBeDisabled();
 });
+
+test('210회 공격음과 주문음 선택 청취', async ({page}) => {
+  await openSettings(page);
+  await page.locator('#enemy-choice').selectOption('enemy-crack');
+  await page.locator('#enemy-preview').click();
+  await expect(page.locator('#world')).toHaveAttribute('data-last-sound','enemy-crack');
+});

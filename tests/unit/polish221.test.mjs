@@ -51,3 +51,8 @@ test('208 몬스터 효과음 별도 음량',()=>{
 test('209 몬스터 음량 미리 듣기',()=>{
   assert.equal(enemyGain('enemy-wolf',0),0);
 });
+import {enemyLabels,ENEMY_MIX} from '../../src/enemy-audio.js';
+
+test('210 공격음과 주문음 선택 청취',()=>{
+  assert.deepEqual(Object.keys(enemyLabels).sort(),Object.keys(ENEMY_MIX).sort());
+});

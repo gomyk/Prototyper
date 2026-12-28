@@ -1011,3 +1011,5 @@ input { accent-color: #c99f64; }
 .sound-window { max-height:90dvh; overflow-y:auto; }
 #enemy-preview { min-height:40px; }
 #enemy-preview:disabled { opacity:.5; }
+#enemy-choice { display:block; width:100%; min-height:40px; margin:10px 0 3px; padding:0 10px;
+  color:#ffe7b7; background:#2c242c; border:1px solid var(--brass); border-radius:6px; font:inherit; }

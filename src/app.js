@@ -1,3 +1,4 @@
+import { enemyLabels } from './enemy-audio.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
@@ -94,7 +95,8 @@ try {
 function updateEnemyPreview() {
   ui['enemy-preview'].disabled = muted || volume === 0 || enemyVolume === 0;
 }
-ui['enemy-preview'].addEventListener('click', () => engine.play(['enemy-wolf']));
+for (const [key, label] of Object.entries(enemyLabels)) ui['enemy-choice'].add(new Option(label, key));
+ui['enemy-preview'].addEventListener('click', () => engine.play([ui['enemy-choice'].value]));
 function updateSoundToggle() {
   updateEnemyPreview();
   engine.mute(muted);
