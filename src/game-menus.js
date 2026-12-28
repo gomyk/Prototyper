@@ -1,3 +1,4 @@
+import {threadNote} from './stitches.js';
 import {householdList} from './handwriting.js';
 import {rubbing} from './rubbing.js';
 import {ledgerPrints} from './ledger.js';
@@ -192,7 +193,10 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     ui['journal-page'].replaceChildren(badge, title, note, progress, route, reward);
     if(active.id==='horn')note.after(signalMark());
     if(active.id==='hunt' && game.quests.hunt==='hunt'){
-      note.after(cartCloth(game.quests.huntLoot));
+      const routeNote=document.createElement('p');
+      routeNote.id='thread-note';
+      routeNote.textContent=threadNote(game.quests.huntLoot);
+      note.after(cartCloth(game.quests.huntLoot),routeNote);
       const kills=Math.max(0,HUNT_GOAL-game.quests.huntKills);
       const loot=Math.max(0,HUNT_GOAL-game.quests.huntLoot);
       if(kills||loot){

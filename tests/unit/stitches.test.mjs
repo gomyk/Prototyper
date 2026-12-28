@@ -106,3 +106,34 @@ test('280 의뢰를 끝내면 쪽지의 원문과 빠진 마지막 신호를 나
   assert.equal(entry.letter,line.words);
   assert.match(entry.text,/마지막 한 번/);
 });
+
+import {gainXp} from '../../src/state.js';
+import {threadNote,threadReward} from '../../src/stitches.js';
+import {HUNT_REWARD,QUEST_XP,ENEMY_XP} from '../../src/rules.js';
+test('338 네 땀마다 조사 경험치를 한 번 받고 장화 보급 뒤 3레벨이 된다',()=>{
+  let g=createGame('knight');
+  g.quests.hunt='hunt';
+  gainXp(g,QUEST_XP.training);
+  for(let i=1;i<=16;i++){
+    gainXp(g,ENEMY_XP.wolf);
+    g.quests.huntKills=i;
+    const drop={id:'wolf-west-'+i,kind:'wolf',coins:1,x:g.player.x,y:g.player.y,questHunt:true};
+    g.drops.push(drop);
+    assert.ok(collectDrop(g,drop));
+    const xp=g.player.xp;
+    assert.equal(collectDrop(g,drop),false);
+    assert.equal(g.player.xp,xp);
+    assert.equal(threadReward(i),i%4?0:4);
+    if(i%4===0)assert.match(g.message.text,/경험치 \+4/);
+    assert.ok(threadNote(i).includes(Math.floor(i/4)+'/4'));
+    g=fromSnapshot(snapshot(g));
+    assert.equal(g.player.level,i<8?1:2);
+    assert.equal(g.player.xp,xp);
+  }
+  gainXp(g,HUNT_REWARD.xp);
+  gainXp(g,6);
+  assert.equal(g.player.level,2);
+  gainXp(g,6);
+  assert.equal(g.player.level,3);
+  assert.equal(g.player.xp,0);
+});

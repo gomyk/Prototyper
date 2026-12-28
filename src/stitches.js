@@ -1,10 +1,26 @@
 import {HUNT_GOAL} from './rules.js';
 
+const discoveries=[
+  '집 앞에서 길이 오른쪽으로 꺾인다.',
+  '실을 맞대니 길이 한 뼘 돌아간다.',
+  '개울 위 널빤지 네 장이 이어졌다.',
+  '짧은 실은 장갑 안에 챙겼다.',
+];
+const interval=HUNT_GOAL/discoveries.length;
+export const THREAD_XP=4;
+export function threadReward(count){
+  return count>0 && count<=HUNT_GOAL && count%interval===0 ? THREAD_XP : 0;
+}
+export function threadNote(count){
+  const found=Math.floor(count/interval);
+  const clue=found?discoveries[found-1]:'실 끝의 두 매듭이 나루의 집이다.';
+  const next=count<HUNT_GOAL?' · '+(interval-count%interval)+'땀 뒤 경험치 +'+THREAD_XP:'';
+  return '나루의 배달길 '+found+'/'+discoveries.length+' · '+clue+next;
+}
+
 export function threadClue(count){
   if(count===1)return '끝에 매듭이 두 개다.';
-  if(count===HUNT_GOAL/2)return '실을 맞대니 길이 한 뼘 돌아간다.';
-  if(count===HUNT_GOAL)return '짧은 실은 장갑 안에 챙겼다.';
-  return '';
+  return threadReward(count)?discoveries[count/interval-1]:'';
 }
 
 // Two loops and a loose end, like the double knots on Naru’s cart cover.
