@@ -1,0 +1,266 @@
+/* The field UI is intentionally separate from the menus and story screens. */
+#game-hud {
+  --ink:#302b23;
+  --muted:#645b4b;
+  --rule:#514839;
+  --paper:linear-gradient(155deg,#fff9ea,#f9f0dc 82%,#eee2ca);
+  --lift:0 2px 5px #1a150f42, inset 0 1px #fff9;
+  font-variant-numeric:tabular-nums;
+}
+#game-hud :is(.vitals,.menu-sigil,.quest-tracker,.attack-timing,.map-card,.interaction-hint,.touch-stick,.zone,.action,:where(#skill-book-toggle,#skill-page)) {
+  color:var(--ink);
+  border:1.5px solid var(--rule);
+  background:var(--paper);
+  text-shadow:none;
+  box-shadow:var(--lift);
+}
+#game-hud .vitals {border-radius:42px;padding:6px 18px 6px 7px;align-items:center;gap:10px;grid-template-columns:55px 157px}
+#game-hud .portrait-frame {
+  width:52px;height:52px;grid-template-rows:32px 11px;align-content:center;background:transparent;box-shadow:none;border-radius:50%;border:1.5px solid var(--rule);align-items:center
+}
+#game-hud #hud-portrait {width:32px;height:32px;image-rendering:auto}
+#game-hud #level-info {color:var(--ink);background:transparent;line-height:11px;padding:0}
+#game-hud .vital-bars {gap:3px;padding:0}
+#game-hud .vital-bars :is(strong, #character-name span,.xp-label) {color:var(--ink);text-shadow:none}
+#game-hud .vital-bars .xp-label {color:var(--muted)}
+#game-hud :is(.resource-line,.experience),#game-hud .health meter {border-radius:8px;overflow:hidden}
+#game-hud .mana {background:#dfd3be;border-color:#75684c80}
+#game-hud .resource-line span {text-shadow:0 1px 2px #151316,1px 0 1px #151316,-1px 0 1px #151316}
+#game-hud .vital-bars meter::-webkit-meter-bar {border:1px solid #78694b80;background:#dfd3be;border-radius:9px}
+#game-hud .health meter::-webkit-meter-optimum-value {background:linear-gradient(#ed6a59,#ce3e35);border-radius:9px}
+#game-hud #resource-fill {border-radius:9px}
+#game-hud .vitals:has(#health-warning:not([hidden])) {border-color:#ba2a27;box-shadow:0 0 0 2px #f9a18e,0 0 10px #961514}
+#game-hud .zone {border-radius:16px}
+#game-hud .zone>span[aria-hidden] {display:none}
+#game-hud #region {color:var(--ink);text-shadow:none}
+#game-hud .map-card {
+  --diameter:clamp(108px,18vh,162px);
+  position:relative;justify-self:end;padding:5px;
+  width:var(--diameter);height:var(--diameter);border-radius:50%;
+  box-shadow:var(--lift),0 0 0 1px #fcf9ed99;
+}
+#game-hud #mini-map {border-radius:50%;outline:1px solid var(--rule);display:block}
+#game-hud .map-card::after {
+  content:'N';position:absolute;left:50%;top:0;transform:translateX(-50%);
+  background:#fff8e8;border-radius:0 0 12px 12px;padding:0 4px 2px;
+  font:800 10px/1.1 system-ui;color:var(--ink);
+}
+#game-hud :is(.menu-sigil,.action,#skill-book-toggle) canvas {image-rendering:auto}
+#game-hud .menu-sigil :is(span,kbd) {color:var(--ink);text-shadow:none}
+#game-hud :is(.action,.menu-sigil,:where(#skill-book-toggle)) kbd {background:#e8dcc3;color:#4d4336;box-shadow:none;border:none;border-radius:4px}
+#game-hud .quest-tracker {border-radius:11px;padding:8px 10px}
+#game-hud .quest-tracker h1,#game-hud .quest-tracker .objective-icon {display:none}
+#game-hud #quest-list {margin:0}
+#game-hud .objective {grid-template-columns:1fr;gap:0;text-shadow:none}
+#game-hud .objective :is(strong,p,.quest-count) {color:var(--ink);text-shadow:none}
+#game-hud .objective :is(.objective-next,.objective-hint) {color:var(--muted);text-shadow:none}
+#game-hud :is(.action-rail,#skill-bar) {background:none;border-color:transparent;box-shadow:none}
+#game-hud .attack-timing {border-radius:14px}
+#game-hud .attack-timing progress::-webkit-progress-bar {background:#dfd3be;border-radius:5px}
+#game-hud .attack-timing progress::-webkit-progress-value {background:#936733;border-radius:5px}
+#game-hud .action {border-radius:50%;position:relative}
+#game-hud .action :is(.slot-name,span:not(.cooldown-clock,.slot-cost)) {color:var(--ink);text-shadow:none}
+#game-hud #skill-bar .empty {background:#fbf3dfdb;border:1px dashed var(--rule)}
+#game-hud #skill-bar .empty::after {color:var(--muted)}
+#game-hud #skill-bar .empty .slot-name {color:var(--muted)}
+#game-hud :is(#skill-book-toggle,#skill-page,.interaction-hint) {border-radius:14px}
+#game-hud .action #auto-label {color:inherit}
+#game-hud #auto-button[aria-pressed=true],#game-hud .action.can-interrupt {background:#ffe6a3;border-color:#704913;box-shadow:0 0 0 2px #ffda7d}
+#game-hud .cancel-slot i {color:var(--ink);text-shadow:none}
+#game-hud .action small:not(:empty) {background:#363129ed;color:#fff4dd;border-radius:5px}
+#game-hud .action small.low-mana {color:#a0deff}
+body[data-resource=energy] #game-hud .action small.low-mana {color:#ffe481}
+#game-hud .action:active {transform:translateY(1px);filter:brightness(.92)}
+#game-hud button:focus-visible {outline:2px solid #3e7bcc;outline-offset:2px}
+#game-hud :is(#hint-key,#interaction-name) {color:var(--ink);background:none;text-shadow:none}
+#game-hud .touch-stick {border-radius:50%;background:#fff7e3af}
+#game-hud .touch-stick span {color:var(--ink);text-shadow:none}
+#game-hud #stick-knob {background:var(--paper);box-shadow:var(--lift);border:1px solid var(--rule)}
+@media (pointer:coarse),(max-width:820px),(max-height:460px) {
+  #game-hud .portrait-frame {width:46px;height:48px}
+  #game-hud #level-info {font-size:9px;padding:0}
+  #game-hud .map-card {--diameter:clamp(76px,24vw,105px);padding:4px}
+  #game-hud .map-card::after {font-size:8px}
+  #game-hud .quest-tracker {padding:5px 6px}
+  #game-hud .action {border-radius:28px}
+}
+@media(max-height:460px) {
+  #game-hud .map-card {--diameter:68px}
+}
+
+/* Treat shortcuts as a single secondary strip. Only the pinned objective
+   needs screen space in the field. All others are in the journal. */
+#game-hud .quick-menu {
+  --glass:rgba(28,33,31,.89);
+  gap:1px;overflow:hidden;
+  background:var(--glass);
+  border:1px solid #fff8df6b;
+  border-radius:13px;
+  box-shadow:0 2px 5px #211b102b;
+}
+#game-hud .quick-menu :is(.character-menu,.quick-links) {gap:0}
+#game-hud .quick-menu .character-menu {border-bottom:1px solid #fffaee26}
+#game-hud .quick-menu .menu-sigil {
+  border:0;background:none;box-shadow:none;border-radius:0;
+  color:#fff9e9;font-weight:500;
+}
+#game-hud .quick-menu .menu-sigil+.menu-sigil {border-left:1px solid #fffaee26}
+#game-hud .quick-menu .menu-sigil:hover {background:#fff8df18}
+#game-hud .quick-menu .menu-sigil span {color:#fff8e7}
+#game-hud .quick-menu canvas {filter:brightness(0) invert(97%) sepia(.2)}
+#game-hud .quick-menu kbd {background:none;color:#fff8e798;font-weight:400}
+#game-hud .quest-tracker:has(.tracked) .objective:not(.tracked) {display:none}
+#game-hud #quest-list {line-height:1.45}
+#game-hud .objective .quest-category {text-shadow:none;background:none;color:#75502c;padding:0 5px 0 0;border:0;border-right:1px solid #aa947d;border-radius:0}
+#game-hud .objective strong {font-size:12px;letter-spacing:-.02em}
+#game-hud .objective p {font-size:11px}
+#game-hud .objective .objective-hint {font-size:10px;color:#594d3e}
+#game-hud .objective .objective-next {font-size:10px;color:#765331}
+#game-hud .vitals {border:1px solid #322f29;gap:6px}
+#game-hud .vital-bars {position:relative}
+#game-hud .combat-player-status {border-radius:10px;padding:1px 5px;font-size:10px}
+#game-hud .vital-bars .xp-delta {color:#834812;text-shadow:none}
+#game-hud .zone {background:#1c211fe0;border-color:#ffffef59;padding:4px 14px}
+#game-hud #region {color:#fff6df;font-weight:500}
+#game-hud .action-rail .action {grid-template-rows:30px auto;align-content:center;row-gap:0}
+#game-hud .action-rail .action canvas {width:27px;height:27px}
+#game-hud .cancel-slot i {line-height:27px;font:300 25px/27px system-ui}
+#game-hud .action>kbd,#game-hud #skill-book-toggle kbd {
+  background:#262925;color:#fff6dd;top:0;left:0;
+  font:600 9px/14px system-ui;padding:0 3px;min-width:14px;border-radius:50px;border:1px solid #fff9eaa3
+}
+#game-hud #skill-bar .slot-cost {border-radius:12px;padding:1px 3px;right:0;top:0}
+#game-hud #skill-bar .empty {
+  border:1px solid #fff4d692;
+  background:#2425207d;
+  box-shadow:inset 0 0 0 2px #14161330,0 2px 4px #100e0b23;
+}
+#game-hud #skill-bar .empty .slot-name {position:absolute;clip-path:inset(50%)}
+#game-hud #skill-bar .empty::after {color:#fff9ebbf;top:50%;left:50%;transform:translate(-50%,-50%);font:300 20px/1 system-ui}
+#game-hud #skill-bar .empty kbd {color:#fff6df9e;background:none;border:none}
+#game-hud #skill-bar .empty:hover {background:#262925cd}
+#game-hud .attack-timing {
+  background:#1b201fea;border-color:#fff4d65c;color:#fff6e6;font-size:10px;
+  min-height:19px;padding:1px 9px;gap:10px;
+}
+#game-hud #attack-time {color:#fff6e6}
+#game-hud .attack-timing progress::-webkit-progress-bar {background:#736e5a}
+#game-hud .attack-timing progress::-webkit-progress-value {background:#f6e4bc}
+#game-hud :is(#skill-page,#skill-book-toggle) {
+  background:#252921e8;color:#fff4de;border-color:#fff1d77a;border-radius:14px;
+}
+#game-hud #skill-book-toggle canvas {filter:invert(1)}
+#game-hud .action:is(:hover,:focus-visible):not(.empty) {background:#fffdf3;box-shadow:0 0 0 2px #fff2d68c}
+#game-hud .interaction-hint {border-radius:24px;padding-inline:12px}
+#game-hud #hint-key {color:#fff9ee;background:#393932;border-radius:5px;border:0}
+@media (min-width:821px) and (min-height:461px) and (pointer:fine) {
+  #game-hud .vitals {grid-template-columns:56px 180px;border-radius:60px;padding:8px 19px 8px 9px;gap:8px}
+  #game-hud .vital-bars {gap:4px}
+  #game-hud .vital-bars strong {font-size:14px}
+  #game-hud .resource-line {width:99px;height:9px;overflow:visible;margin-block:1.5px}
+  #game-hud .health meter {height:9px;appearance:none;-webkit-appearance:none}
+  #game-hud .resource-line span {
+    width:78px;left:103px;top:50%;bottom:auto;transform:translateY(-50%);text-align:right;
+    font:600 11px/14px system-ui;letter-spacing:-.25px;color:#302c26;text-shadow:none;white-space:nowrap;
+    display:block;
+  }
+  #game-hud #resource-fill {min-height:7px}
+  #game-hud .quick-menu {order:3}
+  #game-hud .map-card {justify-self:center}
+  #game-hud .quest-tracker {padding:10px 12px}
+}
+@media (min-width:1100px) and (min-height:520px) and (pointer:fine) {
+  #game-hud .controls {display:flex;gap:24px;align-items:end;bottom:24px}
+  #game-hud #skill-bar {padding:6px 0;gap:9px}
+  #game-hud #skill-keys {gap:6px;grid-template-columns:repeat(10,54px)}
+  #game-hud .action-rail {padding-inline:0}
+  #game-hud .action-shell {position:relative}
+  #game-hud .toolbar {grid-template-columns:repeat(5,58px);gap:7px}
+  #game-hud .action {min-height:58px}
+  #game-hud .scene-bottom {bottom:145px}
+}
+@media (pointer:coarse),(max-width:820px),(max-height:460px) {
+  #game-hud .vitals {grid-template-columns:46px 92px;gap:5px;padding:4px 10px 4px 5px}
+  #game-hud .portrait-frame {width:46px;height:48px}
+  #game-hud .combat-player-status {font-size:9px;padding:0 3px}
+  #game-hud .vital-bars {gap:2px}
+  #game-hud .objective strong {font-size:10px}
+  #game-hud .objective p,#game-hud .objective .objective-hint,#game-hud .objective .objective-next {font-size:9px}
+  #game-hud .action-rail .action {grid-template-rows:24px auto}
+  #game-hud .action-rail .action canvas {width:23px;height:23px}
+}
+
+#game-hud .action:not(.empty):not(.can-interrupt):not([aria-pressed=true]) {
+  background:linear-gradient(165deg,#fffdf4,#fff7e6 55%,#f0e2c7);
+  border:1px solid #443e33;
+  box-shadow:0 2px 3px #14191442,inset 0 0 0 2px #fff9eb,inset 0 0 0 3px #cabda582;
+}
+#game-hud .quick-menu .menu-sigil kbd {background:none;color:#fff8e792}
+#game-hud .quest-tracker {background:#fff8e9f2}
+#game-hud #skill-bar .slot-cost {font-size:9px}
+#game-hud .mana {box-shadow:inset 0 1px 1px #21180d22}
+#game-hud #zone {color:#fff6e6}
+@media (min-width:1100px) and (min-height:520px) and (pointer:fine) {
+  #game-hud #skill-keys {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;align-items:center}
+  #game-hud #skill-bar .skill-slot {width:58px;height:58px}
+  #game-hud #skill-bar .skill-slot.empty {width:36px;height:36px;min-height:36px;background:#1b201f94}
+  #game-hud #skill-bar .empty kbd {top:-11px;left:50%;translate:-50%;text-shadow:0 1px 2px #121611;color:#fff9ed;font-size:10px}
+  #game-hud .action-rail .action {height:58px}
+  #game-hud .action-shell {margin-left:8px}
+}
+
+/* Keep the illustration readable as the remaining arc counts down. */
+#game-hud .cooldown-clock {
+  width:calc(100% - 4px);height:calc(100% - 4px);border:0;
+  background:conic-gradient(#44576350 calc(var(--remaining)*1turn),transparent 0);
+  mask:radial-gradient(closest-side,transparent 80%,#000 82%);
+}
+#game-hud .cooldown-clock::after {background:#2b454f}
+#game-hud .action:has(.cooldown-clock:not([hidden])) {background:#e6e1d8}
+#game-hud .action small:not(:empty):not(.low-mana) {background:#262b2aed;color:#fffcf5}
+#game-hud .action-rail .action small:not(:empty) {top:0;right:0;padding:2px 4px;font-weight:600}
+
+/* Field notebook, including the skill list and ten binding positions. */
+#skills-dialog {
+  color:#302b23;background:#f8f2e5;border:1px solid #413d36;
+  border-radius:17px;box-shadow:0 10px 45px #18181755,inset 0 0 0 4px #fffaf0;
+  text-shadow:none;
+}
+#skills-dialog .dialog-top {border-color:#c8bca5}
+#skills-dialog :is(h2,.skill-caption strong,#chosen-name,#skill-list strong,.skill-info,#lesson-detail,#skill-growth) {color:#342f28;text-shadow:none}
+#skills-dialog :is(#skill-count,#bind-feedback,#skill-list small,#skill-rank-preview,#chosen-cost) {color:#2b655a}
+#skills-dialog :is(#skill-list button,#bind-slots button,.skill-info,#close-skills) {
+  color:#443e34;background:#fffaf0;border:1px solid #c5bba6;
+  border-radius:9px;box-shadow:none;text-shadow:none;
+}
+#skills-dialog :is(#skill-list,#bind-slots) button[aria-pressed=true],
+#skills-dialog #bind-slots button.destination {border-color:#396b60;box-shadow:inset 0 0 0 1px #396b60;background:#e1ebe2;outline:none}
+#skills-dialog #skill-list .locked :is(small,strong) {color:#766e60}
+#skills-dialog #skill-list .available small {color:#97501d}
+#skills-dialog #bind-slots span {text-shadow:none;color:#54493d;background:#fffaf0;border-radius:4px;padding:0 2px}
+#skills-dialog .text-button {border-radius:9px;border:0;background:#294b43;color:#fffaf0;text-shadow:none;box-shadow:none}
+#skills-dialog .text-button:disabled {background:#ded8cc;color:#585044}
+#skills-dialog canvas {image-rendering:auto}
+@media (orientation:landscape) and (max-height:510px) {
+  #skills-dialog[open] {height:calc(100dvh - 14px);max-height:calc(100dvh - 14px);padding:7px 12px;gap:4px}
+  #skills-dialog .dialog-top {padding:0 0 3px;min-height:0}
+  #skills-dialog .dialog-top :is(h2,canvas) {font-size:16px}
+  #skills-dialog .skill-library {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:minmax(0,1fr);gap:8px}
+  #skills-dialog .skill-info {max-height:none;padding:7px}
+  #skills-dialog .skill-info p {margin:3px 0;line-height:1.4}
+  #skills-dialog #skill-list {max-height:none;scroll-padding:2px}
+  #skills-dialog .skill-caption {padding:0 0 3px}
+  #skills-dialog #bind-slots {grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+  #skills-dialog #bind-slots button {min-height:44px;padding:1px}
+  #skills-dialog #bind-slots canvas {width:25px;height:25px}
+  #skills-dialog #skill-list button {min-height:44px;padding:3px}
+}
+#game-hud #skill-bar .skill-slot:has(.cooldown-clock:not([hidden])) small {
+  top:-2px;right:-1px;left:auto;translate:none;
+  font:600 10px/14px system-ui;min-width:19px;padding:0 3px;
+  border-radius:9px;box-shadow:0 0 0 1px #fffbf1;
+}
+@media (orientation:landscape) and (max-height:400px) {
+  #game-hud:has(#toast:not([hidden])) #quest-list .objective-next {display:none}
+  #game-hud:has(#toast:not([hidden])) .quest-tracker {padding-block:3px}
+}

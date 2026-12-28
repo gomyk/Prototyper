@@ -1,6 +1,6 @@
 # Naru 운영
 
-운영 주소는 https://naru-gomyk.vercel.app 이다. Vercel 프로젝트는 naru-gomyk이며 266회차에 처음 배포하고 361회차에 사용자 요청으로 운영본을 갱신했다. 다음 정기 배포는 366회차다.
+운영 주소는 https://naru-gomyk.vercel.app 이다. Vercel 프로젝트는 naru-gomyk이며 266회차에 처음 배포하고 361회차에 사용자 요청으로 운영본을 갱신했다. 2026년 12월 29일 한국 시각 08:45에 366회차 c849a63를 사전 빌드해 배포했다. 운영 별칭에서 index.html, src/meadow-art.js, src/game.js, src/apiary.js와 src/art/field-meadow.png가 배포본과 바이트 단위로 일치했다. 다음 정기 배포는 466회차다.
 
 361회차 배포는 커밋 `b93d6e9`의 정적 빌드다. 운영 주소에서 시작 그림과 기사 선택 후 첫 대사를 Chromium으로 확인했다. index.html, arrival.js, stitches.js와 cart-wood.wav가 빌드와 일치했다. 소스의 레벨 1 테스트 프로필은 계정과 분리된다.
 

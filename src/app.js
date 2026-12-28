@@ -1,3 +1,4 @@
+import {ink} from './field-ink.js';
 import {keptThread} from './stitches.js';
 import {castTime} from './enemy-spells.js';
 import {advanceWalk} from './walk-cycle.js';
@@ -210,7 +211,7 @@ const movement = new Map([
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
-  renderer.paintIcon(icon, icon.dataset.icon);
+  if(!icon.closest('#game-hud') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
 }
 
 function resetInput() {
@@ -336,8 +337,10 @@ function paintUI() {
     paintedClass = portraitKey;
     ui['mana-meter'].setAttribute('aria-label', resource);
     document.body.dataset.resource = resource === '기력' ? 'energy' : 'mana';
-    renderer.paintPortrait(ui['hud-portrait'], player.classId, forestOpen(game));
-    renderer.paintPortrait(ui['menu-portrait'], player.classId, forestOpen(game));
+    ink(ui['hud-portrait'],player.classId);
+    ink(ui['menu-portrait'],player.classId);
+    ui['hud-portrait'].dataset.portrait=player.classId;
+    ui['menu-portrait'].dataset.portrait=player.classId;
   }
   ui['health-meter'].max = health;
   ui['health-meter'].value = player.health;

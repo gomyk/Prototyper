@@ -146,6 +146,10 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
   const detail=!local && canvas.dataset.detail==='true';
   const mapBounds=detail ? detailBounds(game.player,open,canvas.clientWidth/canvas.clientHeight)
     : overviewBounds(game.player,open,local);
+  if(local){
+    const side=mapBounds.width*.79;
+    Object.assign(mapBounds,{width:side,height:side,x:game.player.x-side/2,y:game.player.y-side/2});
+  }
   if (!local && !detail) {
     const units=Math.max(mapBounds.width/canvas.clientWidth,mapBounds.height/canvas.clientHeight);
     const w=units*canvas.clientWidth,h=units*canvas.clientHeight;
