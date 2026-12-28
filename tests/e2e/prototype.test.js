@@ -1,3 +1,4 @@
+import {readArrival} from './read-arrival.js';
 import { ENEMY_MIX } from '../../src/enemy-audio.js';
 import { test, expect } from '@playwright/test';
 import { QUEST_READ_MS } from '../../src/quest-input.js';
@@ -9,7 +10,7 @@ async function start(page, profession = '기사', acceptPatrol = true) {
   await expect(page.locator('#character-name')).toContainText(profession);
   await expect(page.locator('#world')).toHaveAttribute('data-engine', 'Phaser 4.3.0');
   await expect(page.locator('#world')).toHaveAttribute('data-sfx', String(21 + Object.keys(ENEMY_MIX).length));
-  if (acceptPatrol) await interact(page, '우물지기 모아', '들판 순찰 의뢰 받기');
+  if (acceptPatrol) await readArrival(page);
 }
 
 async function walkAxis(page, axis, target) {
@@ -62,18 +63,25 @@ async function interact(page, place, action) {
 
 test('새 순찰은 모아의 부탁을 읽고 수락할 때만 시작한다', async ({ page }) => {
   await start(page, '기사', false);
-  await expect(page.getByText('우물지기 모아에게 순찰 의뢰 받기', { exact: true })).toBeVisible();
-  await page.keyboard.press('e');
-  const story = page.getByRole('dialog', { name: '우물지기 모아' });
-  await expect(story.getByText(/장작을 싣고 오던 아이가 짐수레를 버리고/)).toBeVisible();
-  await expect(story.getByRole('button', { name: '취소 Esc' })).toBeVisible();
+  const dialog=page.locator('#arrival');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#arrival-line')).toContainText('동쪽 문');
+  const initialX=await page.locator('#world').getAttribute('data-position-x');
+  await page.keyboard.down('d');
   await page.keyboard.press('Escape');
-  await expect(story).toBeHidden();
-  await expect(page.getByText('우물지기 모아에게 순찰 의뢰 받기', { exact: true })).toBeVisible();
+  await page.keyboard.press('b');
+  await page.keyboard.press('f');
+  await page.waitForTimeout(850);
+  await page.keyboard.up('d');
+  await expect(dialog).toBeVisible();
+  expect(await page.locator('#world').getAttribute('data-position-x')).toBe(initialX);
+  await expect(page.locator('#bag-dialog')).toBeHidden();
+  await expect(page.locator('#game-hud')).toBeHidden();
   await page.keyboard.press('e');
-  await expect(story.getByRole('button', { name: '들판 순찰 의뢰 받기' })).toBeFocused();
-  await expect(story.getByRole('button', { name: '들판 순찰 의뢰 받기' })).toBeEnabled();
-  await page.keyboard.press('e');
+  await expect(page.locator('#arrival-page')).toHaveText('2 / 10');
+  await page.reload();
+  await expect(page.locator('#arrival')).toBeVisible({timeout:40000});
+  await readArrival(page,1);
   await expect(page.getByText('동쪽 성문 밖으로 이동', { exact: true })).toBeVisible();
 });
 

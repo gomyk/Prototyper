@@ -1,3 +1,4 @@
+import {readArrival} from './read-arrival.js';
 import {test,expect} from '@playwright/test';
 
 async function numbers(page,count,x=150,reduce=false) {
@@ -19,6 +20,7 @@ async function numbers(page,count,x=150,reduce=false) {
 async function openSettings(page){
   await page.goto('/');
   await page.locator('.class-choice').first().click();
+  await readArrival(page);
   await page.locator('#sound-button').click();
 }
 
@@ -143,6 +145,7 @@ test('217회 레벨업 순간 실제 성장량 표시', async ({page}) => {
 test('218회 다음 레벨까지 남은 경험치', async ({page}) => {
   await page.goto('/');
   await page.locator('.class-choice').first().click();
+  await readArrival(page);
   await page.locator('#character-info-toggle').click();
   await expect(page.locator('#sheet-xp')).toContainText('58 남음');
   await expect(page.locator('#sheet-progress')).toHaveJSProperty('max',58);
@@ -151,6 +154,7 @@ test('218회 다음 레벨까지 남은 경험치', async ({page}) => {
 test('219회 다음 레벨 전투 수치 비교', async ({page}) => {
   await page.goto('/');
   await page.locator('.class-choice').first().click();
+  await readArrival(page);
   await page.locator('#character-info-toggle').click();
   await expect(page.locator('#combat-ratings small')).toHaveCount(6);
   await expect(page.locator('#combat-ratings small').first()).toHaveText('+17');
@@ -159,6 +163,7 @@ test('219회 다음 레벨 전투 수치 비교', async ({page}) => {
 test('220회 직업별 성장 산식 설명', async ({page}) => {
   await page.goto('/');
   await page.locator('.class-choice').first().click();
+  await readArrival(page);
   await page.locator('#character-info-toggle').click();
   await page.locator('#stat-help summary').click();
   await expect(page.locator('#growth-detail')).toContainText('힘 +3 · 공격력 +2');

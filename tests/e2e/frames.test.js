@@ -1,3 +1,4 @@
+import {readArrival} from './read-arrival.js';
 import {test,expect} from '@playwright/test';
 
 for(const [width,height] of [[320,640],[844,390],[1280,800]]){
@@ -20,6 +21,7 @@ for(const [width,height] of [[320,640],[844,390],[1280,800]]){
       await page.goto('/');
       await frames('.class-choice');
       await page.locator('.class-choice').first().click();
+  await readArrival(page);
       await frames('.vitals,.portrait-frame,.map-card,.menu-sigil,.action-rail,.action');
       const bag=page.locator('#bag-toggle');
       await expect(bag).toBeInViewport();

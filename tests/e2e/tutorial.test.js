@@ -1,3 +1,4 @@
+import {readArrival} from './read-arrival.js';
 import { expect, test } from '@playwright/test';
 import { QUEST_READ_MS } from '../../src/quest-input.js';
 import { createGame, snapshot } from '../../src/state.js';
@@ -335,10 +336,12 @@ test.describe('320px에서 새 캐릭터', () => {
     await page.goto('/');
     await expect(page.getByText('왼쪽 스틱으로 이동 · 주민 이름을 탭해 대화')).toBeVisible();
     await page.getByRole('button', { name: '기사', exact: true }).tap();
-    await expect(page.getByText('모아 이름을 탭해 대화', { exact: true })).toBeVisible();
+    await expect(page.locator('#arrival-speaker')).toHaveText('우물지기 모아');
+    await page.waitForTimeout(800);
+    await page.locator('#arrival-next').tap();
+    await readArrival(page,1);
     await page.locator('#interact-button').tap();
     const dialog = page.getByRole('dialog', { name: '우물지기 모아' });
-    await expect(dialog.getByRole('button', { name: '들판 순찰 의뢰 받기' })).toHaveAttribute('data-emphasis', 'primary');
     await expect(dialog.getByRole('button', { name: '우물 수리 의뢰 받기' })).toHaveAccessibleDescription(/선택 의뢰/);
   });
 

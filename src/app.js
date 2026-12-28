@@ -1,3 +1,4 @@
+import { arrivalLines } from './arrival.js';
 import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
@@ -48,7 +49,7 @@ window.addEventListener('message',event=>{
 });
 ui['journal-dialog'].addEventListener('close',()=>guide.close());
 const profile = new URLSearchParams(window.location.search).get('profile');
-const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158'].includes(profile);
+const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158','level1-243'].includes(profile);
 const saveKey = levelOneProfile ? SAVE_KEY + '-' + profile : SAVE_KEY;
 const storage = browserStorage(saveKey);
 ui['profile-note'].hidden = !levelOneProfile;
@@ -440,7 +441,7 @@ function save() {
 }
 
 function userAction(action) {
-  if (!started || superseded || game.revival) return;
+  if (!started || superseded || game.revival || game.arrival!==undefined) return;
   const wasPracticing = game.quests.training === 'practice';
   action();
   if (wasPracticing && game.quests.training === 'report') reopenPlaceAt = 0;
@@ -687,10 +688,11 @@ function buildClassChoices() {
         game = createGame(id);
         started = true;
         startAdventure(game);
+        game.arrival=0;
         ui['character-dialog'].close();
         paintUI();
         save();
-        focusWorld();
+        openArrival();
       });
       row.append(button);
     }
@@ -699,7 +701,50 @@ function buildClassChoices() {
   }
 }
 
+const arrival=ui.arrival;
+let nextLineAt=0;
+function paintArrival() {
+  const [who,text]=arrivalLines[game.arrival];
+  const npc=who==='caretaker';
+  renderer.paintPortrait(ui['arrival-face'],npc?'caretaker':game.player.classId,false);
+  ui['arrival-speaker'].textContent=npc?'우물지기 모아':'나 · '+CLASSES[game.player.classId].name;
+  ui['arrival-line'].textContent=text;
+  ui['arrival-page'].textContent=(game.arrival+1)+' / '+arrivalLines.length;
+  ui['arrival-next'].textContent=game.arrival===arrivalLines.length-1?'들판 순찰 시작':'다음 대화  ▸';
+  nextLineAt=performance.now()+240;
+}
+function openArrival() {
+  resetInput();
+  game.player.facing={x:-1,y:0};
+  ui['game-hud'].hidden=true;
+  paintArrival();
+  arrival.showModal();
+  ui['arrival-next'].focus();
+}
+function readNext() {
+  if(!arrival.open || superseded || performance.now()<nextLineAt)return;
+  if(game.arrival<arrivalLines.length-1){
+    game.arrival++;
+    paintArrival();
+  }else{
+    if(!performInteraction(game,'caretaker','accept-hunt'))return;
+    delete game.arrival;
+    arrival.close();
+    resetInput();
+    ui['game-hud'].hidden=false;
+    paintUI();
+    focusWorld();
+  }
+  save();
+}
+arrival.addEventListener('cancel',event=>event.preventDefault());
+ui['arrival-next'].addEventListener('click',readNext);
 function handleKey(event) {
+  if(arrival.open){
+    if(event.code!=='Tab')event.preventDefault();
+    if(!event.repeat && ['KeyE','Enter','Space','ArrowRight'].includes(event.code))readNext();
+    return;
+  }
   if(event.target===ui['memory-search'] || event.isComposing)return;
   if (!started || superseded || event.ctrlKey || event.altKey || event.metaKey) return;
   if (game.revival) return;
@@ -923,7 +968,12 @@ function paintRevival() {
 function frame(timestamp) {
   const dt = frameSeconds(lastFrame, timestamp, !document.hidden && !superseded);
   lastFrame = timestamp;
-  if (started && dt > 0) {
+  if(started && (game.arrival!==undefined || game.arrivalZoom>0)){
+    const active=game.arrival!==undefined;
+    const zoom=(game.arrivalZoom??0)+dt*(active?1.45:-2.4);
+    game.arrivalZoom=reducedMotion.matches?Number(active):Math.max(0,Math.min(1,zoom));
+  }
+  if (started && dt > 0 && game.arrival===undefined) {
     const origin = { x: game.player.x, y: game.player.y };
     step(game, dt, readMovement());
     game.walking = distance(origin, game.player) > 0.1;
@@ -944,7 +994,8 @@ function frame(timestamp) {
 }
 
 paintUI();
-if (started) focusWorld();
+if(started && game.arrival!==undefined)openArrival();
+else if (started) focusWorld();
 else {
   buildClassChoices();
   ui['character-dialog'].showModal();

@@ -117,6 +117,16 @@
         <div class="revive-veil" aria-hidden="true"></div>
         <div id="revive-caption" class="revive-caption" role="status"></div>
       </div>
+      <dialog id="arrival" aria-labelledby="arrival-speaker" aria-describedby="arrival-line">
+        <div class="arrival-panel">
+          <canvas id="arrival-face" aria-hidden="true"></canvas>
+          <div class="arrival-words">
+            <div class="arrival-heading"><strong id="arrival-speaker"></strong><small id="arrival-page"></small></div>
+            <p id="arrival-line" aria-live="polite"></p>
+          </div>
+          <button id="arrival-next" type="button"></button>
+        </div>
+      </dialog>
       <dialog id="character-dialog" class="new-character game-window" aria-labelledby="start-title">
         <div class="start-image" aria-hidden="true"></div>
         <div class="start-body">

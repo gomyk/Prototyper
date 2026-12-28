@@ -1,3 +1,4 @@
+import {arrivalLines} from './arrival.js';
 import { initialSlots, known, skillRank, restoreTechniques, catalogue } from './techniques.js';
 import { restoreLesson } from './lessons.js';
 import { growthOf, combatStats } from './stats.js';
@@ -210,7 +211,7 @@ export function notify(game, text) {
 export function snapshot(game) {
   const { pose, impact, ...player } = game.player;
   return {
-    version: 3, campaign: 2, encounterVersion: 2,
+    version: 3, campaign: 2, encounterVersion: 2, arrival:game.arrival,
     player: { ...player, slots:[...player.slots], learned:[...player.learned], techCooldowns:{...player.techCooldowns}, gear: { ...player.gear }, gearItems: { ...player.gearItems }, reserveGear: { ...player.reserveGear }, durability: { ...player.durability }, upgrades: { ...player.upgrades }, materials: [...player.materials] },
     quests: { ...game.quests, pausedLessons:{...game.quests.pausedLessons}, lesson:game.quests.lesson ? {...game.quests.lesson} : null },
     monsters: game.monsters.filter(monster => monster.kind !== 'training').map(monster => ({
@@ -380,6 +381,10 @@ export function fromSnapshot(data) {
   }
   game.auto.skills = data.useAutoSkills === true;
   if (canTrackQuest(game, data.pinnedQuest)) game.pinnedQuest = data.pinnedQuest;
+  if(Number.isInteger(data.arrival) && data.arrival>=0 && data.arrival<arrivalLines.length &&
+     game.quests.hunt==='available' && !game.fallen && distance(player,PLACES.caretaker)<70) {
+    game.arrival=data.arrival;
+  }
   return game;
 }
 
