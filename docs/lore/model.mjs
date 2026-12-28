@@ -1,3 +1,4 @@
+import {creatureHealth} from '../../src/rules.js';
 import { LESSONS, catalogue } from '../../src/techniques.js';
 import { lessonGoal } from '../../src/lessons.js';
 import { lessonCast, actors, storyOnly, questLinks, supplyLinks, ties, regions } from './canon.mjs';
@@ -56,7 +57,7 @@ export const entries = Object.entries(actors).map(([id,[title,look,past,purpose,
     if(id==='moss'||id==='briar')notes.push('회랑 군집 · '+(id==='moss'?'연잎 정찰대':'엇갈린 등끈')+' 12%');
     for(const m of species.filter(s=>!s.pack && s.seal===undefined && (s.thread===undefined||s.thread===7))) {
       const [a,b]=m.levels??rules.levels??[1,1];
-      notes.push(m.id+'  ('+m.x+', '+m.y+')  Lv.'+a+(a===b?'':'–'+b)+'  HP '+m.hp+(a===b?'':'–'+(m.hp+2*(b-a)))+'  공격 '+m.damage);
+      notes.push(m.id+'  ('+m.x+', '+m.y+')  Lv.'+a+(a===b?'':'–'+b)+'  HP '+creatureHealth(m.kind,a,m.hp,a)+(a===b?'':'–'+creatureHealth(m.kind,b,m.hp,a))+'  공격 '+m.damage);
     }
   }
   return {id,name,title,category,look,past,purpose,voice,notes,file,source:art.source,poses,height:art.height,

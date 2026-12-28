@@ -252,7 +252,8 @@ test('focused hunting fights and collects loot within reach without moving', () 
   approach(game, game.monsters[0].home.x-15,game.monsters[0].home.y);
   const start = { x: game.player.x, y: game.player.y };
   assert.equal(toggleAuto(game), true);
-  tick(game, attackInterval(game.player) * 4 + 0.35);
+  game.accuracyRandom=()=>0;
+  tick(game, attackInterval(game.player) * 9 + 0.35);
   assert.equal(distance(start, game.player), 0);
   assert.ok(game.player.autoKills >= 1);
   assert.ok(game.player.scraps >= 1);

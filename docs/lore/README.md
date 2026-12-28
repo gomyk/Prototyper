@@ -519,14 +519,14 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 > 돌 위에 발톱 자국이 네 줄로 남는다.
 
 - 샘터와 갈대 물길 · 샘터 가죽 손목띠 18%
-- 감지 65 · 추격 한계 390 · 재등장 24초
+- 감지 65 · 추격 한계 390 · 재등장 35초
 - 군집 10개 · 군집당 4마리 · 주문 개체 7마리
-- wolf-west  (836, 351)  Lv.1–3  HP 37–41  공격 6
-- wolf-north  (927, 307)  Lv.1–3  HP 37–41  공격 6
-- wolf-south  (819, 607)  Lv.1–3  HP 37–41  공격 6
-- wolf-east  (819, 710)  Lv.1–3  HP 37–41  공격 6
-- spring-wolf  (1635, 454)  Lv.1–3  HP 37–41  공격 6
-- basin-wolf  (1716, 386)  Lv.1–3  HP 37–41  공격 6
+- wolf-west  (836, 351)  Lv.1–3  HP 64–100  공격 6
+- wolf-north  (927, 307)  Lv.1–3  HP 64–100  공격 6
+- wolf-south  (819, 607)  Lv.1–3  HP 64–100  공격 6
+- wolf-east  (819, 710)  Lv.1–3  HP 64–100  공격 6
+- spring-wolf  (1635, 454)  Lv.1–3  HP 64–100  공격 6
+- basin-wolf  (1716, 386)  Lv.1–3  HP 64–100  공격 6
 
 연결　hunt · provision.3 · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
@@ -549,12 +549,12 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - 상인 류 / 사라진 자루 — 류의 자루를 끌어간 흔적이 일곱째 보급의 근거다.
 
 - 샘터와 갈대 물길 · 샘터 가죽 손목띠 18%
-- 감지 56 · 추격 한계 370 · 재등장 30초
+- 감지 56 · 추격 한계 370 · 재등장 42초
 - 군집 9개 · 군집당 4마리 · 주문 개체 5마리
-- boar-path  (1071, 621)  Lv.1–3  HP 50–54  공격 8
-- boar-east  (1170, 628)  Lv.1–3  HP 50–54  공격 8
-- spring-boar  (1991, 194)  Lv.1–3  HP 50–54  공격 8
-- basin-boar  (2096, 239)  Lv.1–3  HP 50–54  공격 8
+- boar-path  (1071, 621)  Lv.1–3  HP 69–105  공격 8
+- boar-east  (1170, 628)  Lv.1–3  HP 69–105  공격 8
+- spring-boar  (1991, 194)  Lv.1–3  HP 69–105  공격 8
+- basin-boar  (2096, 239)  Lv.1–3  HP 69–105  공격 8
 
 연결　hunt · provision.3 · provision.7 · lesson.opener · lesson.breath · lesson.sweep · lesson.snare · lesson.ward · lesson.cut · lesson.drain · lesson.step · lesson.sting · lesson.spring · lesson.finish · lesson.ripple · lesson.sanctuary
 
@@ -577,7 +577,7 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - 상인 류 / 옛 목장의 빚 — 류 가족의 옛 목장이 정예 구역으로 남았다.
 
 - 회색뿔 고리 35%
-- 감지 92 · 추격 한계 405 · 재등장 55초
+- 감지 92 · 추격 한계 405 · 재등장 75초
 - elite  (1380, 685)  Lv.3  HP 175  공격 29
 - low-horn  (1723, 3564)  Lv.3  HP 162  공격 17
 
@@ -647,13 +647,13 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 > 뿔에 밴 이끼에서 젖은 돌 냄새가 난다.
 
 - 이끼실 장갑 18%
-- 감지 64 · 추격 한계 335 · 재등장 29초
+- 감지 64 · 추격 한계 335 · 재등장 41초
 - 군집 6개 · 군집당 4마리 · 주문 개체 5마리
 - 회랑 군집 · 연잎 정찰대 12%
-- forest-hare  (166, -195)  Lv.5–6  HP 78–80  공격 12
-- grove-hare  (140, -250)  Lv.7–8  HP 87–89  공격 14
-- ridge-hare  (400, -548)  Lv.9–10  HP 99–101  공격 17
-- ridge-mate  (400, -488)  Lv.9–10  HP 99–101  공격 17
+- forest-hare  (166, -195)  Lv.5–6  HP 137–155  공격 12
+- grove-hare  (140, -250)  Lv.7–8  HP 173–191  공격 14
+- ridge-hare  (400, -548)  Lv.9–10  HP 209–227  공격 17
+- ridge-mate  (400, -488)  Lv.9–10  HP 209–227  공격 17
 
 연결　forest.intro
 
@@ -674,12 +674,12 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 > 가시 끝마다 풀린 밧줄의 섬유가 걸려 있다.
 
 - 이끼실 장갑 18%
-- 감지 66 · 추격 한계 350 · 재등장 34초
+- 감지 66 · 추격 한계 350 · 재등장 48초
 - 군집 5개 · 군집당 4마리 · 주문 개체 3마리
 - 파수꾼 7마리 · 겹그늘 봉인 14%
 - 회랑 군집 · 엇갈린 등끈 12%
-- forest-briar  (413, -201)  Lv.5–6  HP 91–93  공격 15
-- grove-briar  (478, -284)  Lv.7–8  HP 105–107  공격 17
+- forest-briar  (413, -201)  Lv.5–6  HP 144–162  공격 15
+- grove-briar  (478, -284)  Lv.7–8  HP 180–198  공격 17
 
 연결　forest.intro · forest.boss
 
@@ -704,7 +704,7 @@ Agent의 재생성 결정을 막기 위해 수호수의 실에 쪽지를 남긴�
 - 측량사 · 개발자 / 남겨 둔 편지 — 측량사가 뿔에 쪽지를 남겼다. 1장은 발신자를 밝히지 않는다.
 
 - 그늘뿔 수호갑 32%
-- 감지 87 · 추격 한계 355 · 재등장 78초
+- 감지 87 · 추격 한계 355 · 재등장 105초
 - 겹그늘 봉인 14% · 재사냥 가능
 - ridge-keeper  (511, -551)  Lv.10  HP 238  공격 24
 

@@ -73,7 +73,7 @@ test('94 field levels and HP roll on spawn and respawn, and a saved creature kee
   const wolf = game.monsters.find(monster => monster.kind === 'wolf');
   const elite = game.monsters.find(monster => monster.kind === 'elite');
   assert.equal(wolf.level, 3);
-  assert.equal(wolf.hp, 41);
+  assert.equal(wolf.hp, 100);
   assert.equal(elite.level, 3);
   assert.equal(elite.hp, 175);
   wolf.health = 25;
@@ -82,12 +82,12 @@ test('94 field levels and HP roll on spawn and respawn, and a saved creature kee
   const restoredWolf = restored.monsters.find(monster => monster.id === wolf.id);
   assert.equal(restoredWolf.level, 3);
   assert.equal(restoredWolf.health, 25);
-  assert.equal(restoredWolf.hp, 41);
+  assert.equal(restoredWolf.hp, 100);
   Object.assign(restoredWolf, { health: 0, respawn: 0.01 });
   updateCombat(restored, 0.025);
   assert.equal(restoredWolf.level, 1);
-  assert.equal(restoredWolf.health, 37);
-  assert.equal(restoredWolf.hp, 37);
+  assert.equal(restoredWolf.health, 64);
+  assert.equal(restoredWolf.hp, 64);
   const old = snapshot(game);
   delete old.monsters.find(monster => monster.id === wolf.id).level;
   assert.equal(fromSnapshot(old).monsters.find(monster => monster.id === wolf.id).level, 1);

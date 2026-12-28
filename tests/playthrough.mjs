@@ -55,15 +55,17 @@ function fight(target){
   if(phase==='lesson'){
     if(q.lesson.id==='breath' && inCombat(g) && !p.dodgeCooldown && !g.dodge)
       startDodge(g,{x:p.x>target.x?-1:1,y:0});
-    if(p.learned.includes('opener') && !p.techCooldowns.opener)useTechnique(g,'opener',target);
   }
+  if(p.learned.includes('breath') && p.health<maxHealth(p)*.65 && !p.techCooldowns.breath) useTechnique(g,'breath',target);
+  if(p.learned.includes('opener') && !p.techCooldowns.opener && p.mana>=20)useTechnique(g,'opener',target);
+  if(target.health<=0){tick();return;}
   if(!p.skillCooldown&&q.training==='learned'&&p.mana>=12)manualSkill(g);
   if(q.secondSkill&&!p.secondCooldown&&target.health>0)manualFieldSkill(g);
   if(target.health>0 && g.attackIntent!==target.id)requestBasicAttack(g);
   tick();
 }
 let trained=false;
-for(let frame=0;frame<40000;frame++){
+for(let frame=0;frame<60000;frame++){
   if(trainingRoute && trained && !q.lesson && nextLesson(g) && p.learned.length<3)
     assert.ok(acceptLesson(g,nextLesson(g).id));
   if(q.forest==='done' && !q.lesson)break;
@@ -76,7 +78,7 @@ for(let frame=0;frame<40000;frame++){
   if(last!==state){last=state;since=g.time;info(state);}
   const site=questPlace(g,phase);
   const route=questNavigation(g,phase);
-  if(g.time-since>75){info('stalled',route?.point,site,g.message);throw Error(state);}
+  if(g.time-since>140){info('stalled',route?.point,site,g.message);throw Error(state);}
   if(phase==='training'&&q.training==='practice'){manualSkill(g);tick();continue;}
   if(site&&distance(p,PLACES[site])<INTERACTION_RANGE-2){
     if(phase==='training'){

@@ -3,7 +3,7 @@ import { restoreLesson } from './lessons.js';
 import { growthOf, combatStats } from './stats.js';
 import { HORN_STAGES } from './horns.js';
 import { CLASSES, CREATURES, PLACES, SPAWN, blocks, distance } from './world.js';
-import { BASIC_SKILLS, DODGE, HUNT_GOAL, LOOT_LIFETIME, MONSTER_RULES, STACK_LIMIT, TRAINING_RANGE } from './rules.js';
+import { creatureHealth, BASIC_SKILLS, DODGE, HUNT_GOAL, LOOT_LIFETIME, MONSTER_RULES, STACK_LIMIT, TRAINING_RANGE } from './rules.js';
 
 import { provisionQuests } from './provisions.js';
 import { canTrackQuest } from './quests.js';
@@ -21,7 +21,7 @@ function creatureStats(monster, savedLevel) {
   const level = savedLevel === undefined
     ? lowest + Math.floor(Math.random() * (highest - lowest + 1))
     : Math.trunc(number(savedLevel, lowest, lowest, highest));
-  return { level, hp: monster.baseHp + (level - lowest) * 2 };
+  return {level,hp:creatureHealth(monster.kind,level,monster.baseHp,lowest)};
 }
 
 export function respawnCreatureStats(monster) {
@@ -210,7 +210,7 @@ export function notify(game, text) {
 export function snapshot(game) {
   const { pose, impact, ...player } = game.player;
   return {
-    version: 3, campaign: 2,
+    version: 3, campaign: 2, encounterVersion: 2,
     player: { ...player, slots:[...player.slots], learned:[...player.learned], techCooldowns:{...player.techCooldowns}, gear: { ...player.gear }, gearItems: { ...player.gearItems }, reserveGear: { ...player.reserveGear }, durability: { ...player.durability }, upgrades: { ...player.upgrades }, materials: [...player.materials] },
     quests: { ...game.quests, pausedLessons:{...game.quests.pausedLessons}, lesson:game.quests.lesson ? {...game.quests.lesson} : null },
     monsters: game.monsters.filter(monster => monster.kind !== 'training').map(monster => ({
@@ -342,7 +342,9 @@ export function fromSnapshot(data) {
       if (!saved) continue;
       const baseLevel = (monster.levels ?? MONSTER_RULES[monster.kind].levels)[0];
       Object.assign(monster, data.campaign!==2 && !saved.engaged ? monster.home : usablePosition(saved, monster.home), creatureStats(monster, saved.level ?? baseLevel));
-      monster.health = number(saved.health, monster.hp, 0, monster.hp);
+      const oldHp = monster.baseHp + (monster.level-baseLevel)*2;
+      const scale = data.encounterVersion===2 || oldHp<=0 ? 1 : monster.hp/oldHp;
+      monster.health = Math.ceil(number(saved.health, monster.hp/scale, 0, monster.hp/scale)*scale);
       const rule = MONSTER_RULES[monster.kind];
       // Migrate idle actors from older, scattered homes without ending a fight.
       if (monster.habitat && !saved.engaged && !saved.returning && distance(monster,monster.home)>rule.wander+1)

@@ -138,9 +138,10 @@ test('71 원거리의 최대 유효 사거리에서 첫 타격과 위협이 유�
   game.quests.training = 'learned';
   const boar = game.monsters.find(monster => monster.kind === 'boar');
   boar.x += 24;
+  game.player.level=boar.level;
   Object.assign(game.player, { x: boar.x + SKILL_REACH.hunter - 1, y: boar.y });
   assert.equal(performSkill(game, boar), true);
   updateCombat(game, 0.016);
-  assert.equal(boar.health, boar.hp - 17);
+  assert.equal(boar.health, boar.hp - 13);
   assert.equal(boar.target, 'player');
 });

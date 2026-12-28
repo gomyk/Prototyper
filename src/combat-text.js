@@ -2,13 +2,14 @@ import { SPRITES } from './scene-art-layout.js';
 
 const labels = {crit:'치명타', crush:'강타', resist:'저항'};
 export function combatLabel({tone, outcome, value}) {
+  if (outcome === 'miss') return '빗나감';
   if (outcome === 'resist') return labels.resist;
   const prefix = tone === 'heal' ? '+' : tone === 'hurt' ? '−' : '';
   return (outcome ? labels[outcome] + ' ' : '') + prefix + value;
 }
 
 export function showCombatText(game, target, value, tone, outcome = null) {
-  if (!(value > 0) && tone !== 'resist') return;
+  if (!(value > 0) && tone !== 'resist' && outcome !== 'miss') return;
   const nearby = game.effects.filter(effect => effect.type === 'damage' &&
     Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26);
   if (nearby.length >= 4) {

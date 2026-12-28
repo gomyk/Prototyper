@@ -11,7 +11,7 @@ import { attackPower, basicAction, basicRange, damageTakenScale, gainXp, maxHeal
 import { completePractice, huntReady, isPatrolDrop } from './quests.js';
 import { checkProvisionGoal, tagProvisionDrop } from './provisions.js';
 import { impact, pose } from './motion.js';
-import { combatStats, rollStrike, enemyStrike, incomingSpell } from './stats.js';
+import { attackMatchup, combatStats, rollStrike, enemyStrike, incomingSpell } from './stats.js';
 import { registerImpact } from './impact.js';
 import { showCombatText } from './combat-text.js';
 import {hornDefeated,HORN_ID} from './horns.js';
@@ -78,6 +78,17 @@ export function rollGearDrop(monster, random = Math.random) {
 }
 
 function strike(game, monster, damage, source, skill = false, periodic = false) {
+  const match = attackMatchup(game.player,monster);
+  if (!periodic && match.chance<1 && (game.accuracyRandom?.() ?? Math.random())>=match.chance) {
+    addThreat(monster,'player',1);
+    monster.target=threatTarget(monster);
+    game.player.lastHit=3;
+    showCombatText(game,monster,0,'miss','miss');
+    return false;
+  }
+  // Normalize burst against ordinary mobs for the faster weapon kits.
+  const burst=skill && !isBoss(monster.kind) ? ({rogue:.58,hunter:.78}[game.player.classId]??1) : 1;
+  damage=Math.max(1,Math.round(damage*match.scale*burst));
   const hit = periodic ? { damage } : rollStrike(damage, combatStats(game.player), game.combatRandom?.());
   const actualDamage = Math.min(monster.health, hit.damage);
   monster.health -= actualDamage;
@@ -87,7 +98,7 @@ function strike(game, monster, damage, source, skill = false, periodic = false) 
   monster.target = threatTarget(monster);
   const player = game.player;
   player.lastHit = 3;
-  if (monster.health > 0) return;
+  if (monster.health > 0) return true;
 
   monster.casting = null;
   monster.spellWait = 0;
@@ -127,6 +138,7 @@ function strike(game, monster, damage, source, skill = false, periodic = false) 
     lifetime: LOOT_LIFETIME,
   });
   game.revision++;
+  return true;
 }
 
 export function basicAttack(game, monster, source = 'manual') {
@@ -196,6 +208,7 @@ export function performSkill(game, monster, source = 'manual') {
   }
 
   let victims = [];
+  let landed = true;
   switch (player.classId) {
     case 'knight':
       if (!target || distance(player, target) > 132) return false;
@@ -243,7 +256,7 @@ export function performSkill(game, monster, source = 'manual') {
       pose(player, 'slash', target, game.time, 0.42);
       effect(game, skillEffect, player, target, 0.44);
       if (onGolem) completePractice(game);
-      else if (target.kind !== 'training') strike(game, target, position <= 0.25 ? values.flank : values.damage, source, true);
+      else if (target.kind !== 'training') landed = strike(game, target, position <= 0.25 ? values.flank : values.damage, source, true);
       break;
     }
     case 'hunter':
@@ -253,8 +266,8 @@ export function performSkill(game, monster, source = 'manual') {
       effect(game, skillEffect, player, target, 0.65);
       if (onGolem) completePractice(game);
       else if (target.kind !== 'training') {
-        strike(game, target, values.damage, source, true);
-        target.slow = values.slow;
+        landed = strike(game, target, values.damage, source, true);
+        if (landed) target.slow = values.slow;
       }
       break;
   }
@@ -263,7 +276,7 @@ export function performSkill(game, monster, source = 'manual') {
     ? game.monsters.filter(m=>m.casting && distance(player,m)<=108)
     : ['hunter','knight','rogue'].includes(player.classId) ? [target] : [];
   for(const caster of stops){
-    if(interruptSpell(caster)){
+    if(landed && interruptSpell(caster)){
       notify(game, kit.skill+' · '+caster.name+' 시전 차단');
       game.soundEvents.push('shield');
     }
@@ -311,15 +324,15 @@ export function performFieldSkill(game, target) {
     if (!valid(target) || distance(player, target) > (hunter ? 208 : 72)) return '기술 사거리 안에 적을 조준하세요.';
     aim = target;
     victims.push(target);
-    strike(game, target, attackPower(player) + (hunter ? 8 : 5) + power, 'manual', true);
-    if (hunter) {
+    const landed = strike(game, target, attackPower(player) + (hunter ? 8 : 5) + power, 'manual', true);
+    if (hunter && landed) {
       const bounce = game.monsters.find(enemy => enemy !== target && valid(enemy) && distance(aim, enemy) <= 95);
       if (bounce) {
         victims.push(bounce);
         strike(game, bounce, 8 + power + Math.floor(attackPower(player) / 2), 'manual', true);
         effect(game, 'projectile', aim, bounce, 0.32);
       }
-    } else if (target.health > 0) {
+    } else if (landed && target.health > 0) {
       game.bleeding.push({ target, next: 1, ticks: 3, amount: 5 + Math.floor(power / 2) });
     }
   }
@@ -378,7 +391,7 @@ export function useTechnique(game,id,target) {
   const victims = [];
   const hit=(m,amount)=>{
     victims.push(m);
-    strike(game,m,amount,'manual',true);
+    return strike(game,m,amount,'manual',true);
   };
   let fx=ranged?'skill-snare':'skill-ambush';
   const aim=unit?target:player;
@@ -401,8 +414,7 @@ export function useTechnique(game,id,target) {
       break;
     }
     case 'snare':
-      hit(target,values.damage);
-      if(target.health>0)target.slow=Math.max(target.slow??0,3);
+      if(hit(target,values.damage) && target.health>0)target.slow=Math.max(target.slow??0,3);
       fx='skill-snare';
       break;
     case 'ward':
@@ -428,8 +440,7 @@ export function useTechnique(game,id,target) {
       fx='skill-salve';
       break;
     case 'sting':
-      hit(target,values.damage);
-      if(target.health>0)game.bleeding.push({target,next:1,ticks:3,amount:values.tick});
+      if(hit(target,values.damage) && target.health>0)game.bleeding.push({target,next:1,ticks:3,amount:values.tick});
       break;
     case 'spring':
       if(player.mana>=maxMana(player))return reject(resourceSubject(player)+' 가득 찼습니다.');
@@ -442,8 +453,7 @@ export function useTechnique(game,id,target) {
     case 'ripple': {
       const other=game.monsters.filter(m=>m!==target && valid(m) && distance(m,target)<=96 && clearSight(target,m))
         .sort((a,b)=>distance(a,target)-distance(b,target))[0];
-      hit(target,values.damage);
-      if(other) {
+      if(hit(target,values.damage) && other) {
         hit(other,values.bounce);
         effect(game,'projectile',target,other,.3);
       }

@@ -25,13 +25,13 @@ export const FIRST_SKILL_SOUND = {
 };
 
 export const MONSTER_RULES = {
-  wolf: { levels: [1, 3], notice: 65, leash: 390, respawn: 24, wander: 38, roamSpeed: 42.64, pause: 1.6 },
-  boar: { levels: [1, 3], notice: 56, leash: 370, respawn: 30, wander: 29, roamSpeed: 31.49, pause: 2.1 },
-  elite: { levels: [3, 3], notice: 92, leash: 405, respawn: 55, wander: 17, roamSpeed: 30.24, pause: 2.6 },
-  echo: { levels: [4, 4], notice: 62, leash: 385, respawn: 28, wander: 24, roamSpeed: 44, pause: 1.7 },
-  moss: { levels: [5, 10], notice: 64, leash: 335, respawn: 29, wander: 29, roamSpeed: 45, pause: 1.4 },
-  briar: { levels: [5, 10], notice: 66, leash: 350, respawn: 34, wander: 23, roamSpeed: 39, pause: 1.8 },
-  forestboss: { levels: [10, 10], notice: 87, leash: 355, respawn: 78, wander: 14, roamSpeed: 30, pause: 2.3 },
+  wolf: { levels: [1, 3], notice: 65, leash: 390, respawn: 35, wander: 38, roamSpeed: 42.64, pause: 1.6 },
+  boar: { levels: [1, 3], notice: 56, leash: 370, respawn: 42, wander: 29, roamSpeed: 31.49, pause: 2.1 },
+  elite: { levels: [3, 3], notice: 92, leash: 405, respawn: 75, wander: 17, roamSpeed: 30.24, pause: 2.6 },
+  echo: { levels: [4, 4], notice: 62, leash: 385, respawn: 40, wander: 24, roamSpeed: 44, pause: 1.7 },
+  moss: { levels: [5, 10], notice: 64, leash: 335, respawn: 41, wander: 29, roamSpeed: 45, pause: 1.4 },
+  briar: { levels: [5, 10], notice: 66, leash: 350, respawn: 48, wander: 23, roamSpeed: 39, pause: 1.8 },
+  forestboss: { levels: [10, 10], notice: 87, leash: 355, respawn: 105, wander: 14, roamSpeed: 30, pause: 2.3 },
 };
 
 export const REVIVAL = {
@@ -41,3 +41,10 @@ export const REVIVAL = {
 };
 
 export const DODGE = { cooldown: 3.5, duration: 0.21, speed: 410 };
+
+// Common creatures grow with their rolled level. Named story encounters keep
+// the authored base values and their own level spans.
+export function creatureHealth(kind,level,base,lowest) {
+  const ordinary={wolf:64,boar:69,moss:65,briar:72}[kind];
+  return ordinary ? ordinary+(level-1)*18 : base+(level-lowest)*2;
+}

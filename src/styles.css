@@ -1102,3 +1102,8 @@ dialog input, dialog textarea { -webkit-user-select:text; user-select:text; }
 @media(prefers-reduced-motion:reduce) {
   #loot-log li { animation:none; }
 }
+.combat-number[data-outcome="miss"] { color:#d4dae8; font-size:17px; }
+@media(max-height:500px) and (orientation:landscape) {
+  #loot-log { top:115px; left:12px; z-index:2; max-width:34%; }
+  .hud:has(#loot-log li) .quest-tracker { visibility:hidden; }
+}

@@ -72,3 +72,13 @@ export function ratingChange(before, after, percentage = false) {
   const sign = diff > 0 ? '+' : diff < 0 ? '−' : '±';
   return sign + Math.abs(diff) + (percentage ? '%p' : '');
 }
+
+// A hit is rolled before critical and crushing outcomes. Increasing the level
+// gap also reduces successful damage so lucky crits cannot bypass five levels.
+const matchup=[
+  {chance:1,scale:1},{chance:.94,scale:1},{chance:.85,scale:.95},
+  {chance:.66,scale:.8},{chance:.38,scale:.6},{chance:.08,scale:.25}
+];
+export function attackMatchup(player,monster) {
+  return matchup[Math.max(0,Math.min(5,(monster.level??1)-(player.level??1)))];
+}

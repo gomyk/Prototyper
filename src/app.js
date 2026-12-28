@@ -1,4 +1,5 @@
 import { createLootLog } from './loot-log.js';
+import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
 import { enemyLabels } from './enemy-audio.js';
 import { cooldownText, guardText, healingText, ailments, lowHealth } from './feedback.js';
@@ -350,7 +351,8 @@ function paintUI() {
   const cast=target?.casting;
   ui['target-state'].style.color=cast?.color??'';
   if (target) {
-    ui['target-effects'].textContent = ailments(game,target);
+    const hit=attackMatchup(player,target).chance;
+    ui['target-effects'].textContent = [hit<1?'적중 '+Math.round(hit*100)+'%':'',ailments(game,target)].filter(Boolean).join(' · ');
     ui['target-info'].textContent = 'Lv. ' + target.level + ' ' + target.name + ' · ' + Math.ceil(target.health) + ' / ' + target.hp;
     ui['target-health'].max = target.hp;
     ui['target-health'].value = target.health;

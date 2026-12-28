@@ -33,7 +33,7 @@ test('71~76 최대 사거리 사격과 실제 추격을 저장 후 이어간다'
   await setup(page, game => {
     Object.assign(game.player, { x: 1275, y: 621 });
     for (const monster of game.monsters) {
-      if (monster.id === 'boar-path') Object.assign(monster, { level: 1, hp: 50, health: 50 });
+      if (monster.id === 'boar-path') Object.assign(monster, { level: 1, hp: 69, health: 69 });
       else if (monster.kind !== 'training') {
         Object.assign(monster, { health: 0, respawn: 24 });
       }
@@ -42,10 +42,10 @@ test('71~76 최대 사거리 사격과 실제 추격을 저장 후 이어간다'
   await expect(page.locator('#target-state')).toHaveText(/조준 중|나를 주시|공격 준비/);
   await page.keyboard.press('f');
   await page.keyboard.press('Escape');
-  await expect(page.locator('#target-info')).toHaveText('Lv. 1 검은 멧돼지 · 37 / 50');
+  await expect(page.locator('#target-info')).toHaveText(/Lv\. 1 검은 멧돼지 · (56|49|43) \/ 69/);
   await expect.poll(async () => (await saved(page)).monsters.find(monster => monster.id === 'boar-path').engaged).toBe(true);
   await page.reload();
-  await expect(page.locator('#target-info')).toHaveText('Lv. 1 검은 멧돼지 · 37 / 50');
+  await expect(page.locator('#target-info')).toHaveText(/Lv\. 1 검은 멧돼지 · (56|49|43) \/ 69/);
   await expect(page.locator('#target-state')).toContainText('나를 주시');
 });
 

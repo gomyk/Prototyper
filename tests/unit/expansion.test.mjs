@@ -31,6 +31,7 @@ function defeatOne(game, id) {
   const monster = byId(game, id);
   placeAt(game, { x: monster.x - 33, y: monster.y });
   monster.health = 1;
+  game.accuracyRandom=()=>0;
   assert.equal(basicAttack(game, monster), true);
   return game.drops.at(-1);
 }

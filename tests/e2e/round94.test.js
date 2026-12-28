@@ -29,14 +29,14 @@ test('94 퀘스트 몬스터의 이동하는 체력바 왼쪽에 아이콘을 �
   });
   const game = createGame('knight');
   game.quests.hunt = 'hunt';
-  Object.assign(game.player, { x: 835, y: 404 });
+  Object.assign(game.player, { x: 835, y: 404, level:2 });
   const wolf = game.monsters[0];
-  Object.assign(wolf, { level: 2, hp: 39, health: 39 });
+  Object.assign(wolf, { level: 2, hp: 82, health: 82 });
   await load(page, game);
-  await expect(page.locator('#target-info')).toHaveText(/Lv\. 2 잿빛 들짐승 · 39 \/ 39/);
+  await expect(page.locator('#target-info')).toHaveText(/Lv\. 2 잿빛 들짐승 · 82 \/ 82/);
   await expect.poll(() => page.evaluate(() => new Set(window.questBarPositions).size)).toBeGreaterThan(1);
   await page.keyboard.press('f');
-  await expect(page.locator('#target-info')).toHaveText(/Lv\. 2 잿빛 들짐승 · (27|21|15) \/ 39/);
+  await expect(page.locator('#target-info')).toHaveText(/Lv\. 2 잿빛 들짐승 · (68|61|54) \/ 82/);
 });
 
 test('94 들판에서 우물 목표는 성문 귀환 안내와 함께 표시하고 일지는 끝난 순찰을 숨긴다', async ({ page }) => {
