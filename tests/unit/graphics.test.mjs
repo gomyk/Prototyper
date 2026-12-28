@@ -142,3 +142,16 @@ test('331 나루 클로즈업에서만 주변 인물이 물러난다',()=>{
   assert.equal(villagerOpacity({...g,talkPlace:'trainer',talkZoom:1},'trainer'),1);
   assert.equal(villagerOpacity({...g,talkChild:false,talkZoom:1},'trainer'),1);
 });
+
+import {childPose} from '../../src/conversation-light.js';
+test('332 나루의 발 위치는 도입과 순찰 대화의 중간을 지나간다',()=>{
+  const player={x:458,y:566};
+  const g={player,talkChild:true,talkPlace:'caretaker'};
+  assert.equal(childPose(g,PLACES.caretaker),null);
+  for(const t of [0,.2,.6,1]){
+    const p=childPose({...g,arrivalZoom:1-t,talkZoom:t},PLACES.caretaker);
+    assert.equal(p.x,427+3*t);
+    assert.equal(p.y,565+2*t);
+    assert.equal(p.alpha,1);
+  }
+});

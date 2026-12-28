@@ -1,5 +1,21 @@
 import {arrivalLines} from './arrival.js';
 
+// A quick return to Moa can overlap the two camera transitions.
+export function childPose(game,place){
+  const opening=game.arrival!==undefined?1:game.arrivalZoom||0;
+  const talk=game.talkChild && game.talkPlace==='caretaker' ? game.talkZoom||0 : 0;
+  if(!opening && !talk)return null;
+  const alpha=Math.min(1,opening+talk);
+  const t=talk/alpha;
+  const {player}=game;
+  return {
+    x:427+((place.x+player.x)/2-427)*t,
+    y:565+((place.y+player.y)/2+9-565)*t,
+    facing:{x:t>.5 && player.x<place.x?-1:1,y:0},
+    alpha
+  };
+}
+
 // Coordinates match the temporary close-up blocking in drawWorld.
 export function speakingFace(game,place,offset,actorHeight,vertical=0){
   const {player,arrival,talkChild,talkSpeaker}=game;
@@ -13,8 +29,9 @@ export function speakingFace(game,place,offset,actorHeight,vertical=0){
   if(who==='child'){
     if(!intro && !talkChild)return null;
     actor='child';
-    x=intro?427:(place.x+player.x)/2;
-    y=intro?565:(place.y+player.y)/2+9;
+    const child=childPose(game,place);
+    if(!child)return null;
+    ({x,y}=child);
   }else if(who==='player'){
     actor=player.classId;
     x=player.x+offset;

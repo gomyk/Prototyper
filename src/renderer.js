@@ -4,7 +4,7 @@ import {terrainView} from './landscape.js';
 import {actorVisible} from './scene-art-layout.js';
 import {awaitingContact} from './motion.js';
 import {drawBolt} from './projectile.js';
-import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread,villagerOpacity} from './conversation-light.js';
+import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread,villagerOpacity,childPose} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera,trioShift} from './arrival.js';
 import {drawStatuses} from './status-art.js';
@@ -479,22 +479,11 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
   }
   const trio=game.talkChild && game.talkZoom>0 && game.talkPlace==='caretaker';
   const shift=trio?trioShift(player,PLACES.caretaker,game.talkZoom):null;
-  if(trio){
-    const child={x:(PLACES.caretaker.x+player.x)/2,y:(PLACES.caretaker.y+player.y)/2+9,
-      facing:{x:player.x<PLACES.caretaker.x?-1:1,y:0}};
+  const child=childPose(game,PLACES.caretaker);
+  if(child){
     actors.push({y:child.y,draw(){
       ctx.save();
-      ctx.globalAlpha=game.talkZoom;
-      art.actor(ctx,'child',child,false,game.time);
-      drawThread(ctx,child,threadCue(game));
-      ctx.restore();
-    }});
-  }
-  if(game.arrival!==undefined || game.arrivalZoom>0){
-    const child={x:427,y:565,facing:{x:1,y:0}};
-    actors.push({y:child.y,draw(){
-      ctx.save();
-      ctx.globalAlpha=game.arrival!==undefined?1:game.arrivalZoom;
+      ctx.globalAlpha=child.alpha;
       art.actor(ctx,'child',child,false,game.time);
       drawThread(ctx,child,threadCue(game));
       ctx.restore();
@@ -621,7 +610,8 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
   if(game.arrival!==undefined || game.talkZoom>0){
     const intro=game.arrival!==undefined;
     const place=intro?PLACES.caretaker:PLACES[game.talkPlace];
-    const offset=intro?6*game.arrivalZoom:shift?.x??(place?conversationOffset(player,place,game.talkZoom):0);
+    const openingShift=6*(game.arrivalZoom||0);
+    const offset=openingShift+(intro || !place ? 0 : shift?.x??conversationOffset(player,place,game.talkZoom));
     shadeConversation(ctx,speakingFace(game,place,offset,art.actorHeight,shift?.y));
     return;
   }

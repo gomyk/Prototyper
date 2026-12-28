@@ -431,3 +431,29 @@ test('327 회피하는 발을 따르는 먼지는 모션 감소에서 사라진�
   });
   expect(frames).toEqual([[false,false],[false,true]]);
 });
+
+test('332 도입 축소 중 대화가 이어져도 나루는 한 번만 그린다',async({page})=>{
+  await page.goto('/src/renderer.js');
+  const frames=await page.evaluate(async()=>{
+    const {createGame}=await import('/src/state.js');
+    const {createRenderer}=await import('/src/renderer.js');
+    const art=await (await import('/src/scene-art.js')).loadSceneArt();
+    document.body.innerHTML='<div id="combat-text"></div><canvas width="320" height="568"></canvas><dialog><canvas></canvas></dialog>';
+    const canvas=document.querySelector('canvas'),seen=[];
+    const renderer=createRenderer(canvas,document.createElement('canvas'),canvas,document.querySelector('dialog canvas'),{
+      ...art,actor(ctx,id,...args){
+        if(id==='child')seen.push(ctx.globalAlpha);
+        art.actor(ctx,id,...args);
+      }
+    });
+    const game=createGame('knight');
+    Object.assign(game,{talkChild:true,talkPlace:'caretaker',talkSpeaker:'child'});
+    return [0,.25,.5,.75,1].map(t=>{
+      seen.length=0;
+      Object.assign(game,{talkZoom:t,arrivalZoom:1-t});
+      renderer.render(game,null);
+      return [...seen];
+    });
+  });
+  expect(frames).toEqual([[1],[1],[1],[1],[1]]);
+});
