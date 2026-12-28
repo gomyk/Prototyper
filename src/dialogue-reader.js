@@ -1,7 +1,7 @@
 import {householdList} from './handwriting.js';
 import {rubbing} from './rubbing.js';
 import {ledgerEntry,ledgerPrints} from './ledger.js';
-import {voices} from './chronicle.js';
+import {voices,isPatrolReport} from './chronicle.js';
 import {cartCloth} from './cart-cloth.js';
 import {HUNT_GOAL} from './rules.js';
 import {signalMark} from './signal-mark.js';
@@ -65,7 +65,7 @@ export function createReader(body,prefix,portrait,heroName){
     page=0;
     expanded=false;
     lines=dialogueLines(text);
-    const report=source.startsWith(voices.patrolReport);
+    const report=isPatrolReport(source);
     const child=line=>line.speaker==='나루';
     const handoff=report?lines.findIndex(child):-1;
     reveal=report?lines.findLastIndex(child):-1;

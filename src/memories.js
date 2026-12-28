@@ -4,7 +4,7 @@ import { CLASSES } from './world.js';
 import { currentProvision } from './provisions.js';
 import { forestOpen } from './expansion.js';
 
-// Memories are derived from existing save flags. No extra write or save migration.
+// Memories are derived from quest progress and the questions the traveler asked.
 export function villageMemories(game) {
   const q=game.quests;
   const list=[];
@@ -23,7 +23,7 @@ export function villageMemories(game) {
   if(q.well==='restored') add('caretaker','여덟 집의 우물',
     '큰물이 나던 날 일곱 집만 광장에 왔다. 모아가 빈자리를 알아챈 덕에 마지막 집도 무사했다. 돌턱의 여덟 줄은 그들이 함께 고친 물길이다.');
   if(q.hunt==='done') add('child','한 뼘 더 긴 골목',
-    '장갑 안에 챙겨 온 짧은 실은 빵집 개의 꼬리였다. “길은 옆으로 그리면 되잖아요.” 나루는 문턱에서 자는 개를 깨우지 않으려고 길을 고쳐 그렸다.',{cloth:true});
+    (q.askedNaru?'한쪽 귀가 움직일까 봐 살금살금 걸었다. ':'')+'장갑 안에 챙겨 온 짧은 실은 빵집 개의 꼬리였다. “길은 옆으로 그리면 되잖아요.” 나루는 문턱에서 자는 개를 깨우지 않으려고 길을 고쳐 그렸다.',{cloth:true});
   if(q.hunt==='done') add('merchant','류의 돌아온 수레',
     '류는 장부의 빈 장을 나루에게 내주었다. 아이는 길을 잃지 않으려고 수레 덮개의 물길을 손톱으로 꾹꾹 눌러 그렸다.');
   if(q.provisionIndex>=1) add('caretaker','작은 발자국 두 개',

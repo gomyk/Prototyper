@@ -11,16 +11,20 @@ export const THREAD_XP=4;
 export function threadReward(count){
   return count>0 && count<=HUNT_GOAL && count%interval===0 ? THREAD_XP : 0;
 }
-export function threadNote(count){
+function clueAt(found,asked){
+  if(asked && found===2)return '비워 둔 한 뼘… 한쪽 귀를 든다던 그 자리일까?';
+  return discoveries[found-1];
+}
+export function threadNote(count,asked=false){
   const found=Math.floor(count/interval);
-  const clue=found?discoveries[found-1]:'실 끝의 두 매듭이 나루의 집이다.';
+  const clue=found?clueAt(found,asked):'실 끝의 두 매듭이 나루의 집이다.';
   const next=count<HUNT_GOAL?' · '+(interval-count%interval)+'땀 뒤 경험치 +'+THREAD_XP:'';
   return '나루의 배달길 '+found+'/'+discoveries.length+' · '+clue+next;
 }
 
-export function threadClue(count){
+export function threadClue(count,asked=false){
   if(count===1)return '끝에 매듭이 두 개다.';
-  return threadReward(count)?discoveries[count/interval-1]:'';
+  return threadReward(count)?clueAt(count/interval,asked):'';
 }
 
 // Two loops and a loose end, like the double knots on Naru’s cart cover.
@@ -40,7 +44,7 @@ export function paintKnot(canvas){
 }
 
 // An optional exchange while the well still has its own quest.
-export function patrolVisit({hunt,huntLoot,huntKills}){
+export function patrolVisit({hunt,huntLoot,huntKills,askedNaru}){
   if(hunt!=='hunt' || huntLoot>=HUNT_GOAL)return '';
   const reminder=huntKills>huntLoot
     ? '나루　털을 결 반대로 살짝 빗어 보세요. 빗살에 실이 걸릴 거예요.'
@@ -49,6 +53,8 @@ export function patrolVisit({hunt,huntLoot,huntKills}){
     ? '나루　제가 어떻게 실을 찾는지 보여 드릴게요. 할머니 빗 좀 보세요.\n나　빗살 사이에 뭐가 끼었네. 이거랑 같은 실을 찾으면 되니?\n나루　네. 끝에 매듭이 두 개면 제 거예요.'
     : huntLoot<HUNT_GOAL/2
     ? '나루　아, 여기 두 번 묶인 데 좀 보세요. 이 집 다음에 개울이 나와요.\n나　네가 길을 잘 외웠네. 그럼 왜 지도를 그렸어?\n나루　다음에 배달 갈 사람은 모르잖아요. 제가 아는 길을 다 넣어 주려고요.'
+    : askedNaru
+    ? '나　길이 여길 빙 돌아가네. 한쪽 귀만 쫑긋 세운다는 애가 여기 있니?\n나루　목소리 좀 낮춰요. 자다가 깨면 또 제 수레를 쫓아온단 말이에요.'
     : '나루　이리 좀 줘 보세요. 실 끝을 여기다 대면…\n나　여기서 바로 건너가면 되는데 왜 길을 휘어 놨어?\n나루　그 자리는 비워 둬야 해요. 짧은 실까지 찾아오시면 제가 보여 드릴게요.';
   return visit+'\n'+reminder;
 }

@@ -4,7 +4,7 @@ import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective
 import { catalogue } from './techniques.js';
 import { resourceName } from './resource.js';
 import {hornStage,hornSite,hornObjective,hornDialogue,performHorn,HORN_ID} from './horns.js';
-import { voices } from './chronicle.js';
+import { voices, patrolReportFor } from './chronicle.js';
 import { detour } from './trail.js';
 import { CLASSES, EAST_MEADOW, FOREST_PASS, INTERACTION_RANGE, PLACES, distance } from './world.js';
 import { activatePractice, basicRange, gainXp, maxHealth, maxMana, notify } from './state.js';
@@ -485,7 +485,7 @@ function originalPlace(game, id) {
       if (quests.hunt === 'hunt' && huntReady(game)) {
         actions.unshift({ id: 'finish-hunt', label: '순찰 보고하고 보상 받기', emphasis: 'primary',
           detail: '동전 ' + HUNT_REWARD.coins + '개 · 경험치 ' + HUNT_REWARD.xp });
-        return { text: voices.patrolReport +
+        return { text: patrolReportFor(quests) +
           (quests.well === 'restored' ? '\n우물 물도 돌아왔으니, 이제 아이에게 따뜻한 차를 건넬 수 있겠어요.' : ''), actions };
       }
       if (quests.well === 'available') actions.push({ id: 'accept-well', label: '우물 수리 의뢰 받기', detail: '메인 퀘스트 · 손잡이 수리 · 경험치 12' });

@@ -536,7 +536,7 @@ export function collectDrop(game, drop) {
   if (patrol) logLoot(game,[['stitch',++game.quests.huntLoot]]);
   const bonus=patrol && threadReward(game.quests.huntLoot);
   if(bonus)gainXp(game,bonus);
-  const clue=patrol && threadClue(game.quests.huntLoot);
+  const clue=patrol && threadClue(game.quests.huntLoot,game.quests.askedNaru);
   const reward=bonus?' · 경험치 +'+bonus:'';
   game.soundEvents.push('loot');
   effect(game, 'loot', drop, drop, 0.28);

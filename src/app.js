@@ -13,7 +13,7 @@ import { enemyLabels } from './enemy-audio.js';
 import { cooldownText, guardText, healingText, ailments, lowHealth, recoverySeconds, pursuerCount } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
-import { voices } from './chronicle.js';
+import { voices, isPatrolReport } from './chronicle.js';
 import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance, inRect, regionAt } from './world.js';
 import { beginRevival, collectDrop, dropSpaceMessage, inCombat, selectedMonster } from './combat.js';
 import { cancelAttack, focusRisk, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
@@ -482,7 +482,7 @@ function userAction(action) {
 }
 
 const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end,page)=>{
-  game.tailThread=Boolean(speaker && source.startsWith(voices.patrolReport) && page>0);
+  game.tailThread=Boolean(speaker && isPatrolReport(source) && page>0);
   if(end && source===voices.homecoming && !game.quests.homecomingRead){
     game.quests.homecomingRead=true;
     game.revision++;

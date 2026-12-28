@@ -207,7 +207,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     if(active.id==='hunt' && game.quests.hunt==='hunt'){
       const routeNote=document.createElement('p');
       routeNote.id='thread-note';
-      routeNote.textContent=threadNote(game.quests.huntLoot);
+      routeNote.textContent=threadNote(game.quests.huntLoot,game.quests.askedNaru);
       note.after(cartCloth(game.quests.huntLoot),routeNote);
       const kills=Math.max(0,HUNT_GOAL-game.quests.huntKills);
       const loot=Math.max(0,HUNT_GOAL-game.quests.huntLoot);

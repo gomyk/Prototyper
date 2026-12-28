@@ -125,3 +125,20 @@ test('352 나루에게 질문하고 답장을 다시 읽어도 순찰은 한 번
   const q=await page.evaluate(k=>JSON.parse(localStorage[k]).quests,SAVE_KEY);
   expect(q).toMatchObject({askedNaru:true,hunt:'hunt',huntLoot:0});
 });
+
+test('353 살금살금 돌아와 짧은 실을 건네면 나루가 마지막에 꼬리를 완성한다',async({page})=>{
+  const g=createGame('priest');
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16,askedNaru:true});
+  await resume(page,g);
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('e');
+  const art=page.locator('#place-text .naru-cloth:visible');
+  await expect(page.locator('#place-text span:visible')).toContainText('살금살금');
+  await expect(art).toHaveCount(0);
+  await page.locator('#talk-next').tap();
+  await expect(art).toHaveAccessibleName(/짧은 실/);
+  for(let i=0;i<4;i++)await page.locator('#talk-next').tap();
+  await expect(art).toHaveAccessibleName(/잠든 개/);
+  await page.locator('[data-place-action=finish-hunt]').tap();
+  await expect(page.locator('#place-receipt')).toContainText('동전 +12 · 경험치 +20');
+});

@@ -137,3 +137,26 @@ test('338 네 땀마다 조사 경험치를 한 번 받고 장화 보급 뒤 3�
   assert.equal(g.player.level,3);
   assert.equal(g.player.xp,0);
 });
+
+import {isPatrolReport} from '../../src/chronicle.js';
+import {patrolVisit} from '../../src/stitches.js';
+test('353 한쪽 귀를 물어본 캐릭터만 굽은 길에서 나루의 답을 떠올린다',()=>{
+  for(const askedNaru of [true,false]){
+    const g=createGame('knight');
+    Object.assign(g.quests,{hunt:'hunt',huntKills:8,huntLoot:7,askedNaru});
+    const d={kind:'wolf',coins:2,x:g.player.x,y:g.player.y,questHunt:true};
+    g.drops.push(d);
+    assert.ok(collectDrop(g,d));
+    for(const text of [g.message.text,threadNote(8,askedNaru),patrolVisit(g.quests)]){
+      assert.equal(text.includes('한쪽 귀'),askedNaru);
+      assert.doesNotMatch(text,/꼬리/);
+    }
+    Object.assign(g.quests,{huntKills:16,huntLoot:16});
+    const report=describePlace(fromSnapshot(snapshot(g)),'caretaker');
+    assert.ok(isPatrolReport(report.text));
+    assert.equal(report.text.includes('살금살금'),askedNaru);
+    assert.match(report.text,/길은 옆으로/);
+    g.quests.hunt='done';
+    assert.equal(villageMemories(g).some(e=>e.text.includes('살금살금')),askedNaru);
+  }
+});
