@@ -24,10 +24,13 @@
       <div class="hud" id="game-hud">
         <ul id="loot-log" aria-label="최근 획득" aria-live="polite"></ul>
         <section class="vitals" aria-label="내 캐릭터">
-          <button type="button" class="portrait-frame" id="equipment-toggle" aria-label="캐릭터와 장비" title="캐릭터와 장비 · C"><canvas id="hud-portrait" width="64" height="64" aria-hidden="true"></canvas><span id="level-info">Lv. 1</span></button><span class="combat-player-status" id="combat-status" hidden></span>
-          <span class="combat-player-status" id="health-warning" role="status" hidden>체력 위험</span>
+          <button type="button" class="portrait-frame" id="equipment-toggle" aria-label="캐릭터와 장비" title="캐릭터와 장비 · C"><canvas id="hud-portrait" width="64" height="64" aria-hidden="true"></canvas><span id="level-info">Lv. 1</span></button>
           <div class="vital-bars">
-            <strong id="character-name">직업 선택</strong>
+            <div class="vital-title">
+              <strong id="character-name">직업 선택</strong>
+              <span class="combat-player-status" id="combat-status" hidden></span>
+              <span class="combat-player-status" id="health-warning" role="status" hidden>체력 위험</span>
+            </div>
             <div class="resource-line health"><meter id="health-meter" min="0" max="100" value="100" aria-label="체력"></meter><span id="health-number">100 / 100</span></div>
             <div class="resource-line mana"><meter id="mana-meter" min="0" max="100" value="100" aria-label="마나"></meter><i id="resource-fill" aria-hidden="true"></i><span id="mana-number">100 / 100</span></div>
             <meter class="experience" id="xp-meter" min="0" max="58" value="0" aria-label="경험치"></meter>

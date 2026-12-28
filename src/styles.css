@@ -162,8 +162,9 @@ meter::-webkit-meter-bar { border: 1px solid #221e25; border-radius: 0; backgrou
 .target-banner strong { display: block; font-size: 12px; color: #f5d3b4; }
 .target-banner span { font-size: 10px; color: #e7cfa9; }
 .target-meta { display: flex; flex-wrap: wrap; column-gap: 7px; }
+.vital-title { display:flex; align-items:center; justify-content:space-between; gap:3px; min-width:0; min-height:13px; }
 .combat-player-status {
-  position: absolute; top: 6px; left: 6px; padding: 1px 3px;
+  flex: none; padding: 0 2px; line-height: 1.15;
   color: #ffddce; background: #673b48; border: 1px solid #a85e57; font-size: 9px; white-space: nowrap;
   pointer-events: none;
 }
@@ -1035,12 +1036,12 @@ input { accent-color: #c99f64; }
 #combat-ratings dt { word-break:keep-all; }
 #growth-detail { color:#f0d398; border-left:2px solid #c99b63; padding-left:8px; }
 
-#health-warning { background:#822c31; border-color:#ff987d; color:#fff4dd; padding:1px 2px; font-weight:800; }
+#health-warning { background:#822c31; border-color:#ff987d; color:#fff4dd; padding:0 2px; font-weight:800; }
 .vitals:has(#health-warning:not([hidden])) {
   box-shadow:inset 0 0 0 2px #ff8069, inset 0 0 12px #aa322b;
 }
 .vitals:has(#health-warning:not([hidden])) .health { outline:1px solid #ff987d; }
-@media(max-width:620px) { #health-warning { left:3px; font-size:9px; } }
+@media(max-width:620px) { #health-warning { font-size:9px; } }
 
 .preview-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 .preview-actions button { place-items:center; font-size:12px; }
@@ -1329,7 +1330,7 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #place-dialog:has(#place-topics:not([hidden])) #place-text {margin:4px 0;}
 }
 #combat-status.recovering {
-  left:4px; padding-inline:2px; color:#caffde; background:#1a433c;
+  padding-inline:2px; color:#caffde; background:#1a433c;
   border-color:#7bc39d; font-variant-numeric:tabular-nums;
 }
 #place-text .naru-cloth {width:min(100%,260px); margin:4px auto 0;}
@@ -1341,7 +1342,7 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #place-dialog:has(#place-text .naru-cloth) #place-chapter {margin:2px 0;}
   #place-dialog:has(#place-text .naru-cloth) #place-text {margin:2px 0 4px;}
 }
-#combat-status.pursued {left:3px;padding-inline:2px;color:#fff3d6;background:#763516;border-color:#f9b666;}
+#combat-status.pursued {padding-inline:2px;color:#fff3d6;background:#763516;border-color:#f9b666;}
 .well-click {color:#ffda89;white-space:nowrap;animation:well-click ease-out both;}
 @keyframes well-click {
   from {opacity:.5;}
@@ -1403,4 +1404,8 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
   }
   .quick-menu .menu-sigil span {line-height:14px;}
   .quick-menu #sound-button[aria-pressed="false"] span {color:#dbcaba;}
+}
+
+@media(max-width:620px),(max-height:500px){
+  .vital-title:has(.combat-player-status:not([hidden])) #character-name span { display:none; }
 }

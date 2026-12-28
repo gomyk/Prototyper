@@ -303,7 +303,16 @@ function paintUI() {
   canvas.dataset.positionX = String(player.x);
   canvas.dataset.positionY = String(player.y);
   canvas.dataset.wellState = game.quests.well;
-  ui['character-name'].textContent = started ? (heroName && heroName!==kit.name ? heroName+' · '+kit.name : kit.name + ' · ' + kit.role) : '직업 선택';
+  const name=ui['character-name'];
+  const named=heroName && heroName!==kit.name;
+  const primary=started?(named?heroName:kit.name):'직업 선택';
+  const suffix=started?' · '+(named?kit.name:kit.role):'';
+  if(name.title!==primary+suffix){
+    const detail=document.createElement('span');
+    detail.textContent=suffix;
+    name.replaceChildren(primary,detail);
+    name.title=primary+suffix;
+  }
   const portraitKey = player.classId + '-' + forestOpen(game);
   if (paintedClass !== portraitKey) {
     paintedClass = portraitKey;

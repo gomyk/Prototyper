@@ -337,3 +337,24 @@ test('319 동문 사냥터에서 멀리 떨어진 주민과 몬스터의 원화�
   await expect.poll(()=>page.evaluate(()=>window.shadows.near)).toBeGreaterThan(12);
   expect(await page.evaluate(()=>window.shadows.far)).toBe(0);
 });
+
+test('320 체력 위험과 회복 시간이 얼굴이나 체력 숫자를 덮지 않는다',async({page})=>{
+  const game=createGame('hunter');
+  game.player.health=8;
+  game.quests.hunt='hunt';
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(game))]);
+  await page.goto('/');
+  await expect(page.locator('#health-warning')).toBeVisible();
+  for(const [width,height] of [[320,568],[568,320],[1280,800]]){
+    await page.setViewportSize({width,height});
+    const status=page.locator('.combat-player-status:visible');
+    await expect(status).toHaveCount(1);
+    const badge=await status.boundingBox();
+    const face=await page.locator('#hud-portrait').boundingBox();
+    const health=await page.locator('#health-number').boundingBox();
+    expect(badge.x).toBeGreaterThan(face.x+face.width);
+    expect(badge.y+badge.height).toBeLessThanOrEqual(health.y);
+    expect(badge.x+badge.width).toBeLessThanOrEqual(health.x+health.width+1);
+    if(width<=620)await expect(page.locator('#character-name')).toHaveJSProperty('innerText','사냥꾼');
+  }
+});
