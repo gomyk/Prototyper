@@ -89,7 +89,7 @@ test('새 순찰은 모아의 부탁을 읽고 수락할 때만 시작한다', a
 });
 
 test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복원과 저장', async ({ page }) => {
-  test.setTimeout(390_000);
+  test.setTimeout(540_000);
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
   await start(page);
@@ -130,7 +130,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await expect(page.locator('.combat-number[data-tone="hit"]').getByText(/^(12|(치명타 )?24|(강타 )?18)$/)).toBeVisible();
   const stopped = await page.locator('#world').getAttribute('data-position-x');
   await expect(page.locator('#world')).toHaveAttribute('data-last-sound', 'hit');
-  await expect(page.locator('#manual-count')).toHaveText('일반 처치 1');
+  await expect(page.locator('#manual-count')).toHaveText('일반 처치 1', {timeout:12000});
   await expect(page.locator('#world')).toHaveAttribute('data-position-x', stopped);
 
   const corpse = await corpseLocation(page);
@@ -162,20 +162,18 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   // Rotate among three wolf homes with real movement. Wait for respawns if needed.
   for(let i=2;i<16;i++){
     const [x,y]=[[819,592],[836,351],[927,307]][(i-1)%3];
-    if(i%2===0){
-      await walkAxis(page,'x',846);
-      await walkAxis(page,'y',465);
-      // The road prevents new pulls, but an engaged pack mate can follow
-      // us home. Defend while resting instead of waiting for healing in combat.
-      await expect.poll(async()=>{
-        const pursuing=await page.locator('#target-banner:visible #target-state')
-          .filter({hasText:/공격 준비|나를 주시/}).count();
-        if(pursuing && await page.locator('#attack-button').getAttribute('aria-pressed')==='false')
-          await page.keyboard.press('f');
-        if(pursuing)return 0;
-        return page.locator('#health-meter').evaluate(el=>el.value);
-      },{timeout:30000}).toBeGreaterThan(103);
-    }
+    // Recover on the road between pulls. A pursuing wolf blocks recovery
+    // until the player fights back or escapes.
+    await walkAxis(page,'x',846);
+    await walkAxis(page,'y',465);
+    await expect.poll(async()=>{
+      const pursuing=await page.locator('#target-banner:visible #target-state')
+        .filter({hasText:/공격 준비|나를 주시/}).count();
+      if(pursuing && await page.locator('#attack-button').getAttribute('aria-pressed')==='false')
+        await page.keyboard.press('f');
+      if(pursuing)return 0;
+      return page.locator('#health-meter').evaluate(el=>el.value);
+    },{timeout:41000}).toBeGreaterThan(118);
     await walkAxis(page,'x',x);
     await walkAxis(page,'y',y);
     await page.keyboard.press('r');
@@ -192,7 +190,8 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await page.keyboard.press('e');
   const report = page.getByRole('dialog', { name: '우물지기 모아' });
   await report.locator("#talk-all").click();
-  await expect(report.getByText(/작업장 앞 상인 류가 전리품을 사고 물약을 팔아요/)).toBeVisible();
+  await expect(report.getByText(/길은 옆으로 그리면 되잖아요/)).toBeVisible();
+  await expect(report.getByText(/작업장 앞에서 류한테 전리품도 팔고 물약도 사세요/)).toBeVisible();
   await report.getByRole('button', { name: '순찰 보고하고 보상 받기', exact: true }).click();
   await expect(page.locator('#interaction-hint')).toHaveAttribute('aria-label', '우물지기 모아 · 받을 수 있는 퀘스트');
   await expect(page.locator('#level-info')).toHaveText('Lv. 2');

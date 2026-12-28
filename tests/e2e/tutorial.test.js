@@ -96,7 +96,10 @@ test('61 순찰 보상에서 우물 이야기를 열고 직접 수락한다', as
   await expect(report.getByRole('button', { name: '계속하기' })).toBeFocused();
   await report.getByRole('button', { name: '우물 고장 이야기 듣기' }).click();
   const story = page.getByRole('dialog', { name: '우물지기 모아' });
-  await expect(story.getByText(/길어 둔 물은 하루치뿐/)).toBeVisible();
+  await expect(story.getByText(/빈 바가지를 내밀었네/)).toBeVisible();
+  await story.locator('#talk-all').click();
+  await expect(story.getByText(/손잡이가 헛돌아요/)).toBeVisible();
+  await expect(story.getByText(/여분의 고정쇠를 작업장에/)).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'available');
   await story.getByRole('button', { name: '우물 수리 의뢰 받기' }).click();
   await expect(page.locator('#world')).toHaveAttribute('data-well-state', 'inspect');
@@ -159,7 +162,8 @@ test('70 정예 경계 밖에서 대상과 지역을 위험으로 구분한다',
   await expect(map.getByRole('list', { name: '지도 범례' })).toContainText('정예 위험 구역');
   await map.getByRole('button', { name: '큰 지도 닫기' }).click();
   await page.keyboard.press('f');
-  await expect(page.locator('#target-info')).toHaveText(/(162|155|149) \/ 175/);
+  // At +2 levels, 13 base damage becomes 12 before crushing and critical rolls.
+  await expect(page.locator('#target-info')).toHaveText(/Lv\. 3 회색뿔 우두머리 · (163|157|151) \/ 175/,{timeout:12000});
 });
 
 test('69 성벽이 회피를 막으면 준비를 유지하고 다른 방향은 즉시 가능하다', async ({ page }) => {

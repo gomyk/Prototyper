@@ -70,7 +70,7 @@ test('94 active quests keep distinct actions and the tracked route connects them
 test('94 field levels and HP roll on spawn and respawn, and a saved creature keeps its roll', t => {
   const random = t.mock.method(Math, 'random', () => 0.99);
   const game = createGame('knight');
-  const wolf = game.monsters.find(monster => monster.kind === 'wolf');
+  const wolf = game.monsters.find(monster => monster.id === 'wolf-north');
   const elite = game.monsters.find(monster => monster.kind === 'elite');
   assert.equal(wolf.level, 3);
   assert.equal(wolf.hp, 100);
