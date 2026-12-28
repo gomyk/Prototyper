@@ -28,7 +28,7 @@ import { createGameMenus } from './game-menus.js';
 import { toggleEquipment, useItem } from './inventory.js';
 import { gearComparison } from './equipment-view.js';
 import { createQuestInput, QUEST_READ_MS } from './quest-input.js';
-import { currentProvision, isProvisionDrop } from './provisions.js';
+import { currentProvision, isProvisionDrop, escortSupply } from './provisions.js';
 import { createSkillBook } from './skill-book.js';
 import { forestOpen, isBoss } from './expansion.js';
 import { bagCapacity, ITEMS, canAddGear, ownsGear, ownedEquipmentSlots, isEquipped, itemAt, MAX_DURABILITY, bagSlotsUsed, durability, equipmentLabel, mostDamagedWornSlot } from './items.js';
@@ -675,6 +675,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
         return;
       }
       const reward = option.id === 'provision-complete' ? nextSupply?.item : null;
+      const handIn=option.id==='lesson-report' && escortSupply(game) && game.quests.provisionStage==='report';
       if (!performInteraction(game, id, option.id)) {
         ui['place-alert'].textContent = game.message.text || '진행 조건을 확인해 주세요.';
         ui['place-alert'].hidden = false;
@@ -692,6 +693,11 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       }else if (game.message.signal===option.id)engine.signal(hornPulses(option.id));
       else if (!option.id.startsWith('exp-')) game.soundEvents.push(accept ? 'quest-accept' : complete ? 'quest-complete' : 'quest-next');
       if (option.id === 'finish-hunt') openPlace(id, true);
+      else if(handIn){
+        openPlace(id,false,null,'provision-complete');
+        receipt.textContent=game.message.text;
+        receipt.hidden=false;
+      }
       else if (reward) openPlace(id, false, reward);
       else dialog.close();
     }));

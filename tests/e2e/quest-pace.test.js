@@ -144,3 +144,21 @@ test('339 두 번째 보급으로 3레벨이 되면 가죽과 첫 호위를 함�
   expect(state.quests.provisionStage).toBe('active');
   expect(state.quests.provisionIndex).toBe(2);
 });
+
+test('340 단에게 첫 호위를 보고한 뒤 같은 대화에서 가죽을 건넨다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:351,y:706,level:3});
+  Object.assign(g.quests,{hunt:'done',training:'learned',provisionIndex:2,provisionStage:'report',
+    provisionLoot:8,lesson:{id:'opener',progress:3}});
+  g.pinnedQuest='provision';
+  await enter(page,g);
+  await expect(page.locator('#quest-tracker')).toContainText('첫 호위와 가죽');
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action=lesson-report]').click();
+  await expect(page.locator('#place-receipt')).toContainText('방패 밀치기 습득');
+  await page.locator('[data-place-action=provision-complete]').click();
+  await expect(page.locator('#place-receipt')).toContainText('허리띠 획득');
+  const saved=await page.evaluate(k=>JSON.parse(localStorage[k]),SAVE_KEY);
+  expect(saved.quests.provisionIndex).toBe(3);
+  expect(saved.player.learned).toEqual(['opener']);
+});

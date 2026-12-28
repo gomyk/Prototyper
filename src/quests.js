@@ -8,7 +8,7 @@ import { voices } from './chronicle.js';
 import { detour } from './trail.js';
 import { CLASSES, EAST_MEADOW, FOREST_PASS, INTERACTION_RANGE, PLACES, distance } from './world.js';
 import { activatePractice, basicRange, gainXp, maxHealth, maxMana, notify } from './state.js';
-import { advanceProvision, currentProvision, provisionDialogue, provisionObjective, provisionPlace, provisionPoint, tagProvisionDrop } from './provisions.js';
+import { escortSupply, advanceProvision, currentProvision, provisionDialogue, provisionObjective, provisionPlace, provisionPoint, tagProvisionDrop } from './provisions.js';
 import { HUNT_GOAL, HUNT_REWARD, LOOT_RANGE, QUEST_XP, TRAINING_RANGE } from './rules.js';
 
 import { valleyRoute, WORKSHOP_STEP } from './valley-route.js';
@@ -666,6 +666,12 @@ export function objectives(game) {
     done: '대장간 정비 실습 완료',
   };
   const supply = provisionObjective(game);
+  if(supply && escortSupply(game)){
+    const lesson=activeLesson(game);
+    supply.text=quests.provisionStage==='report' && lesson.ready
+      ? '단에게 첫 호위와 가죽 함께 보고'
+      : '가죽 조사 '+quests.provisionLoot+'/8 · 첫 호위 '+lesson.progress+'/'+lesson.goal;
+  }
   const entries = [
     { id: 'hunt', title: '들판 순찰', text: quests.hunt === 'available' ? '우물지기 모아에게 순찰 의뢰 받기' : hunt,
       stage: quests.hunt === 'done' ? '완료' : quests.hunt === 'available' ? '수락 가능' : huntReady(game) ? '보고 가능' : '진행 중',

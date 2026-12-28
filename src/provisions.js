@@ -168,6 +168,11 @@ export function checkProvisionGoal(game, drop) {
   return true;
 }
 
+export function escortSupply(game){
+  return currentProvision(game)?.loot==='ordinary' && game.quests.provisionStage!=='offer' &&
+    game.quests.lesson?.id==='opener';
+}
+
 export function provisionObjective(game) {
   const entry = currentProvision(game);
   if (!entry) {

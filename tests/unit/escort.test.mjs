@@ -48,3 +48,30 @@ test('339 일반 수락과 수련 전환, 수동 고정은 존중한다',()=>{
   assert.equal(h.quests.lesson.progress,2);
   assert.equal(h.pinnedQuest,'well');
 });
+
+import {collectDrop} from '../../src/combat.js';
+test('340 가죽 조사와 호위 처치를 구분하고 두 보상은 따로 지급한다',()=>{
+  const g=offer();
+  assert.ok(joint(g));
+  const progress=()=>objectives(g).find(o=>o.id==='provision').text;
+  for(let i=1;i<=8;i++){
+    recordLesson(g,'kill',g.monsters[0]);
+    if(i===3){
+      assert.match(g.lessonNotice.text,/가죽/);
+      assert.equal(progress(),'가죽 조사 2/8 · 첫 호위 3/3');
+    }
+    const d={kind:'wolf',coins:1,provision:2,x:g.player.x,y:g.player.y};
+    g.drops.push(d);
+    assert.ok(collectDrop(g,d));
+  }
+  assert.match(progress(),/단에게 첫 호위와 가죽/);
+  Object.assign(g.player,{x:351,y:706});
+  assert.ok(performInteraction(g,'trainer','lesson-report'));
+  const restored=fromSnapshot(snapshot(g));
+  assert.equal(restored.quests.provisionIndex,2);
+  assert.equal(restored.quests.provisionStage,'report');
+  assert.equal(performInteraction(restored,'trainer','lesson-report'),false);
+  assert.ok(performInteraction(restored,'trainer','provision-complete'));
+  assert.equal(restored.quests.provisionIndex,3);
+  assert.equal(performInteraction(restored,'trainer','provision-complete'),false);
+});

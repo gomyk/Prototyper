@@ -1,3 +1,4 @@
+import {escortSupply} from './provisions.js';
 import { huntingGround } from './habitats.js';
 import {LESSONS, slotLearned, catalogue, known, lessonById} from './techniques.js';
 import {PLACES} from './world.js';
@@ -55,7 +56,9 @@ export function recordLesson(game,event,enemy) {
   game.revision++;
   if(state.progress===lesson.goal) {
     game.soundEvents.push('quest-next');
-    game.lessonNotice={text:'수련 완료 · 훈련관 단에게 보고',until:game.time+4};
+    const together=escortSupply(game) && game.quests.provisionStage==='active';
+    const text=together?'첫 호위 완료 · 가죽도 모아 단에게 가져가세요':'수련 완료 · 훈련관 단에게 보고';
+    game.lessonNotice={text,until:game.time+4};
   }
 }
 
