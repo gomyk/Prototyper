@@ -541,6 +541,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   ui['map-journal'].onclick=()=>toggle('journal',currentGame);
   ui['track-quest'].addEventListener('click', () => applyAction(() => {
     if (!canTrackQuest(currentGame, questId)) return;
+    currentGame.autoSupplyPin=false;
     currentGame.pinnedQuest = currentGame.pinnedQuest === questId ? null : questId;
     currentGame.revision++;
   }));

@@ -111,7 +111,7 @@ export function createGame(classId) {
     attackIntent: null,
     movementActive: false,
     selectedId: null,
-    pinnedQuest: null,
+    pinnedQuest: null, autoSupplyPin:false,
     time: 0,
     levelUp: null,
     xpGain: null,
@@ -225,6 +225,7 @@ export function snapshot(game) {
     drops: game.drops.map(drop => ({ ...drop })),
     useAutoSkills: game.auto.skills,
     pinnedQuest: game.pinnedQuest,
+    autoSupplyPin:game.pinnedQuest==='provision' && game.autoSupplyPin===true,
     trainingActive: game.training.active && game.quests.training === 'practice',
     fallen: game.fallen,
     deathWear: { ...game.deathWear },
@@ -386,6 +387,7 @@ export function fromSnapshot(data) {
   }
   game.auto.skills = data.useAutoSkills === true;
   if (canTrackQuest(game, data.pinnedQuest)) game.pinnedQuest = data.pinnedQuest;
+  game.autoSupplyPin=game.pinnedQuest==='provision' && data.autoSupplyPin===true;
   if(Number.isInteger(data.arrival) && data.arrival>=0 && data.arrival<arrivalLines.length &&
      game.quests.hunt==='available' && !game.fallen && distance(player,PLACES.caretaker)<70) {
     game.arrival=data.arrival;

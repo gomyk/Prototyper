@@ -83,3 +83,24 @@ test('336 서쪽 통로 아래에 걸린 위치에서 장터로 나갈 수 있�
   }finally{await page.keyboard.up('a');}
   await expect(tracker).toContainText('장터');
 });
+
+test('337 보급 도중 사제 실습과 보고를 마치면 장부 안내로 복귀한다',async({page})=>{
+  const g=createGame('priest');
+  Object.assign(g.player,{x:351,y:706});
+  Object.assign(g.quests,{hunt:'done',huntLoot:16,huntKills:16,provisionStage:'active'});
+  Object.assign(g,{pinnedQuest:'provision',autoSupplyPin:true});
+  await enter(page,g);
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText('작업장');
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action=begin-training]').click();
+  await expect(tracker).toContainText('직업 기술');
+  await page.reload();
+  await expect(page.locator('#world')).toBeFocused();
+  await expect(tracker).toContainText('직업 기술');
+  await page.keyboard.press('1');
+  await expect(tracker).toContainText('실습 보고');
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action=learn-skill]').click();
+  await expect(tracker).toContainText('작업장');
+});

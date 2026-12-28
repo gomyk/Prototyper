@@ -114,3 +114,28 @@ test('328 성벽에서 멈추는 회피는 프레임 간격에 따라 한 칸 �
   });
   assert.ok(Math.max(...stops)-Math.min(...stops)<1);
 });
+
+import {performInteraction} from '../../src/quests.js';
+import {CLASSES} from '../../src/world.js';
+test('337 보급 수락 직후 실습은 훈련을 안내하며 일지 고정과 구 저장은 보존한다',()=>{
+  for(const role of Object.keys(CLASSES)){
+    const initial=createGame(role);
+    Object.assign(initial.quests,{hunt:'done',huntKills:16,huntLoot:16});
+    assert.ok(performInteraction(initial,'caretaker','provision-accept'));
+    const data=snapshot(initial);
+    for(const auto of [true,false,undefined]){
+      data.autoSupplyPin=auto;
+      const g=fromSnapshot(data);
+      Object.assign(g.player,{x:351,y:706});
+      assert.equal(trackedQuest(g),'provision');
+      assert.ok(performInteraction(g,'trainer','begin-training'));
+      assert.equal(trackedQuest(g),auto?'training':'provision');
+      const saved=fromSnapshot(snapshot(g));
+      assert.equal(trackedQuest(saved),auto?'training':'provision');
+      saved.quests.training='report';
+      assert.ok(performInteraction(saved,'trainer','learn-skill'));
+      assert.equal(trackedQuest(saved),'provision');
+      assert.equal(saved.quests.provisionStage,'active');
+    }
+  }
+});

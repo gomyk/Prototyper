@@ -568,6 +568,10 @@ export function performInteraction(game, place, action) {
       notify(game, '순찰 보상 · 동전 12개 · 경험치 20');
       break;
     case 'begin-training': {
+      if(game.pinnedQuest==='provision' && game.autoSupplyPin){
+        game.pinnedQuest='training';
+        game.autoSupplyPin=false;
+      }
       quests.training = 'practice';
       game.player.skillPage = 0;
       game.training.health = 34;

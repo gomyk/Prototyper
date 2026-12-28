@@ -120,6 +120,7 @@ export function advanceProvision(game, id, action) {
   if (action === 'provision-accept') {
     game.quests.provisionStage = 'active';
     game.quests.provisionLoot = game.quests.provisionStep = 0;
+    if(game.pinnedQuest!=='provision')game.autoSupplyPin=true;
     game.pinnedQuest = 'provision';
     return { text: '보급 수락 · ' + (stop(game)??entry).goal };
   }
@@ -134,6 +135,7 @@ export function advanceProvision(game, id, action) {
   if (!ownsGear(game.player, entry.item) && !grantGear(game.player, entry.item)) {
     return { text: '가방에 빈 칸을 만든 뒤 보상을 받으세요.', blocked: true };
   }
+  game.autoSupplyPin=false;
   if (game.pinnedQuest === 'provision') game.pinnedQuest = null;
   game.quests.provisionIndex++;
   if(game.quests.provisionIndex===provisionQuests.length)game.player.satchel=true;
