@@ -5,7 +5,7 @@ import {hornPulses,drawPulses} from './horn-signal.js';
 import {roster} from './roster.js';
 import {snapshot} from './state.js';
 import {createReader,speakerLabel} from './dialogue-reader.js';
-import { arrivalLines } from './arrival.js';
+import { arrivalLines, arrivalScene } from './arrival.js';
 import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
@@ -802,6 +802,12 @@ function paintArrival() {
   const [who,text]=arrivalLines[game.arrival];
   renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false);
   ui['arrival-speaker'].textContent=who==='child'?'나루':who==='caretaker'?'우물지기 모아':speakerLabel('나',game.heroName||CLASSES[game.player.classId].name);
+  const scene=arrivalScene(game.arrival);
+  if(game.arrival<=1 && !ui['arrival-cart'].hasAttribute('src'))ui['arrival-cart'].src='/src/art/lost-cart.png';
+  arrival.dataset.scene=scene.key;
+  ui['arrival-caption'].hidden=!scene.caption;
+  ui['arrival-caption'].textContent=scene.caption;
+  ui['arrival-memory'].hidden=scene.key!=='cart'||!ui['arrival-cart'].naturalWidth;
   arrival.dataset.speaker=who;
   ui['arrival-line'].closest('.arrival-panel').scrollTop=0;
   ui['arrival-line'].textContent=text;
@@ -810,6 +816,10 @@ function paintArrival() {
   ui['arrival-next'].textContent=game.arrival===arrivalLines.length-1?'들판 순찰 시작':'다음 대화  ▸';
   nextLineAt=performance.now()+240;
 }
+// Loading the memory never gates the first line or a restored conversation.
+ui['arrival-cart'].onload=()=>{
+  if(arrival.open && arrival.dataset.scene==='cart')ui['arrival-memory'].hidden=false;
+};
 function openArrival() {
   resetInput();
   game.player.facing={x:-1,y:0};

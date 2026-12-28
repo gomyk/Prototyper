@@ -1,9 +1,9 @@
 import {PLACES} from './world.js';
 
 export const arrivalLines=[
-  ['caretaker','저기요! 동쪽 문으로 들어오신 분! 혹시 길에 장작 수레 한 대 못 보셨어요?'],
-  ['player','바퀴 하나가 도랑에 빠진 수레요? 주인이 안 보여서 장작만 길가에 모아 뒀는데요.'],
-  ['caretaker','아이고, 거기까지 끌고 왔구나. 우리 손자 나루가 오늘 처음으로 혼자 배달을 나갔거든요.'],
+  ['caretaker','저기요! 방금 동문으로 들어오셨죠? 길에 장작 수레 한 대 못 보셨어요?'],
+  ['player','바퀴가 도랑에 빠진 수레요? 장작이 물에 잠길 것 같아서 옮겨 뒀어요. 주인은 안 보이던데요.'],
+  ['caretaker','우리 손자 나루가 아침에 첫 배달을 나갔다가 발을 접질렸어요. 겨우 혼자 돌아왔지 뭐예요.'],
   ['child','할머니, 제가 물어볼게요. 저기… 장작이 젖었어요? 오늘 저녁 빵집 화덕에 넣어야 하는데.'],
   ['player','마른 돌 위에 쌓아 뒀어. 너야말로 발목은 괜찮니?'],
   ['child','조금만 디디면 돼요. 혹시 수레 덮개도 보셨어요? 제가 빵집 가는 길을 거기다 꿰맸거든요.'],
@@ -12,6 +12,12 @@ export const arrivalLines=[
   ['caretaker','나루야, 발부터 좀 보자. 동문 밖 짐승 열여섯 마리를 몰아내 주실래요? 털에 걸린 실도 한 마리씩 살펴 주시고요.'],
   ['player','다녀올게. 나루야, 돌아오면 그 짧은 실에 누가 사는지 알려 줄래?'],
 ];
+
+export function arrivalScene(page){
+  if(page===0)return {key:'square',caption:'그날 오후　·　우물가 마을'};
+  if(page===1)return {key:'cart',caption:'조금 전　·　동문 밖'};
+  return {key:'talk',caption:''};
+}
 
 // Compose in world coordinates so actors and foreground retain their depth.
 export function arrivalCamera(view,player,width,height,amount) {

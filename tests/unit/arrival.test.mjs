@@ -39,3 +39,13 @@ test('267 나루가 직접 짧은 실을 부탁하고 여행자가 답을 약속
   assert.match(arrivalLines.filter(([id])=>id==='child').flat().join(' '),/짧은 실/);
   assert.match(arrivalLines.at(-1)[1],/누가 사는지/);
 });
+
+import {arrivalScene} from '../../src/arrival.js';
+test('350 오후에 모아를 만나고 여행자가 옮겨 둔 장작과 빈 수레를 떠올린다',()=>{
+  assert.match(arrivalScene(0).caption,/오후/);
+  assert.match(arrivalScene(1).caption,/조금 전/);
+  assert.equal(arrivalScene(1).key,'cart');
+  assert.match(arrivalLines[1][1],/장작이 .*옮겨/);
+  assert.match(arrivalLines[2][1],/아침.*발을 접질.*돌아/);
+  for(let i=2;i<arrivalLines.length;i++)assert.notEqual(arrivalScene(i).key,'cart');
+});

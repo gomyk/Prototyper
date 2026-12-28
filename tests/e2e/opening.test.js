@@ -36,3 +36,39 @@ test('349 작은 화면에서 여섯 직업의 얼굴과 첫 기술을 한 번�
   await page.locator('#arrival-next').tap();
   await expect(page.locator('#arrival-speaker')).toContainText('다온');
 });
+
+test('350 오늘 오후와 조금 전 도랑의 회상이 저장·이전·다음에 맞춰 바뀐다',async({page})=>{
+  await page.goto('/?profile=level1-350');
+  await page.getByRole('button',{name:'기사',exact:true}).tap();
+  const caption=page.locator('#arrival-caption'),memory=page.locator('#arrival-memory');
+  const turn=async(id='next')=>{await page.waitForTimeout(325);await page.locator('#arrival-'+id).tap();};
+  await expect(caption).toContainText('오후');
+  await expect(memory).toBeHidden();
+  await turn();
+  await expect(memory).toBeVisible();
+  await expect(caption).toContainText('동문 밖');
+  await page.reload();
+  await expect(memory).toBeVisible();
+  await expect(page.locator('#arrival-page')).toHaveText('2 / 10');
+  await page.setViewportSize({width:568,height:320});
+  await turn();
+  await expect(memory).toBeHidden();
+  await expect(caption).toBeHidden();
+  await turn('prev');
+  await expect(memory).toBeVisible();
+});
+
+test('350 수레 그림이 오지 않아도 여행자와 모아의 대화가 이어진다',async({page})=>{
+  await page.route('**/lost-cart.png',route=>route.abort());
+  await page.goto('/');
+  await page.getByRole('button',{name:'야수',exact:true}).tap();
+  const next=page.locator('#arrival-next');
+  await expect(next).toBeVisible();
+  await page.waitForTimeout(325);
+  await next.tap();
+  await expect(page.locator('#arrival-memory')).toBeHidden();
+  await expect(page.locator('#arrival-line')).toContainText('도랑');
+  await page.waitForTimeout(325);
+  await next.tap();
+  await expect(page.locator('#arrival-line')).toContainText('돌아왔지');
+});

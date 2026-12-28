@@ -115,3 +115,38 @@
   .class-group h3::after {display:none;}
   .class-choice {min-height:44px;}
 }
+
+/* The cart is a remembered scene. Reading, back and save still use one page. */
+#arrival-memory:not([hidden]){
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 32%,#443a32,#0e0e16 76%);
+}
+#arrival-cart {
+  position:absolute;
+  top:35%;left:50%;translate:-50% -50%;
+  width:min(100%,112svh);
+  mask-image:linear-gradient(180deg,transparent,#000 15%,#000 83%,transparent),
+    linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  mask-composite:intersect;
+}
+#arrival-caption {
+  position:absolute;
+  top:max(4svh,env(safe-area-inset-top));left:50%;translate:-50% 0;
+  width:max-content;
+  padding:6px 15px;
+  color:#ffebc2;
+  font:600 clamp(12px,2svh,16px)/1.45 serif;
+  background:linear-gradient(90deg,transparent,#17121ddd 18% 82%,transparent);
+  text-shadow:0 1px 3px #090712;
+  letter-spacing:.06em;
+}
+@media(max-height:420px){
+  #arrival-cart {top:31%;width:98svh;}
+  #arrival-caption {top:1svh;font-size:11px;}
+}
+@media(prefers-reduced-motion:no-preference){
+  #arrival-memory:not([hidden]),#arrival-caption:not([hidden]){animation:recall-plate .32s ease-out;}
+  @keyframes recall-plate {from{opacity:0;}to{opacity:1;}}
+}
