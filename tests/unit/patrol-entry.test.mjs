@@ -47,3 +47,29 @@ test('285 자연 회복 예정 시간은 6직업의 회복량을 따르고 전�
     }
   }
 });
+
+import {objectives} from '../../src/quests.js';
+test('286 추격과 휴식, 순찰 시체와 놓친 실밥을 구별한다',()=>{
+  const game=createGame('knight'),q=game.quests;
+  Object.assign(game.player,{health:64,x:846,y:465});
+  Object.assign(q,{hunt:'hunt',huntKills:1,huntLoot:1});
+  game.selectedId='wolf-west';
+  const task=()=>objectives(game).find(entry=>entry.id==='hunt');
+  assert.match(task().next,/체력 회복 중/);
+  game.player.lastHit=1;
+  assert.match(task().hint,/전투가 끝나면/);
+  const wolf=game.monsters.find(m=>m.id==='wolf-west');
+  wolf.target='player';
+  assert.match(task().next,/추격/);
+  wolf.target=null;
+  game.player.y=352;
+  assert.match(task().hint,/포석길/);
+  q.huntKills++;
+  assert.match(task().next,/실밥 찾기/);
+  game.drops.push({x:846,y:352,kind:'wolf',questHunt:true,lifetime:10});
+  assert.match(task().next,/시체 조사/);
+  game.drops=[];
+  q.huntLoot++;
+  game.player.health=120;
+  assert.match(task().next,/기본 공격/);
+});

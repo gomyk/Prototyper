@@ -105,3 +105,18 @@ test('285 포석길에서 자연 회복 시간이 줄어들고 체력이 가득 
   await expect(tag).toBeHidden({timeout:16000});
   await expect(page.locator('#health-meter')).toHaveAttribute('value','120');
 });
+
+test('286 상처 입은 첫 순찰자는 길에서 회복 후 다음 사냥 안내를 받는다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{health:53,x:846,y:465});
+  Object.assign(g.quests,{hunt:'hunt',huntKills:1,huntLoot:1});
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText('포석길에서 체력 회복 중');
+  await expect(tracker).toBeInViewport({ratio:1});
+  await expect(tracker).toContainText('적 가까이에서 기본 공격 시작',{timeout:17000});
+  await expect(page.locator('#combat-status')).toBeHidden();
+  await expect(tracker).toContainText('시체 조사 1 / 16');
+});

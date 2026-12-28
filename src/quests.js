@@ -1,5 +1,5 @@
 import {patrolVisit} from './stitches.js';
-import { huntingGround } from './habitats.js';
+import { huntingGround, roadDistance } from './habitats.js';
 import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective, lessonPoint, lessonTarget, nextLesson } from './lessons.js';
 import { catalogue } from './techniques.js';
 import { resourceName } from './resource.js';
@@ -339,6 +339,22 @@ function originalQuestMarkers(game, id) {
   return [];
 }
 
+// A selected monster may be across the road and still out of range.
+// Only an actual pursuer keeps the player in combat after the last hit.
+function patrolBreather(game){
+  const {player,quests}=game;
+  if(game.fallen || quests.hunt!=='hunt' || !quests.huntLoot || huntReady(game) ||
+    game.auto.state!=='off' || game.attackIntent || player.x<748 || player.x>1450 ||
+    player.health>=maxHealth(player))return;
+  if(game.monsters.some(m=>m.kind!=='training' && m.health>0 && m.target==='player'))
+    return {next:'추격하는 적부터 따돌리기',hint:'길 위에서도 적이 따라오면 체력이 차지 않아요'};
+  if(roadDistance(player,38)>37)
+    return {next:'잠시 숨 고르기',hint:'들짐승 무리에서 벗어나 포석길로 나가세요'};
+  return player.lastHit>0
+    ? {next:'잠시 숨 고르기',hint:'전투가 끝나면 체력이 차기 시작해요'}
+    : {next:'포석길에서 체력 회복 중',hint:'체력을 채우고 다음 무리로 가세요'};
+}
+
 function firstAttackGuide(game) {
   const player=game.player;
   if(game.auto.state==='paused')return {};
@@ -598,10 +614,11 @@ export function objectives(game) {
   // Only live quest drops can be followed. A despawned corpse needs a new kill,
   // even if the kill counter is already at its cap.
   const missed=quests.huntLoot<quests.huntKills && !patrolCorpses.length;
-  const huntNext = game.player.x < 748 ? '동쪽 성문 밖으로 이동' : patrolCorpses.length
+  const rest=!missed && !patrolCorpses.length && !navigation?.hint && patrolBreather(game);
+  const huntNext = rest ? rest.next : game.player.x < 748 ? '동쪽 성문 밖으로 이동' : patrolCorpses.length
     ? '가까이에서 시체 조사' : navigation?.point.waiting ? '들짐승이 다시 나타나기 기다리기'
     : missed ? '다른 들짐승을 잡고 실밥 찾기' : '적 가까이에서 기본 공격 시작';
-  const huntGuide = navigation?.hint ? { hint: navigation.hint }
+  const huntGuide = rest ? {hint:rest.hint} : navigation?.hint ? { hint: navigation.hint }
     : quests.hunt === 'available' ? { hint: 'E로 모아와 대화', touchHint: '모아 이름을 탭해 대화' }
     : quests.hunt !== 'hunt' || ready ? {}
     : !patrolCorpses.length ? firstAttackGuide(game)
