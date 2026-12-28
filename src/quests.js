@@ -591,7 +591,9 @@ export function performInteraction(game, place, action) {
       break;
     case 'accept-hunt':
       quests.hunt = 'hunt';
-      notify(game, '동쪽 성문 밖에서 적 가까이 멈춰 열여섯 마리를 사냥하고 시체를 조사하세요.');
+      if(game.arrival!==undefined){
+        notify(game,quests.askedNaru?'나루　올 땐 살금살금요!':'나루　동문 쪽이에요!');
+      }else notify(game, '동쪽 성문 밖에서 적 가까이 멈춰 열여섯 마리를 사냥하고 시체를 조사하세요.');
       break;
     case 'finish-hunt':
       quests.hunt = 'done';

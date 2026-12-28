@@ -228,3 +228,21 @@ test('357 두 여행자 중 귓속말을 들은 캐릭터로 이어 읽는다',a
   await rows.filter({hasText:'나루의 귓속말'}).click();
   await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
 });
+
+for(const ask of [true,false]){
+  test('358 가로 화면에서 순찰 수치와 배웅을 함께 읽는다 '+ask,async({page})=>{
+    await page.setViewportSize({width:568,height:320});
+    const g=createGame('hunter');
+    g.arrival=arrivalLines.length-1;
+    g.quests.askedNaru=ask;
+    await resume(page,g);
+    await expect(page.locator('#arrival')).toBeVisible();
+    await stepPage(page);
+    const toast=page.locator('#toast');
+    await expect(toast).toBeVisible();
+    await expect(toast).toContainText(ask?'살금살금':'동문');
+    const [tracker,msg,talk]=await Promise.all(['quest-tracker','toast','interaction-hint'].map(id=>page.locator('#'+id).boundingBox()));
+    expect(tracker.y+tracker.height).toBeLessThanOrEqual(msg.y);
+    expect(msg.y+msg.height).toBeLessThanOrEqual(talk.y);
+  });
+}

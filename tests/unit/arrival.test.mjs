@@ -113,3 +113,13 @@ test('357 각 저장의 책갈피는 읽은 대화나 실제로 찾은 실밥만
   quests.huntLoot=16;
   assert.equal(storyBookmark({quests}),'모아에게 순찰 보고');
 });
+
+test('358 나루의 배웅은 대화에서 한 약속을 기억하고 별도 의뢰는 기존 안내를 쓴다',()=>{
+  for(const path of ['ask','normal','later']){
+    const g=createGame('knight');
+    if(path!=='later')g.arrival=arrivalLines.length-1;
+    if(path==='ask')g.quests.askedNaru=true;
+    assert.ok(performInteraction(g,'caretaker','accept-hunt'));
+    assert.match(g.message.text,path==='ask'?/살금살금/:path==='normal'?/동문/:/시체를 조사/);
+  }
+});
