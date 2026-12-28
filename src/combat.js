@@ -1,4 +1,4 @@
-import { known, lessonById, remaining, skillPower, skillRank, techniqueValues } from './techniques.js';
+import { known, lessonById, remaining, firstValues, techniqueValues } from './techniques.js';
 import { recordLesson } from './lessons.js';
 import { resourceSubject } from './resource.js';
 import { enemySound } from './enemy-audio.js';
@@ -163,8 +163,8 @@ export function applyHeal(game, target, amount) {
 export function performSkill(game, monster, source = 'manual') {
   const player = game.player;
   const kit = CLASSES[player.classId];
-  const bonus = skillRank(player,'first')-1;
-  const scale = value=>skillPower(player,'first',value);
+  const values=firstValues(player);
+  const wasFighting=inCombat(game);
   const practicing = game.training.active && distance(player, PLACES.trainer) < TRAINING_RANGE;
   if ((game.quests.training !== 'learned' && !practicing) || player.skillCooldown > 0 || player.mana < kit.manaCost) return false;
   const target = monster && isTargetable(game, monster) ? monster : null;
@@ -179,7 +179,7 @@ export function performSkill(game, monster, source = 'manual') {
     case 'knight':
       if (!target || distance(player, target) > 132) return false;
       target.threat.player = Math.max(1, ...Object.values(target.threat)) + 1;
-      target.forced = 2.4 + .1*bonus;
+      target.forced = values.seconds;
       target.target = 'player';
       pose(player, 'shield', target, game.time, 0.46);
       effect(game, skillEffect, player, target, 0.6);
@@ -189,7 +189,7 @@ export function performSkill(game, monster, source = 'manual') {
       const targets = game.monsters.filter(enemy => isTargetable(game, enemy) && distance(player, enemy) <= 108);
       if (targets.length === 0) return false;
       for (const enemy of targets) {
-        addThreat(enemy, 'player', scale(22));
+        addThreat(enemy, 'player', values.threat);
         enemy.target = threatTarget(enemy);
         if (enemy.kind === 'training' && practicing) completePractice(game);
       }
@@ -204,8 +204,8 @@ export function performSkill(game, monster, source = 'manual') {
       const recipient = receiver === 'trainer' ? PLACES.trainer : player;
       pose(player, 'cast', recipient, game.time, 0.43);
       effect(game, skillEffect, player, recipient, player.classId === 'priest' ? 0.85 : 0.77);
-      if (player.classId === 'priest') applyHeal(game, receiver, scale(29));
-      else game.healing.push({ target: receiver, ticks: 4, next: 0.35, amount:scale(7) });
+      if (player.classId === 'priest') applyHeal(game, receiver, values.heal);
+      else game.healing.push({ target: receiver, ticks: 4, next: 0.35, amount:Math.floor(values.heal/4), extra:values.heal%4 });
       break;
     }
     case 'rogue': {
@@ -219,7 +219,7 @@ export function performSkill(game, monster, source = 'manual') {
       pose(player, 'slash', target, game.time, 0.42);
       effect(game, skillEffect, player, target, 0.44);
       if (onGolem) completePractice(game);
-      else if (target.kind !== 'training') strike(game, target, scale(position <= 0.25 ? 27 : 18), source, true);
+      else if (target.kind !== 'training') strike(game, target, position <= 0.25 ? values.flank : values.damage, source, true);
       break;
     }
     case 'hunter':
@@ -228,8 +228,8 @@ export function performSkill(game, monster, source = 'manual') {
       effect(game, skillEffect, player, target, 0.65);
       if (onGolem) completePractice(game);
       else if (target.kind !== 'training') {
-        strike(game, target, scale(17), source, true);
-        target.slow = 3.2;
+        strike(game, target, values.damage, source, true);
+        target.slow = values.slow;
       }
       break;
   }
@@ -243,7 +243,7 @@ export function performSkill(game, monster, source = 'manual') {
     }
   }
   game.soundEvents.push(skillEffect);
-  if(source==='manual' && !practicing && inCombat(game))recordLesson(game,'skill');
+  if(source==='manual' && !practicing && (wasFighting || inCombat(game) || (target && kit.role!=='힐러')))recordLesson(game,'skill');
   player.mana -= kit.manaCost;
   player.skillCooldown = game.quests.training === 'report' ? 0 : kit.cooldown;
   return true;
@@ -253,6 +253,7 @@ export function performFieldSkill(game, target) {
   const player = game.player;
   const { classId } = player;
   const skill = FIELD_SKILLS[classId];
+  const wasFighting=inCombat(game);
   if (!game.quests.secondSkill) return '겹빛 숲의 솔에게서 두 번째 직업 기술을 배울 수 있습니다.';
   if (player.secondCooldown > 0) return skill.name + ' 재사용 대기 중';
   if (player.mana < skill.mana) return resourceSubject(game.player) + ' 부족합니다.';
@@ -293,7 +294,7 @@ export function performFieldSkill(game, target) {
     }
   }
 
-  if(inCombat(game))recordLesson(game,'skill');
+  if(wasFighting || inCombat(game) || ['hunter','rogue','beast'].includes(classId))recordLesson(game,'skill');
   player.mana -= skill.mana;
   player.secondCooldown = skill.cooldown;
   pose(player, aim === player ? 'cast' : classId === 'hunter' ? 'release' : 'slash', aim, game.time, 0.42);
@@ -604,7 +605,9 @@ export function updateCombat(game, dt) {
   for (const recovery of game.healing) {
     recovery.next -= dt;
     if (recovery.next <= 0 && recovery.ticks > 0) {
-      applyHeal(game, recovery.target, recovery.amount ?? 7);
+      const extra=recovery.extra>0?1:0;
+      if(extra)recovery.extra--;
+      applyHeal(game, recovery.target, (recovery.amount ?? 7)+extra);
       recovery.ticks--;
       recovery.next += recovery.interval ?? 0.8;
     }

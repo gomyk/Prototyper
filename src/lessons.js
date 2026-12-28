@@ -18,17 +18,27 @@ export function activeLesson(game) {
   return {...lesson, progress:state.progress, ready:state.progress>=lesson.goal};
 }
 
-export function acceptLesson(game,id) {
+export function acceptLesson(game,id,switching=false) {
   const lesson=lessonById(id);
-  if (game.fallen || game.revival || !lesson || game.quests.lesson ||
+  const current=game.quests.lesson;
+  if (game.fallen || game.revival || !lesson || (current && (!switching || current.id===id)) ||
       game.player.level<lesson.level || known(game,id)) return false;
-  game.quests.lesson={id,progress:0};
+  const paused=game.quests.pausedLessons;
+  if(current)paused[current.id]=current.progress;
+  game.quests.lesson={id,progress:paused[id]??0};
+  delete paused[id];
+  game.lessonNotice=null;
   game.pinnedQuest='lesson';
   game.revision++;
   return true;
 }
 
-export function restoreLesson(game,saved) {
+export function restoreLesson(game,saved,paused) {
+  for(const lesson of LESSONS) {
+    const value=paused?.[lesson.id];
+    if(lesson.id===saved?.id || known(game,lesson.id) || game.player.level<lesson.level || !Number.isFinite(value))continue;
+    game.quests.pausedLessons[lesson.id]=Math.max(0,Math.min(Math.trunc(value),lesson.goal));
+  }
   const lesson=lessonById(saved?.id);
   if (!lesson || game.player.level<lesson.level || known(game,lesson.id)) return;
   const progress=Number.isFinite(saved.progress) ? Math.trunc(saved.progress) : 0;
@@ -97,6 +107,7 @@ export function finishLesson(game) {
   p.learned.push(current.id);
   slotLearned(p,current.id);
   game.quests.lesson=null;
+  game.lessonNotice=null;
   if(game.pinnedQuest==='lesson')game.pinnedQuest=null;
   game.revision++;
   return true;

@@ -135,10 +135,23 @@ export function skillPower(player,id,amount) {
   return Math.round(amount*(1+(skillRank(player,id)-1)*.05));
 }
 
+export function firstValues(player) {
+  const scale=n=>skillPower(player,'first',n);
+  switch(player.classId) {
+    case 'knight': return {seconds:(23+skillRank(player,'first'))/10};
+    case 'beast': return {threat:scale(22)};
+    case 'priest': return {heal:scale(29)};
+    case 'herbalist': return {heal:scale(28)};
+    case 'rogue': return {damage:scale(18),flank:scale(27)};
+    case 'hunter': return {damage:scale(17),slow:skillRank(player,'first')===5?3.5:3.2};
+  }
+}
+
 export function techniqueValues(player,id,power,maxHp,maxResource) {
   const rank=skillRank(player,id);
   const hit=ratio=>skillPower(player,id,power*ratio);
   switch(id) {
+    case 'first': return firstValues(player);
     case 'opener': return {damage:hit(1.16)};
     case 'breath': return {heal:skillPower(player,id,maxHp*.14)};
     case 'sweep': return {damage:hit(.72),targets:3};

@@ -84,7 +84,7 @@ export function createGame(classId) {
       lastHit: 0,
       facing: { x: 1, y: 0 },
     },
-    quests: { lesson:null, well: 'available', hunt: 'available', huntKills: 0, huntLoot: 0, training: 'available', forge: 'available', provisionIndex: 0, provisionStage: 'offer',
+    quests: { lesson:null, pausedLessons:{}, well: 'available', hunt: 'available', huntKills: 0, huntLoot: 0, training: 'available', forge: 'available', provisionIndex: 0, provisionStage: 'offer',
       horn:'quiet', hornPeace:0, provisionStep: 0, provisionLoot: 0, echoCount: 0, seals: 0, traceStep: 0, towerRead: false,
       restore: 'locked', forest: 'enter', forestKills: 0, mantleClaimed: false, secondSkill: false },
     monsters: CREATURES.map(createCreature),
@@ -212,7 +212,7 @@ export function snapshot(game) {
   return {
     version: 3, campaign: 2,
     player: { ...player, slots:[...player.slots], learned:[...player.learned], techCooldowns:{...player.techCooldowns}, gear: { ...player.gear }, gearItems: { ...player.gearItems }, reserveGear: { ...player.reserveGear }, durability: { ...player.durability }, upgrades: { ...player.upgrades }, materials: [...player.materials] },
-    quests: { ...game.quests, lesson:game.quests.lesson ? {...game.quests.lesson} : null },
+    quests: { ...game.quests, pausedLessons:{...game.quests.pausedLessons}, lesson:game.quests.lesson ? {...game.quests.lesson} : null },
     monsters: game.monsters.filter(monster => monster.kind !== 'training').map(monster => ({
       id: monster.id, x: monster.x, y: monster.y, level: monster.level, health: monster.health, respawn: monster.respawn,
       returning: monster.returning, engaged: monster.target === 'player' && !monster.returning,
@@ -324,7 +324,7 @@ export function fromSnapshot(data) {
   game.quests.mantleClaimed = savedQuests?.mantleClaimed === true;
   game.quests.secondSkill = savedQuests?.secondSkill === true;
   restoreTechniques(game,savedPlayer);
-  restoreLesson(game,savedQuests?.lesson);
+  restoreLesson(game,savedQuests?.lesson,savedQuests?.pausedLessons);
   revealRestoration(game);
   if (data.trainingActive === true && game.quests.training === 'practice' && !game.fallen &&
       distance(player, PLACES.trainer) < TRAINING_RANGE) activatePractice(game);

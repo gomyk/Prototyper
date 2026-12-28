@@ -159,3 +159,4 @@ body[data-resource="energy"] #chosen-cost { color:#ffe07e; }
 }
 #quick-bind { background:linear-gradient(#36665e,#25413d); border-color:#87c5af; color:#f2fff3; }
 #skill-keys { -webkit-touch-callout:none; user-select:none; }
+#skill-rank-preview { color:#9fe6c4; font-size:11px; }

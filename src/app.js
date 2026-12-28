@@ -324,13 +324,15 @@ function paintUI() {
     ui['story-result-text'].textContent = story.text;
   }
   const levelUp = game.levelUp?.until > game.time;
-  ui['level-up'].hidden = !levelUp;
+  const lesson=game.lessonNotice?.until>game.time ? game.lessonNotice.text : '';
+  ui['level-up'].hidden = !levelUp && !lesson;
+  if (!levelUp && lesson)ui['level-up'].textContent=lesson;
   if (levelUp) {
     const {health, mana, power} = game.levelUp.gains;
     const {promoted,lessons} = game.levelUp;
     const bonus = [promoted.length && '승급 · '+promoted.slice(0,2).join(', ')+(promoted.length>2?' 외 '+(promoted.length-2)+'개':''),
       lessons.length && '새 수련 · '+lessons[0]+' (기술서)'].filter(Boolean);
-    const text = '레벨 ' + game.levelUp.level + ' 달성\n생명력 +' + health + ' · ' + resource + ' +' + mana + ' · 공격력 +' + power + (bonus.length?'\n'+bonus.join('\n'):'');
+    const text = '레벨 ' + game.levelUp.level + ' 달성\n생명력 +' + health + ' · ' + resource + ' +' + mana + ' · 공격력 +' + power + (bonus.length?'\n'+bonus.join('\n'):'')+(lesson?'\n'+lesson:'');
     if (ui['level-up'].textContent !== text) ui['level-up'].textContent = text;
   }
   const capacityLabel = '가방 ' + bagSlotsUsed(player) + ' / ' + bagCapacity(player) + '칸';

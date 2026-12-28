@@ -156,3 +156,22 @@ test('229 빈 칸 지정, 눌러서 편집과 즉시 교환, 쓸기 다음 누�
   await expect(p.locator('#bind-feedback')).toContainText('3번에');
   await p.close();
 });
+
+test('230 수련 진행 저장, 재접속 후 복귀·첫 기술 다음 등급 비교',async({page})=>{
+  const g=createGame('herbalist');
+  Object.assign(g.player,{level:9,xp:20});
+  Object.assign(g.quests,{training:'learned',lesson:{id:'opener',progress:2}});
+  await load(page,g);
+  await page.keyboard.press('k');
+  await page.locator('[data-skill-id="first"]').click();
+  await expect(page.locator('#skill-rank-preview')).toContainText('28 → 29');
+  await page.locator('[data-skill-id="breath"]').click();
+  await page.locator('#lesson-action').click();
+  await page.reload();
+  await expect(page.locator('#world')).toHaveAttribute('data-camera',/.+/,{timeout:50000});
+  await page.keyboard.press('k');
+  await expect(page.locator('[data-skill-id="opener"]')).toContainText('보관 · 2/3');
+  await page.locator('[data-skill-id="opener"]').click();
+  await page.locator('#lesson-action').click();
+  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).quests.lesson,SAVE_KEY)).toEqual({id:'opener',progress:2});
+});

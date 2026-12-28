@@ -34,7 +34,15 @@ function costLine(p,s) {
 function description(p,s) {
   const v=techniqueValues(p,s.id,attackPower(p),maxHealth(p),maxMana(p));
   switch(s.id) {
-    case 'opener': return '적 하나에게 기본 피해 '+v.damage+'을 줍니다.';
+    case 'first': return ({
+      knight:'적 하나가 '+v.seconds+'초 동안 자신을 공격하도록 도발합니다.',
+      beast:'주변 적의 위협을 각각 '+v.threat+' 높입니다.',
+      priest:'생명력을 즉시 '+v.heal+' 회복합니다.',
+      herbalist:'4회에 걸쳐 생명력을 총 '+v.heal+' 회복합니다.',
+      rogue:'정면 피해 '+v.damage+' · 측면과 후방 피해 '+v.flank,
+      hunter:'피해 '+v.damage+' · '+v.slow+'초 동안 대상의 이동 속도 감소',
+    })[p.classId];
+    case 'opener': return '적 하나에게 주는 기본 피해 '+v.damage;
     case 'breath': return '자신의 생명력을 즉시 '+v.heal+' 회복합니다.';
     case 'sweep': return '가까운 적 최대 셋에게 각각 '+v.damage+' 피해를 줍니다.';
     case 'snare': return '피해 '+v.damage+' · 3초간 이동 속도 52% 감소';
@@ -47,6 +55,20 @@ function description(p,s) {
     case 'sanctuary': return '2초마다 생명력을 '+v.tick+'씩 3회 회복합니다.';
     default: return s.description;
   }
+}
+
+function rankPreview(player,s,next) {
+  const power=attackPower(player),health=maxHealth(player),mana=maxMana(player);
+  const values=p=>techniqueValues(p,s.id,power,health,mana);
+  const now=values(player),later=values({...player,level:next});
+  const labels={slow:'둔화',damage:'피해',flank:'측후방',heal:'회복',threat:'위협',tick:'회당',percent:'감소율',seconds:'도발',restore:'회당',execute:'마무리',bounce:'연쇄'};
+  const changes=[];
+  for(const [k,label] of Object.entries(labels)){
+    if(now[k]===later[k])continue;
+    const unit=['seconds','slow'].includes(k)?'초':k==='percent'?'%':'';
+    changes.push(label+' '+now[k]+' → '+later[k]+unit);
+  }
+  return changes.length?'다음 등급 · '+changes.join(' · '):'현재 능력치에서는 반올림 후 동일';
 }
 
 export function createSkillBook(ui,getGame,menus,apply) {
@@ -224,7 +246,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
       game.pinnedQuest='lesson';
       game.revision++;
       book.close();
-    } else if(acceptLesson(game,selected)) {
+    } else if(acceptLesson(game,selected,true)) {
       game.soundEvents.push('quest-accept');
       notify(game,byId.get(selected).title+' 수락 · '+lessonGoal(activeLesson(game)));
       book.close();
@@ -234,7 +256,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
   function paintBook() {
     const game=getGame(),p=game.player;
     const current=activeLesson(game);
-    const signature=JSON.stringify([hero,p.level,p.xp,selected,p.slots,p.learned,game.quests.training,game.quests.secondSkill,current?.id,current?.progress,attackPower(p),maxHealth(p),maxMana(p)]);
+    const signature=JSON.stringify([hero,p.level,p.xp,selected,p.slots,p.learned,game.quests.training,game.quests.secondSkill,current?.id,current?.progress,game.quests.pausedLessons,attackPower(p),maxHealth(p),maxMana(p)]);
     if(signature===bookKey)return;
     bookKey=signature;
     put(ui['skill-owner'],CLASSES[hero].name+' · Lv. '+p.level);
@@ -247,7 +269,8 @@ export function createSkillBook(ui,getGame,menus,apply) {
       item.classList.toggle('available',Boolean(!unlocked && s.task && p.level>=s.level));
       put(item.querySelector('small'),unlocked?
         (s.grows?skillRank(p,s.id)+'등급':'고정')+(index<0?' · 미등록':' · '+(index+1)+'번'):
-        current?.id===s.id?(current.ready?'보고 가능':'수련 중'):s.id==='first'?'단의 훈련':s.id==='field'?'숲지기 솔':
+        current?.id===s.id?(current.ready?'보고 가능':'수련 중'):
+        Object.hasOwn(game.quests.pausedLessons,s.id)?'보관 · '+game.quests.pausedLessons[s.id]+'/'+s.goal:s.id==='first'?'단의 훈련':s.id==='field'?'숲지기 솔':
         p.level<s.level?'Lv. '+s.level:'수련 가능');
     }
     const s=byId.get(selected), unlocked=known(game,s.id), index=p.slots.indexOf(s.id);
@@ -259,6 +282,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
     ui['skill-growth'].hidden=!unlocked || !s.grows;
     ui['skill-xp'].hidden=!xp.next;
     put(ui['skill-rank-note'],xp.next?'Lv. '+xp.next+' 승급 · '+xp.earned+' / '+xp.required+' XP':'최고 등급');
+    put(ui['skill-rank-preview'],xp.next && unlocked?rankPreview(p,s,xp.next):'');
     ui['skill-xp'].max=xp.required||1;
     ui['skill-xp'].value=xp.earned;
     const action=ui['lesson-action'];
@@ -284,10 +308,12 @@ export function createSkillBook(ui,getGame,menus,apply) {
         action.disabled=game.quests.restore!=='restored' || p.level<5;
       } else {
         const active=current?.id===selected;
-        detail=s.title+' · '+(active && current.ready?'단에게 돌아가 보고':lessonGoal(active?current:s));
+        const saved=game.quests.pausedLessons[s.id];
+        detail=s.title+' · '+(active && current.ready?'단에게 돌아가 보고':lessonGoal(active?current:{...s,progress:saved}));
+        if(active && s.task==='skill' && !skills.some(item=>known(game,item.id)))detail+=' · 단에게 첫 기술을 배우거나 다른 수련으로 전환하세요.';
         const locked=p.level<s.level;
-        action.disabled=locked || Boolean(current&&!active);
-        put(action,locked?'Lv. '+s.level+' 필요':active?(current.ready?'단 추적':'수련 추적'):current?'진행 중인 수련이 있습니다':'수련 수락');
+        action.disabled=locked;
+        put(action,locked?'Lv. '+s.level+' 필요':active?(current.ready?'단 추적':'수련 추적'):current?'기존 진도 저장 후 전환':saved!==undefined?'수련 이어가기':'수련 수락');
       }
     } else if(!s.grows)detail='효과가 고정된 기술입니다.';
     ui['lesson-detail'].hidden=!detail;

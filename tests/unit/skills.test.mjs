@@ -144,3 +144,35 @@ test('229 솔 기술 예약 칸을 썼어도 빈 칸에 한 번 등록하고 열
   assert.equal(slotLearned(g.player,'field'),-1);
   assert.deepEqual(g.player.slots,before);
 });
+
+test('230 수련 전환·재접속·완료 보관과 진도 오염 방지',()=>{
+  const g=createGame('beast');g.player.level=9;
+  assert.ok(acceptLesson(g,'opener'));
+  recordLesson(g,'kill',{kind:'wolf'});
+  assert.equal(acceptLesson(g,'breath'),false);
+  assert.ok(acceptLesson(g,'breath',true));
+  recordLesson(g,'dodge');
+  recordLesson(g,'dodge');
+  assert.ok(acceptLesson(g,'opener',true));
+  const save=snapshot(g);
+  Object.assign(save.quests.pausedLessons,{opener:3,breath:999,step:5,sweep:-1,other:10});
+  const loaded=fromSnapshot(save);
+  assert.equal(activeLesson(loaded).progress,1);
+  assert.deepEqual(loaded.quests.pausedLessons,{breath:2,sweep:0});
+  assert.ok(acceptLesson(loaded,'breath',true));
+  assert.ok(activeLesson(loaded).ready);
+  assert.equal(loaded.quests.pausedLessons.opener,1);
+});
+
+test('230 여섯 직업의 첫 기술은 매 등급 증가하고 약초술사는 4회 총량을 기준으로 성장',async()=>{
+  const {firstValues}=await import('../../src/techniques.js');
+  for(const classId of Object.keys(CLASSES)){
+    const values=[1,10,20,30,40].map(level=>firstValues({classId,level}));
+    for(let i=1;i<values.length;i++){
+      const keys=Object.keys(values[i]);
+      assert.ok(keys.some(k=>values[i][k]>values[i-1][k]),classId);
+      for(const k of keys)assert.ok(values[i][k]>=values[i-1][k] && values[i][k]<=values[0][k]*1.2+.5);
+    }
+  }
+  assert.equal(firstValues({classId:'herbalist',level:10}).heal,29);
+});
