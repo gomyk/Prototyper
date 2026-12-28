@@ -94,3 +94,15 @@ test('279 보낸 신호의 순서에 맞춰 줄이 떨리고 매번 같은 간�
   }
   assert.deepEqual(hornPulses('horn-finish'),[]);
 });
+
+test('280 의뢰를 끝내면 쪽지의 원문과 빠진 마지막 신호를 나루의 기록에서 다시 읽는다',()=>{
+  const g=createGame('hunter');
+  Object.assign(g.quests,{hunt:'done',provisionIndex:6,horn:'report'});
+  const line=dialogueLines(describePlace(g,'cart').text).find(l=>l.speaker==='나루의 글씨');
+  assert.ok(!villageMemories(g).some(m=>m.letter));
+  g.quests.horn='done';
+  const entry=villageMemories(fromSnapshot(snapshot(g))).find(m=>m.letter);
+  assert.equal(entry.id,'child');
+  assert.equal(entry.letter,line.words);
+  assert.match(entry.text,/마지막 한 번/);
+});

@@ -24,6 +24,7 @@ export function hornObjective(game){
   return {id:'horn',title:'나루의 구조 신호',text,stage:stage==='offer'?'발견':stage==='report'?'보상 가능':'진행 중',
     next:stage==='answer'?'수레에 새긴 신호 · 짧게 두 번, 길게 한 번':'선택 · 동전 18개와 경험치 26',done:false};
 }
+export const NARU_REPLY='할머니, 내가 늦으면 이렇게 불러 줘. 나도 똑같이 대답할게. 짧게 두 번, 길게 한 번.';
 const topics={
   offer:['서쪽 뿔에 묶인 줄이 손가락 사이에서 두 번 짧게 떨린다. 바람은 잠잠하다.\n나　수레에 나루가 그린 게 이거구나. 줄을 따라가면…\n건너편 동쪽 기둥 아래에 줄 한쪽이 풀려 있다. 돌 틈에는 두 뿔을 잇는 그림이 새겨져 있다.',
     [['horn-accept','구조 신호 조사하기','선택 의뢰 · 동쪽 기둥으로 가기']]],
@@ -31,7 +32,7 @@ const topics={
     [['horn-listen','기둥에 끈 걸기','동쪽 뿔에 남아 신호를 맞추세요.']]],
   answer:['나　수레 옆판에 작은 발자국 둘, 긴 꼬리 하나였지.\n짧게 두 번, 길게 한 번. 손끝에 느껴진 떨림이 지나간 뒤 낮은뿔이 이쪽을 본다.\n나　답을 보내 볼까? 싸워야 한다면 줄을 놓고 제단 안으로 들어가야겠어.',
     [['horn-wrong','길게 한 번, 짧게 두 번','━ · ·'],['horn-right','짧게 두 번, 길게 한 번','· · ━']]],
-  report:['옆판을 두드리니 안쪽에서 동전이 달그락거린다. 천 조각에 싸인 주머니가 손에 잡힌다.\n나루의 글씨　할머니, 내가 늦으면 이렇게 불러 줘. 나도 똑같이 대답할게. 짧게 두 번, 길게 한 번.\n나　이건 물동이를 받았던 여섯 집의 도장이네. 누가 답하러 오는 사람 몫까지 챙겨 뒀나 봐.\n주머니를 풀자 아래에서 희미하게 두 번 울린다. 이번엔 긴 소리가 오지 않는다.',
+  report:['옆판 안에서 동전이 달그락거린다. 주머니를 꺼내니 접힌 쪽지 한 장이 무릎에 떨어진다.\n나루의 글씨　'+NARU_REPLY+'\n나　이건 물동이를 받았던 여섯 집의 도장이네. 누가 답하러 오는 사람 몫까지 챙겨 뒀나 봐.\n수레 밑에서 톡, 톡. 긴 소리를 기다리며 손을 짚었다. 한참 뒤에도 손바닥은 조용했다.',
     [['horn-finish','나루의 답장 간직하기','동전 18개 · 경험치 26']]],
 };
 export function hornDialogue(game,id){
@@ -65,7 +66,7 @@ export function performHorn(game,action){
     q.horn='done';game.player.coins+=18;gainXp(game,26);
     if(game.pinnedQuest==='horn')game.pinnedQuest=null;
   }else return false;
-  notify(game,action==='horn-right'?'낮은뿔이 60초간 진정됩니다. 수레 옆판에 답장이 왔습니다.':(hornObjective(game)?.text??'구조 신호 복구 · 동전 18개 · 경험치 26'));
+  notify(game,action==='horn-right'?'낮은뿔이 60초간 진정됩니다. 수레 옆판에 답장이 왔습니다.':(hornObjective(game)?.text??'나루의 답장을 마을 기록에 넣었습니다. · 동전 18개 · 경험치 26'));
   if(action==='horn-right')game.message.signal=action;
   game.revision++;
   return true;

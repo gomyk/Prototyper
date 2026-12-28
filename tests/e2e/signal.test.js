@@ -79,3 +79,22 @@ test.describe('가로 터치',()=>{
     await expect(page.locator('#quest-tracker')).toBeVisible();
   });
 });
+
+test('280 수레에서 간직한 답장은 재접속 뒤에도 원문으로 검색된다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await atSite(page,'cart',{provisionStep:1,horn:'report'});
+  await page.locator('#talk-next').click();
+  const note=await page.locator('#place-text .cart-letter').innerText();
+  await page.locator('[data-place-action=horn-finish]').click();
+  await expect(page.locator('#toast')).toContainText('마을 기록');
+  await page.reload();
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('j');
+  await page.locator('#toggle-memory').click();
+  await page.locator('#memory-search').fill('내가 늦으면');
+  await expect(page.locator('#memory-count')).toHaveText('기록 1건');
+  const quote=page.locator('#memory-pages blockquote');
+  await expect(quote).toBeVisible();
+  expect(note).toContain(await quote.innerText());
+  expect(await quote.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});

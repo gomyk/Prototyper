@@ -101,6 +101,11 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       article.append(art,title,detail);
       if(entry.cloth)article.append(cartCloth(HUNT_GOAL,true));
       if(entry.signal)article.append(signalMark());
+      if(entry.letter){
+        const quote=document.createElement('blockquote');
+        quote.textContent=entry.letter;
+        article.append(quote);
+      }
       return article;
     }));
     filterMemories();

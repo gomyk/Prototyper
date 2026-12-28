@@ -1,3 +1,4 @@
+import {NARU_REPLY} from './horns.js';
 import {prologue} from './chronicle.js';
 import { CLASSES } from './world.js';
 import { currentProvision } from './provisions.js';
@@ -31,8 +32,8 @@ export function villageMemories(game) {
     '피난 수레가 지나던 자리에 놓은 포석이다. 바퀴가 한쪽으로 쏠려 수레 끈이 닳았다. 지금도 돌 틈에 천 조각이 끼어 있다.');
   if(q.provisionIndex>=4) add('merchant','사과즙 창고의 손도장',
     '여섯 집의 배달 칸에는 손도장이 둘씩 있다. 엄지 끝이 비어 있는 쪽이 모아다. 밧줄 때문에 살갗이 벗겨졌다고 했다.');
-  if(q.horn==='done') add('merchant','나루의 구조 신호',
-    '짧게 두 번, 길게 한 번. 큰물에 길이 끊긴 뒤 아이들은 양쪽 뿔을 잇는 줄로 안부를 물었다. 수레 옆판에는 답장이 남았다.',{signal:true});
+  if(q.horn==='done') add('child','나루의 구조 신호',
+    '수레 옆판에서 꺼낸 답장이다. 종이를 접을 때 수레 밑에서 짧게 두 번만 울렸다. 나루가 적어 둔 마지막 한 번은 들리지 않았다.',{signal:true,letter:NARU_REPLY});
   if(q.towerRead) add('ranger','멈춘 해시계',
     '바늘 뒷면을 한 번만 문질렀다. 종이에는 같은 선이 세 번 나타났다.');
   if(q.provisionIndex>=5) add('caretaker','물동이에 묶은 매듭',
