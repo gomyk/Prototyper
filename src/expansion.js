@@ -206,7 +206,7 @@ export function expansionPlace(game, id) {
     return {text,actions:[{id:'exp-trace',label,emphasis:'primary',detail:'물길 조사 '+(quests.traceStep+1)+' / 3'}]};
   }
   if(id==='tower' && quests.forest==='inspect' && !quests.towerRead)
-    return {text:'부러진 바늘이 가리키는 건 시간이 아니다. 뒷면에 숲 입구의 회색 나무와 방울 끈이 새겨져 있다.',actions:[{id:'exp-tower',label:'바늘의 탁본 뜨기',emphasis:'primary',detail:'회색 나무와 대조'}]};
+    return {text:'해시계 곁에 바늘이 부러져 있다. 뒷면에 나무 한 그루와 여덟 매듭이 새겨져 있다.\n나　종이를 대고 문지르면… 나무 한쪽에 패인 자국까지 나오네.\n처음 뜬 자국 옆으로 똑같은 선이 두 겹 더 드러난다.\n나　종이는 움직이지 않았는데. 이대로 가져가서 숲 서쪽 나무에 맞춰 보자.',actions:[{id:'exp-tower',label:'바늘의 탁본 뜨기',emphasis:'primary',detail:'회색 나무와 대조'}]};
   if (id === 'well' && quests.restore === 'seed') return {
     text: voices.seed,
     actions: [{ id: 'exp-plant', label: '우물에 빛실 씨앗 심기', emphasis: 'primary', detail: '우물가에서 방울 소리 확인' }],
@@ -218,6 +218,9 @@ export function expansionPlace(game, id) {
   if (!forestOpen(game)) return null;
   if (id === 'graytree') {
     const ready = quests.forest === 'inspect' && quests.towerRead;
+    if(!ready && !quests.towerRead)return {
+      text:'나무껍질 사이로 낡은 끈이 늘어져 있다.\n나　덜컥 당겼다간 끊어지겠어. 매듭이 어떻게 묶였는지부터 확인하자.',actions:[],
+    };
     return { text: voices.tree,
       actions: ready ? [{ id: 'exp-tree', label: '빛이 멎은 나무 살펴보기', detail: '경험치 +' + storyReward(game,64,7) + ' · 숲지기 솔에게 보고', emphasis: 'primary' }] : [] };
   }
@@ -226,7 +229,7 @@ export function expansionPlace(game, id) {
     enter: ['솔　우물에서 오셨어요? 다리 한가운데에서 뭘 들었는지 말해 봐요.\n나　이쪽에서 방울이 한 번 울렸어요.\n솔　그럴 리가… 쇠구슬을 빼 놨는데. 숲에서 소리가 끊기는 곳을 찾아야겠어요. 짐승 열여섯 마리를 상대할 기술부터 알려 드릴게요.', '솔의 이야기 듣기', 'exp-intro'],
     intro: [voices.ranger, '숲의 의뢰 받고 두 번째 기술 배우기', 'exp-intro'],
     scout: ['솔　큰물 뒤로 모아와 전 방울로 안부를 물었어요. 모아가 한 번 울리면 저는 두 번 답했죠.\n나　그런데 오늘은 한 번만 돌아왔어요.\n솔　그래서 마음에 걸려요. 이끼뿔 토끼와 가시등 멧돼지를 합쳐 열여섯 마리예요. 쓰러진 자리에 빛이 남는지 봐 주세요.'],
-    inspect: ['시계탑의 탁본을 가져오세요. 북서쪽 회색 나무는 한때 숲길을 밝히던 나무입니다. 가까이 가서 껍질의 틈을 살펴보세요.'],
+    inspect: ['솔　북서쪽에 껍질이 갈라진 나무가 있어요. 그 옆을 지나면 늘 방울이 잠잠해지죠.\n나　나무를 어떻게 알아보죠?\n솔　해시계 회랑의 시계탑에 그 나무를 새긴 바늘이 남아 있어요. 탁본을 떠서 나무에 맞춰 보세요.'],
     report: [voices.boots, '보고하고 길잡이 장화 받기', 'exp-boots'],
     boss: ['해시계 주변의 일곱 파수꾼을 쓰러뜨리면 그늘뿔이 나타나요. 발밑에 공격 범위가 점선으로 표시되면, 휘두르기 전에 밖으로 피하세요.'],
     final: [voices.ending, '그늘뿔 조사 보고하기', 'exp-finish'],
