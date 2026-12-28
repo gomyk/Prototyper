@@ -10,7 +10,7 @@ const reassurance={
 };
 
 export const arrivalLines=[
-  ['caretaker','저기요! 방금 동문으로 들어오셨죠? 길에 장작 수레 한 대 못 보셨어요?'],
+  ['caretaker','저기요! 방금 동쪽 문으로 들어오셨죠? 길에 장작 수레 한 대 못 보셨어요?'],
   ['player','바퀴가 도랑에 빠진 수레요? 장작이 물에 잠길 것 같아서 옮겨 뒀어요. 주인은 안 보이던데요.'],
   ['caretaker','우리 손자 나루가 아침에 첫 배달을 나갔다가 발을 접질렸어요. 겨우 혼자 돌아왔지 뭐예요.'],
   ['child','할머니, 제가 물어볼게요. 저기… 장작이 젖었어요? 오늘 저녁 빵집 화덕에 넣어야 하는데.'],
@@ -93,4 +93,16 @@ export function conversationCamera(view,player,point,w,h,amount,trio=false) {
   return {zoom,
     x:view.x+(centerX-width/(2*zoom)-view.x)*t,
     y:view.y+(centerY-height/(2*zoom)-view.y)*t};
+}
+
+// Only crossing a new story beat by hand can play the cue. Restoring a
+// page, resizing the display and rereading an earlier page are silent.
+export function newOpeningCues(startPage){
+  let furthest=startPage;
+  return page=>{
+    if(page<=furthest)return;
+    furthest=page;
+    if(page===1)return 'cart-wood';
+    if(page===5)return 'map-cloth';
+  };
 }

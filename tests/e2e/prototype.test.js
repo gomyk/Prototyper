@@ -9,7 +9,7 @@ async function start(page, profession = '기사', acceptPatrol = true) {
   await page.getByRole('button', { name: profession, exact: true }).click();
   await expect(page.locator('#character-name')).toContainText(profession);
   await expect(page.locator('#world')).toHaveAttribute('data-engine', 'Phaser 4.3.0');
-  await expect(page.locator('#world')).toHaveAttribute('data-sfx', String(21 + Object.keys(ENEMY_MIX).length));
+  await expect(page.locator('#world')).toHaveAttribute('data-sfx', String(23 + Object.keys(ENEMY_MIX).length));
   if (acceptPatrol) await readArrival(page);
 }
 

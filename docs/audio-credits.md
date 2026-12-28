@@ -38,3 +38,4 @@ OpenAI Sound로 이 프로젝트에서 새로 만든 동물 소리와 숲 효과
 - `enemy-briar.wav` — 가시등 · 가시가 갈라지며 채찍처럼 휘는 소리
 - `enemy-forestboss.wav` — 그늘뿔 수호수 · 낮게 울리는 긴 포효와 나무가 꺾이는 소리
 - `enemy-frost.wav` · 얼음 파열, `enemy-crack.wav` · 암석 충돌, `enemy-bloom.wav` · 회복 효과음
+- `src/audio/cart-wood.wav`와 `src/audio/map-cloth.wav`는 도입 회상과 나루의 천 지도에 쓰는 효과음이다. 이 프로젝트용으로 Sound에서 개별 생성한 나무와 리넨 소리의 앞뒤 무음을 정리하고 24kHz 모노로 변환했다. 각각 0.88초와 0.79초이며 게임 효과음 설정을 공유한다.

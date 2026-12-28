@@ -93,3 +93,13 @@ test('352 질문을 직접 했을 때만 나루의 힌트와 살금살금 걷겠
   other.arrival=9;
   assert.match(openingLine(other)[1],/알려 줄래/);
 });
+
+import {newOpeningCues} from '../../src/arrival.js';
+test('355 프롤로그 소리는 대화 진행 때 한 번씩 나며 이전 쪽과 재접속은 조용하다',()=>{
+  const advance=newOpeningCues(0);
+  assert.deepEqual([0,1,0,1,2,3,4,5,4,5,6,7,8,9].map(advance).filter(Boolean),['cart-wood','map-cloth']);
+  const resume=newOpeningCues(5);
+  assert.deepEqual([5,4,3,2,1,2,3,4,5,6].map(resume).filter(Boolean),[]);
+  const another=newOpeningCues(0);
+  assert.equal(another(1),'cart-wood');
+});

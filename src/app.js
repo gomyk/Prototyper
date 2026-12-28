@@ -5,7 +5,7 @@ import {hornPulses,drawPulses} from './horn-signal.js';
 import {roster} from './roster.js';
 import {snapshot} from './state.js';
 import {createReader,speakerLabel} from './dialogue-reader.js';
-import { arrivalLines, arrivalScene, openingLine, QUESTION_PAGE, askNaru } from './arrival.js';
+import { arrivalLines, arrivalScene, openingLine, QUESTION_PAGE, askNaru, newOpeningCues } from './arrival.js';
 import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
@@ -798,7 +798,7 @@ function buildClassChoices() {
 }
 
 const arrival=ui.arrival;
-let nextLineAt=0;
+let nextLineAt=0,openingCue;
 function paintArrival() {
   const [who,text]=openingLine(game);
   renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false);
@@ -824,6 +824,7 @@ ui['arrival-cart'].onload=()=>{
   if(arrival.open && arrival.dataset.scene==='cart')ui['arrival-memory'].hidden=false;
 };
 function openArrival() {
+  openingCue=newOpeningCues(game.arrival);
   resetInput();
   game.player.facing={x:-1,y:0};
   ui['game-hud'].hidden=true;
@@ -852,6 +853,8 @@ function readNext() {
     delete game.arrivalReply;
     game.arrival++;
     paintArrival();
+    const cue=openingCue(game.arrival);
+    if(cue && !document.hidden)engine.play([cue]);
   }else{
     if(!performInteraction(game,'caretaker','accept-hunt'))return;
     delete game.arrival;

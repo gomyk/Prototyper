@@ -166,3 +166,23 @@ test('354 그림을 기다리면 미완성 실이 보이고 마지막 그림에�
   await expect(page.locator('#character-dialog')).toBeVisible();
   await expect(page.locator('#scene-loading')).toBeHidden();
 });
+
+for(const muted of [false,true]){
+  test('355 수레와 천을 처음 볼 때 효과음 설정을 지킨다 '+(muted?'음소거':'재생'),async({page})=>{
+    if(muted)await page.addInitScript(()=>localStorage.setItem('prototyper-sound-muted','1'));
+    await page.goto('/');
+    await page.getByRole('button',{name:'사제',exact:true}).tap();
+    const world=page.locator('#world');
+    await expect(page.locator('#arrival-next')).toBeVisible();
+    await stepPage(page);
+    const sound=()=>world.getAttribute('data-last-sound');
+    expect(await sound()).toBe(muted?null:'cart-wood');
+    await world.evaluate(el=>el.removeAttribute('data-last-sound'));
+    await stepPage(page,'prev');
+    await stepPage(page);
+    expect(await sound()).toBe(null);
+    for(let i=0;i<4;i++)await stepPage(page);
+    await expect(page.locator('#arrival-line')).toContainText('덮개');
+    expect(await sound()).toBe(muted?null:'map-cloth');
+  });
+}

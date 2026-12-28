@@ -2,6 +2,7 @@ import Phaser from '/vendor/phaser.js';
 import { ENEMY_MIX, enemyGain, createEnemyMixer } from './enemy-audio.js';
 const MIX = {
   ...ENEMY_MIX,
+  'cart-wood':.36, 'map-cloth':.42,
   hit: 0.83, claw: 0.78, dagger: 0.76, bow: 0.77, spell: 0.72, thorn: 0.74, loot: 0.55,
   hurt: 0.67, fall: 0.72, revive: 0.77, 'revive-short': 0.77,
   'skill-guard': 0.89, 'skill-roar': 0.85, 'skill-grace': 0.77,
