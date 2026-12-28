@@ -106,3 +106,27 @@ test('287 나루가 덮개를 펼치고 지도를 고친 이유를 밝힐 때만
   await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
   await expect(art).toHaveCount(0);
 });
+
+test('323 나루가 한 번 꿰맨 꼬리는 다시 읽거나 모션을 줄여도 완성된 채다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
+  await page.setViewportSize({width:320,height:568});
+  await enter(page,g);
+  await page.keyboard.press('e');
+  const next=page.locator('#talk-next'),prev=page.locator('#talk-prev');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for(let i=0;i<5;i++)await next.click();
+  const tail=page.locator('#place-text .thread-tail');
+  await expect(tail).toHaveCSS('animation-name','sew-tail');
+  await expect(page.locator('#place-text .thread-turn')).toHaveCSS('animation-name','follow-bend');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(tail).toHaveCSS('animation-name','none');
+  await prev.click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await next.click();
+  await expect(tail).toHaveCSS('animation-name','none');
+  await page.locator('#talk-all').click();
+  await expect(tail).toHaveCSS('animation-name','none');
+  await page.locator('[data-place-action=finish-hunt]').click();
+  await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
+});

@@ -50,7 +50,13 @@ export function cartCloth(count,reported=false){
   if(reported){
     path('M132 48Q123 35 137 34L141 23L150 32Q176 19 184 36Q191 50 171 51H137Q123 51 130 44L139 43',ink,2.7,'#c69b68');
     path('M135 38q2 3 5 0M144 34l7-9l-1 14M127 43h3M181 38Q176 32 165 41Q157 51 176 50',ink,2.5);
-    path('M153 49Q162 58 179 52Q194 46 187 36',thread,3);
+    const tail=path('M187 36Q194 46 179 52Q162 58 153 49',thread,3);
+    tail.classList.add('thread-tail');
+    tail.setAttribute('pathLength','1');
+    const turn=path('M99 38 C132 36 115 78 160 78 C212 78 183 22 226 34','#f6b550',4.2);
+    turn.classList.add('thread-turn');
+    turn.setAttribute('pathLength','1');
+    turn.setAttribute('opacity','0');
   }else if(stitches===HUNT_GOAL){
     path('M259 18Q267 5 277 15T301 14',thread,2.8,'none','4 3');
   }

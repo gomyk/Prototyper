@@ -37,9 +37,14 @@ export function createReader(body,prefix,portrait,heroName){
   controls.append(prev,label,next,all);
   body.after(controls);
   body.classList.add('talk-body');
-  let page=0, expanded=false, lines=[], source;
+  let page=0, expanded=false, lines=[], source, reveal=-1, shown=false;
   function paint(){
     for(const [i,span] of [...body.children].entries())span.hidden=!expanded && page!==i;
+    if(reveal>=0){
+      const panel=body.children[reveal];
+      panel.classList.toggle('stitch-reveal',!expanded && !shown && page===reveal);
+      if(expanded || page===reveal)shown=true;
+    }
     controls.hidden=lines.length<2;
     label.textContent=(page+1)+' / '+lines.length;
     prev.disabled=page===0;
@@ -63,7 +68,8 @@ export function createReader(body,prefix,portrait,heroName){
     const report=source.startsWith(voices.patrolReport);
     const child=line=>line.speaker==='나루';
     const handoff=report?lines.findIndex(child):-1;
-    const reveal=report?lines.findLastIndex(child):-1;
+    reveal=report?lines.findLastIndex(child):-1;
+    shown=false;
     body.replaceChildren(...lines.map(({speaker,words},i)=>{
       const span=document.createElement('span');
       if(speaker){
