@@ -87,3 +87,41 @@ test('351 사냥꾼은 한쪽만 깊은 발자국을 기억하고 나루가 직�
   await expect(page.locator('#arrival-speaker')).toHaveText('나루');
   await expect(page.locator('#arrival-line')).toContainText('덮개');
 });
+
+import {createGame,SAVE_KEY,snapshot} from '../../src/state.js';
+async function resume(page,g){
+  await page.addInitScript(([k,data])=>{if(!localStorage[k])localStorage[k]=data;},[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+}
+async function stepPage(page,button='next'){
+  await page.waitForTimeout(335);
+  await page.locator('#arrival-'+button).tap();
+}
+test('352 나루에게 질문하고 답장을 다시 읽어도 순찰은 한 번만 시작한다',async({page})=>{
+  const g=createGame('herbalist');
+  g.arrival=7;
+  await resume(page,g);
+  await expect(page.locator('#arrival-ask')).toBeVisible();
+  await stepPage(page,'ask');
+  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+  await page.reload();
+  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+  await page.setViewportSize({width:568,height:320});
+  await stepPage(page,'prev');
+  const ask=page.locator('#arrival-ask');
+  await expect(ask).toBeInViewport({ratio:1});
+  const before=await page.locator('#arrival-next').boundingBox();
+  await ask.focus();
+  await page.waitForTimeout(320);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#arrival-line')).toContainText('한쪽 귀');
+  await expect(page.locator('#arrival-next')).toBeFocused();
+  expect(await page.locator('#arrival-next').boundingBox()).toEqual(before);
+  await stepPage(page);
+  await stepPage(page);
+  await expect(page.locator('#arrival-line')).toContainText('살금살금');
+  await stepPage(page);
+  await expect(page.locator('#world')).toBeFocused();
+  const q=await page.evaluate(k=>JSON.parse(localStorage[k]).quests,SAVE_KEY);
+  expect(q).toMatchObject({askedNaru:true,hunt:'hunt',huntLoot:0});
+});

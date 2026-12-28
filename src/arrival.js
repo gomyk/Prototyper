@@ -28,6 +28,23 @@ export function arrivalLine(page,classId){
   return arrivalLines[page];
 }
 
+export const QUESTION_PAGE=7;
+export function askNaru(game){
+  if(game.arrival!==QUESTION_PAGE || game.arrivalReply)return false;
+  game.arrivalReply=true;
+  game.quests.askedNaru=true;
+  game.revision++;
+  return true;
+}
+
+export function openingLine(game){
+  if(game.arrival===QUESTION_PAGE && game.arrivalReply)
+    return ['child','쉿, 지금은 한창 잘 때예요. 빵 냄새가 나면 한쪽 귀만 살짝 들어요. 이따 제가 보여 드릴게요.'];
+  if(game.arrival===arrivalLines.length-1 && game.quests.askedNaru)
+    return ['player','그럼 돌아올 땐 살금살금 걸어야겠네. 누가 자고 있는지 같이 보자. 짧은 실도 꼭 챙겨 올게.'];
+  return arrivalLine(game.arrival,game.player.classId);
+}
+
 export function arrivalScene(page){
   if(page===0)return {key:'square',caption:'그날 오후　·　우물가 마을'};
   if(page===1)return {key:'cart',caption:'조금 전　·　동문 밖'};

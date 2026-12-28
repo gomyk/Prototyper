@@ -5,7 +5,7 @@ import {hornPulses,drawPulses} from './horn-signal.js';
 import {roster} from './roster.js';
 import {snapshot} from './state.js';
 import {createReader,speakerLabel} from './dialogue-reader.js';
-import { arrivalLines, arrivalScene, arrivalLine } from './arrival.js';
+import { arrivalLines, arrivalScene, openingLine, QUESTION_PAGE, askNaru } from './arrival.js';
 import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
@@ -799,7 +799,7 @@ function buildClassChoices() {
 const arrival=ui.arrival;
 let nextLineAt=0;
 function paintArrival() {
-  const [who,text]=arrivalLine(game.arrival,game.player.classId);
+  const [who,text]=openingLine(game);
   renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false);
   ui['arrival-speaker'].textContent=who==='child'?'나루':who==='caretaker'?'우물지기 모아':speakerLabel('나',game.heroName||CLASSES[game.player.classId].name);
   const scene=arrivalScene(game.arrival);
@@ -812,6 +812,8 @@ function paintArrival() {
   ui['arrival-line'].closest('.arrival-panel').scrollTop=0;
   ui['arrival-line'].textContent=text;
   ui['arrival-page'].textContent=(game.arrival+1)+' / '+arrivalLines.length;
+  ui['arrival-ask'].hidden=game.arrival!==QUESTION_PAGE;
+  ui['arrival-ask'].disabled=Boolean(game.arrivalReply);
   ui['arrival-prev'].disabled=game.arrival===0;
   ui['arrival-next'].textContent=game.arrival===arrivalLines.length-1?'들판 순찰 시작':'다음 대화  ▸';
   nextLineAt=performance.now()+240;
@@ -830,14 +832,23 @@ function openArrival() {
 }
 function readPrevious(){
   if(!arrival.open || superseded || !game.arrival || performance.now()<nextLineAt)return;
-  game.arrival--;
+  if(game.arrivalReply)delete game.arrivalReply;
+  else game.arrival--;
   paintArrival();
   save();
 }
+function readReply(){
+  if(!arrival.open || superseded || performance.now()<nextLineAt || !askNaru(game))return;
+  paintArrival();
+  ui['arrival-next'].focus();
+  save();
+}
+ui['arrival-ask'].addEventListener('click',readReply);
 ui['arrival-prev'].addEventListener('click',readPrevious);
 function readNext() {
   if(!arrival.open || superseded || performance.now()<nextLineAt)return;
   if(game.arrival<arrivalLines.length-1){
+    delete game.arrivalReply;
     game.arrival++;
     paintArrival();
   }else{
@@ -859,6 +870,7 @@ function handleKey(event) {
     if(event.code!=='Tab')event.preventDefault();
     if(!event.repeat){
       if(event.code==='ArrowLeft' || (event.target===ui['arrival-prev'] && ['Enter','Space'].includes(event.code)))readPrevious();
+      else if(event.target===ui['arrival-ask'] && ['Enter','Space'].includes(event.code))readReply();
       else if(['KeyE','Enter','Space','ArrowRight'].includes(event.code))readNext();
     }
     return;

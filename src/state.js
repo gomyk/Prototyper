@@ -1,4 +1,4 @@
-import {arrivalLines} from './arrival.js';
+import {arrivalLines,QUESTION_PAGE} from './arrival.js';
 import { initialSlots, known, skillRank, restoreTechniques, catalogue } from './techniques.js';
 import { restoreLesson } from './lessons.js';
 import { growthOf, combatStats } from './stats.js';
@@ -215,7 +215,7 @@ export function notify(game, text) {
 export function snapshot(game) {
   const { pose, impact, ...player } = game.player;
   return {
-    version: 3, campaign: 2, encounterVersion: 2, arrival:game.arrival,
+    version: 3, campaign: 2, encounterVersion: 2, arrival:game.arrival, arrivalReply:game.arrivalReply,
     player: { ...player, slots:[...player.slots], learned:[...player.learned], techCooldowns:{...player.techCooldowns}, gear: { ...player.gear }, gearItems: { ...player.gearItems }, reserveGear: { ...player.reserveGear }, durability: { ...player.durability }, upgrades: { ...player.upgrades }, materials: [...player.materials] },
     quests: { ...game.quests, pausedLessons:{...game.quests.pausedLessons}, lesson:game.quests.lesson ? {...game.quests.lesson} : null },
     monsters: game.monsters.filter(monster => monster.kind !== 'training').map(monster => ({
@@ -391,7 +391,10 @@ export function fromSnapshot(data) {
   if(Number.isInteger(data.arrival) && data.arrival>=0 && data.arrival<arrivalLines.length &&
      game.quests.hunt==='available' && !game.fallen && distance(player,PLACES.caretaker)<70) {
     game.arrival=data.arrival;
+    if(game.arrival===QUESTION_PAGE && data.arrivalReply===true)game.arrivalReply=true;
   }
+  if(game.arrivalReply || (savedQuests?.askedNaru===true &&
+    (game.arrival!==undefined || game.quests.hunt!=='available')))game.quests.askedNaru=true;
   return game;
 }
 

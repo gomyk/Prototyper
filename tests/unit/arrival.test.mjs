@@ -69,3 +69,27 @@ test('351 여섯 직업이 나루의 걱정에 각자 답하고 다음 쪽에서
   assert.equal(heard.size,6);
   assert.deepEqual(arrivalLine(4,'missing'),arrivalLines[4]);
 });
+
+import {askNaru,openingLine,QUESTION_PAGE} from '../../src/arrival.js';
+test('352 질문을 직접 했을 때만 나루의 힌트와 살금살금 걷겠다는 약속을 기억한다',()=>{
+  let g=createGame('priest');
+  g.arrival=6;
+  assert.equal(askNaru(g),false);
+  g.arrival=QUESTION_PAGE;
+  assert.match(openingLine(g)[1],/누가 살아요/);
+  assert.equal(askNaru(g),true);
+  assert.equal(askNaru(g),false);
+  g=fromSnapshot(snapshot(g));
+  assert.match(openingLine(g)[1],/한쪽 귀/);
+  assert.doesNotMatch(openingLine(g)[1],/강아지|꼬리/);
+  g.arrival=9;
+  const restored=fromSnapshot(snapshot(g));
+  assert.equal(restored.arrivalReply,undefined);
+  assert.match(openingLine(restored)[1],/살금살금/);
+  assert.equal(performInteraction(restored,'caretaker','accept-hunt'),true);
+  assert.equal(performInteraction(restored,'caretaker','accept-hunt'),false);
+  assert.equal(fromSnapshot(snapshot(restored)).quests.askedNaru,true);
+  const other=createGame('knight');
+  other.arrival=9;
+  assert.match(openingLine(other)[1],/알려 줄래/);
+});
