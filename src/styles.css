@@ -1339,3 +1339,4 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #place-dialog:has(#place-text .naru-cloth) #place-chapter {margin:2px 0;}
   #place-dialog:has(#place-text .naru-cloth) #place-text {margin:2px 0 4px;}
 }
+#combat-status.pursued {left:3px;padding-inline:2px;color:#fff3d6;background:#763516;border-color:#f9b666;}

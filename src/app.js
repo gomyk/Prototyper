@@ -7,7 +7,7 @@ import { createLootLog } from './loot-log.js';
 import { attackMatchup } from './stats.js';
 import { resourceName } from './resource.js';
 import { enemyLabels } from './enemy-audio.js';
-import { cooldownText, guardText, healingText, ailments, lowHealth, recoverySeconds } from './feedback.js';
+import { cooldownText, guardText, healingText, ailments, lowHealth, recoverySeconds, pursuerCount } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
@@ -321,11 +321,13 @@ function paintUI() {
   ui['mana-number'].textContent = resource + ' ' + Math.floor(player.mana) + ' / ' + mana;
   const seconds=recoverySeconds(player,fighting);
   const status=ui['combat-status'];
-  const caption=fighting?'전투 중':seconds?'회복 '+seconds+'초':'';
+  const chasing=fighting?pursuerCount(game.monsters):0;
+  const caption=chasing?'추격 ×'+chasing:fighting?'전투 중':seconds?'회복 '+seconds+'초':'';
   if(status.textContent!==caption){
     status.textContent=caption;
     status.classList.toggle('recovering',seconds>0);
-    status.title=seconds?'자연 회복으로 체력이 가득 찰 때까지 약 '+seconds+'초':'';
+    status.classList.toggle('pursued',chasing>0);
+    status.title=chasing?'적이 따라오는 동안에는 자연 회복이 멈춰요':seconds?'자연 회복으로 체력이 가득 찰 때까지 약 '+seconds+'초':'';
   }
   ui['level-info'].textContent = 'Lv. ' + player.level;
   ui['xp-meter'].max = xpToLevel(player.level);

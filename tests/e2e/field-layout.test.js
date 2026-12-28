@@ -120,3 +120,25 @@ test('286 상처 입은 첫 순찰자는 길에서 회복 후 다음 사냥 안�
   await expect(page.locator('#combat-status')).toBeHidden();
   await expect(tracker).toContainText('시체 조사 1 / 16');
 });
+
+test('288 포석길로 따라온 두 적과 멈춘 뒤 교전을 구분한다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:846,y:465});
+  for(const m of g.monsters.filter(m=>['wolf-west','wolf-north'].includes(m.id))){
+    m.target='player';
+    m.threat.player=1;
+    m.y=265;
+  }
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(([k,v])=>{
+    localStorage.setItem(k,v);
+    window.chase=[];
+    new MutationObserver(()=>{
+      const label=document.querySelector('#combat-status');
+      if(label && !label.hidden && window.chase.at(-1)!==label.innerText)window.chase.push(label.innerText);
+    }).observe(document,{childList:true,subtree:true});
+  },[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  await expect.poll(()=>page.evaluate(()=>window.chase)).toContain('추격 ×2');
+  await expect(page.locator('#combat-status')).toHaveText('전투 중');
+});

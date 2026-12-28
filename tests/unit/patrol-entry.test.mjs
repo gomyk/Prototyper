@@ -73,3 +73,11 @@ test('286 추격과 휴식, 순찰 시체와 놓친 실밥을 구별한다',()=>
   game.player.health=120;
   assert.match(task().next,/기본 공격/);
 });
+
+import {pursuerCount} from '../../src/feedback.js';
+test('288 추격 수는 플레이어를 향해 움직이는 적만 센다',()=>{
+  const wolf={kind:'wolf',moving:true,target:'player',health:64};
+  const rest=[{target:null},{moving:false},{target:'trainer'},{returning:true},{health:0},{kind:'training'}];
+  assert.equal(pursuerCount(rest.map(change=>({...wolf,...change}))),0);
+  assert.equal(pursuerCount([wolf,{...wolf,kind:'boar'}]),2);
+});

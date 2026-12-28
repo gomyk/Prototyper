@@ -35,3 +35,11 @@ export function recoverySeconds(player,fighting){
   const missing=maxHealth(player)-player.health;
   return missing>0 ? Math.ceil(missing/recoveryRates(player).health) : 0;
 }
+
+export function pursuerCount(monsters){
+  let count=0;
+  for(const m of monsters){
+    if(m.target==='player' && m.health>0 && m.moving && !m.returning && m.kind!=='training')count++;
+  }
+  return count;
+}
