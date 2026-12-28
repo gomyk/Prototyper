@@ -117,3 +117,16 @@ test('319 가장자리의 돌진과 몸 상태, 그림자 여유를 남기고 �
   for(const [x,y] of [[-90,150],[430,150],[100,-18],[100,726]])assert.ok(actorVisible(view,{x,y}));
   for(const [x,y] of [[-91,150],[431,150],[100,-19],[100,727]])assert.ok(!actorVisible(view,{x,y}));
 });
+
+import {faceOverlap} from '../../src/boss-layer.js';
+test('322 캐릭터 앞쪽에 겹칠 수 있는 보스만 얼굴을 비치게 한다',()=>{
+  const p={x:320,y:240};
+  for(const h of [74,92]){
+    const front=faceOverlap(p,64,{x:310,y:257},h);
+    assert.equal(front.x,p.x);
+    assert.ok(front.y<210 && front.y>180);
+    for(const [x,y] of [[310,200],[320,240],[320,336],[200,241],[455,251]]){
+      assert.equal(faceOverlap(p,64,{x,y},h),null);
+    }
+  }
+});

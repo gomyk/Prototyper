@@ -358,3 +358,31 @@ test('320 체력 위험과 회복 시간이 얼굴이나 체력 숫자를 덮지
     if(width<=620)await expect(page.locator('#character-name')).toHaveJSProperty('innerText','사냥꾼');
   }
 });
+
+test('322 보스 뿔의 겹침만 줄이고 몸통과 그림자는 그대로 유지한다',async({page})=>{
+  await page.goto('/src/boss-layer.js');
+  const result=await page.evaluate(async()=>{
+    const {bossLayer}=await import('/src/boss-layer.js');
+    const render=bossLayer();
+    return [1,2.75,1.5].map(scale=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=400;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.setTransform(scale,0,0,scale,200-60*scale,200-80*scale);
+      ctx.fillStyle='#ffffff';
+      ctx.fillRect(-160,-140,500,500);
+      render(ctx,{x:60,y:80},g=>{
+        g.fillStyle='#000000';
+        g.fillRect(30,50,60,90);
+      });
+      const red=y=>ctx.getImageData(200,200+(y-80)*scale,1,1).data[0];
+      return [red(80),red(96),red(115),red(136),red(150)];
+    });
+  });
+  for(const [eyes,edge,body,feet,ground] of result){
+    expect(eyes).toBeGreaterThan(220);
+    expect(edge).toBeGreaterThan(0);
+    expect(edge).toBeLessThan(eyes);
+    expect([body,feet,ground]).toEqual([0,0,255]);
+  }
+});

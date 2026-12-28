@@ -1,3 +1,4 @@
+import {bossLayer,faceOverlap} from './boss-layer.js';
 import {terrainView} from './landscape.js';
 import {actorVisible} from './scene-art-layout.js';
 import {awaitingContact} from './motion.js';
@@ -394,7 +395,7 @@ function conversationOffset(player,place,amount,trio){
   return (dx<0?-1:1)*Math.max(0,(trio?77:52)-Math.abs(dx))*amount/2;
 }
 
-function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, hud, offset) {
+function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, phase, zoom, obstacles, hud, offset) {
   const activeMarkers = markers.filter(marker => marker.active && marker.action !== 'travel');
   const player = game.player;
   const bloom = phase === 'color' && !reducedMotion && game.effects.find(e=>e.type==='restore' && e.restoresWorld);
@@ -525,7 +526,10 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     if (inView && monster.kind === 'echo') ellipse(ctx, monster.x, monster.y + 1, 21, 8, '#46e6db54');
     if(inView)actors.push({ y: monster.y, draw() {
       const walking = monster.moving && !monster.windup;
-      art.actor(ctx, monster.kind, monster, walking, game.time);
+      const overlap=isBoss(monster.kind) && !game.fallen && !game.revival &&
+        faceOverlap(player,art.actorHeight(player.classId),monster,art.actorHeight(monster.kind));
+      if(overlap)paintBoss(ctx,overlap,g=>art.actor(g,monster.kind,monster,walking,game.time));
+      else art.actor(ctx, monster.kind, monster, walking, game.time);
       drawStatuses(ctx,game,monster,art.actorHeight(monster.kind),reducedMotion);
     } });
     const objective = activeMarkers.find(marker => marker.point === monster);
@@ -635,6 +639,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
 
 export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const ctx = surface.getContext('2d');
+  const paintBoss=bossLayer();
   const panels = document.querySelectorAll(
     '#game-hud .vitals, #target-banner, #zone, #map-toggle, .quick-menu, #quest-tracker, #skill-bar'
   );
@@ -679,7 +684,7 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     obstacles.push(...hud);
     const offset=view===base ? heroOffset(game.player,ctx.getTransform(),
       travelFocus(rect.width,rect.height),shift,ratioX,ratioY) : null;
-    drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, hud, offset);
+    drawWorld(ctx, art, paintBoss, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, hud, offset);
     const cast=game.monsters.find(m=>m.casting)?.casting?.name??'';
     if(canvas.dataset.enemyCast!==cast)canvas.dataset.enemyCast=cast;
     canvas.dataset.skillEffect = game.effects.findLast(effect => effect.type.startsWith('skill-'))?.type ?? '';
