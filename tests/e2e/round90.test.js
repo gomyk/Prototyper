@@ -39,7 +39,7 @@ test('71~76 최대 사거리 사격과 실제 추격을 저장 후 이어간다'
       }
     }
   }, 'hunter');
-  await expect(page.locator('#target-state')).toHaveText('기본 공격 범위');
+  await expect(page.locator('#target-state')).toHaveText(/조준 중|나를 주시|공격 준비/);
   await page.keyboard.press('f');
   await page.keyboard.press('Escape');
   await expect(page.locator('#target-info')).toHaveText('Lv. 1 검은 멧돼지 · 37 / 50');

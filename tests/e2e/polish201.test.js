@@ -26,3 +26,13 @@ test('182 일반 공격 바닥 표시 제거', async ({page}) => {
   });
   expect(hp).toBeGreaterThan(0);
 });
+
+test('183 주문 범위와 거리 판정 표시 정리', async ({page}) => {
+  await field(page);
+  const hints=await page.evaluate(async()=>{
+    const spells=await import('/src/enemy-spells.js');
+    return [typeof spells.drawWarning, spells.INCANTATIONS.frost.hint, spells.INCANTATIONS.crack.hint];
+  });
+  expect(hints[0]).toBe('undefined');
+  expect(hints.join('')).not.toMatch(/고리|푸른 원/);
+});

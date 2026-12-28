@@ -306,8 +306,8 @@ function paintUI() {
     ui['target-health'].max = target.hp;
     ui['target-health'].value = target.health;
     ui['target-state'].textContent = cast ? cast.name+' · '+(Math.ceil(cast.remaining*10)/10).toFixed(1)+'초' : target.target === 'trainer' ? '훈련관 주시' :
-      (isBoss(target.kind) ? '정예 · ' : '') + (target.target === 'player' ? '나를 주시 · ' : '') +
-      (distance(player, target) <= basicRange(player) ? '기본 공격 범위' : '기본 공격 범위 밖');
+      (isBoss(target.kind) ? '정예 · ' : '') + (target.windup > 0 ? '공격 준비' :
+        target.target === 'player' ? '나를 주시' : '조준 중');
   }
   const paused = auto.state === 'paused';
   const recovered = paused && !focusRisk(game);

@@ -1,4 +1,4 @@
-import { drawWarning,drawIncantation } from './enemy-spells.js';
+import { drawIncantation } from './enemy-spells.js';
 import { mapLabels, nameplateX } from './map-labels.js';
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,LANDS } from './lands.js';
@@ -465,7 +465,6 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
   for (const monster of game.monsters.filter(enemy => enemy.health > 0 && (isVisibleEnemy(game, enemy) ||
     (enemy.returning && (enemy.x >= 0 && enemy.y >= 0 || forestOpen(game)) && enemy.kind !== 'echo')))) {
     if(Math.abs(monster.x-player.x)>930||Math.abs(monster.y-player.y)>740)continue;
-    if(monster.casting) drawWarning(ctx,monster.casting,reducedMotion);
     if (monster.returning) {
       floating.push(() => label(ctx, '귀환 중', monster.x, monster.y - art.actorHeight(monster.kind) - 10, '#cbd6db'));
     }

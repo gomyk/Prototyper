@@ -152,7 +152,7 @@ test('70 정예 경계 밖에서 대상과 지역을 위험으로 구분한다',
   }, 'hunter');
   await expect(page.locator('#region')).toHaveText('회색 들판');
   await expect(page.locator('#zone-danger')).toHaveText('정예 접근');
-  await expect(page.locator('#target-state')).toHaveText(/정예 · .*기본 공격 범위/);
+  await expect(page.locator('#target-state')).toHaveText(/정예 · (조준 중|나를 주시|공격 준비)/);
   await page.keyboard.press('m');
   const map = page.getByRole('dialog', { name: '우물가와 회색 들판' });
   await expect(map.getByRole('list', { name: '지도 범례' })).toContainText('정예 위험 구역');

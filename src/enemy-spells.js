@@ -1,9 +1,9 @@
-// Damage and the telegraph use exactly the same fixed world-space radii.
+// Radius and inner radius are used for hit detection only.
 export const INCANTATIONS = {
   frost: {name:'서리 낙인', cast:1.85, recovery:7, reach:210, radius:54, inner:0, power:1.6,
-    color:'#8ccfff',hint:'푸른 원에서 벗어나기',sound:'spell'},
+    color:'#8ccfff',hint:'시전이 시작된 자리에서 이동하기',sound:'spell'},
   crack: {name:'뿌리 지진', cast:2.25, recovery:8, reach:135, radius:148, inner:48, power:1.45,
-    color:'#ff9a54',hint:'가까이 파고들거나 고리 밖으로',sound:'skill-roar'},
+    color:'#ff9a54',hint:'시전자에게 붙거나 멀리 물러나기',sound:'skill-roar'},
   bloom: {name:'생명의 꽃가루', cast:2, recovery:10, reach:202, radius:148, inner:0,
     color:'#99f293',hint:'회복하기 전에 시전 끊기',sound:'skill-salve'},
 };
@@ -30,33 +30,6 @@ export function interruptSpell(m) {
   return true;
 }
 
-const TAU=Math.PI*2;
-export function drawWarning(ctx,c,reduced=false){
-  const t=1-c.remaining/c.cast;
-  ctx.save();
-  ctx.translate(c.x,c.y);
-  ctx.fillStyle=c.color;
-  ctx.strokeStyle=c.color;
-  ctx.beginPath();ctx.arc(0,0,c.radius,0,TAU);
-  if(c.inner){ctx.moveTo(c.inner,0);ctx.arc(0,0,c.inner,0,TAU);}
-  ctx.globalAlpha=reduced ? .23 : .14+.16*t;
-  ctx.fill('evenodd');
-  ctx.globalAlpha=.93;
-  ctx.lineWidth=2;
-  ctx.setLineDash([6,4]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(0,0,c.radius-3,-TAU/4,-TAU/4+TAU*t);ctx.stroke();
-  const n=c.key==='frost'?6:8;
-  for(let i=0;i<n;i++){
-    ctx.rotate(TAU/n);
-    const x=c.inner+(c.radius-c.inner)*(reduced ? .68 : .4+.36*t);
-    ctx.beginPath();ctx.moveTo(x-7,-4);ctx.lineTo(x+3,0);ctx.lineTo(x-7,4);
-    ctx.lineWidth=1.8;ctx.stroke();
-  }
-  ctx.restore();
-}
 export function drawIncantation(ctx,c,x,y){
   ctx.save();
   ctx.font='bold 11px "Malgun Gothic", sans-serif';
