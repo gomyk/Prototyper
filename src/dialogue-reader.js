@@ -1,3 +1,4 @@
+import {signalMark} from './signal-mark.js';
 // Story strings are shared by dialogue, journal entries and the offline guide.
 export function dialogueLines(text) {
   return text.trim().split('\n').filter(Boolean).map(line=>{
@@ -60,6 +61,10 @@ export function createReader(body,prefix,portrait,heroName){
         name.className=speaker==='나'?'hero-speaker':'npc-speaker';
         name.textContent=speakerLabel(speaker,heroName?.())+'　';
         span.append(name);
+        if(speaker==='나루의 글씨'){
+          span.className='cart-letter';
+          span.append(signalMark());
+        }
       }
       span.append(words+(i===lines.length-1?'':'\n'));
       return span;

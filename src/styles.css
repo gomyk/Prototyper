@@ -1268,3 +1268,19 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #journal-dialog .dialog-top {padding-bottom:4px;}
 }
 #patrol-left { word-break:keep-all; text-wrap:balance; }
+
+/* Naru’s handwritten notes on the two faces of the cart. */
+#place-text .cart-letter {
+  background:linear-gradient(105deg,#ecd3a0,#f7e9c9 70%,#e4c790);
+  color:#3c2a23; border-left:3px solid #955e39; padding:7px 10px;
+  box-shadow:inset 0 0 0 1px #9d783a;
+}
+#place-text .cart-letter strong { color:#774225; font-size:.92em; }
+.signal-mark {display:block; width:min(116px,100%); height:auto; fill:#7e4024; justify-self:center;}
+#memory-pages .signal-mark {grid-column:1/-1;}
+.cart-letter .signal-mark {display:inline-block; vertical-align:middle; width:78px; margin-right:5px;}
+@media(max-height:420px){ #place-text .cart-letter {padding:4px 8px;} }
+@media(max-height:350px) and (orientation:landscape) {
+  /* The header already has a full-size close control. Keep the reply and reward together. */
+  #place-dialog:has([data-place-action="horn-finish"]) .conversation-controls {display:none;}
+}

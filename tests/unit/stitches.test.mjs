@@ -70,3 +70,16 @@ test('276 마지막 시체가 사라진 뒤에는 다음 사냥터를 안내한�
   assert.match(hunt().next,/다른 들짐승/);
   assert.notEqual(questNavigation(g,'hunt').point,loot);
 });
+import {dialogueLines} from '../../src/dialogue-reader.js';
+test('277 수레 옆판 두 곳의 글씨와 답장 해금 순서',()=>{
+  const g=createGame('hunter');
+  Object.assign(g.quests,{hunt:'done',provisionIndex:5,provisionStage:'active'});
+  const board=()=>dialogueLines(describePlace(g,'cart').text).find(l=>l.speaker==='나루의 글씨');
+  assert.match(board().words,/짧게 둘/);
+  g.quests.provisionStep=1;
+  g.quests.horn='report';
+  assert.match(board().words,/할머니/);
+  assert.ok(!villageMemories(g).some(m=>m.signal));
+  g.quests.horn='done';
+  assert.ok(villageMemories(fromSnapshot(snapshot(g))).some(m=>m.signal));
+});

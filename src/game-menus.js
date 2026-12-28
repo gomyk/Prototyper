@@ -1,3 +1,4 @@
+import {signalMark} from './signal-mark.js';
 import {cartCloth} from './cart-cloth.js';
 import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject, resourceLabel } from './resource.js';
@@ -99,6 +100,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       detail.textContent = entry.text;
       article.append(art,title,detail);
       if(entry.cloth)article.append(cartCloth(HUNT_GOAL,true));
+      if(entry.signal)article.append(signalMark());
       return article;
     }));
     filterMemories();
@@ -177,6 +179,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       badge.textContent = category.label;
     }
     ui['journal-page'].replaceChildren(badge, title, note, progress, route, reward);
+    if(active.id==='horn')note.after(signalMark());
     if(active.id==='hunt' && game.quests.hunt==='hunt'){
       note.after(cartCloth(game.quests.huntLoot));
       const kills=Math.max(0,HUNT_GOAL-game.quests.huntKills);

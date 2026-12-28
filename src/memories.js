@@ -32,7 +32,7 @@ export function villageMemories(game) {
   if(q.provisionIndex>=4) add('merchant','사과즙 창고의 손도장',
     '여섯 집의 배달 칸에는 손도장이 둘씩 있다. 엄지 끝이 비어 있는 쪽이 모아다. 밧줄 때문에 살갗이 벗겨졌다고 했다.');
   if(q.horn==='done') add('merchant','나루의 구조 신호',
-    '짧게 두 번, 길게 한 번. 큰물에 길이 끊긴 뒤 아이들은 양쪽 뿔을 잇는 줄로 안부를 물었다. 수레 옆판에는 답장이 남았다.');
+    '짧게 두 번, 길게 한 번. 큰물에 길이 끊긴 뒤 아이들은 양쪽 뿔을 잇는 줄로 안부를 물었다. 수레 옆판에는 답장이 남았다.',{signal:true});
   if(q.towerRead) add('ranger','멈춘 해시계',
     '바늘 뒷면을 한 번만 문질렀다. 종이에는 같은 선이 세 번 나타났다.');
   if(q.provisionIndex>=5) add('caretaker','물동이에 묶은 매듭',
