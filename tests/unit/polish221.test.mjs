@@ -95,3 +95,9 @@ test('218 다음 레벨까지 남은 경험치',()=>{
   const g=createGame('knight');gainXp(g,13);
   assert.equal(xpToLevel(g.player.level)-g.player.xp,45);
 });
+import {ratingChange} from '../../src/stats.js';
+
+test('219 다음 레벨 전투 수치 비교',()=>{
+  assert.equal(ratingChange(.2,.18,true),'−2%p');
+  assert.equal(ratingChange(12,17),'+5');
+});

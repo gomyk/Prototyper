@@ -1,4 +1,4 @@
-import {STAT_NAMES, attributes, growthOf, combatStats} from './stats.js';
+import {STAT_NAMES, attributes, growthOf, combatStats, ratingChange} from './stats.js';
 import { CLASSES } from './world.js';
 import { setDescription, GEAR_SLOTS, ITEMS, MAX_DURABILITY, WEAPONS, durability, equipReservedGear, gearBonus, isEquipped, itemAt, itemRarity, itemStat, ownedEquipmentSlots, reservedItem, upgradeLevel } from './items.js';
 import { destroyItem, toggleEquipment } from './inventory.js';
@@ -56,10 +56,19 @@ function paintGrowth(ui, player){
     ' · 생명력 +'+growth.health+' · 마나 +'+growth.mana;
   ui['primary-effect'].textContent='주 능력치는 '+STAT_NAMES[growth.primary]+'입니다. '+
     (growth.primary==='intellect'?'지능':'민첩')+'이 치명타 확률을 높입니다.';
+  const projected = combatStats(next);
+  const rating = (name, key, percentage = false) => {
+    const cell = row(name, percentage ? percent(stats[key]) : stats[key]);
+    const delta = document.createElement('small');
+    delta.textContent = ratingChange(stats[key], projected[key], percentage);
+    delta.classList.toggle('decrease', projected[key] < stats[key]);
+    cell.lastChild.append(delta);
+    return cell;
+  };
   ui['combat-ratings'].replaceChildren(
-    row('방어력',stats.armor),row('저항 수치',stats.resistance),
-    row('방어력 감소율',percent(stats.armorReduction)),row('저항 확률',percent(stats.resistChance)),
-    row('치명타 확률',percent(stats.critChance)),row('강타 확률',percent(stats.crushChance)));
+    rating('방어력','armor'), rating('저항 수치','resistance'),
+    rating('물리 감소율','armorReduction',true), rating('저항 확률','resistChance',true),
+    rating('치명타 확률','critChance',true), rating('강타 확률','crushChance',true));
 }
 
 function statList(container, player) {

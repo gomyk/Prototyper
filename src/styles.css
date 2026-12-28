@@ -1026,3 +1026,8 @@ input { accent-color: #c99f64; }
 }
 .sheet-identity > div { flex:1; min-width:0; }
 #sheet-progress { display:block; width:100%; height:6px; margin:4px 0 6px; accent-color:#be96ee; }
+#combat-ratings div { align-items:center; }
+#combat-ratings dd { text-align:right; }
+#combat-ratings small { display:block; color:#9ddcb9; font-size:10px; }
+#combat-ratings .decrease { color:#ffb099; }
+#combat-ratings dt { word-break:keep-all; }

@@ -66,3 +66,9 @@ export function incomingSpell(base, stats, guard = 0, roll = Math.random()) {
   if (roll < stats.resistChance) return 0;
   return Math.round(base * (1 - Math.min(.8, stats.mitigation)) * (1 - guard));
 }
+
+export function ratingChange(before, after, percentage = false) {
+  const diff = Number(((after - before) * (percentage ? 100 : 1)).toFixed(2));
+  const sign = diff > 0 ? '+' : diff < 0 ? '−' : '±';
+  return sign + Math.abs(diff) + (percentage ? '%p' : '');
+}
