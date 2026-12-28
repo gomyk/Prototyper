@@ -323,7 +323,8 @@ function paintUI() {
   const levelUp = game.levelUp?.until > game.time;
   ui['level-up'].hidden = !levelUp;
   if (levelUp) {
-    const text = '레벨 ' + game.levelUp.level + ' 달성';
+    const {health, mana, power} = game.levelUp.gains;
+    const text = '레벨 ' + game.levelUp.level + ' 달성\n생명력 +' + health + ' · 마나 +' + mana + ' · 공격력 +' + power;
     if (ui['level-up'].textContent !== text) ui['level-up'].textContent = text;
   }
   const capacityLabel = '가방 ' + bagSlotsUsed(player) + ' / ' + bagCapacity(player) + '칸';

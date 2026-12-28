@@ -1019,3 +1019,8 @@ input { accent-color: #c99f64; }
 .xp-label.buff { color:#9cebd7; font-variant-numeric:tabular-nums; font-weight:700; }
 #target-effects { color:#a6e4ef; font-variant-numeric:tabular-nums; }
 #target-effects:empty { display:none; }
+.level-up { white-space:pre-line; text-align:center; font-size:12px; line-height:1.65; max-width:95vw; width:max-content; }
+.level-up::first-line { font-size:17px; color:#fff2ba; }
+@media (max-width:620px) {
+  .app:has(.story-result:not([hidden])) .level-up { left:50%; font-size:11px; top:58%; }
+}

@@ -185,7 +185,13 @@ export function gainXp(game, amount) {
     player.mana = Math.min(maxMana(player), player.mana + 10);
   }
   if (player.level > previousLevel) {
-    game.levelUp = { level: player.level, until: game.time + 3.8 };
+    const before = { ...player, level: previousLevel };
+    const gains = {
+      health: maxHealth(player) - maxHealth(before),
+      mana: maxMana(player) - maxMana(before),
+      power: attackPower(player) - attackPower(before),
+    };
+    game.levelUp = { level: player.level, gains, until: game.time + 3.8 };
     game.soundEvents.push('level-up');
   }
 }

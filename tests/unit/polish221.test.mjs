@@ -85,3 +85,8 @@ test('215 지속 회복 횟수 안내',()=>{
 test('216 대상의 둔화와 출혈 상태',()=>{
   assert.equal(feedback.ailments({bleeding:[{target,ticks:3}]},{}),'');
 });
+
+test('217 레벨업 순간 실제 성장량 표시',()=>{
+  const g=createGame('knight');gainXp(g,xpToLevel(1)+xpToLevel(2));
+  assert.deepEqual(g.levelUp.gains,{health:20,mana:6,power:4});
+});

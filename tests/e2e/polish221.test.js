@@ -130,3 +130,12 @@ test('216회 대상의 둔화와 출혈 상태', async ({page}) => {
     return f.ailments({bleeding:[]},{slow:.05});
   })).toEqual("둔화 0.1초");
 });
+
+test('217회 레벨업 순간 실제 성장량 표시', async ({page}) => {
+  await page.goto('/src/guide.html');
+  expect(await page.evaluate(async()=>{
+    const {createGame,gainXp,xpToLevel}=await import('/src/state.js');
+    const g=createGame('priest');gainXp(g,xpToLevel(1));
+    return g.levelUp.gains;
+  })).toEqual({health:6,mana:9,power:2});
+});
