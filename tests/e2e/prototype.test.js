@@ -191,6 +191,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await expect(page.locator('#interaction-hint')).toHaveAttribute('aria-label', /완료 보고 가능/);
   await page.keyboard.press('e');
   const report = page.getByRole('dialog', { name: '우물지기 모아' });
+  await report.locator("#talk-all").click();
   await expect(report.getByText(/작업장 앞 상인 류가 전리품을 사고 물약을 팔아요/)).toBeVisible();
   await report.getByRole('button', { name: '순찰 보고하고 보상 받기', exact: true }).click();
   await expect(page.locator('#interaction-hint')).toHaveAttribute('aria-label', '우물지기 모아 · 받을 수 있는 퀘스트');

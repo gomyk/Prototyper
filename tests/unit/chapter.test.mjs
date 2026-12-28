@@ -20,3 +20,19 @@ import {dialogueLines} from '../../src/dialogue-reader.js';
 test('247 화자와 지문은 기존 텍스트로 복원된다',()=>{
   assert.deepEqual(dialogueLines('나　안녕하세요.\n바람이 분다.'),[{speaker:'나',words:'안녕하세요.'},{speaker:'',words:'바람이 분다.'}]);
 });
+
+import {chapterCases} from '../chapter-cases.js';
+function chapterRound(n,name,keyword){
+  test(n+' '+name,()=>{
+    const rows=chapterCases(n);
+    assert.ok(rows.length);
+    assert.match(rows.join(' '),keyword);
+    for(const row of rows){
+      const lines=dialogueLines(row);
+      assert.ok(lines.length>=2 || n===265,row);
+      assert.ok(lines.every(line=>line.words.length<108 && line.words.length>0),row);
+      assert.doesNotMatch(row,/undefined|패치|버그|관리자|초기화/);
+    }
+  });
+}
+chapterRound(250,'빵집 길과 장부',/꼬리/);
