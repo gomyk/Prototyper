@@ -20,3 +20,15 @@ test('여섯 직업 자동 성장, 두 레벨 동시 획득 및 저장 복구',(
     assert.equal(maxHealth(restored),maxHealth(p));
   }
 });
+
+import {combatStats} from '../../src/stats.js';
+test('성장과 직업별 방어·저항·공격 판정',()=>{
+  const at=(id,level)=>combatStats({...createGame(id).player,level});
+  for(const id of Object.keys(CLASSES)){
+    const a=at(id,1),b=at(id,10);
+    for(const key of ['armor','resistance','critChance','crushChance','resistChance'])assert.ok(b[key]>a[key]);
+    assert.ok(b.critChance+b.crushChance<1);
+  }
+  assert.ok(at('knight',5).armor>at('priest',5).armor);
+  assert.ok(at('priest',5).resistance>at('knight',5).resistance);
+});

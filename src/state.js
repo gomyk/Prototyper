@@ -1,4 +1,4 @@
-import { growthOf } from './stats.js';
+import { growthOf, combatStats } from './stats.js';
 import { HORN_STAGES } from './horns.js';
 import { CLASSES, CREATURES, PLACES, SPAWN, blocks, distance } from './world.js';
 import { BASIC_SKILLS, DODGE, HUNT_GOAL, LOOT_LIFETIME, MONSTER_RULES, STACK_LIMIT, TRAINING_RANGE } from './rules.js';
@@ -158,7 +158,7 @@ export function attackInterval(player) {
 }
 
 export function damageTakenScale(player) {
-  return Math.max(0.2, CLASSES[player.classId].armor - gearBonus(player, 'mitigation'));
+  return 1 - combatStats(player).reduction;
 }
 
 export function recoveryRates(player) {

@@ -116,3 +116,14 @@ test('194 직업별 레벨 자동 성장', async ({page}) => {
   expect(points[2].intellect).toBeGreaterThan(points[0].intellect);
   expect(points[4].agility).toBeGreaterThan(points[5].agility);
 });
+
+test('195 방어력과 저항을 분리한 전투 계산', async ({page}) => {
+  await field(page);
+  const values=await page.evaluate(async()=>{
+    const {createGame,damageTakenScale}=await import('/src/state.js');
+    const {combatStats}=await import('/src/stats.js');
+    const p=createGame('knight').player;
+    return [combatStats(p).reduction,damageTakenScale(p)];
+  });
+  expect(values[0]+values[1]).toBeCloseTo(1);
+});

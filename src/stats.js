@@ -1,3 +1,6 @@
+import { CLASSES } from './world.js';
+import { gearBonus } from './items.js';
+
 // Order: strength, agility, stamina, intellect, spirit. The starting kit
 // already includes level-one attributes, so only growth adds HP, MP and power.
 export const STAT_NAMES = {
@@ -27,5 +30,23 @@ export function growthOf(player) {
     recovery: growth[2]*.25,
     spirit: growth[4]*.6,
     primary,
+  };
+}
+
+export function combatStats(player) {
+  const {strength, agility, intellect, spirit}=attributes(player);
+  const level=player.level;
+  const kit=CLASSES[player.classId];
+  const armor=Math.round(500*(1-kit.armor)) + strength + 2*agility + 12*(level-1);
+  const resistance=spirit + Math.floor(intellect/2);
+  const armorReduction=Math.min(.75,armor/(armor+400+85*level));
+  const mitigation=gearBonus(player,'mitigation');
+  const precision=profiles[player.classId][2]==='intellect' ? intellect : agility;
+  return {
+    armor, resistance, armorReduction, mitigation,
+    reduction:Math.min(.80,armorReduction+mitigation),
+    critChance:Math.min(.35,.03+precision*.003),
+    crushChance:Math.min(.20,.015+strength*.002),
+    resistChance:Math.min(.35,resistance/(resistance+125+10*level)),
   };
 }
