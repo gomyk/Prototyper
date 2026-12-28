@@ -22,3 +22,17 @@ export function paintKnot(canvas){
   ctx.bezierCurveTo(42,43,58,19,56,9);
   ctx.stroke();
 }
+
+// An optional exchange while the well still has its own quest.
+export function patrolVisit({hunt,huntLoot,huntKills}){
+  if(hunt!=='hunt' || huntLoot>=HUNT_GOAL)return '';
+  const reminder=huntKills>huntLoot
+    ? '나루　털을 결 반대로 살짝 빗어 보세요. 빗살에 실이 걸릴 거예요.'
+    : '모아　동문 나설 때 돌길로 가세요. 수레바퀴가 빠진 데는 아직 진창이에요.';
+  const visit=huntLoot===0
+    ? '나루　제가 어떻게 실을 찾는지 보여 드릴게요. 할머니 빗 좀 보세요.\n나　빗살 사이에 뭐가 끼었네. 이거랑 같은 실을 찾으면 되니?\n나루　네. 끝에 매듭이 두 개면 제 거예요.'
+    : huntLoot<HUNT_GOAL/2
+    ? '나루　아, 여기 두 번 묶인 데 좀 보세요. 이 집 다음에 개울이 나와요.\n나　네가 길을 잘 외웠네. 그럼 왜 지도를 그렸어?\n나루　다음에 배달 갈 사람은 모르잖아요. 제가 아는 길을 다 넣어 주려고요.'
+    : '나루　이리 좀 줘 보세요. 실 끝을 여기다 대면…\n나　여기서 바로 건너가면 되는데 왜 길을 휘어 놨어?\n나루　그 자리는 비워 둬야 해요. 짧은 실까지 찾아오시면 제가 보여 드릴게요.';
+  return visit+'\n'+reminder;
+}

@@ -20,3 +20,22 @@ test('271 실밥은 조사 성공시에만 갱신하고 합산하지 않는다',
   assert.equal(fromSnapshot(snapshot(g)).quests.huntLoot,16);
   assert.equal(snapshot(g).lootLog,undefined);
 });
+import {describePlace} from '../../src/quests.js';
+test('272 나루와의 중간 대화가 우물 수리와 순찰 보고를 가리지 않는다',()=>{
+  const game=createGame('hunter');
+  const visit=()=>describePlace(game,'caretaker');
+  assert.equal(visit().visit,undefined);
+  game.quests.hunt='hunt';
+  for(const [i,word] of [[0,'할머니 빗'],[2,'다음에 배달'],[9,'비워']]){
+    game.quests.huntKills=i+1;
+    game.quests.huntLoot=i;
+    assert.ok(visit().visit.includes(word));
+    assert.match(visit().visit,/결 반대로/);
+    assert.deepEqual(visit().actions.map(a=>a.id),['accept-well']);
+  }
+  game.quests.well='inspect';
+  assert.match(visit().text,/나루　.*\n[\s\S]*손잡이/);
+  game.quests.huntKills=game.quests.huntLoot=16;
+  assert.equal(visit().actions[0].id,'finish-hunt');
+  assert.equal(visit().visit,undefined);
+});

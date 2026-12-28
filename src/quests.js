@@ -1,3 +1,4 @@
+import {patrolVisit} from './stitches.js';
 import { huntingGround } from './habitats.js';
 import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective, lessonPoint, lessonTarget, nextLesson } from './lessons.js';
 import { catalogue } from './techniques.js';
@@ -412,7 +413,7 @@ export function describePlace(game, id, preferred) {
     return 3;
   };
   actions.sort((a,b) => priority(a) - priority(b));
-  return { text: actions[0].story, actions };
+  return { ...original, text: actions[0].story, actions };
 }
 
 function originalPlace(game, id) {
@@ -449,7 +450,12 @@ function originalPlace(game, id) {
           (quests.well === 'restored' ? '\n우물 물도 돌아왔으니, 이제 아이에게 따뜻한 차를 건넬 수 있겠어요.' : ''), actions };
       }
       if (quests.well === 'available') actions.push({ id: 'accept-well', label: '우물 수리 의뢰 받기', detail: '메인 퀘스트 · 손잡이 수리 · 경험치 12' });
-      return { text: caretakerStory(game), actions };
+      const visit=patrolVisit(quests);
+      const text=caretakerStory(game);
+      if(!visit)return {text,actions};
+      const record='사냥 '+quests.huntKills+'마리, 시체 조사 '+quests.huntLoot+'회로 적어 둘게요. ';
+      const story=visit+'\n모아　'+record+caretakerStory(game,'accept-well');
+      return actions.length ? {text,actions,visit} : {text:story,actions};
     }
     case 'well':
       if (quests.well === 'inspect') return {

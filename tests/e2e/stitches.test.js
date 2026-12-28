@@ -26,3 +26,23 @@ for(const auto of [false,true])test('271 '+(auto?'집중':'직접')+' 조사 후
   }
   await expect(row).toHaveCount(0,{timeout:12000});
 });
+test('272 우물 이야기에서 나루에게 실을 보여 준 뒤 의뢰를 수락한다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  const g=createGame('hunter');
+  Object.assign(g.quests,{hunt:'hunt',huntKills:9,huntLoot:8});
+  await enter(page,g);
+  await page.keyboard.press('e');
+  const well=page.locator('[data-place-action="accept-well"]');
+  await expect(well).toBeVisible();
+  await page.locator('[data-preview=naru]').click();
+  await expect(well).toBeHidden();
+  await expect(page.locator('#place-chapter')).toHaveText('수레 덮개 · 8 / 16');
+  await page.keyboard.press('e');
+  await expect(page.locator('#talk-count')).toHaveText('2 / 4');
+  await page.locator('#talk-all').click();
+  await expect(page.locator('#place-text')).toContainText('비워');
+  await page.locator('[data-preview=accept-well]').click();
+  await well.click();
+  await expect(page.locator('#place-dialog')).toBeHidden();
+  expect(await page.evaluate(k=>JSON.parse(localStorage[k]).quests.well,SAVE_KEY)).toBe('inspect');
+});

@@ -19,7 +19,7 @@ import { createRenderer } from './renderer.js';
 import { drawQuestMapIcon } from './quest-map-icons.js';
 import { createEngine } from './engine.js';
 import { createTouchStick, simultaneousControls, gameGestures } from './touch.js';
-import { DODGE, HUNT_REWARD, LOOT_RANGE, REVIVAL, TRAINING_RANGE } from './rules.js';
+import { DODGE, HUNT_GOAL, HUNT_REWARD, LOOT_RANGE, REVIVAL, TRAINING_RANGE } from './rules.js';
 import { createGameMenus } from './game-menus.js';
 import { toggleEquipment, useItem } from './inventory.js';
 import { gearComparison } from './equipment-view.js';
@@ -544,13 +544,14 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   const chapter = ui['place-chapter'];
   const topics=ui['place-topics'];
   const choices=info.actions.filter(a=>a.story && !a.id.startsWith('horn-'));
+  if(info.visit)choices.push({id:'naru',tab:'나루의 실밥',topic:'수레 덮개 · '+game.quests.huntLoot+' / '+HUNT_GOAL,story:info.visit});
   topics.hidden=Boolean(recap)||choices.length<2;
   topics.replaceChildren(...(topics.hidden?[]:choices.map(option=>{
     const tab=document.createElement('button');
     tab.type='button';
     tab.className='preview-talk';
     tab.dataset.preview=option.id;
-    tab.textContent=option.topic?.split(' · ').at(-1) ?? ({
+    tab.textContent=option.tab ?? option.topic?.split(' · ').at(-1) ?? ({
       'accept-well':'우물','accept-hunt':'순찰','begin-training':'훈련','learn-skill':'실습 보고'
     })[option.id] ?? option.label;
     tab.setAttribute('aria-label',tab.textContent+' 이야기 읽기');
@@ -565,6 +566,10 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
     return tab;
   })));
   function showStory(option) {
+    const aside=option?.id==='naru';
+    ui['place-actions'].hidden=aside;
+    ui['place-key-help'].hidden=aside || !info.actions.length;
+    ui['place-cancel'].querySelector('span').textContent=aside||recap||!info.actions.length?'닫기':'취소';
     for(const tab of topics.children)tab.setAttribute('aria-pressed',String(tab.dataset.preview===option?.id));
     const heading = supplyReward ? nextSupply ? '다음 의뢰 · ' + PLACES[id].name + '의 ' + nextSupply.title : '새로운 단서 · 빛실 담비'
       : option?.topic ?? ({ 'accept-hunt': '첫 순찰 · 동쪽 짐수레 길', 'accept-well': '헛도는 손잡이 · 광장 우물',
@@ -662,8 +667,6 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   if (!reducedMotion.matches) ui['place-scroll'].animate(
     [{ opacity: .65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
     { duration: 155, easing: 'ease-out' });
-  ui['place-cancel'].querySelector('span').textContent = recap || !info.actions.length ? '닫기' : '취소';
-  ui['place-key-help'].hidden = !info.actions.length;
   if (info.actions.length) placeInput.lock();
   else placeInput.clear();
   (ui['place-actions'].querySelector('button') ?? ui['place-cancel']).focus({ preventScroll: true });
@@ -826,7 +829,7 @@ function handleKey(event) {
     if (event.code === 'Escape') {
       ui['place-dialog'].close();
     } else {
-      const actions = [...ui['place-actions'].querySelectorAll('button'), ...ui['place-receipt'].querySelectorAll('button:enabled')];
+      const actions = [...document.querySelectorAll('#place-actions:not([hidden]) button'), ...ui['place-receipt'].querySelectorAll('button:enabled')];
       const focused = document.activeElement;
       if (event.code === 'KeyE' && focused?.closest('#place-topics,.talk-controls')) {
         placeReader.move(1);
