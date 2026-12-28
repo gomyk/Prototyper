@@ -36,3 +36,20 @@ test('335 모아 근처 54개 위치에서 작업장까지 우물에 걸리지 �
   }
   assert.equal(n,324);
 });
+
+test('336 물동이 조사 후 장터로 향할 때 8방향 이동도 통로에 맞춘다',()=>{
+  const game=createGame('knight');
+  Object.assign(game.quests,{hunt:'done',provisionStage:'active',provisionIndex:3,provisionStep:1});
+  let n=0;
+  for(const x of [222,234,255,272,292,311,328,345,361]){
+    for(const y of [558,562,577,585]){
+      if(blocks({x,y})||distance({x,y},PLACES.well)>INTERACTION_RANGE)continue;
+      for(const keys of [true,false])for(const dt of [1/30,1/60,.02]){
+        Object.assign(game.player,{x,y});
+        follow(game,PLACES.market,keys,dt,12);
+        n++;
+      }
+    }
+  }
+  assert.equal(n,132);
+});

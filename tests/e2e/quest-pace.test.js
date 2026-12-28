@@ -54,3 +54,32 @@ test('335 첫 보급에서 우물을 돌아 작업장까지 안내한다',async(
   await page.keyboard.press('e');
   await expect(page.locator('[data-place-action=provision-inspect]')).toBeVisible();
 });
+
+test('336 서쪽 통로 아래에 걸린 위치에서 장터로 나갈 수 있다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:33.43,y:517.15,level:3});
+  Object.assign(g.quests,{hunt:'done',provisionIndex:3,provisionStage:'active',provisionStep:1});
+  g.pinnedQuest='provision';
+  await enter(page,g);
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText('장터');
+  await expect(tracker).toContainText('북쪽으로 조금');
+  // Release on the first in-lane game frame, even on a busy browser.
+  await page.evaluate(()=>{
+    const world=document.querySelector('#world');
+    const release=new MutationObserver(()=>{
+      if(Number(world.dataset.positionY)>507)return;
+      release.disconnect();
+      window.dispatchEvent(new KeyboardEvent('keyup',{key:'w',code:'KeyW'}));
+    });
+    release.observe(world,{attributes:true,attributeFilter:['data-position-y']});
+  });
+  await page.keyboard.down('w');
+  await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.positionY)<=507);
+  await page.keyboard.up('w');
+  await page.keyboard.down('a');
+  try{
+    await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.positionX)<-15,null,{timeout:4500});
+  }finally{await page.keyboard.up('a');}
+  await expect(tracker).toContainText('장터');
+});

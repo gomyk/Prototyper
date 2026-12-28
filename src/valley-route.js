@@ -1,6 +1,6 @@
 import {blocks,distance,PLACES,PLAYER_RADIUS} from './world.js';
 import {clearTurn} from './trail.js';
-import {district} from './lands.js';
+import {district,LINKS} from './lands.js';
 import {roadDistance} from './habitats.js';
 
 // Search from the destination, lazily. Walking along the line reuses the
@@ -118,13 +118,24 @@ export function valleyRoute(game,destination){
   let index=Math.min(path.length-1,8);
   while(index>0 && (!clear(from,path[index],13)||!clearTurn(from,path[index])))index--;
   if(index===0 && path.length>1 && (distance(from,path[0])<7 || clear(from,path[1])))index=1;
-  const point=path[index];
   const line=path.slice(index);
+  // A shallow diagonal through the west passage becomes a horizontal
+  // keystroke. Line up inside the lane before crossing either lip.
+  const next=line[0];
+  const townLip=19+PLAYER_RADIUS,marketLip=-170-PLAYER_RADIUS;
+  const leaving=from.x>=townLip && from.x<=80 && next.x<townLip;
+  const entering=from.x<=marketLip && from.x>=-220 && next.x>marketLip;
+  if((leaving || entering) && Math.abs(from.y-LINKS.west.y)>14){
+    const bend={x:from.x,y:LINKS.west.y};
+    if(clear(from,bend))line.unshift(bend);
+  }
+  const point=line[0];
   let length=distance(from,line[0]);
   for(let i=1;i<line.length;i++)length+=distance(line[i-1],line[i]);
   length+=distance(line.at(-1),goal);
   const route={point,destination,path:line,meters:Math.ceil(length/10),
-    hint:'길을 따라 '+(destination.name??'표시된 지점')+'까지 · 약 '+Math.ceil(length/10)+'m'};
+    hint:point!==next ? (point.y<from.y?'북쪽':'남쪽')+'으로 조금 이동해 통로에 맞추기' :
+      '길을 따라 '+(destination.name??'표시된 지점')+'까지 · 약 '+Math.ceil(length/10)+'m'};
   cache.set(game,{from:{x:from.x,y:from.y},goal:{x:goal.x,y:goal.y},route});
   return route;
 }
