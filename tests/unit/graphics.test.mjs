@@ -110,3 +110,10 @@ test('318 몸과 그림자는 최종 물리 픽셀에 고정하고 축과 반동
     }
   }
 });
+
+import {actorVisible} from '../../src/scene-art-layout.js';
+test('319 가장자리의 돌진과 몸 상태, 그림자 여유를 남기고 먼 인물만 제외한다',()=>{
+  const view={left:10,right:330,top:30,bottom:598};
+  for(const [x,y] of [[-90,150],[430,150],[100,-18],[100,726]])assert.ok(actorVisible(view,{x,y}));
+  for(const [x,y] of [[-91,150],[431,150],[100,-19],[100,727]])assert.ok(!actorVisible(view,{x,y}));
+});

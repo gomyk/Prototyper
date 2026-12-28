@@ -45,3 +45,9 @@ export function portraitCrop(id){
   const side=Math.round(Math.min(w,h*.58));
   return [x+Math.round((w-side)*.46),y,side,side];
 }
+
+// Include wide boss poses, lunges, hit recoil, status glyphs and shadows.
+export function actorVisible(view,entity){
+  return entity.x+100>=view.left && entity.x-100<=view.right &&
+    entity.y+48>=view.top && entity.y-128<=view.bottom;
+}

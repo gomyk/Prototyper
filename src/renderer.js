@@ -1,3 +1,5 @@
+import {terrainView} from './landscape.js';
+import {actorVisible} from './scene-art-layout.js';
 import {awaitingContact} from './motion.js';
 import {drawBolt} from './projectile.js';
 import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread} from './conversation-light.js';
@@ -418,6 +420,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
   if (phase!=='color' && player.y<190 && Math.abs(player.x-292)<75) {
     label(ctx,'방울다리 · 통행 불가',292,-90,'#f6dfad',true,14);
   }
+  const bounds=terrainView(ctx);
   const actors = art.foreground(ctx, phase, player);
   const floating = [];
   const plates = [];
@@ -489,7 +492,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
   }
   for (const id of ['caretaker', 'trainer', 'merchant', 'smith', ...(forestOpen(game) ? ['ranger'] : [])]) {
     const place = PLACES[id];
-    actors.push({ y: place.y, draw() {
+    if(actorVisible(bounds,place))actors.push({ y: place.y, draw() {
       ctx.save();
       const overlap = Math.hypot((place.x-player.x)/36, (place.y-player.y)/51);
       const talk=game.talkZoom && game.talkPlace===id;
@@ -516,8 +519,9 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       floating.push(() => label(ctx, '귀환 중', monster.x, monster.y - art.actorHeight(monster.kind) - 10, '#cbd6db'));
     }
     const selected = monster.id === game.selectedId;
-    if (monster.kind === 'echo') ellipse(ctx, monster.x, monster.y + 1, 21, 8, '#46e6db54');
-    actors.push({ y: monster.y, draw() {
+    const inView=actorVisible(bounds,monster);
+    if (inView && monster.kind === 'echo') ellipse(ctx, monster.x, monster.y + 1, 21, 8, '#46e6db54');
+    if(inView)actors.push({ y: monster.y, draw() {
       const walking = monster.moving && !monster.windup;
       art.actor(ctx, monster.kind, monster, walking, game.time);
       drawStatuses(ctx,game,monster,art.actorHeight(monster.kind),reducedMotion);

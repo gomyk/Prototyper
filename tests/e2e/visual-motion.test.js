@@ -313,3 +313,27 @@ test('318 늑대가 천천히 걸을 때 발밑과 체력바 중심은 같은 �
     expect(jump).toBeLessThanOrEqual(1);
   }
 });
+
+test('319 동문 사냥터에서 멀리 떨어진 주민과 몬스터의 원화는 그리지 않는다',async({page})=>{
+  const game=createGame('knight');
+  Object.assign(game.player,{x:815,y:362});
+  game.quests.hunt='hunt';
+  await page.addInitScript(([key,data])=>{
+    localStorage.setItem(key,data);
+    const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;
+    window.shadows={near:0,far:0};
+    proto.drawImage=function(image,x,y,...rest){
+      if(image.width===128 && image.height===128 && rest.length===2 && x<0 && y<0){
+        const {a,d,e,f}=this.getTransform();
+        const far=e< -130*a || e>this.canvas.width+130*a || f< -70*d || f>this.canvas.height+150*d;
+        window.shadows[far?'far':'near']++;
+      }
+      return draw.call(this,image,x,y,...rest);
+    };
+  },[SAVE_KEY,JSON.stringify(snapshot(game))]);
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  await page.evaluate(()=>{window.shadows={near:0,far:0};});
+  await expect.poll(()=>page.evaluate(()=>window.shadows.near)).toBeGreaterThan(12);
+  expect(await page.evaluate(()=>window.shadows.far)).toBe(0);
+});
