@@ -135,3 +135,21 @@ test('316 달려오는 몬스터의 위치에서 적중하고 이후의 발걸�
     assert.equal(snapshot(g).effects,undefined);
   }
 });
+
+test('317 연속 공격은 프레임 길이에 관계없이 발사부터 시작해 같은 프레임에 반동과 불꽃이 발생한다',async()=>{
+  const {step}=await import('../../src/game.js');
+  for(const dt of [1/120,1/60,1/30,.05,.08]){
+    const g=createGame('hunter'),m=g.monsters[0];
+    Object.assign(g.player,{x:m.x-110,y:m.y});
+    g.accuracyRandom=()=>0;
+    g.attackIntent=m.id;
+    step(g,dt);
+    const bolt=g.effects.find(e=>e.type==='projectile');
+    assert.equal(bolt.life,bolt.duration);
+    const spark=g.effects.find(e=>e.type==='weapon-impact');
+    while(g.time-m.impact.time<.04){
+      assert.equal(spark.life<=spark.duration,g.time>=m.impact.time);
+      step(g,dt);
+    }
+  }
+});

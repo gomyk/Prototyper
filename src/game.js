@@ -247,15 +247,15 @@ function updateSwing(game, target, dt, canAttack) {
 function ageEffects(game, dt) {
   game.effects = game.effects.filter(effect => {
     effect.life-=dt;
-    if(effect.flight)trackFlight(effect);
     return effect.life>0;
   });
 }
 
 export function step(game, dt, input = {}) {
   if (dt <= 0) return;
+  // Only effects already on screen have lived through this interval.
+  ageEffects(game,dt);
   if (game.revival) {
-    ageEffects(game, dt);
     game.time += dt;
     game.revival.elapsed += dt;
     if (game.fallen && game.revival.elapsed >= game.revival.arrival) resurrect(game);
@@ -263,7 +263,6 @@ export function step(game, dt, input = {}) {
     return;
   }
   if (game.fallen) {
-    ageEffects(game, dt);
     if (game.fallElapsed !== null && game.fallElapsed < REVIVAL.fallDuration) {
       const previous = game.fallElapsed;
       game.fallElapsed = Math.min(REVIVAL.fallDuration, previous + dt);
@@ -275,6 +274,7 @@ export function step(game, dt, input = {}) {
   game.movementActive = moving;
   game.time += dt;
   updateCombat(game, dt);
+  for(const effect of game.effects)if(effect.flight)trackFlight(effect);
   if (game.fallen) return;
   if (game.dodge) {
     const dash = game.dodge;
@@ -293,6 +293,5 @@ export function step(game, dt, input = {}) {
   const target = updateFocus(game);
   const castSkill = !moving && !input.modal && updateHunt(game, target);
   updateSwing(game, target, dt, !moving && !input.modal && !castSkill && game.auto.state !== 'paused');
-  ageEffects(game, dt);
   game.drops = game.drops.filter(drop => (drop.echo && game.quests.restore === 'loot') || (drop.lifetime -= dt) > 0);
 }

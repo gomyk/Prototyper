@@ -247,3 +247,30 @@ test('315 나루의 대사를 다시 보면 배경 타일과 조명이 같은 �
   console.log('scene bytes',first.length,back.length);
   expect(first.equals(back)).toBe(true);
 });
+
+test('317 연속 사격 시 불꽃이 피격 자세보다 먼저 터지지 않는다',async({page})=>{
+  await page.goto('/src/renderer.js');
+  const frames=await page.evaluate(async()=>{
+    const {createGame}=await import('/src/state.js');
+    const {drawEffects}=await import('/src/renderer.js');
+    const {step}=await import('/src/game.js');
+    const game=createGame('hunter'),m=game.monsters[0];
+    Object.assign(game.player,{x:m.x-110,y:m.y});
+    game.attackIntent=m.id;
+    game.accuracyRandom=()=>0;
+    const ctx=document.createElement('canvas').getContext('2d');
+    const fill=ctx.fillRect;
+    let sparks=0;
+    ctx.fillRect=function(...args){
+      if(this.fillStyle==='#f6dea9')sparks++;
+      return fill.apply(this,args);
+    };
+    return Array.from({length:5},()=>{
+      step(game,.05);
+      sparks=0;
+      drawEffects(ctx,game.effects);
+      return [game.time>=m.impact.time,sparks];
+    });
+  });
+  expect(frames).toEqual([[false,0],[false,0],[false,0],[true,5],[true,5]]);
+});
