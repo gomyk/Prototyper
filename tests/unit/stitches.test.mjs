@@ -54,3 +54,19 @@ test('273 덮개 길은 조사 수에 맞게 이어지고 보고 전에는 잠�
   assert.equal(villageMemories(fromSnapshot(snapshot(g))).filter(x=>x.cloth).length,1);
   assert.match(clothStage(16,true).caption,/잠든 개/);
 });
+import {objectives,questNavigation} from '../../src/quests.js';
+import {step} from '../../src/game.js';
+test('276 마지막 시체가 사라진 뒤에는 다음 사냥터를 안내한다',()=>{
+  const g=createGame('hunter');
+  Object.assign(g.player,{x:850,y:465});
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:15});
+  const loot={id:'wolf-last',kind:'wolf',x:852,y:466,lifetime:.01,questHunt:true};
+  g.drops.push(loot);
+  const hunt=()=>objectives(g).find(o=>o.id==='hunt');
+  assert.equal(hunt().searchable,1);
+  assert.equal(questNavigation(g,'hunt').point,loot);
+  step(g,.05,{x:0,y:0,modal:false});
+  assert.equal(hunt().searchable,0);
+  assert.match(hunt().next,/다른 들짐승/);
+  assert.notEqual(questNavigation(g,'hunt').point,loot);
+});

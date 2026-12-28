@@ -63,3 +63,18 @@ test('273 덮개는 순찰 일지에서 마을 기록으로 옮겨진다',async(
   await page.locator('#toggle-memory').click();
   await expect(swatch).toHaveAccessibleName(/잠든 개/);
 });
+test('276 사라진 시체에 미니맵과 일지가 계속 조사를 지시하지 않는다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:850,y:465});
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:15});
+  g.drops.push({id:'wolf-1',kind:'wolf',x:853,y:466,coins:2,questHunt:true,lifetime:4});
+  await enter(page,g);
+  await page.keyboard.press('j');
+  const tip=page.locator('#patrol-left');
+  await expect(tip).toContainText('노란 표식이 남은 시체 1구');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#quest-tracker')).toContainText('다른 들짐승',{timeout:18000});
+  await page.keyboard.press('j');
+  await expect(tip).toContainText('새로 잡은');
+  await expect(tip).not.toContainText('노란 표식');
+});

@@ -595,8 +595,12 @@ export function objectives(game) {
   const navigation = questNavigation(game, 'hunt');
   const patrolCorpses = game.drops.filter(drop => isPatrolDrop(game, drop));
   const readyToLoot = patrolCorpses.some(drop => distance(game.player, drop) <= LOOT_RANGE);
+  // Only live quest drops can be followed. A despawned corpse needs a new kill,
+  // even if the kill counter is already at its cap.
+  const missed=quests.huntLoot<quests.huntKills && !patrolCorpses.length;
   const huntNext = game.player.x < 748 ? '동쪽 성문 밖으로 이동' : patrolCorpses.length
-    ? '가까이에서 시체 조사' : navigation?.point.waiting ? '들짐승이 다시 나타나기 기다리기' : '적 가까이에서 기본 공격 시작';
+    ? '가까이에서 시체 조사' : navigation?.point.waiting ? '들짐승이 다시 나타나기 기다리기'
+    : missed ? '다른 들짐승을 잡고 실밥 찾기' : '적 가까이에서 기본 공격 시작';
   const huntGuide = navigation?.hint ? { hint: navigation.hint }
     : quests.hunt === 'available' ? { hint: 'E로 모아와 대화', touchHint: '모아 이름을 탭해 대화' }
     : quests.hunt !== 'hunt' || ready ? {}
@@ -622,6 +626,7 @@ export function objectives(game) {
     { id: 'hunt', title: '들판 순찰', text: quests.hunt === 'available' ? '우물지기 모아에게 순찰 의뢰 받기' : hunt,
       stage: quests.hunt === 'done' ? '완료' : quests.hunt === 'available' ? '수락 가능' : huntReady(game) ? '보고 가능' : '진행 중',
       next: quests.hunt === 'hunt' ? ready ? navigation?.hint ? '동쪽 성문으로 돌아가기' : '' : huntNext : '',
+      ...(quests.hunt==='hunt' && !ready ? {searchable:patrolCorpses.length} : {}),
       ...huntGuide,
       done: quests.hunt === 'done' },
     { id: 'training', title: '직업 기술', text: training[quests.training],
