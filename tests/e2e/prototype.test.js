@@ -139,7 +139,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await expect(bag.getByText('잿빛 들짐승을 조사해 얻은 재료입니다.')).toBeVisible();
   await bag.getByRole('button', { name: '가방 닫기' }).click();
 
-  await walkAxis(page, 'y', 607);
+  await walkAxis(page, 'y', 592);
   await walkAxis(page, 'x', 819);
   await page.keyboard.press('r');
   await expect(page.locator('#auto-status')).toHaveText('집중 사냥 중');
@@ -150,11 +150,20 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await expect(page.locator('#auto-status')).toBeHidden();
   // Rotate among three wolf homes with real movement. Wait for respawns if needed.
   for(let i=2;i<16;i++){
-    const [x,y]=[[819,607],[836,351],[927,307]][(i-1)%3];
+    const [x,y]=[[819,592],[836,351],[927,307]][(i-1)%3];
     if(i%2===0){
       await walkAxis(page,'x',846);
       await walkAxis(page,'y',465);
-      await expect.poll(()=>page.locator('#health-number').textContent().then(s=>Number(s.split('/')[0])),{timeout:30000}).toBeGreaterThan(103);
+      // The road prevents new pulls, but an engaged pack mate can follow
+      // us home. Defend while resting instead of waiting for healing in combat.
+      await expect.poll(async()=>{
+        const pursuing=await page.locator('#target-banner:visible #target-state')
+          .filter({hasText:/공격 준비|나를 주시/}).count();
+        if(pursuing && await page.locator('#attack-button').getAttribute('aria-pressed')==='false')
+          await page.keyboard.press('f');
+        if(pursuing)return 0;
+        return page.locator('#health-meter').evaluate(el=>el.value);
+      },{timeout:30000}).toBeGreaterThan(103);
     }
     await walkAxis(page,'x',x);
     await walkAxis(page,'y',y);
@@ -178,6 +187,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await page.getByRole('dialog', { name: '들판 순찰 완료' }).getByRole('button', { name: '계속하기' }).click();
   await walkAxis(page, 'y', 570);
   await walkAxis(page, 'x', 292);
+  await walkAxis(page, 'y', 558);
   await interact(page, '광장 우물', '고정쇠를 끼워 우물 수리하기');
   await expect(page.locator('#quest-list [data-quest="well"]')).toHaveCount(0);
   await expect(page.getByText('첫 색 · 초록', { exact: true })).toBeVisible();

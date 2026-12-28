@@ -608,11 +608,12 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
       top:y+(hud.top-rect.top-3)/zoom, bottom:y+(hud.bottom-rect.top+3)/zoom,
     } : null;
     if (trackerBox) obstacles.push(trackerBox);
+    const plateStart = obstacles.length;
     drawWorld(ctx, art, game, nearby, prefersReducedMotion.matches, questGoals, phase, zoom, obstacles, trackerBox);
     const cast=game.monsters.find(m=>m.casting)?.casting?.name??'';
     if(canvas.dataset.enemyCast!==cast)canvas.dataset.enemyCast=cast;
     canvas.dataset.skillEffect = game.effects.findLast(effect => effect.type.startsWith('skill-'))?.type ?? '';
-    combatText(game.effects, camera, prefersReducedMotion.matches);
+    combatText(game.effects, camera, prefersReducedMotion.matches, obstacles, plateStart);
     const mapRatio = Math.min(2, window.devicePixelRatio || 1);
     const mapArt = art.minimapView(phase);
     paintMapOverview(miniMap, mapArt, game, questGoals, mapRatio, true);

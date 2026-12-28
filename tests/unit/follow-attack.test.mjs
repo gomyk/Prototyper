@@ -174,3 +174,14 @@ for (const cause of ['거리','벽','귀환']) test('237 '+cause+' 때문에 놓
   assert.equal(updateFocus(g),m);
   assert.equal(g.attackIntent,null);
 });
+
+import {screenPlate} from '../../src/combat-text.js';
+test('239 화면 배율과 카메라 위치에 따라 피격 수치가 이름표와 시전을 피한다',()=>{
+  for(const zoom of [.75,1,1.5,2]){
+    const plate=screenPlate({left:186,right:310,top:380,bottom:428},{x:103,y:173,zoom});
+    assert.equal(plate.x,145*zoom);
+    assert.equal(plate.h,24*zoom+1);
+    const value=placeCombatLabel({x:plate.x-30,y:plate.y,w:27,h:17,side:-1},{width:420,height:900},[plate]);
+    assert.ok(Math.abs(value.x-plate.x)>=plate.w+27-.5 || Math.abs(value.y-plate.y)>=plate.h+17-.5);
+  }
+});

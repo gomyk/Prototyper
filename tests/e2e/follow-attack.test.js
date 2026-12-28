@@ -95,3 +95,30 @@ test('237 방패 도발 거리 대기에서 같은 대상 첫 타격까지 이�
   await page.keyboard.press('Escape');
   await expect(page.locator('#attack-button')).toContainText('기본 공격');
 });
+
+test('239 피격 피해가 확대된 우두머리 이름표를 가리지 않는다',async({page})=>{
+  await page.goto('/src/guide.html');
+  await page.addStyleTag({url:'/src/styles.css'});
+  const conflicts=await page.evaluate(async()=>{
+    const {createCombatTextLayer,showCombatText}=await import('/src/combat-text.js');
+    const layer=document.createElement('div');
+    layer.style='position:fixed;left:0;top:0;width:640px;height:520px';
+    document.body.append(layer);
+    const g={effects:[],effectSerial:0};
+    const draw=createCombatTextLayer(layer);
+    const player={classId:'hunter',x:1350,y:685};
+    showCombatText(g,player,26,'hurt');
+    const conflicts=[];
+    for(const zoom of [1,1.5,2]){
+      const y=player.y-g.effects[0].head-35/zoom;
+      const camera={x:1200,y:y-210/zoom,zoom};
+      const plate={left:1320,right:1440,top:y-10,bottom:y+10};
+      draw(g.effects,camera,false,[plate]);
+      const rect=layer.firstElementChild.getBoundingClientRect();
+      if(rect.right>120*zoom && rect.left<240*zoom && rect.top<210+10*zoom && rect.bottom>210-10*zoom)
+        conflicts.push(zoom);
+    }
+    return conflicts;
+  });
+  expect(conflicts).toEqual([]);
+});

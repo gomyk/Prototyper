@@ -65,13 +65,22 @@ export function placeCombatLabel(anchor, bounds, occupied, previous) {
   return {...candidate,dx:candidate.x-x,dy:candidate.y-y};
 }
 
+export function screenPlate(rect, camera) {
+  const {left,right,top,bottom}=rect;
+  const {x,y,zoom}=camera;
+  return {
+    x:((left+right)/2-x)*zoom, y:((top+bottom)/2-y)*zoom,
+    w:(right-left)*zoom/2+1, h:(bottom-top)*zoom/2+1,
+  };
+}
+
 export function createCombatTextLayer(layer) {
   const nodes = new Map();
   const hud = layer.parentElement?.querySelectorAll(
     '#game-hud .vitals, #target-banner, #zone, #game-hud .hud-east, #quest-tracker, #skill-bar'
   );
 
-  return function paint(effects, camera, reduced = false) {
+  return function paint(effects, camera, reduced = false, obstacles = [], plateStart = 0) {
     const active = new Set();
     const occupied = [];
     if (hud?.length && effects.some(e=>e.type==='damage')) {
@@ -88,6 +97,14 @@ export function createCombatTextLayer(layer) {
     }
     const width = layer.clientWidth;
     const height = layer.clientHeight;
+    if (effects.some(e=>e.type==='damage')) {
+      for (let i=plateStart;i<obstacles.length;i++) {
+        const plate=screenPlate(obstacles[i],camera);
+        if (plate.x+plate.w>0 && plate.x-plate.w<width && plate.y+plate.h>0 && plate.y-plate.h<height) {
+          occupied.push(plate);
+        }
+      }
+    }
     for (const effect of effects) {
       if (effect.type !== 'damage') continue;
       const screenX = (effect.x - camera.x) * camera.zoom;
