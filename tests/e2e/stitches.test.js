@@ -78,3 +78,31 @@ test('276 사라진 시체에 미니맵과 일지가 계속 조사를 지시하�
   await expect(tip).toContainText('새로 잡은');
   await expect(tip).not.toContainText('노란 표식');
 });
+
+test('287 나루가 덮개를 펼치고 지도를 고친 이유를 밝힐 때만 개가 나타난다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
+  await page.setViewportSize({width:320,height:568});
+  await enter(page,g);
+  await page.keyboard.press('e');
+  const art=page.locator('#place-text .naru-cloth:visible');
+  const report=page.locator('[data-place-action=finish-hunt]');
+  await expect(art).toHaveCount(0);
+  await page.locator('#talk-next').click();
+  await expect(art).toHaveAccessibleName(/짧은 실/);
+  await expect(art).toBeInViewport({ratio:1});
+  await expect(report).toBeInViewport({ratio:1,timeout:4000});
+  await page.setViewportSize({width:568,height:320});
+  for(let i=0;i<4;i++)await page.locator('#talk-next').click();
+  await expect(art).toHaveAccessibleName(/잠든 개/);
+  await expect(art).toBeInViewport({ratio:1});
+  await expect(report).toBeInViewport({ratio:1,timeout:4000});
+  await page.locator('#talk-prev').click();
+  await expect(art).toHaveCount(0);
+  await page.locator('#talk-all').click();
+  await expect(art).toHaveCount(2);
+  expect(await page.evaluate(k=>JSON.parse(localStorage[k]).quests.hunt,SAVE_KEY)).toBe('hunt');
+  await page.locator('[data-place-action=finish-hunt]').click();
+  await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
+  await expect(art).toHaveCount(0);
+});

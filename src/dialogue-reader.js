@@ -1,3 +1,6 @@
+import {voices} from './chronicle.js';
+import {cartCloth} from './cart-cloth.js';
+import {HUNT_GOAL} from './rules.js';
 import {signalMark} from './signal-mark.js';
 // Story strings are shared by dialogue, journal entries and the offline guide.
 export function dialogueLines(text) {
@@ -54,6 +57,10 @@ export function createReader(body,prefix,portrait,heroName){
     page=0;
     expanded=false;
     lines=dialogueLines(text);
+    const report=source.startsWith(voices.patrolReport);
+    const child=line=>line.speaker==='나루';
+    const handoff=report?lines.findIndex(child):-1;
+    const reveal=report?lines.findLastIndex(child):-1;
     body.replaceChildren(...lines.map(({speaker,words},i)=>{
       const span=document.createElement('span');
       if(speaker){
@@ -67,6 +74,7 @@ export function createReader(body,prefix,portrait,heroName){
         }
       }
       span.append(words+(i===lines.length-1?'':'\n'));
+      if(i===handoff || i===reveal)span.append(cartCloth(HUNT_GOAL,i===reveal));
       return span;
     }));
     paint();
