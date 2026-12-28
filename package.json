@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "node server.mjs",
+    "build": "node build-web.mjs",
     "build:sets": "node docs/lore/pack-sets.mjs docs/lore/set-sources",
     "build:field": "node docs/lore/pack-field.mjs",
     "build:guide": "node docs/lore/build-guide.mjs",

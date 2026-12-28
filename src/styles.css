@@ -1208,3 +1208,23 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #place-dialog:has(#place-receipt button) #place-cancel kbd { display:none; }
   #place-dialog:has(#place-receipt button) .dialog-top { min-height:47px; }
 }
+
+/* Character selection and save transfer */
+#hero-controls, #account-status { margin: 8px 0; font-size:12px; color:#ead8b4; }
+#hero-source { margin:10px 0 3px; font-size:14px; color:#ffd789; }
+#hero-message { margin:0 0 7px; line-height:1.5; }
+.hero-tools { display:flex; flex-wrap:wrap; gap:6px; }
+.hero-tools > *, #hero-name { padding:8px; border:1px solid #916d4d; background:#342738; color:#ffedca; border-radius:5px; min-height:40px; font-size:12px; cursor:pointer; }
+#google-login { background:#fffaf1; color:#241c26; font-weight:bold; }
+#hero-name { width:100%; margin:6px 0; cursor:text; font-size:16px; }
+#hero-name::placeholder { color:#c4afa1; font-size:13px; }
+#hero-list { display:grid; gap:6px; margin-bottom:6px; }
+#hero-list button, #new-hero { width:100%; min-height:44px; overflow-wrap:anywhere; white-space:normal; }
+#hero-controls [hidden],#hero-create[hidden],#hero-controls[hidden],.hero-tools [hidden] { display:none; }
+.start-body {min-width:0;}
+.new-character[open] {overflow-y:auto; overscroll-behavior:contain;}
+@media(max-height:600px) { .new-character .start-image {display:none} .new-character[open] {grid-template-columns:1fr; max-width:480px} }
+.vital-bars { min-width:0; }
+#character-name { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#sound-dialog .hero-tools { padding-bottom:8px; }
+#google-login:disabled { background:#423644; color:#ccbda8; cursor:default; }

@@ -1,3 +1,5 @@
+import {roster} from './roster.js';
+import {snapshot} from './state.js';
 import {createReader} from './dialogue-reader.js';
 import { arrivalLines } from './arrival.js';
 import { createLootLog } from './loot-log.js';
@@ -51,8 +53,8 @@ window.addEventListener('message',event=>{
 ui['journal-dialog'].addEventListener('close',()=>guide.close());
 const profile = new URLSearchParams(window.location.search).get('profile');
 const levelOneProfile = ['level1', 'level1-28', 'level1-60', 'level1-70', 'level1-90', 'level1-91', 'level1-158','level1-243','level1-245','level1-265'].includes(profile);
-const saveKey = levelOneProfile ? SAVE_KEY + '-' + profile : SAVE_KEY;
-const storage = browserStorage(saveKey);
+let saveKey = levelOneProfile ? SAVE_KEY + '-' + profile : SAVE_KEY;
+let storage = browserStorage(saveKey);
 ui['profile-note'].hidden = !levelOneProfile;
 const canvas = ui.world;
 async function prepareScene() {
@@ -151,7 +153,9 @@ let shakeStrength = 1;
 preference('shake-strength', value => { shakeStrength = value; });
 ui['shake-strength'].disabled = reducedMotion.matches;
 reducedMotion.addEventListener('change', e => { ui['shake-strength'].disabled = e.matches; });
-const recovered = storage.read();
+let managed=false,heroName='';
+try{managed=!levelOneProfile && (localStorage.getItem('wellside:chooser')==='1'||Object.keys(localStorage).some(k=>k.startsWith(SAVE_KEY+':hero:')));}catch{}
+const recovered = managed?null:storage.read();
 let game = recovered ?? createGame('knight');
 let started = Boolean(recovered);
 let lastFrame = null;
@@ -296,7 +300,7 @@ function paintUI() {
   canvas.dataset.positionX = String(player.x);
   canvas.dataset.positionY = String(player.y);
   canvas.dataset.wellState = game.quests.well;
-  ui['character-name'].textContent = started ? kit.name + ' · ' + kit.role : '직업 선택';
+  ui['character-name'].textContent = started ? (heroName && heroName!==kit.name ? heroName+' · '+kit.name : kit.name + ' · ' + kit.role) : '직업 선택';
   const portraitKey = player.classId + '-' + forestOpen(game);
   if (paintedClass !== portraitKey) {
     paintedClass = portraitKey;
@@ -439,7 +443,7 @@ function paintDeath() {
 function save() {
   if (!started || superseded) return;
   const written = storage.write(game);
-  ui['save-status'].textContent = written ? '이 브라우저에 저장됨' : '저장 공간을 확인하세요';
+  if(!storage.flush || !written)ui['account-status'].textContent=ui['save-status'].textContent = written ? '이 브라우저에 저장됨' : '저장 공간을 확인하세요';
   savedRevision = game.revision;
   lastSave = game.time;
 }
@@ -722,14 +726,11 @@ function buildClassChoices() {
       button.setAttribute('aria-describedby', preview.id);
       button.append(name, detail, preview);
       button.addEventListener('click', () => {
-        game = createGame(id);
-        started = true;
-        startAdventure(game);
-        game.arrival=0;
-        ui['character-dialog'].close();
-        paintUI();
-        save();
-        openArrival();
+        const fresh=createGame(id);
+        startAdventure(fresh);
+        fresh.arrival=0;
+        if(levelOneProfile)enterCharacter(fresh,storage,saveKey,'');
+        else characters.choose(fresh);
       });
       row.append(button);
     }
@@ -786,6 +787,7 @@ function readNext() {
 arrival.addEventListener('cancel',event=>event.preventDefault());
 ui['arrival-next'].addEventListener('click',readNext);
 function handleKey(event) {
+  if(ui['character-dialog'].open)return;
   if(arrival.open){
     if(event.code!=='Tab')event.preventDefault();
     if(!event.repeat){
@@ -951,7 +953,12 @@ gameGestures(()=>started && !superseded, ()=>{
 window.addEventListener('keydown', handleKey);
 window.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', resetInput);
-window.addEventListener('pagehide', save);
+function saveOnExit(){
+  if(!started || superseded)return;
+  save();
+  storage.flush?.(true).catch(()=>{});
+}
+window.addEventListener('pagehide', saveOnExit);
 window.addEventListener('storage', event => {
   if (event.key !== saveKey || !started || event.storageArea !== window.localStorage) return;
   superseded = true;
@@ -963,7 +970,7 @@ window.addEventListener('storage', event => {
 document.addEventListener('visibilitychange', () => {
   lastFrame = null;
   resetInput();
-  if (document.hidden) save();
+  if (document.hidden) saveOnExit();
 });
 
 function paintClock(clock, remaining, duration) {
@@ -1058,11 +1065,49 @@ function frame(timestamp) {
   if (!document.hidden && sounds.length) engine.play(sounds);
 }
 
+function enterCharacter(next,slot,key,title){
+  game=next;
+  storage=slot;
+  saveKey=key;
+  heroName=title;
+  started=true;
+  superseded=false;
+  savedObjectives='';
+  savedMessage=-1;
+  lastFrame=null;
+  paintedClass='';
+  if(slot.flush || key!==SAVE_KEY && !levelOneProfile){
+    try{localStorage.setItem('wellside:chooser','1');}catch{}
+  }
+  ui['character-dialog'].close();
+  paintUI();
+  save();
+  if(game.arrival!==undefined)openArrival();
+  else focusWorld();
+}
+const characters=roster(ui,enterCharacter);
+ui['switch-hero'].onclick=()=>{
+  save();
+  started=false;
+  resetInput();
+  ui['sound-dialog'].close();
+  characters.open(async()=>{
+    try{if(!superseded)await storage.flush?.();}
+    finally{storage.stop?.();game=createGame('knight');heroName='';paintUI();}
+  });
+};
+ui['export-hero'].onclick=()=>{
+  const a=document.createElement('a');
+  a.download='Naru-'+(heroName||game.player.classId)+'.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({...snapshot(game),heroName})],{type:'application/json'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+ui['switch-hero'].hidden=ui['hero-controls'].hidden=ui['hero-name'].hidden=levelOneProfile;
+buildClassChoices();
 paintUI();
 if(started && game.arrival!==undefined)openArrival();
-else if (started) focusWorld();
-else {
-  buildClassChoices();
-  ui['character-dialog'].showModal();
-}
-engine.run(frame, tapWorld);
+else if(started)focusWorld();
+else if(levelOneProfile)ui['character-dialog'].showModal();
+else characters.open();
+engine.run(frame,tapWorld);

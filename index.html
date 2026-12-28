@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>우물가 · Prototyper RPG</title>
+  <title>나루 · Naru</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="/src/art/panorama.png" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/src/styles.css">
   <link rel="stylesheet" href="/src/skills.css">
 </head>
 <body>
-  <main class="app" aria-label="우물가">
-    <section class="scene" id="scene" aria-label="우물가 게임 화면">
+  <main class="app" aria-label="나루">
+    <section class="scene" id="scene" aria-label="나루 게임 화면">
       <canvas id="world" aria-label="우물가 마을과 동쪽 들판" tabindex="0"></canvas>
       <div class="scene-loading" id="scene-loading">
         <span id="loading-status" role="status">마을을 불러오는 중…</span>
@@ -130,12 +130,26 @@
       <dialog id="character-dialog" class="new-character game-window" aria-labelledby="start-title">
         <div class="start-image" aria-hidden="true"></div>
         <div class="start-body">
-          <p class="start-brand">PROTOTYPER</p>
-          <h2 id="start-title">우물가</h2>
-          <p class="start-note">동쪽에서 짐수레가 돌아오지 않았습니다. 직업을 고르고 광장의 우물지기 모아에게 말을 걸어 보세요.</p>
+          <p class="start-brand">N A R U</p>
+          <h2 id="start-title">나루</h2>
+          <section id="hero-controls">
+            <div class="hero-tools">
+              <button type="button" id="google-login">Google로 로그인</button>
+              <button type="button" id="google-logout" hidden>로그아웃</button>
+              <button type="button" id="reload-heroes" hidden>새로고침</button>
+              <label>파일 불러오기<input type="file" id="import-hero" accept=".json" hidden></label>
+            </div>
+            <h3 id="hero-source">캐릭터 선택</h3>
+            <p role="status" id="hero-message"></p>
+            <div id="hero-list"></div>
+            <button type="button" id="new-hero" class="text-button" hidden>＋ 새 캐릭터</button>
+          </section>
+          <div id="hero-create">
+          <input id="hero-name" maxlength="16" autocomplete="off" aria-label="캐릭터 이름" placeholder="이름 입력 · 비워두면 직업 이름">
+          <p class="start-note">직업을 고르면 우물가 마을에서 모험이 시작됩니다.</p>
           <p class="start-controls"><span class="pointer-copy">WASD·방향키로 이동 · E로 대화</span><span class="touch-copy">왼쪽 스틱으로 이동 · 주민 이름을 탭해 대화</span></p>
           <p id="profile-note" class="profile-note" hidden>레벨 1 검증용 저장 공간에서 시작합니다.</p>
-          <div id="class-list" class="class-list" aria-label="직업별 기본 공격 거리와 첫 기술"></div>
+          <div id="class-list" class="class-list" aria-label="직업별 기본 공격 거리와 첫 기술"></div></div>
         </div>
       </dialog>
       <dialog id="death-dialog" class="game-window death-window" aria-labelledby="death-title" aria-describedby="death-place">
@@ -195,6 +209,11 @@
         <div class="preview-actions">
           <button type="button" class="text-button" id="sound-preview">공격음 들어보기</button>
           <button type="button" class="text-button" id="enemy-preview">몬스터 소리 듣기</button>
+        </div>
+        <p id="account-status"></p>
+        <div class="hero-tools">
+          <button id="switch-hero" type="button">저장 후 캐릭터 선택</button>
+          <button id="export-hero" type="button">파일로 저장</button>
         </div>
       </dialog>
       <dialog id="map-dialog" class="game-window map-window" aria-labelledby="map-title">

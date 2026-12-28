@@ -1,4 +1,8 @@
-# Prototyper · 우물가
+# 나루 · Naru
+
+[외부 플레이](https://naru-gomyk.vercel.app) · [Google 로그인 설정과 배포](docs/naru-deploy.md)
+
+캐릭터 이름을 적고 직업을 고른다. 음향 설정에서 저장 후 캐릭터 선택, 파일로 저장을 쓸 수 있다. 첫 화면에서 파일을 불러오면 새 캐릭터로 추가한다.
 
 [클라우드 인수인계와 첫 실행](docs/handoff.md) · [작업 규칙](AGENTS.md) · [기획서](docs/game-design.md)
 
