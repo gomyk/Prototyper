@@ -1,3 +1,9 @@
+import {maxHealth} from './state.js';
+
+export function lowHealth(player) {
+  return player.health > 0 && player.health <= maxHealth(player) / 4;
+}
+
 export function cooldownText(seconds) {
   return seconds > 0 ? (Math.ceil(seconds * 10) / 10).toFixed(1) : '';
 }

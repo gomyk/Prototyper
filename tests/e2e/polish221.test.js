@@ -163,3 +163,16 @@ test('220회 직업별 성장 산식 설명', async ({page}) => {
   await page.locator('#stat-help summary').click();
   await expect(page.locator('#growth-detail')).toContainText('힘 +3 · 공격력 +2');
 });
+
+test('221회 체력 위기 표시', async ({page}) => {
+  await page.goto('/src/guide.html');
+  const save=await page.evaluate(async()=>{
+    const {createGame,snapshot,SAVE_KEY}=await import('/src/state.js');
+    const g=createGame('knight');g.player.health=8;
+    return [SAVE_KEY,JSON.stringify(snapshot(g))];
+  });
+  await page.evaluate(([key,data])=>localStorage.setItem(key,data),save);
+  await page.goto('/');
+  await expect(page.locator('#health-warning')).toBeVisible();
+  await expect(page.locator('#combat-status')).toBeHidden();
+});

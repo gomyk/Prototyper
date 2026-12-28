@@ -1032,3 +1032,10 @@ input { accent-color: #c99f64; }
 #combat-ratings .decrease { color:#ffb099; }
 #combat-ratings dt { word-break:keep-all; }
 #growth-detail { color:#f0d398; border-left:2px solid #c99b63; padding-left:8px; }
+
+#health-warning { background:#822c31; border-color:#ff987d; color:#fff4dd; padding:1px 2px; font-weight:800; }
+.vitals:has(#health-warning:not([hidden])) {
+  box-shadow:inset 0 0 0 2px #ff8069, inset 0 0 12px #aa322b;
+}
+.vitals:has(#health-warning:not([hidden])) .health { outline:1px solid #ff987d; }
+@media(max-width:620px) { #health-warning { left:3px; font-size:9px; } }

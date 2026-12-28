@@ -106,3 +106,8 @@ import {growthOf} from '../../src/stats.js';
 test('220 직업별 성장 산식 설명',()=>{
   assert.equal(growthOf(createGame('rogue').player).power,2.5);
 });
+
+test('221 체력 위기 표시',()=>{
+  const p=createGame('knight').player;
+  assert.deepEqual([0,1,30,31].map(health=>feedback.lowHealth({...p,health})),[false,true,true,false]);
+});

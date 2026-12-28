@@ -1,5 +1,5 @@
 import { enemyLabels } from './enemy-audio.js';
-import { cooldownText, skillHint, guardText, healingText, ailments } from './feedback.js';
+import { cooldownText, skillHint, guardText, healingText, ailments, lowHealth } from './feedback.js';
 import { loadSceneArt } from './scene-art.js';
 import { HORN_RING, SUN_COURT } from './lands.js';
 import { voices } from './chronicle.js';
@@ -333,7 +333,9 @@ function paintUI() {
   ui['manual-count'].textContent = '일반 처치 ' + player.manualKills;
   ui['auto-count'].textContent = '집중 사냥 처치 ' + player.autoKills;
   ui['target-banner'].hidden = !target;
-  ui['combat-status'].hidden = !fighting;
+  const danger = !game.fallen && lowHealth(player);
+  ui['health-warning'].hidden = !danger;
+  ui['combat-status'].hidden = !fighting || danger;
   ui['quest-tracker'].classList.toggle('in-battle',Boolean(fighting && game.monsters.some(m=>m.health>0 && (m.target==='player'||m.casting))));
   const cast=target?.casting;
   ui['target-state'].style.color=cast?.color??'';
