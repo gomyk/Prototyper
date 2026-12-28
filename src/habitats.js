@@ -184,3 +184,19 @@ export function clothGround(game){
     crossings.set(game,{target:alternative,startDistance:gap(alternative)});
   return alternative??home;
 }
+
+export function forestGround(game){
+  const home=huntingGround(game,m=>m.kind==='moss'||m.kind==='briar');
+  if(!home?.waiting || game.auto.state!=='off' || game.player.level<6)return home;
+  const other=home.habitatId==='forest-hare'?'forest-briar':
+    home.habitatId==='forest-briar'?'forest-hare':null;
+  if(!other)return home;
+  let alternative;
+  for(const m of game.monsters){
+    if(m.habitat?.habitatId===home.habitatId && (m.returning || !(m.respawn>5)))return home;
+    if(m.habitat?.habitatId!==other)continue;
+    if(m.level>game.player.level+2)return home;
+    if(m.health>0 && !m.returning)alternative=m.habitat;
+  }
+  return alternative??home;
+}

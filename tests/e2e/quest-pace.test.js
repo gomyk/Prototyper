@@ -203,3 +203,16 @@ test('343 여섯 번째 천에 수놓인 풍차와 나루의 길을 재접속 �
   await page.keyboard.press('j');
   await expect(page.locator('#cloth-note')).toHaveText(/6\/8.*풍차.*나루의 배달길/);
 });
+
+test('344 겹빛 숲의 가시등 무리가 비면 이끼뿔 쪽으로 길을 바꾼다',async({page})=>{
+  const g=createGame('hunter');
+  Object.assign(g.player,{x:446,y:-242,level:6});
+  Object.assign(g.quests,{hunt:'done',training:'learned',well:'restored',provisionIndex:8,restore:'restored',forest:'scout',forestKills:2});
+  g.pinnedQuest='forest';
+  for(const m of g.monsters)if(['forest-briar','grove-briar'].includes(m.id))Object.assign(m,{health:0,respawn:37});
+  await enter(page,g);
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText('이끼뿔 무리 중심까지 30m');
+  await page.keyboard.press('r');
+  await expect(tracker).toContainText('가시등 무리 · 재등장 대기');
+});

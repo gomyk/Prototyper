@@ -375,3 +375,30 @@ test('124 장비와 재료를 함께 받는 새 시체는 빈칸 부족 시 원�
   assert.equal(itemAt(game.player, 'body'), 'keeper-shell');
   assert.equal(bagSlotsUsed(game.player), 18);
 });
+
+test('344 숲 입구 멧돼지 두 마리를 잡으면 봉인 파수꾼과 별개로 토끼 무리를 안내한다',()=>{
+  const game=hero();
+  enterForest(game,6);
+  game.quests.forest='scout';
+  const herd=byId(game,'forest-briar').habitat;
+  placeAt(game,herd);
+  for(const m of game.monsters){
+    if(m.seal!==undefined)assert.equal(m.habitat,undefined);
+    if(m.habitat===herd)Object.assign(m,{health:0,respawn:31});
+  }
+  const route=()=>questNavigation(game,'forest').point;
+  assert.equal(route(),byId(game,'forest-hare').habitat);
+  game.auto.state='hunting';
+  assert.equal(route().waiting,true);
+  game.auto.state='off';
+  game.player.level=5;
+  assert.equal(route().waiting,true);
+  game.player.level=6;
+  byId(game,'grove-hare').level=9;
+  assert.equal(route().waiting,true);
+  byId(game,'grove-hare').level=8;
+  byId(game,'forest-briar').respawn=4;
+  assert.equal(route().waiting,true);
+  game.quests.forest='boss';
+  assert.equal(game.monsters.find(m=>isTargetable(game,m)&&m.seal!==undefined)?.seal,0);
+});

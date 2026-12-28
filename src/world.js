@@ -123,7 +123,6 @@ export const CREATURES = [
 
 CREATURES.push({...CREATURES.find(c=>c.id==='ridge-hare'),id:'ridge-mate',x:400,y:-488});
 CREATURES.push(...populate(CREATURES,blocks));
-assignHabitats(CREATURES);
 CREATURES.push({...CREATURES.find(c=>c.kind==='elite'),...at('south',718,1110),
   name:'제단의 낮은뿔',id:'low-horn',spell:'crack',damage:17,hp:162});
 // The real marten remains at the original spring. Only one reflection is awake.
@@ -134,6 +133,9 @@ for(const [thread,[x,y]] of [[926,860],[510,825],[425,794],[256,702],[334,550],[
 for(const [seal,[x,y]] of [[382,585],[520,447],[412,365],[484,226],[699,243],[804,374],[837,529]].entries())
   CREATURES.push({...CREATURES.find(c=>c.kind==='briar'),...at('north',x,y),id:'seal-'+seal,seal,
     name:'그늘뿔의 파수꾼',levels:[8,9],hp:98,damage:13,spell:seal%2?'frost':'crack'});
+
+// Assign groups after cloning so seal keepers never inherit the entrance herd.
+assignHabitats(CREATURES);
 
 export function inRect(point, rectangle) {
   return point.x >= rectangle.x && point.x <= rectangle.x + rectangle.width &&
