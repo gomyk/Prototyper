@@ -186,6 +186,7 @@ test('232 차단 가능한 주문만 강조하고 기술로 시전 중단',async
   await expect(page.locator('#slot-3-button')).toContainText('차단 가능');
   await page.keyboard.press('3');
   await expect(page.locator('#toast')).toContainText('시전 차단');
+  await expect(page.locator('.combat-number[data-outcome=interrupt]')).toHaveText('차단');
   await expect(page.locator('#slot-3-clock')).toBeVisible();
   await expect(page.locator('#world')).toHaveAttribute('data-enemy-cast','');
 });

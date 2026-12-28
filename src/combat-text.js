@@ -1,16 +1,15 @@
 import { SPRITES } from './scene-art-layout.js';
 
-const labels = {crit:'치명타', crush:'강타', resist:'저항'};
+const labels = {crit:'치명타', crush:'강타'};
+const outcomes = {evade:'회피', miss:'빗나감', resist:'저항', interrupt:'차단'};
 export function combatLabel({tone, outcome, value}) {
-  if (outcome === 'evade') return '회피';
-  if (outcome === 'miss') return '빗나감';
-  if (outcome === 'resist') return labels.resist;
+  if (outcomes[outcome]) return outcomes[outcome];
   const prefix = tone === 'heal' ? '+' : tone === 'hurt' ? '−' : '';
   return (outcome ? labels[outcome] + ' ' : '') + prefix + value;
 }
 
 export function showCombatText(game, target, value, tone, outcome = null) {
-  if (!(value > 0) && tone !== 'resist' && outcome !== 'miss' && outcome !== 'evade') return;
+  if (!(value > 0) && !outcomes[outcome]) return;
   if (outcome === 'evade' && game.effects.some(e=>e.outcome==='evade' && e.duration-e.life<.25)) return;
   const nearby = game.effects.filter(effect => effect.type === 'damage' &&
     Math.abs(effect.x - target.x) < 26 && Math.abs(effect.y - target.y) < 26);

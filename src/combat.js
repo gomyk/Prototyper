@@ -222,7 +222,7 @@ export function performSkill(game, monster, source = 'manual') {
       if (onGolem) completePractice(game);
       break;
     case 'beast': {
-      const targets = game.monsters.filter(enemy => isTargetable(game, enemy) && distance(player, enemy) <= 108);
+      const targets = game.monsters.filter(enemy => isTargetable(game, enemy) && distance(player, enemy) <= 108 && clearSight(player,enemy));
       if (targets.length === 0) return false;
       victims = targets;
       for (const enemy of targets) {
@@ -273,12 +273,12 @@ export function performSkill(game, monster, source = 'manual') {
       break;
   }
   if (source === 'manual' && !practicing) followAttack(game, victims);
-  const stops = player.classId==='beast'
-    ? game.monsters.filter(m=>m.casting && distance(player,m)<=108)
-    : ['hunter','knight','rogue'].includes(player.classId) ? [target] : [];
-  for(const caster of stops){
-    if(landed && interruptSpell(caster)){
-      notify(game, kit.skill+' · '+caster.name+' 시전 차단');
+  if(landed && ['beast','hunter','knight','rogue'].includes(player.classId)){
+    const interrupted=victims.filter(interruptSpell);
+    for(const caster of interrupted)showCombatText(game,caster,0,'interrupt','interrupt');
+    if(interrupted.length){
+      const whom=interrupted.length===1?interrupted[0].name:interrupted.length+'마리';
+      notify(game, kit.skill+' · '+whom+' 시전 차단');
       game.soundEvents.push('shield');
     }
   }
@@ -426,6 +426,7 @@ export function useTechnique(game,id,target) {
       break;
     case 'cut':
       if(!interruptSpell(target))return reject('적이 주문을 시전할 때 사용하세요.');
+      showCombatText(game,target,0,'interrupt','interrupt');
       notify(game,target.name+' 시전 차단');
       fx='skill-guard';
       break;

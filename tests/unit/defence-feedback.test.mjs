@@ -37,3 +37,29 @@ test('295 거리 밖과 적의 등 뒤에서는 동시에 피한 두 번의 공�
     assert.deepEqual(g.effects.filter(e=>e.type==='damage').map(combatLabel),['회피']);
   }
 });
+
+import {performSkill} from '../../src/combat.js';
+
+test('296 포효에 닿은 두 시전자를 따로 표시하고 울타리 너머의 주문은 유지한다',()=>{
+  const g=createGame('beast');
+  g.quests.training='learned';
+  Object.assign(g.player,{x:676,y:409});
+  const casters=g.monsters.filter(m=>m.kind==='wolf').slice(0,3);
+  for(const [i,m] of casters.entries())Object.assign(m,{x:[749,672,660][i],y:409,casting:{recovery:7}});
+  const [blocked,a,b]=casters;
+  g.monsters=[blocked];
+  const before=g.player.mana;
+  assert.equal(performSkill(g,blocked),false);
+  assert.equal(g.player.mana,before);
+  g.monsters=casters;
+  assert.ok(performSkill(g,a));
+  assert.ok(blocked.casting);
+  assert.equal(blocked.target,null);
+  assert.equal(a.casting,null);
+  assert.equal(b.casting,null);
+  const hits=g.effects.filter(e=>e.outcome==='interrupt');
+  assert.deepEqual(hits.map(combatLabel),['차단','차단']);
+  assert.deepEqual(hits.map(e=>e.x),[672,660]);
+  assert.match(g.message.text,/2마리 시전 차단/);
+  assert.equal(g.soundEvents.filter(s=>s==='shield').length,1);
+});

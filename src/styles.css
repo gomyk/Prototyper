@@ -1369,3 +1369,4 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #place-dialog:has(.ledger-prints,.rubbing,.household-list) #place-text {margin:3px 0;line-height:1.4;}
 }
 .combat-number[data-outcome="evade"] {color:#a9edf9;font-size:17px;}
+.combat-number[data-outcome="interrupt"] {color:#8cf7ed;font-size:17px;}

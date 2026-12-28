@@ -81,6 +81,7 @@ test('꽃가루는 자기 무리만 치유하고 네 가지 공격 기술은 시
     const {g,m}=duel('crack',classId);
     m.hp=m.health=200;
     assert.ok(performSkill(g,m));
+    assert.equal(g.effects.filter(e=>e.outcome==='interrupt').length,1);
     assert.equal(m.casting,null);
     assert.ok(m.spellWait>0);
   }
