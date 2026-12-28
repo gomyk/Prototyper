@@ -381,9 +381,9 @@ function directionArrow(ctx, player, marker) {
 }
 
 // Separate overlapping actors in the close-up only. Collision and saved coordinates stay unchanged.
-function conversationOffset(player,place,amount){
+function conversationOffset(player,place,amount,trio){
   const dx=player.x-place.x;
-  return (dx<0?-1:1)*Math.max(0,52-Math.abs(dx))*amount/2;
+  return (dx<0?-1:1)*Math.max(0,(trio?77:52)-Math.abs(dx))*amount/2;
 }
 
 function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, obstacles, trackerBox) {
@@ -453,6 +453,17 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       });
     }
   }
+  const trio=game.talkChild && game.talkZoom>0 && game.talkPlace==='caretaker';
+  if(trio){
+    const child={x:(PLACES.caretaker.x+player.x)/2,y:(PLACES.caretaker.y+player.y)/2+9,
+      facing:{x:player.x<PLACES.caretaker.x?-1:1,y:0}};
+    actors.push({y:child.y,draw(){
+      ctx.save();
+      ctx.globalAlpha=game.talkZoom;
+      art.actor(ctx,'child',child,false,game.time);
+      ctx.restore();
+    }});
+  }
   if(game.arrival!==undefined || game.arrivalZoom>0){
     const child={x:427,y:565,facing:{x:1,y:0}};
     actors.push({y:child.y,draw(){
@@ -470,7 +481,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
       const talk=game.talkZoom && game.talkPlace===id;
       ctx.globalAlpha = talk ? 1 : Math.max(.28,Math.min(1,overlap));
       if(id==='caretaker' && game.arrivalZoom)ctx.translate(-6*game.arrivalZoom,0);
-      if(talk)ctx.translate(-conversationOffset(player,place,game.talkZoom),0);
+      if(talk)ctx.translate(-conversationOffset(player,place,game.talkZoom,trio),0);
       const facing=talk ? (player.x<place.x?-1:1) : (id==='trainer'?-1:1);
       art.actor(ctx, id, { ...place, facing: { x:facing, y:0 } }, false, game.time);
       ctx.restore();
@@ -563,7 +574,7 @@ function drawWorld(ctx, art, game, nearby, reducedMotion, markers, phase, zoom, 
     if (game.revival && !game.fallen) ctx.globalAlpha = 0.25 + 0.75 * rise;
     if(game.arrivalZoom)ctx.translate(6*game.arrivalZoom,0);
     const partner=game.talkZoom && PLACES[game.talkPlace];
-    if(partner?.kind==='person')ctx.translate(conversationOffset(player,partner,game.talkZoom),0);
+    if(partner?.kind==='person')ctx.translate(conversationOffset(player,partner,game.talkZoom,trio),0);
     const actor=partner ? {...player,pose:null,facing:{x:player.x<partner.x?1:-1,y:0}} : player;
     art.actor(ctx, player.classId, actor, !partner && !game.revival && !game.fallen && game.walking, game.time);
     drawStatuses(ctx,game,player,art.actorHeight(player.classId),reducedMotion);

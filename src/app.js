@@ -460,7 +460,7 @@ function userAction(action) {
 const placeReader=createReader(ui['place-text'],'talk',speaker=>{
   const place=ui['place-dialog'].dataset.place;
   if(PLACES[place]?.kind==='person' && ui['place-receipt'].hidden){
-    renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:place);
+    renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:speaker==='나루'?'child':place);
   }
 });
 
@@ -566,7 +566,10 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
         'finish-hunt': '들판 순찰 · 보고', 'begin-training': '직업 훈련 · 첫 기술', 'learn-skill': '직업 훈련 · 실습 완료' })[option?.id];
     chapter.hidden = !heading;
     chapter.textContent = heading ?? '';
-    placeReader.show(option?.story ?? info.text ?? '');
+    const text=option?.story ?? info.text ?? '';
+    game.talkChild=id==='caretaker' && (patrolReport || text.includes('나루　'));
+    if(!recap && id==='caretaker')ui['place-title'].textContent=game.talkChild?'우물지기 모아와 나루':PLACES[id].name;
+    placeReader.show(text);
     for (const row of ui['place-actions'].children) {
       row.dataset.emphasis = row.dataset.placeAction === option?.id ? 'primary' : 'secondary';
     }

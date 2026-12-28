@@ -64,3 +64,10 @@ test('265 장부·배·방울의 기록은 직접 조사하기 전 나타나지 
   assert.match(text(),/뱃머리/);
   assert.doesNotMatch(text(),/쇠구슬/);
 });
+test('268 나루의 한 뼘 더 긴 골목은 순찰을 마쳐야 열린다',()=>{
+  const g=createGame('hunter');
+  const result=()=>villageMemories(g).find(m=>m.id==='child');
+  assert.equal(result(),undefined);
+  g.quests.hunt='done';
+  assert.match(result().text,/꼬리/);
+});
