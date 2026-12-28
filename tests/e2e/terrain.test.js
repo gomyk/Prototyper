@@ -194,3 +194,39 @@ test('313 마을에서 화면 밖으로 나간 지붕은 가림 목록에서 빠
   });
   expect(count).toEqual([[542,817],[513,513,847],[],[]]);
 });
+
+test('329 복원 물결 바깥의 지붕은 배경보다 먼저 채색되지 않는다',async({page})=>{
+  await page.goto('/src/scene-art.js');
+  const changes=await page.evaluate(async()=>{
+    const art=await (await import('/src/scene-art.js')).loadSceneArt();
+    const c=document.createElement('canvas');
+    c.width=720;c.height=390;
+    const g=c.getContext('2d',{willReadFrequently:true});
+    g.setTransform(.9,0,0,.9,0,-330);
+    const read=()=>g.getImageData(0,0,720,390).data;
+    const cover=phase=>{
+      for(const layer of art.foreground(g,phase,{x:850,y:150}))layer.draw();
+    };
+    const [gray,color]=['gray','color'].map(phase=>{
+      art.landscape(g,phase);
+      cover(phase);
+      return read();
+    });
+    return [215,390,700].map(radius=>{
+      const wave={x:292,y:475,radius};
+      art.landscape(g,'color',wave);
+      cover('color');
+      const after=read();
+      let count=0;
+      for(let i=0;i<after.length;i+=4){
+        const x=(i/4%720+.5)/.9-292,y=(Math.floor(i/2880)+330.5)/.9-475;
+        if(Math.abs(Math.hypot(x,y/.76)-radius)<6)continue;
+        const reference=Math.hypot(x,y/.76)<radius?color:gray;
+        const delta=Math.abs((after[i]-after[i+2])-(reference[i]-reference[i+2]));
+        if(delta>5)count++;
+      }
+      return count;
+    });
+  });
+  expect(changes).toEqual([0,0,0]);
+});

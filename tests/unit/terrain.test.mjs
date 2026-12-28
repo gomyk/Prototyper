@@ -96,3 +96,13 @@ test('313 가림 경로가 화면 가장자리에 한 픽셀이라도 남으면 
     }
   }
 });
+
+import {waveTint} from '../../src/scene-art-layout.js';
+test('329 물결은 세로로 짧은 타원과 건물 네 모서리까지 비교한다',()=>{
+  const wave={x:100,y:200,radius:100};
+  assert.equal(waveTint([80,180,40,40],wave),true);
+  assert.equal(waveTint([80,277,40,40],wave),false);
+  assert.equal(waveTint([80,270,40,40],wave),null);
+  assert.equal(waveTint([0,0,300,300],wave),null);
+  assert.equal(waveTint([180,240,10,10],wave),null);
+});

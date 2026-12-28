@@ -51,3 +51,11 @@ export function actorVisible(view,entity){
   return entity.x+100>=view.left && entity.x-100<=view.right &&
     entity.y+48>=view.top && entity.y-128<=view.bottom;
 }
+
+// Only a building crossing the wavefront needs both versions of its art.
+export function waveTint([x,y,w,h],wave){
+  const dx=Math.abs(wave.x-x-w/2),dy=Math.abs(wave.y-y-h/2);
+  if(Math.hypot(dx+w/2,(dy+h/2)/.76)<=wave.radius)return true;
+  if(Math.hypot(Math.max(0,dx-w/2),Math.max(0,dy-h/2)/.76)>=wave.radius)return false;
+  return null;
+}

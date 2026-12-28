@@ -3,7 +3,7 @@ import {coverTerrain} from './terrain-cache.js';
 import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
 import { buildValleys, valleyImages, terrainView, visible } from './landscape.js';
 import { PANORAMA } from './crossings.js';
-import { OCCLUDERS, MOSS, SPRITES, portraitCrop } from './scene-art-layout.js';
+import { OCCLUDERS, MOSS, SPRITES, waveTint, portraitCrop } from './scene-art-layout.js';
 import { drawSetItem, paintExpansionItem, drawTrailItem } from './equipment-icons.js';
 import { ICON_BOUNDS, ICON_HUES, KNIGHT_MOTION, ROLE_MOTION, WOLF_MOTION } from './presentation-atlases.js';
 
@@ -162,18 +162,23 @@ export async function loadSceneArt(onProgress) {
     return {...detail,source,x,y,w,h,patches:[]};
   });
 
-  let ring,frameTiles;
+  function wavePath(ctx,wave) {
+    ctx.beginPath();
+    ctx.ellipse(wave.x,wave.y,wave.radius,wave.radius*.76,0,0,Math.PI*2);
+  }
+
+  let ring,frameTiles,coverWave,waveBuffer;
   function landscape(ctx, phase, wave, opening=false) {
     ring = wave;
     frameTiles=null;
     worldColored = phase === 'color';
+    coverWave = !opening && worldColored && wave && wave.radius<1400 ? wave : null;
     // A held opening must not acquire one more sharpened tile per line.
     if(opening)terrain.original(ctx,worldColored);
-    else if (worldColored && wave && wave.radius < 1400) {
+    else if (coverWave) {
       terrain.fill(ctx,false);
       ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(wave.x, wave.y, wave.radius, wave.radius * .76, 0, 0, Math.PI * 2);
+      wavePath(ctx,wave);
       ctx.clip();
       terrain.fill(ctx,true);
       ctx.restore();
@@ -194,15 +199,41 @@ export async function loadSceneArt(onProgress) {
         ctx.imageSmoothingEnabled = true;
         outline(ctx, layer.points);
         ctx.clip();
-        const lit = phase === 'color';
         const [x, y, width, height] = layer.source;
         const gap = Math.max(x - player.x, player.x - x - width, y - player.y, player.y - y - height - 45);
         ctx.globalAlpha = Math.min(1, .17 + Math.max(0, gap) / 32);
-        coverTerrain(ctx,frameTiles,layer.source,()=>{
+        const patch=lit=>layer.patches[Number(lit)]??=terrain.patch(layer.source,lit);
+        const paint=lit=>coverTerrain(ctx,frameTiles,layer.source,()=>{
           if(ctx.globalAlpha===1)return terrain.cover(ctx,layer.source,lit);
-          const source=layer.patches[Number(lit)]??=terrain.patch(layer.source,lit);
-          ctx.drawImage(source,x-1,y-1);
+          ctx.drawImage(patch(lit),x-1,y-1);
         });
+        const tint=coverWave ? waveTint(layer.source,coverWave) : phase==='color';
+        if(tint!==null)paint(tint);
+        else if(ctx.globalAlpha===1){
+          // Paint an opaque base first so subpixel edges never expose actors.
+          // Keep gray paint off the antialiased outline inside the lit area.
+          ctx.save();
+          wavePath(ctx,{...coverWave,radius:Math.max(0,coverWave.radius-3)});
+          ctx.rect(x-1,y-1,width+2,height+2);
+          ctx.clip('evenodd');
+          paint(false);
+          ctx.restore();
+          wavePath(ctx,coverWave);
+          ctx.clip();
+          paint(true);
+        }else{
+          // Blend the two patches before applying the roof's opacity once.
+          waveBuffer??=makeSurface(Math.max(...layers.map(l=>l.w))+2,Math.max(...layers.map(l=>l.h))+2);
+          const g=waveBuffer.getContext('2d');
+          g.save();
+          g.translate(1-x,1-y);
+          g.drawImage(patch(false),x-1,y-1);
+          wavePath(g,coverWave);
+          g.clip();
+          g.drawImage(patch(true),x-1,y-1);
+          g.restore();
+          ctx.drawImage(waveBuffer,0,0,width+2,height+2,x-1,y-1,width+2,height+2);
+        }
         if(phase==='moss' && layer.depth===542) ctx.drawImage(mossGround,175,395);
         ctx.restore();
       },
