@@ -80,10 +80,17 @@ function fight(target){
   if(target.health>0 && g.attackIntent!==target.id)requestBasicAttack(g);
   tick();
 }
+const patrolOnly=process.argv.includes('--patrol');
+let emptyGround=0;
 let trained=false;
 for(let frame=0;frame<60000;frame++){
   if(trainingRoute && trained && !q.lesson && nextLesson(g) && p.learned.length<3)
     assert.ok(acceptLesson(g,nextLesson(g).id));
+  if(patrolOnly && q.hunt==='done'){
+    assert.equal(fromSnapshot(snapshot(g)).quests.hunt,'done');
+    info('patrol', {emptyGround:Math.round(emptyGround),revivals});
+    process.exit(0);
+  }
   if(q.forest==='done' && !q.lesson)break;
   if(q.hunt==='hunt'&&!trained)phase='training';
   else if(q.lesson)phase='lesson';
@@ -94,6 +101,7 @@ for(let frame=0;frame<60000;frame++){
   if(last!==state){last=state;since=g.time;info(state);}
   const site=questPlace(g,phase);
   const route=questNavigation(g,phase);
+  if(phase==='hunt' && route?.point.waiting)emptyGround+=.05;
   if(g.time-since>140){info('stalled',route?.point,site,g.message);throw Error(state);}
   if(phase==='training'&&q.training==='practice'){manualSkill(g);tick();continue;}
   if(site&&distance(p,PLACES[site])<INTERACTION_RANGE-2){

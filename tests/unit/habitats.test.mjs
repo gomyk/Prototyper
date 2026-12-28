@@ -145,3 +145,28 @@ test('227 순찰, 보급, 수련과 숲의 안내는 개체 대신 무리 중앙
   Object.assign(g.player,{x:145,y:-196});
   assert.equal(expansionObjective(g,'forest').point,g.monsters.find(m=>m.id==='forest-hare').habitat);
 });
+
+test('334 빈 동문 무리에서는 안전한 이웃 중심만 안내하고 시체를 먼저 찾는다',()=>{
+  const g=createGame('knight');
+  g.quests.hunt='hunt';
+  Object.assign(g.player,{x:882,y:329});
+  const pack=id=>g.monsters.filter(m=>m.habitat?.habitatId===id);
+  const north=pack('wolf-west'),south=pack('wolf-south'),boars=pack('boar-path');
+  for(const m of north)Object.assign(m,{health:0,respawn:24});
+  for(const m of boars)m.level=3;
+  for(const m of south)m.level=1;
+  const destination=()=>questNavigation(g,'hunt').destination??questNavigation(g,'hunt').point;
+  assert.equal(destination(),south[0].habitat);
+  g.drops.push({id:'wolf-west-1',questHunt:true,x:884,y:329,lifetime:25});
+  assert.equal(destination(),g.drops[0]);
+  g.drops.length=0;
+  south[1].level=3;
+  assert.ok(destination().waiting);
+  south[1].health=0;
+  south[0].level=2;
+  assert.equal(destination(),south[0].habitat);
+  north[0].respawn=2;
+  assert.ok(destination().waiting);
+  north[0].health=1;
+  assert.equal(destination(),north[0].habitat);
+});

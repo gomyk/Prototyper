@@ -1,5 +1,5 @@
 import {patrolVisit} from './stitches.js';
-import { huntingGround, roadDistance } from './habitats.js';
+import { patrolGround, roadDistance } from './habitats.js';
 import { acceptLesson, activeLesson, finishLesson, lessonAction, lessonObjective, lessonPoint, lessonTarget, nextLesson } from './lessons.js';
 import { catalogue } from './techniques.js';
 import { resourceName } from './resource.js';
@@ -150,7 +150,7 @@ function gateRoute(player, returning) {
 function huntDestination(game) {
   const corpses = game.drops.filter(drop => isPatrolDrop(game, drop));
   return corpses.sort((a,b)=>distance(game.player,a)-distance(game.player,b))[0] ??
-    huntingGround(game,m=>m.kind==='wolf'||m.kind==='boar');
+    patrolGround(game);
 }
 
 function questDestination(game, id) {

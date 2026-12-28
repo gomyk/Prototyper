@@ -121,3 +121,32 @@ export function huntingGround(game,eligible){
   return game.monsters.some(m=>m.habitat===closest && m.health>0 && !m.returning)
     ? closest : {...closest,waiting:true};
 }
+
+// Keep the first patrol local to the east gate. Evaluate the whole group:
+// an easy wolf at the road edge may have a stronger packmate behind it.
+const gateHerds=new Set(['wolf-west','wolf-south','boar-path']);
+export function patrolGround(game){
+  const home=huntingGround(game,m=>m.kind==='wolf'||m.kind==='boar');
+  if(!home?.waiting || !gateHerds.has(home.habitatId))return home;
+  const nearby=new Map();
+  for(const m of game.monsters){
+    const place=m.habitat;
+    if(!gateHerds.has(place?.habitatId))continue;
+    if(place.habitatId===home.habitatId){
+      if(m.returning || !(m.respawn>3))return home;
+      continue;
+    }
+    if(m.health<=0 || m.returning)continue;
+    const group=nearby.get(place)??{highest:0,count:0};
+    group.highest=Math.max(group.highest,m.level);
+    group.count++;
+    nearby.set(place,group);
+  }
+  let next=home,nearest=405;
+  for(const [place,group] of nearby){
+    if(group.highest>game.player.level+(group.count===1?1:0))continue;
+    const d=Math.hypot(place.x-game.player.x,place.y-game.player.y);
+    if(d<=nearest){next=place;nearest=d;}
+  }
+  return next;
+}
