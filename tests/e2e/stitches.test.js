@@ -46,3 +46,20 @@ test('272 우물 이야기에서 나루에게 실을 보여 준 뒤 의뢰를 �
   await expect(page.locator('#place-dialog')).toBeHidden();
   expect(await page.evaluate(k=>JSON.parse(localStorage[k]).quests.well,SAVE_KEY)).toBe('inspect');
 });
+test('273 덮개는 순찰 일지에서 마을 기록으로 옮겨진다',async({page})=>{
+  const g=createGame('hunter');
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
+  await page.setViewportSize({width:320,height:568});
+  await enter(page,g);
+  await page.keyboard.press('j');
+  const swatch=page.locator('.naru-cloth:visible');
+  await expect(swatch).toHaveAccessibleName(/짧은 실/);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action=finish-hunt]').click();
+  await page.locator('[data-place-action=close-report]').click();
+  await page.keyboard.press('j');
+  await expect(swatch).toHaveCount(0);
+  await page.locator('#toggle-memory').click();
+  await expect(swatch).toHaveAccessibleName(/잠든 개/);
+});

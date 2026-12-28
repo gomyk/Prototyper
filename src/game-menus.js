@@ -1,3 +1,4 @@
+import {cartCloth} from './cart-cloth.js';
 import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject, resourceLabel } from './resource.js';
 import { villageMemories } from './memories.js';
@@ -96,6 +97,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       const detail = document.createElement('p');
       detail.textContent = entry.text;
       article.append(art,title,detail);
+      if(entry.cloth)article.append(cartCloth(HUNT_GOAL,true));
       return article;
     }));
     filterMemories();
@@ -168,6 +170,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     }
     ui['journal-page'].replaceChildren(badge, title, note, progress, route, reward);
     if(active.id==='hunt' && game.quests.hunt==='hunt'){
+      note.after(cartCloth(game.quests.huntLoot));
       const kills=Math.max(0,HUNT_GOAL-game.quests.huntKills);
       const loot=Math.max(0,HUNT_GOAL-game.quests.huntLoot);
       if(kills||loot){

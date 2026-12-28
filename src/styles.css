@@ -1240,3 +1240,11 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #loot-log:has(li:nth-child(5)) {grid-template-columns:auto auto;max-width:44%;}
   .hud:has(#loot-log li) #toast {font-size:10px;line-height:14px;padding:4px 6px;}
 }
+.naru-cloth {
+  display:block; width:100%; max-width:360px; height:auto; justify-self:center;
+  background:repeating-linear-gradient(0deg,#52371e0e 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,#fff5c512 0 1px,transparent 1px 3px),#f1dfb5;
+  box-shadow:0 1px 3px #442b1744;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+#memory-pages .naru-cloth {grid-column:1/-1;}

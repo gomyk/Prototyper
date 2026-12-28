@@ -39,3 +39,18 @@ test('272 나루와의 중간 대화가 우물 수리와 순찰 보고를 가리
   assert.equal(visit().actions[0].id,'finish-hunt');
   assert.equal(visit().visit,undefined);
 });
+import {clothStage} from '../../src/cart-cloth.js';
+import {villageMemories} from '../../src/memories.js';
+test('273 덮개 길은 조사 수에 맞게 이어지고 보고 전에는 잠든 개가 보이지 않는다',()=>{
+  const g=createGame('hunter');
+  g.quests.hunt='hunt';
+  for(let i=0;i<=16;i++){
+    g.quests.huntLoot=i;
+    assert.equal(clothStage(i).stitches,i);
+    assert.doesNotMatch(clothStage(i).caption,/잠든 개/);
+    assert.ok(!villageMemories(g).some(x=>x.cloth));
+  }
+  g.quests.hunt='done';
+  assert.equal(villageMemories(fromSnapshot(snapshot(g))).filter(x=>x.cloth).length,1);
+  assert.match(clothStage(16,true).caption,/잠든 개/);
+});
