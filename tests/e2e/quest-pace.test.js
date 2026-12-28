@@ -162,3 +162,15 @@ test('340 단에게 첫 호위를 보고한 뒤 같은 대화에서 가죽을 �
   expect(saved.quests.provisionIndex).toBe(3);
   expect(saved.player.learned).toEqual(['opener']);
 });
+
+test('341 가죽과 호위를 함께 진행할 때 가까운 다음 무리의 중심을 찾는다',async({page})=>{
+  const g=betweenFlocks();
+  g.player.level=3;
+  Object.assign(g.quests,{hunt:'done',provisionIndex:2,provisionStage:'active',provisionLoot:2,
+    lesson:{id:'opener',progress:2}});
+  g.pinnedQuest='provision';
+  await enter(page,g);
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText('가죽 조사 2/8 · 첫 호위 2/3');
+  await expect(tracker).toContainText('들짐승 무리 중심까지 34m');
+});

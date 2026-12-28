@@ -75,3 +75,17 @@ test('340 가죽 조사와 호위 처치를 구분하고 두 보상은 따로 �
   assert.equal(restored.quests.provisionIndex,3);
   assert.equal(performInteraction(restored,'trainer','provision-complete'),false);
 });
+
+import {provisionPoint} from '../../src/provisions.js';
+test('341 끈 재료는 인접 무리로 이동하고 자루 조각은 멧돼지만 추적한다',()=>{
+  const g=offer();
+  assert.ok(joint(g));
+  Object.assign(g.player,{x:882,y:329});
+  for(const m of g.monsters)if(m.habitat?.habitatId==='wolf-west')Object.assign(m,{health:0,respawn:26});
+  assert.equal(provisionPoint(g).habitatId,'wolf-south');
+  const d={kind:'wolf',provision:2,x:895,y:320};
+  g.drops.push(d);
+  assert.equal(provisionPoint(g),d);
+  g.quests.provisionIndex=6;
+  assert.equal(provisionPoint(g).kind,'boar');
+});

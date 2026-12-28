@@ -81,10 +81,12 @@ function fight(target){
   tick();
 }
 const patrolOnly=process.argv.includes('--patrol');
+const paired=process.argv.includes('--escort');
+let escortStart=0,escortWait=0;
 let emptyGround=0;
 let trained=false;
 for(let frame=0;frame<60000;frame++){
-  if(trainingRoute && trained && !q.lesson && nextLesson(g) && p.learned.length<3)
+  if(trainingRoute && trained && (!paired || q.provisionIndex>2) && !q.lesson && nextLesson(g) && p.learned.length<3)
     assert.ok(acceptLesson(g,nextLesson(g).id));
   if(patrolOnly && q.hunt==='done'){
     assert.equal(fromSnapshot(snapshot(g)).quests.hunt,'done');
@@ -93,7 +95,7 @@ for(let frame=0;frame<60000;frame++){
   }
   if(q.forest==='done' && !q.lesson)break;
   if(q.hunt==='hunt'&&!trained)phase='training';
-  else if(q.lesson)phase='lesson';
+  else if(q.lesson && !(paired && q.provisionIndex===2 && q.provisionStage==='active'))phase='lesson';
   else if(q.hunt!=='done')phase='hunt';
   else if(q.provisionIndex<8)phase='provision';
   else phase=q.restore==='restored'?'forest':'restore';
@@ -102,6 +104,7 @@ for(let frame=0;frame<60000;frame++){
   const site=questPlace(g,phase);
   const route=questNavigation(g,phase);
   if(phase==='hunt' && route?.point.waiting)emptyGround+=.05;
+  if(paired && q.provisionIndex===2 && route?.point.waiting)escortWait+=.05;
   if(g.time-since>140){info('stalled',route?.point,site,g.message);throw Error(state);}
   if(phase==='training'&&q.training==='practice'){manualSkill(g);tick();continue;}
   if(site&&distance(p,PLACES[site])<INTERACTION_RANGE-2){
@@ -110,7 +113,19 @@ for(let frame=0;frame<60000;frame++){
       else{act(site,'learn-skill');trained=true;}
     }else if(phase==='hunt')act(site,q.hunt==='available'?'accept-hunt':'finish-hunt');
     else if(phase==='lesson')act(site,'lesson-report');
-    else if(phase==='provision')act(site,provisionDialogue(g,site).action.id);
+    else if(phase==='provision'){
+      if(paired && q.provisionIndex===2 && q.provisionStage==='offer'){
+        escortStart=g.time;
+        act(site,'provision-escort');
+      }else{
+        act(site,provisionDialogue(g,site).action.id);
+        if(paired && escortStart && q.provisionIndex===3){
+          assert.ok(p.learned.includes('opener'));
+          info('escort',{elapsed:Math.round(g.time-escortStart),waiting:Math.round(escortWait),revivals});
+          escortStart=0;
+        }
+      }
+    }
     else if(phase==='restore')act(site,q.restore==='trace'?'exp-trace':'exp-plant');
     else act(site,site==='tower'?'exp-tower':({intro:'exp-intro',inspect:'exp-tree',report:'exp-boots',final:'exp-finish'})[q.forest]);
     continue;

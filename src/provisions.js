@@ -1,5 +1,5 @@
 import {ledgerEntry} from './ledger.js';
-import { huntingGround } from './habitats.js';
+import { huntingGround, patrolGround } from './habitats.js';
 import { ITEMS, canAddGear, grantGear, ownsGear } from './items.js';
 import { PLACES, distance, inRect } from './world.js';
 
@@ -89,10 +89,9 @@ export function provisionPoint(game) {
   const entry = currentProvision(game);
   if (!entry) return null;
   if (entry.gate) return { x: 777, y: 465 };
-  const eligible = kind => entry.loot === 'ordinary' ? kind === 'wolf' || kind === 'boar' : kind === entry.loot;
   const drops = game.drops.filter(drop => isProvisionDrop(game, drop));
   return drops.sort((a,b)=>distance(game.player,a)-distance(game.player,b))[0] ??
-    huntingGround(game,m=>eligible(m.kind));
+    (entry.loot==='ordinary'?patrolGround(game):huntingGround(game,m=>m.kind===entry.loot));
 }
 
 export function provisionDialogue(game, id) {
