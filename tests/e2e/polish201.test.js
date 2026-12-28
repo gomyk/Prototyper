@@ -77,3 +77,7 @@ async function verifyClip(page, kind) {
 test('186 잿빛 들짐승 공격음', async ({page}) => {
   await verifyClip(page,'wolf');
 });
+
+test('187 검은 멧돼지 공격음', async ({page}) => {
+  await verifyClip(page,'boar');
+});

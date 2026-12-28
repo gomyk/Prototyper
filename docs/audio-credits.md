@@ -23,3 +23,4 @@ RPG 소리 후속 후보로는 [Action Game SFX Starter](https://sfxmint.itch.io
 OpenAI Sound로 이 프로젝트에서 새로 만든 동물 소리와 숲 효과음, 얼음과 회복 소리를 사용했다. 개별 동작의 시작에 맞춰 무음을 자르고 속도와 높낮이를 조정했다. 짧은 페이드와 음량 정규화를 적용한 48kHz 모노 PCM WAV다. 아래 파일의 위치는 src/audio다.
 
 - `enemy-wolf.wav` — 잿빛 들짐승 · 짧은 짖음과 물어뜯는 바람 소리
+- `enemy-boar.wav` — 검은 멧돼지 · 거친 콧소리와 짧은 발굽 충격
