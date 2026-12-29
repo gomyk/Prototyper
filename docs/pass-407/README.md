@@ -22,3 +22,9 @@ Chromium 개발본의 화면이다. 새 기사로 16마리를 잡고 장작을 �
 |---|---|---|---|
 | 413 일지 | [세로](plain320journal.png) | [가로](plain568journal.png) | [PC](plain1280journal.png) |
 | 413 보고 | [세로](plain320dog.png) | [가로](plain568dog.png) | [PC](plain1280dog.png) |
+
+### 414 목재 조작판
+
+- [전투 320](deck320.png) · [가로 568](deck568.png) · [PC](deck1280.png)
+- [버튼 폭 수정 320](size320.png) · [390](size390.png) · [568](size568.png) · [844](size844.png)
+- 밝은 바닥과 글씨가 겹치던 중간 작업 화면 [세로](wood320.png) · [가로](wood568.png) · [PC](wood1280.png). 목재 배경으로 대비를 높였다.

@@ -7,6 +7,7 @@ const kit={
 const tools={sound:[55,35,551,568],cancel:[681,54,517,512],scroll:[14,708,600,505],compass:[670,620,507,605]};
 const skills=['knight','beast','priest','herbalist','rogue','hunter','field','burst',
   'leaf','wave','vine','ward','silence','drop','wing','thorn','spring','diamond','echo','star'];
+const walnut = {strike:0, evade:1, interact:2, focus:3, stop:4, library:6};
 const sheets=new Map();
 const requested=new WeakMap();
 
@@ -27,8 +28,9 @@ export function paintedIcon(canvas,key) {
   delete canvas.dataset.painted;
   if(!key)return;
   const i=skills.indexOf(key);
-  const source=i>=0?'skill-atlas.webp':tools[key]?'field-tools.webp':'traveller-kit.webp';
-  const bounds=i>=0?[Math.round(i%4*280.5)+3,Math.floor(i/4)*279+3,274,273]:tools[key]??kit[key];
+  const cell=walnut[key];
+  const source=cell!==undefined?'walnut-actions.webp':i>=0?'skill-atlas.webp':tools[key]?'field-tools.webp':'traveller-kit.webp';
+  const bounds=cell!==undefined?[cell%3*251,Math.floor(cell/3)*251,251,251]:i>=0?[Math.round(i%4*280.5)+3,Math.floor(i/4)*279+3,274,273]:tools[key]??kit[key];
   if(!bounds)return;
   if(!sheets.has(source)){
     const image=new Image();

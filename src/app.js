@@ -213,11 +213,14 @@ const movement = new Map([
 
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
-paintedIcon(document.getElementById('cancel-icon'),'cancel');
+const actionArt = {sword:'strike',boot:'evade',hand:'interact',auto:'focus'};
+paintedIcon(document.getElementById('cancel-icon'),'stop');
+paintedIcon(ui['open-book-glyph'],'library');
 paintedIcon(document.getElementById('journal-compass'),'compass');
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
   if(!icon.closest('#game-hud,#journal-dialog,.kit-window') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
-  paintedIcon(icon,icon.dataset.icon);
+  const key = icon.dataset.icon;
+  paintedIcon(icon,icon.closest('.action-rail') ? actionArt[key] ?? key : key);
 }
 
 function resetInput() {

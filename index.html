@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/src/opening.css">
   <link rel="stylesheet" href="/src/field-journal.css">
   <link rel="stylesheet" href="/src/binding.css">
+  <link rel="stylesheet" href="/src/action-deck.css">
 </head>
 <body>
   <main class="app" aria-label="나루">
@@ -111,7 +112,7 @@
         </div>
         <div id="level-up" class="level-up" role="status" hidden></div>
         <aside id="story-result" class="story-result" role="status" hidden><strong id="story-result-title"></strong><p id="story-result-text"></p></aside>
-        <div class="controls">
+        <div class="controls" id="combat-deck">
           <div id="skill-bar" role="group" aria-label="빠른 기술">
             <button type="button" id="skill-book-toggle" aria-label="기술서" aria-haspopup="dialog" aria-controls="skills-dialog" title="기술서 · K"><canvas id="open-book-glyph" aria-hidden="true"></canvas><span>기술서</span><kbd>K</kbd></button>
             <div id="skill-keys"></div>
