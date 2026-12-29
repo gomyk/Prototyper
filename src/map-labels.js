@@ -7,6 +7,9 @@ export function mapLabels(width,height,names,icons) {
     if(x<0||y<0||x>width||y>height)continue;
     const dx=w/2+15;
     const offsets=side?[[0,side*18],[0,-side*18]]:[[0,0]];
+    // A regional title may sit just above or below its centre. A shop
+    // name must stay beside its icon, especially near the village gate.
+    if (entry.region) offsets.push([0,-24],[0,24],[0,-35],[0,35]);
     offsets.push([dx,0],[-dx,0],[-dx,18],[dx,18],[-dx,-18],[dx,-18]);
     for (const [ox,oy] of offsets) {
       const cx=x+ox;
@@ -139,4 +142,11 @@ export function fitCast(monster,head,width,spellWidth,scale,obstacles,view){
     }
   }
   return null;
+}
+
+// A dotted trail already points to its first bend. Keep the only pin if
+// there is no final destination on this map (e.g. the forest crossing).
+export function routePins(markers,visible=()=>true) {
+  return markers.filter(marker => !(marker.path?.length && marker.active && marker.tracked &&
+    marker.action === 'travel' && markers.some(other => other !== marker && other.id === marker.id && visible(other.point))));
 }

@@ -152,3 +152,23 @@ test('샘터 물과 바위는 막고 마른 모래길은 발 반경까지 통과
     for(const y of [570,599,612,620]) assert.equal(blocks({x,y}),true);
   }
 });
+
+import {routePins} from '../../src/map-labels.js';
+
+test('390 전체 지도에서 들꽃 고개 이름을 목적지 위로 옮긴다',()=>{
+  const names=mapLabels(260,230,[{x:205,y:192,width:64,region:true}],
+    [{x:211,y:204,radius:12},{x:168,y:203,radius:7}]);
+  assert.equal(names.length,1);
+  assert.equal(names[0].x,205);
+  assert.ok(names[0].y<182);
+});
+
+test('390 전체 지도에서 경로 첫 점은 빼고 실제 목적지와 다른 의뢰만 남긴다',()=>{
+  const bend={id:'apiary',path:[{x:15,y:34}],tracked:true,active:true,action:'travel'};
+  const goal={id:'apiary',tracked:true,active:true,action:'search'};
+  const quest={id:'horn',action:'interact'};
+  assert.deepEqual(routePins([bend,goal,quest]),[goal,quest]);
+  assert.deepEqual(routePins([bend,quest]),[bend,quest]);
+  assert.deepEqual(routePins([bend,goal],()=>false),[bend,goal]);
+  assert.deepEqual(routePins([{...bend,path:[]},goal]),[{...bend,path:[]},goal]);
+});

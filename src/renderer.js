@@ -10,7 +10,7 @@ import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera,trioShift} from './arrival.js';
 import {drawStatuses} from './status-art.js';
 import { drawIncantation } from './enemy-spells.js';
-import { mapLabels, placeMonsterLabel, hudBox, faceBounds, reserveMonsterBar, fitCast } from './map-labels.js';
+import { routePins, mapLabels, placeMonsterLabel, hudBox, faceBounds, reserveMonsterBar, fitCast } from './map-labels.js';
 import { watercourse } from './watercourse.js';
 import { WIDE,HORN_RING,SUN_COURT,REGIONS } from './lands.js';
 import { shakeOffset } from './impact.js';
@@ -68,7 +68,8 @@ const markerOffsets = [[0, 0], [0, -20], [20, 0], [-20, 0], [0, 20], [16, -16], 
   [0, -34], [34, 0], [-34, 0], [0, 34], [25, -25], [-25, -25], [25, 25], [-25, 25]];
 
 function mapQuestMarker(ctx, x, y, marker, angle) {
-  const tutorial = questCategory(marker.id)?.type === 'tutorial';
+  const type = questCategory(marker.id)?.type;
+  const tutorial = type === 'tutorial';
   const color = tutorial ? '#8ee5ff' : '#ffdf55';
   const size = marker.tracked ? 11 : 9;
   ctx.save();
@@ -84,6 +85,9 @@ function mapQuestMarker(ctx, x, y, marker, angle) {
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = '#222';
     ctx.stroke();
+  } else if (type === 'side') {
+    ellipse(ctx,x,y,size,size,'#291b38');
+    ellipse(ctx,x,y,size-1.5,size-1.5,'#e0baff');
   } else {
     diamond(ctx, x, y, size, color);
   }
@@ -223,21 +227,25 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
       mapQuestMarker(ctx,end.x,end.y,{...waypoint,action:'travel'},angle);
     }
   }
-  const pins=local ? [] : paintMapQuests(ctx, markers, canvas.clientWidth, canvas.clientHeight, mapPoint, playerX, playerY);
+  const onMap = point => {
+    const {x,y}=mapPoint(point);
+    return x>=0 && y>=0 && x<=canvas.clientWidth && y<=canvas.clientHeight;
+  };
+  const pins=local ? [] : paintMapQuests(ctx, routePins(markers,onMap), canvas.clientWidth, canvas.clientHeight, mapPoint, playerX, playerY);
   if (!local) {
     const icons=[...pins.map(({x,y})=>({x,y,radius:12})),{x:playerX,y:playerY,radius:7},
       {x:shopX,y:shopY,radius:5},{x:smithX,y:smithY,radius:6}];
     if(edgeIcon)icons.push(edgeIcon);
     const names=[];
-    const name=(point,text,tint,side=0)=>{
+    const name=(point,text,tint,side=0,region=false)=>{
       ctx.font='700 11px "Malgun Gothic", sans-serif';
-      names.push({...mapPoint(point),text,tint,side,width:ctx.measureText(text).width+14});
+      names.push({...mapPoint(point),text,tint,side,region,width:ctx.measureText(text).width+14});
     };
     for(const m of markers) if(m.tracked && [PLACES.well,PLACES.workshop].includes(m.point))
       name(m.point,m.point.name,'#ffdf88',1);
     if(!detail) for(const [key,l] of Object.entries(REGIONS)){
       if(key==='north'&&!open)continue;
-      name({x:l.x+l.w*.5,y:l.y+l.h*.5},l.name,'#f5e4bf');
+      name({x:l.x+l.w*.5,y:l.y+l.h*.5},l.name,'#f5e4bf',0,true);
     }
     if(detail||canvas.clientWidth>470) name({x:292,y:-62},open?'방울다리':'끊어진 다리','#f9e4ac');
     if(detail||canvas.clientWidth>470) name({x:1495,y:504},'흰꽃나무','#f9e4ac');

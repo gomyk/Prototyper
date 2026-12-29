@@ -1490,3 +1490,7 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
     #place-actions button {padding-block:3px;}
   }
 }
+
+.map-legend .map-side {border-radius:50%;background:#e0baff}
+.map-goal[data-category=side] {border-color:#e0baff}
+.map-goal .quest-category[data-category=side] {color:#e0baff}

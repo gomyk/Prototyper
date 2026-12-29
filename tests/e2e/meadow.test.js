@@ -179,3 +179,32 @@ test('388 이동 중 남은 거리가 바뀌어도 누른 일지 버튼으로 �
     await expect(page.locator('#journal-dialog')).toContainText('벌들의 물그릇');
   }finally{await page.close()}
 });
+
+test('390 전체 지도에서 지역명과 선택 의뢰 목적지 하나를 함께 본다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(()=>{
+    const paint=CanvasRenderingContext2D.prototype.fillText;
+    window.regionNames=[];
+    CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+      if(this.canvas.id==='large-map' && !window.regionNames.includes(text))window.regionNames.push(text);
+      return paint.call(this,text,...args);
+    };
+  });
+  await start(page,2375,3640,'water');
+  await page.locator('#map-toggle').click();
+  await expect(page.locator('#map-goal')).toHaveAttribute('data-category','side');
+  await expect(page.locator('.map-side')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>window.regionNames)).toContain('들꽃 고개');
+  // Count distinct purple clusters. The current leg is already a dotted line.
+  const pins=await page.locator('#large-map').evaluate(el=>{
+    const {width:w,height:h}=el;
+    const buf=el.getContext('2d').getImageData(0,0,w,h).data;
+    const columns=new Set();
+    for(let i=0;i<buf.length;i+=4){
+      if(buf[i]===224 && buf[i+1]===186 && buf[i+2]===255)columns.add((i/4)%w);
+    }
+    return (Math.max(...columns)-Math.min(...columns))*el.clientWidth/w;
+  });
+  expect(pins).toBeGreaterThan(8);
+  expect(pins).toBeLessThan(22);
+});
