@@ -1000,3 +1000,10 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
     max-height:min(38svh,max(64px,calc(100svh - 220px)));
   }
 }
+
+/* Keep both choices in view when the quartermaster also offers equipment. */
+@media (orientation:portrait) and (max-height:700px) {
+  #place-dialog:has(#place-receipt:not([hidden])):has([data-place-action="provision-accept"]) {
+    max-height:calc(73svh - 18px);
+  }
+}

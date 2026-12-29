@@ -603,15 +603,15 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       equip.textContent = exchange ? '교체' : '장착';
       equip.setAttribute('aria-label', ITEMS[supplyReward].name + ' ' + equip.textContent);
       equip.setAttribute('aria-disabled','true');
-      equip.addEventListener('click', () => userAction(() => {
-        if (!dialog.open || !placeInput.ready() || !equip.isConnected || equip.disabled) return;
+      equip.addEventListener('click', event => userAction(() => {
+        if (!dialog.open || !placeInput.ready(event.timeStamp) || !equip.isConnected || equip.disabled) return;
         if (toggleEquipment(game,slot,supplyReward)) {
           compare.textContent = '장착 완료 · ' + equipmentLabel(wornSlot);
           equip.setAttribute('aria-label',ITEMS[supplyReward].name + ' 착용 중');
           equip.textContent = '착용 중';
           equip.disabled = true;
           ui['place-actions'].querySelector('button')?.focus({preventScroll:true});
-          placeInput.lock();
+          placeInput.lock({afterPaint:true});
         }
       }));
       receipt.append(compare,equip);
@@ -690,8 +690,8 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
       button.setAttribute('aria-label', label.textContent);
       button.setAttribute('aria-describedby', detail.id);
     }
-    button.addEventListener('click', () => userAction(() => {
-      if (!dialog.open || !placeInput.ready()) return;
+    button.addEventListener('click', event => userAction(() => {
+      if (!button.isConnected || !dialog.open || !placeInput.ready(event.timeStamp)) return;
       if (needsRoom) {
         dialog.close();
         reopenPlaceAt = 0;
@@ -756,7 +756,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   if (!reducedMotion.matches) ui['place-scroll'].animate(
     [{ opacity: .65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
     { duration: 155, easing: 'ease-out' });
-  if (info.actions.length) placeInput.lock();
+  if (info.actions.length) placeInput.lock({afterPaint:Boolean(recap)});
   else placeInput.clear();
   (ui['place-actions'].querySelector('button') ?? ui['place-cancel']).focus({ preventScroll: true });
 }
@@ -963,6 +963,7 @@ function handleKey(event) {
       if (event.code === 'KeyE') {
         const action = actions.includes(focused) || focused === ui['place-cancel'] || focused === ui['close-dialog']
           ? focused : actions[0] ?? ui['place-cancel'];
+        if (action.closest('#place-actions,#place-receipt') && !placeInput.ready(event.timeStamp)) return;
         action.click();
       } else if (actions.length) {
         const index = actions.indexOf(focused);
