@@ -75,10 +75,8 @@ export function buildValleys(images, color, gray) {
   const layers=[core,...lands,...joins,{x:790,y:407,w:274,h:266,art:[tinted(turn,'grayscale(1)'),turn]}];
   const fill=(ctx,lit,isMap=false)=>{
     const v=terrainView(ctx),i=Number(lit);
-    if(isMap){
-      ctx.fillStyle=lit?'#172c22':'#262527';
-      ctx.fillRect(WIDE.x-1000,WIDE.y-1000,WIDE.width+2000,WIDE.height+2000);
-    }else{
+    // Map coastlines stay transparent so each view can supply its own paper.
+    if(!isMap){
       const wood=backdrop[i];
       for(let x=Math.floor(v.left/640)*640;x<v.right;x+=640)
         for(let y=Math.floor(v.top/600)*600;y<v.bottom;y+=600)

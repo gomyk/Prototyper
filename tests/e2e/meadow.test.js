@@ -207,4 +207,7 @@ test('390 전체 지도에서 지역명과 선택 의뢰 목적지 하나를 함
   });
   expect(pins).toBeGreaterThan(8);
   expect(pins).toBeLessThan(22);
+  await expect.poll(()=>page.evaluate(()=>window.regionNames)).toContain('100 m');
+  await page.locator('#map-zoom').click();
+  await expect.poll(()=>page.evaluate(()=>window.regionNames)).toContain('10 m');
 });

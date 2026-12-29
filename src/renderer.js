@@ -1,3 +1,4 @@
+import {chartPaper,drawRuler} from './map-scale.js';
 import {hiveScene,hitsDish} from './hive-scene.js';
 import {drawSlash} from './melee-art.js';
 import {bossLayer,faceOverlap} from './boss-layer.js';
@@ -164,8 +165,10 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
   }
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality=local?'low':'high';
-  ctx.fillStyle=open?'#172c22':'#262527';
-  ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  if(local){
+    ctx.fillStyle=open?'#172c22':'#262527';
+    ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  }else chartPaper(ctx,canvas.clientWidth,canvas.clientHeight,mapBounds,open,detail);
   ctx.drawImage(backdrop, (mapBounds.x-WIDE.x)*.32, (mapBounds.y-WIDE.y)*.32, mapBounds.width*.32, mapBounds.height*.32,
     0, 0, canvas.clientWidth, canvas.clientHeight);
   const scaleX = canvas.clientWidth / mapBounds.width;
@@ -251,8 +254,13 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
     if(detail||canvas.clientWidth>470) name({x:1495,y:504},'흰꽃나무','#f9e4ac');
     if(detail)name(smith,'대장간','#ffd1a5',-1);
     if(detail)name(merchant,'상점','#b9ebdf',1);
-    for (const box of mapLabels(canvas.clientWidth,canvas.clientHeight,names,icons))
-      label(ctx,box.text,box.x,box.y,box.tint,true,11);
+    const labels=mapLabels(canvas.clientWidth,canvas.clientHeight,names,icons);
+    for (const box of labels) label(ctx,box.text,box.x,box.y,box.tint,true,11);
+    const obstacles=[...icons,...labels];
+    for(const step of waypoint?.path??[]) {
+      if(onMap(step)) obstacles.push({...mapPoint(step),radius:6});
+    }
+    drawRuler(ctx,canvas.clientWidth,canvas.clientHeight,scaleX,obstacles);
   }
   if(local){
     // The compass points north. The centre arrow follows the last heading.
