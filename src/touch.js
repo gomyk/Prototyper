@@ -1,3 +1,16 @@
+// Keep speed continuous at the dead zone. Ease off the straight-line
+// assist between roughly 4 and 10 degrees so steering never jumps.
+export function stickVector(x, y, radius) {
+  const length = Math.hypot(x, y);
+  if (length <= radius * 0.14 || radius <= 0) return { x: 0, y: 0 };
+  const speed = Math.min(1, (length / radius - 0.14) / 0.86);
+  const steer = Math.max(0, Math.min(1, (Math.min(Math.abs(x), Math.abs(y)) / length - 0.07) / 0.10));
+  if (Math.abs(x) < Math.abs(y)) x *= steer;
+  else y *= steer;
+  const scale = speed / Math.hypot(x, y);
+  return { x: x * scale || 0, y: y * scale || 0 };
+}
+
 export function createTouchStick(stick, knob) {
   let pointer = null;
   let vector = { x: 0, y: 0 };
@@ -7,8 +20,7 @@ export function createTouchStick(stick, knob) {
     const radius = Math.min(frame.width, frame.height) * 0.34;
     const x = clientX - (frame.left + frame.width / 2);
     const y = clientY - (frame.top + frame.height / 2);
-    const normalizer = Math.max(radius, Math.hypot(x, y));
-    vector = Math.hypot(x, y) < radius * 0.14 ? { x: 0, y: 0 } : { x: x / normalizer, y: y / normalizer };
+    vector = stickVector(x, y, radius);
     knob.style.translate = (vector.x * radius) + 'px ' + (vector.y * radius) + 'px';
   }
 

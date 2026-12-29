@@ -12,21 +12,29 @@ async function walk(page, touch, axis, goal) {
   const read = async () => Number(await world.getAttribute('data-position-' + axis));
   const start = await read();
   const sign = Math.sign(goal - start);
-  const reached = () => page.waitForFunction(({axis,goal,sign}) => {
+  const reached = (margin = 5) => page.waitForFunction(({axis,goal,sign,margin}) => {
     const value = Number(document.querySelector('#world').getAttribute('data-position-' + axis));
-    return sign * (value - goal) >= -5;
-  }, {axis, goal, sign}, {timeout: 9000});
+    return sign * (value - goal) >= -margin;
+  }, {axis, goal, sign, margin}, {timeout: 9000});
   if (Math.abs(start - goal) > 9) {
     if (touch) {
       const box = await page.locator('#touch-stick').boundingBox();
       const center = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 };
-      const tip = { ...center, [axis]: center[axis] + sign * 31 };
+      const radius = Math.min(box.width, box.height) * 0.34;
+      const tilt = amount => ({ ...center, [axis]: center[axis] + sign * radius * amount });
       const session = await page.context().newCDPSession(page);
       const send = (type, touchPoints) => session.send('Input.dispatchTouchEvent', {type,touchPoints});
       try {
         await send('touchStart', [center]);
-        await send('touchMove', [tip]);
-        await reached();
+        // Release close to the doorway at walking speed even on slow devices.
+        if (Math.abs(start - goal) > 70) {
+          await send('touchMove', [tilt(1)]);
+          await reached(52);
+        }
+        if (sign * (goal - await read()) > 5) {
+          await send('touchMove', [tilt(0.54)]);
+          await reached();
+        }
       } finally {
         await send('touchEnd', []);
         await session.detach();
