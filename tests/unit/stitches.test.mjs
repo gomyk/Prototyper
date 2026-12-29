@@ -166,3 +166,16 @@ test('410 마지막 묶음 표시는 보고 안내나 다음 경험치를 반복
   assert.match(threadNote(15),/1개 더/);
   assert.equal(threadNote(HUNT_GOAL),'장작 묶음 4/4');
 });
+
+test('412 나루의 발목과 빵을 받으러 가는 방법이 귀환 기록에 이어진다',()=>{
+  for(const askedNaru of [false,true]){
+    const g=createGame('priest');
+    Object.assign(g.quests,{hunt:'hunt',askedNaru,huntKills:16,huntLoot:16});
+    const text=describePlace(g,'caretaker').text;
+    assert.match(text,/다리.*\n나　.*길/);
+    assert.match(text,/신발은 놔둬.*업혀서/);
+    assert.equal(text.includes('밤빵'),askedNaru);
+    g.quests.hunt='done';
+    assert.ok(villageMemories(fromSnapshot(snapshot(g))).some(entry=>entry.text.includes('등을 내밀었다')));
+  }
+});

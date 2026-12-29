@@ -25,7 +25,7 @@ export function villageMemories(game) {
   if(q.hunt==='done') add('child','한 뼘 더 긴 골목',
     (q.askedNaru?'모아도 밤빵에 든 밤을 좋아한다. 나루가 맛있게 먹는 걸 보려고 자기 몫을 내줬다고 했다. ':'')+'나루가 그린 길은 빵집 앞에서 한 뼘 돌아간다. 꼬리만 까딱하던 개를 깨웠다가 집까지 따라온 적이 있단다.',{cloth:true});
   if(q.hunt==='done') add('caretaker','빵집에 갈 채비',
-    '모아와 류가 장작을 빵집에 가져다주기로 했다. 나루는 빵을 받으러 가고 싶어 신발을 다시 신어 보려 했다.');
+    '나루가 또 신발에 발을 욱여넣으려 하자 모아가 등을 내밀었다. 빵은 꼭 제 손으로 받아 오겠단다.');
   if(q.provisionIndex>=1) add('caretaker','작은 발자국 두 개',
     '나루는 빵 부스러기를 다 털었다고 했다. 장부에는 부스러기와 함께 강아지가 앞발로 찍은 자국까지 남았다.',{ledger:true});
   if(q.provisionIndex>=2) add('child','동쪽 문 밖의 돌길',
