@@ -46,9 +46,25 @@
   background:#281a16f2;box-shadow:0 1px 3px #170d08a1;
   padding-inline:7px;gap:5px; margin:0 0 3px;
 }
-#game-hud #attack-progress::-webkit-progress-bar {background:#170d0a;border-radius:3px}
+#game-hud #combat-deck #attack-progress {
+  appearance:none; height:7px; min-width:0; border:0; border-radius:4px;
+  overflow:hidden; background:#170d0a; box-shadow:0 1px #eab67566,inset 0 1px 2px #090403;
+  --beat:linear-gradient(90deg,#ac561f,#ef9d2b 55%,#ffeb94);
+}
+#game-hud #attack-progress::-webkit-progress-bar {background:transparent}
 #game-hud #attack-progress::-webkit-progress-value {
-  background:linear-gradient(#ffec9b,#fda82b 45%,#bb6021);border-radius:3px;
+  background:var(--beat);border-radius:4px;box-shadow:inset -2px 0 #fff7cd,inset 0 1px #fff7cd77;
+}
+#game-hud #attack-progress::-moz-progress-bar {background:var(--beat);border-radius:4px}
+#game-hud #combat-deck #attack-timing.swinging {
+  border-color:#daa456; color:#ffe4ab;
+}
+#game-hud #combat-deck #attack-time {font-variant-numeric:tabular-nums;font-weight:700}
+#game-hud #combat-deck #auto-status:not(.paused) {
+  background:#103f36; color:#b5ffdf; border-color:#52b194;
+}
+#game-hud #combat-deck #auto-status.paused {
+  background:#632d21; color:#ffe0bf; border-color:#df8b60;
 }
 #game-hud #combat-deck #skill-bar .skill-slot.empty {
   background:var(--wood) 100% 50% / 300% 300% no-repeat;

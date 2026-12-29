@@ -15,6 +15,10 @@ test('274 좁은 가로 화면의 대상 정보와 집중 사냥 표시가 조�
   await expect(page.locator('#auto-status')).toBeVisible();
   for(const [width,height] of [[568,320],[640,360],[740,360],[844,390]]){
     await page.setViewportSize({width,height});
+    const beat=page.locator("#attack-progress");
+    await expect(beat).toHaveCSS("appearance","none");
+    expect((await beat.boundingBox()).height).toBeGreaterThanOrEqual(7);
+    expect((await page.locator("#attack-button").boundingBox()).height).toBeGreaterThanOrEqual(44);
     const overlaps=await page.evaluate(()=>{
       const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
       const pairs=[['.vitals','#target-banner'],['.vitals','#zone'],['#zone','#target-banner'],
