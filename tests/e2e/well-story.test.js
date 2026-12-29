@@ -207,3 +207,30 @@ test('389 우물에서 전체 읽기 중 회전해도 지붕과 발끝, 수리 �
   await button.click();
   await expect(page.locator('#place-dialog')).toBeHidden();
 });
+
+test('397 두 의뢰를 번갈아 읽어도 장부와 고정쇠 위치가 바뀌지 않는다', async ({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await visit(page,'workshop',{hunt:'done',well:'workshop',provisionStage:'active'});
+  const pin = page.locator('[data-place-action=take-pin]');
+  const book = page.locator('[data-place-action=provision-inspect]');
+  for(const viewport of [{width:320,height:568},{width:568,height:320},{width:1280,height:800}]) {
+    await page.setViewportSize(viewport);
+    for(const id of ['take-pin','provision-inspect']) {
+      await page.locator('[data-preview='+id+']').click();
+      await page.locator('#talk-next').click();
+      if(id==='provision-inspect') {
+        await expect(page.locator('.ledger-prints:visible')).toBeInViewport({ratio:1});
+        const y = (await book.boundingBox()).y;
+        await page.locator('#talk-next').click();
+        if(viewport.width < 600) expect(Math.abs((await book.boundingBox()).y - y)).toBeLessThan(2);
+      }
+      await expect(pin).toBeInViewport({ratio:1});
+      await expect(book).toBeInViewport({ratio:1});
+      expect((await pin.boundingBox()).x).toBeLessThan((await book.boundingBox()).x);
+    }
+  }
+  await expect(book).toHaveAttribute('aria-disabled','false');
+  await book.click();
+  await expect(page.locator('#place-dialog')).toBeHidden();
+  await expect(page.locator('#world')).toHaveAttribute('data-well-state','workshop');
+});

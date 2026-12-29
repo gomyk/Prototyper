@@ -1026,3 +1026,35 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
 @media (max-height:510px) and (min-width:520px) {
   #place-dialog[data-place=well] #place-text.reading-all {max-height:calc(100svh - 225px)}
 }
+
+/* Keep the two workshop errands under their own tabs, even after a preview. */
+#place-dialog[data-place=workshop]:has([data-place-action=take-pin]):has([data-place-action=provision-inspect]) {
+  #place-topics, #place-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+    gap:5px;
+  }
+  :is([data-place-action=take-pin],[data-preview=take-pin]) {grid-area:1 / 1}
+  :is([data-place-action=provision-inspect],[data-preview=provision-inspect]) {grid-area:1 / 2}
+  #place-actions .choice-story {display:none}
+  #place-actions button {padding:4px 5px; line-height:1.25; text-align:center; word-break:keep-all}
+  @media (max-width:480px), (max-height:420px) {
+    .conversation-controls {display:none}
+    height:min(355px, 64svh);
+    @media (orientation:landscape) {height:min(355px, 100svh - 20px)}
+    #place-scroll {
+      display:flex;
+      flex-direction:column;
+      flex:1;
+    }
+    #place-scroll > * {flex-shrink:0}
+    #place-scroll .talk-controls {margin-top:auto}
+    #place-actions button {font-size:13px;min-height:44px}
+    #place-actions small {display:none}
+    #place-topics {margin-top:2px}
+  }
+  @media (max-height:360px) {
+    #place-chapter {display:none}
+    #place-text {margin:2px 0;line-height:1.35}
+  }
+}
