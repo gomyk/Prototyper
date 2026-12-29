@@ -211,7 +211,7 @@ const movement = new Map([
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
-  if(!icon.closest('#game-hud,#journal-dialog') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
+  if(!icon.closest('#game-hud,#journal-dialog,#bag-dialog,#equipment-dialog') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
 }
 
 function resetInput() {

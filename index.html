@@ -332,72 +332,76 @@
           <div><article class="journal-page" id="journal-page"></article><p class="journal-track-state" id="journal-track-state" hidden></p><button type="button" class="text-button" id="track-quest">퀘스트 추적</button> <button type="button" class="text-button" id="journal-map">현재 추적 지도</button></div>
         </div>
       </dialog>
-      <dialog id="bag-dialog" class="bag-window game-window" aria-labelledby="bag-title">
+      <dialog id="bag-dialog" class="bag-window game-window kit-window" aria-labelledby="bag-title">
         <header class="dialog-top">
           <canvas data-icon="bag" aria-hidden="true"></canvas><h2 id="bag-title">가방</h2>
           <button type="button" class="close" id="close-bag" aria-label="가방 닫기">×</button>
         </header>
         <div class="bag-meta"><span id="loot-info">가방 0 / 18칸</span><button type="button" class="text-button bag-equipment" id="bag-equipment">장비 보기</button><span class="money"><canvas data-icon="coin" aria-hidden="true"></canvas><strong id="coin-info">동전 0</strong></span></div>
-        <div class="bag-filter-bar">
-          <label for="bag-filter">강조할 물품</label>
-          <select id="bag-filter"><option value="">전체</option><option value="gear">장비</option><option value="material">재료</option><option value="potion">소모품</option></select>
-          <span id="bag-matches" role="status"></span>
-        </div>
-        <div class="bag-contents">
-          <section class="bag-grid" id="bag-grid" aria-label="가방 아이템"></section>
-          <article class="item-page">
-            <div class="item-description">
-              <strong id="item-title">가방</strong><p id="item-detail">전리품 또는 보유 장비를 고르세요.</p>
-              <p id="item-count" hidden></p>
-              <p id="item-grade" hidden></p>
-              <p id="bag-gear-meta" hidden></p>
-              <p id="bag-gear-compare" hidden></p>
-              <div class="item-actions">
-                <button type="button" class="text-button" id="bag-gear-action" hidden>장착</button>
-                <button type="button" class="text-button" id="bag-guide" aria-haspopup="dialog" hidden>도감 보기</button>
-                <button type="button" class="text-button" id="use-item" aria-describedby="item-use-note" hidden>사용</button>
-                <button type="button" class="text-button destroy-button" id="destroy-item" hidden>파괴</button>
+        <div class="bag-body">
+          <div class="bag-contents">
+            <div class="bag-stock">
+              <div class="bag-filter-bar">
+                <label for="bag-filter">강조할 물품</label>
+                <select id="bag-filter"><option value="">전체</option><option value="gear">장비</option><option value="material">재료</option><option value="potion">소모품</option></select>
+                <span id="bag-matches" role="status"></span>
               </div>
-              <div id="destroy-confirm" class="destroy-confirm" role="group" aria-label="아이템 파괴 확인" hidden>
-                <p id="destroy-note"></p>
+              <section class="bag-grid" id="bag-grid" aria-label="가방 아이템"></section>
+            </div>
+            <article class="item-page">
+              <div class="item-description">
+                <strong id="item-title">가방</strong><p id="item-detail">전리품 또는 보유 장비를 고르세요.</p>
+                <p id="item-count" hidden></p>
+                <p id="item-grade" hidden></p>
+                <p id="bag-gear-meta" hidden></p>
+                <p id="bag-gear-compare" hidden></p>
+                <div id="destroy-confirm" class="destroy-confirm" role="group" aria-label="아이템 파괴 확인" hidden>
+                  <p id="destroy-note"></p>
+                  <div class="item-actions">
+                    <button type="button" class="text-button" id="destroy-cancel">취소</button>
+                    <button type="button" class="text-button destroy-button" id="destroy-accept">파괴 확정</button>
+                  </div>
+                </div>
+                <p id="item-use-note" hidden></p>
+                <p id="bag-sale-note" hidden></p>
+                <p id="bag-feedback" role="status" hidden></p>
                 <div class="item-actions">
-                  <button type="button" class="text-button" id="destroy-cancel">취소</button>
-                  <button type="button" class="text-button destroy-button" id="destroy-accept">파괴 확정</button>
+                  <button type="button" class="text-button" id="bag-gear-action" hidden>장착</button>
+                  <button type="button" class="text-button" id="bag-guide" aria-haspopup="dialog" hidden>도감 보기</button>
+                  <button type="button" class="text-button" id="use-item" aria-describedby="item-use-note" hidden>사용</button>
+                  <button type="button" class="text-button destroy-button" id="destroy-item" hidden>파괴</button>
                 </div>
               </div>
-              <p id="item-use-note" hidden></p>
-              <p id="bag-sale-note" hidden></p>
-              <p id="bag-feedback" role="status" hidden></p>
-            </div>
-          </article>
-        </div>
-        <section id="echo-pocket" class="item-page" hidden>
-          <strong>빛실 씨앗</strong><p id="echo-pocket-note">광장 우물의 물길에 심는 퀘스트 아이템</p>
-          <button type="button" class="text-button" id="use-echo-seed">우물에 빛실 씨앗 심기</button>
-        </section>
-        <div class="bag-foot">
-          <div class="hunt-count"><span id="manual-count">일반 처치 0</span><span id="auto-count">집중 사냥 처치 0</span></div>
-          <label class="auto-option"><input id="auto-skills" type="checkbox"> 집중 사냥에서 배운 기술 사용</label>
-          <p id="skill-detail"></p>
-          <span id="save-status">이 브라우저에 저장</span>
+            </article>
+          </div>
+          <section id="echo-pocket" class="item-page" hidden>
+            <strong>빛실 씨앗</strong><p id="echo-pocket-note">광장 우물의 물길에 심는 퀘스트 아이템</p>
+            <button type="button" class="text-button" id="use-echo-seed">우물에 빛실 씨앗 심기</button>
+          </section>
+          <div class="bag-foot">
+            <div class="hunt-count"><span id="manual-count">일반 처치 0</span><span id="auto-count">집중 사냥 처치 0</span></div>
+            <label class="auto-option"><input id="auto-skills" type="checkbox"> 집중 사냥에서 배운 기술 사용</label>
+            <p id="skill-detail"></p>
+            <span id="save-status">이 브라우저에 저장</span>
+          </div>
         </div>
       </dialog>
-      <dialog id="equipment-dialog" class="equipment-window game-window" aria-labelledby="equipment-title">
+      <dialog id="equipment-dialog" class="equipment-window game-window kit-window" aria-labelledby="equipment-title">
         <header class="dialog-top">
           <canvas data-icon="charm" aria-hidden="true"></canvas><h2 id="equipment-title">캐릭터와 장비</h2>
           <button type="button" class="text-button" id="equipment-back-bag" hidden>가방으로 돌아가기</button>
           <button type="button" class="close" id="close-equipment" aria-label="장비 창 닫기">×</button>
         </header>
-        <div class="sheet-identity">
-          <canvas id="sheet-portrait" aria-hidden="true"></canvas>
-          <div><h3 id="sheet-name"></h3><p id="sheet-xp"></p><progress id="sheet-progress" aria-label="다음 레벨 진행도" max="1" value="0"></progress><p id="sheet-level-gain">직업별 자동 성장</p></div>
-        </div>
         <div class="sheet-tabs" role="group" aria-label="캐릭터 창 보기">
           <button type="button" class="text-button" id="stats-pane-tab" aria-controls="stats-pane" aria-pressed="false">캐릭터 정보</button>
           <button type="button" class="text-button" id="gear-pane-tab" aria-controls="gear-pane" aria-pressed="true">장비</button>
         </div>
         <div class="equipment-pages" id="equipment-pages" data-pane="gear">
           <section class="sheet-panel" id="stats-pane">
+            <div class="sheet-identity">
+              <canvas id="sheet-portrait" aria-hidden="true"></canvas>
+              <div><h3 id="sheet-name"></h3><p id="sheet-xp"></p><progress id="sheet-progress" aria-label="다음 레벨 진행도" max="1" value="0"></progress><p id="sheet-level-gain">직업별 자동 성장</p></div>
+            </div>
             <div class="sheet-resources"><span id="sheet-health"></span><span id="sheet-mana"></span></div>
             <h3 class="growth-heading">기본 능력치 <small>다음 레벨 자동 성장</small></h3>
             <dl id="attributes"></dl>

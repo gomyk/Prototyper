@@ -117,7 +117,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
       const title = document.createElement('strong');
       const rank = upgradeLevel(player, slot);
       title.textContent = item.name + (rank ? ' +' + rank : '');
-      title.style.color = itemRarity(item).color;
+      title.style.setProperty('--rarity', itemRarity(item).color);
       const label = document.createElement('small');
       label.textContent = itemRarity(item).label + ' · ' + name + (equipped ? ' · 장착 중' : ' · 보관 중') + ' · 내구 ' + condition + '/' + MAX_DURABILITY;
       label.classList.toggle('worn', condition <= 25);
@@ -128,9 +128,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
         pending = false;
         feedback = '';
         paint(currentGame);
-        if (window.matchMedia('(pointer: coarse)').matches && !ui['equipment-state'].hidden) {
-          ui['equipment-state'].scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        }
+        ui['owned-gear-detail'].scrollTop = 0;
       });
       return button;
     }));
@@ -140,6 +138,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
     currentGame = game;
     const player = game.player;
     const health = '체력 ' + Math.ceil(player.health) + ' / ' + maxHealth(player);
+    ui['sheet-mana'].classList.toggle('energy', resourceName(player) === '기력');
     const mana = resourceName(player) + ' ' + Math.floor(player.mana) + ' / ' + maxMana(player);
     if (ui['sheet-health'].textContent !== health) ui['sheet-health'].textContent = health;
     if (ui['sheet-mana'].textContent !== mana) ui['sheet-mana'].textContent = mana;
@@ -198,7 +197,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
     const equipped = isEquipped(player, selected);
     const rank = upgradeLevel(player, selected);
     ui['equipment-name'].textContent = item.name + (rank ? ' +' + rank : '');
-    ui['equipment-name'].style.color = itemRarity(item).color;
+    ui['equipment-name'].style.setProperty('--rarity', itemRarity(item).color);
     const statText = { power: '기본 공격력 +', haste: '공격 속도 +', health: '최대 체력 +', mana: '최대 ' + resourceName(player) + ' +', mitigation: '피해 감소 +', skill: '기술 위력 +' };
     const benefits = Object.keys(item.stats).map(key => {
       const bonus = itemStat(player, selected, key);
@@ -207,7 +206,6 @@ export function createEquipmentView(ui, renderer, applyAction) {
     });
     ui['equipment-effect'].textContent = GEAR_SLOTS[item.gearSlot].name + ' · ' + benefits.join(' · ');
     ui['equipment-grade'].textContent = [itemRarity(item).label, item.level ? '필요 레벨 ' + item.level : '', item.source,setDescription(player,item)].filter(Boolean).join(' · ');
-    ui['equipment-grade'].style.color = itemRarity(item).color;
     const comparison = gearComparison(player, selected);
     ui['equipment-compare'].textContent = durability(player, selected) === 0
       ? '내구도 0 · 대장간에서 수리하면 장비 효과가 돌아옵니다.'
@@ -253,6 +251,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
 
   function setPane(pane) {
     ui['equipment-pages'].dataset.pane = pane;
+    ui['stats-pane'].scrollTop = 0;
     ui['gear-pane-tab'].setAttribute('aria-pressed', String(pane === 'gear'));
     ui['stats-pane-tab'].setAttribute('aria-pressed', String(pane === 'stats'));
   }

@@ -266,10 +266,9 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     if (ui['bag-feedback'].textContent !== bagFeedback) ui['bag-feedback'].textContent = bagFeedback;
     ui['bag-feedback'].hidden = !bagFeedback;
     ui['item-title'].textContent = title;
-    ui['item-title'].style.color = gear ? itemRarity(info).color : '';
+    ui['item-title'].style.setProperty('--rarity', gear ? itemRarity(info).color : '');
     ui['item-grade'].hidden = !gear;
     ui['item-grade'].textContent = gear ? [itemRarity(info).label, info.level ? '필요 레벨 ' + info.level : '', info.source,setDescription(player,info)].filter(Boolean).join(' · ') : '';
-    ui['item-grade'].style.color = gear ? itemRarity(info).color : '';
     ui['bag-gear-action'].disabled = gear && !equipped && (info.level ?? 1) > player.level;
     ui['item-count'].hidden = count < 2;
     ui['item-count'].textContent = count > 1 ? '이 칸에 ' + count + '개' : '';
@@ -379,7 +378,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     pendingDestroy = null;
     bagFeedback = '';
     bagDetails(currentGame.player);
-    if (touchInput.matches) ui['item-title'].closest('.item-description').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    ui['item-title'].closest('.item-page').scrollTop = 0;
+    bag.querySelector('.bag-body').scrollTop = 0;
   }
 
   function updateBag(action, selection, key) {

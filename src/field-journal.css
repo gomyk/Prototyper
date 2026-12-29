@@ -266,7 +266,7 @@ body[data-resource=energy] #game-hud .action small.low-mana {color:#ffe481}
 
 /* Ivory paper and brass. The grain is one small, repeated static texture.
    No filters on the world canvas or the live minimap. */
-#game-hud, #skills-dialog, #journal-dialog {
+#game-hud, #skills-dialog, #journal-dialog, .kit-window {
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .11 0 0 0 .22 -.06'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
   --paper:var(--grain),linear-gradient(150deg,#fffcf2 12%,#f8edda 67%,#e5cfa9);
   --brass:linear-gradient(135deg,#fff3c8 1%,#b48a50 28%,#724e2f 47%,#e8cf97 72%,#8a5d33);
@@ -344,7 +344,7 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
   #game-hud #skill-keys {gap:2px}
   #game-hud #skill-bar .slot-name {word-spacing:-.12em;letter-spacing:-.04em}
 }
-#journal-dialog {
+#journal-dialog, .kit-window {
   color:#362d22;background:var(--paper);border:1px solid #504331;
   border-radius:16px;box-shadow:var(--lift),0 12px 42px #170e086e;text-shadow:none;
 }
@@ -403,4 +403,163 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
 #game-hud #health-number {display:grid;place-items:center;line-height:1}
 @media (min-width:821px) and (min-height:461px) and (pointer:fine){
   #game-hud #health-number {display:block;line-height:14px}
+}
+
+/* Inventory and character book. The list and the facing page scroll separately. */
+.kit-window[open] {
+  display:flex;flex-direction:column;overflow:hidden;gap:8px;max-width:calc(100vw - 16px);
+  font-variant-numeric:tabular-nums;scroll-padding:0;
+}
+.kit-window .dialog-top {
+  position:static;z-index:auto;flex:none;background:none;padding:0 0 6px;margin:0;
+  color:inherit;border-color:#b99a69;box-shadow:0 1px #fff9;
+}
+#bag-dialog .dialog-top {grid-template-columns:32px 1fr 44px}
+.kit-window .dialog-top canvas {image-rendering:auto}
+.kit-window :is(.text-button,.close,select) {
+  min-height:42px;border-radius:8px;border:1px solid #ab9066;color:#4d3821;
+  background:linear-gradient(#fffef7,#f7ead0);text-shadow:none;box-shadow:0 1px 1px #56371930;
+  text-align:center;align-items:center;margin:0;line-height:1.25;
+}
+.kit-window .text-button {font-size:13px;font-weight:650;padding:4px 10px;white-space:nowrap}
+.kit-window :is(.text-button,.close,select):hover {border-color:#725635;filter:brightness(.96)}
+.kit-window :is(button,select):focus-visible {outline:2px solid #187095;outline-offset:-3px}
+.kit-window .item-actions {gap:6px}
+.kit-window .item-actions .text-button {flex:1;min-width:44px;padding-inline:6px;min-height:44px}
+.kit-window :is(#bag-gear-action,#use-item,#use-echo-seed,#equipment-state,.sheet-tabs [aria-pressed=true]) {
+  background:linear-gradient(150deg,#366561,#234340);color:#fff9ed;border-color:#193934;
+  box-shadow:inset 0 0 0 2px #294d47,inset 0 0 0 3px #edca8561;
+}
+.kit-window .text-button:disabled {opacity:.68;filter:grayscale(1)}
+.kit-window .destroy-button {color:#943825;background:#fff4e7;border-color:#c79b82;flex:0 0 auto}
+.kit-window .destroy-confirm {background:#fae9d9;border:1px solid #c18461;border-radius:7px;padding:7px}
+.kit-window .destroy-confirm p {margin:0 0 6px;color:#792f1b}
+.kit-window .destroy-confirm .destroy-button {background:#933d29;color:white}
+.kit-window :is(.bag-body,.bag-grid,.item-page,.equipment-list,.equipment-detail,#stats-pane) {
+  overflow:auto;scrollbar-width:thin;scrollbar-color:#ac9164 #efe2c9;min-height:0;
+}
+#bag-dialog {width:min(696px,calc(100vw - 16px))}
+#bag-dialog .bag-meta {margin:0;gap:10px;flex-wrap:wrap}
+#bag-dialog .money {color:#81501d}
+#bag-dialog .bag-contents {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.bag-stock {display:flex;flex-direction:column;min-height:0}
+#bag-dialog .bag-filter-bar {color:#59432e;margin-bottom:5px}
+#bag-dialog #bag-filter {background:#fffcf4;color:#47311c;padding:4px;min-height:38px}
+#bag-dialog .bag-grid {align-content:start;grid-auto-rows:max-content;padding:2px}
+#bag-dialog .bag-cell {
+  border-radius:7px;background:#dccba87d;border:1px solid #b998693f;box-shadow:inset 0 2px 3px #5a361b14;
+  scroll-margin:2px;
+}
+#bag-dialog .bag-cell.filled {
+  background:radial-gradient(#fffdeb,#f7ecd6 65%,#d8c096);border:1px solid #a98a5f;
+  box-shadow:inset 0 -3px color-mix(in srgb,var(--item-rarity,#ffeec8) 70%,#665036),0 1px 1px #58452538;
+}
+#bag-dialog .bag-cell[aria-pressed=true] {
+  background:radial-gradient(#51756c,#203735);border-color:#1f3331;opacity:1;
+  box-shadow:inset 0 0 0 2px #ecc77e,0 0 0 1px #213c36;
+}
+#bag-dialog .bag-worn,#bag-dialog .bag-count {border-radius:4px;background:#203c36ef;color:#fff8e9}
+.kit-window :is(.item-page,.equipment-detail,#stats-pane) {
+  border:1px solid #c3a984;border-radius:3px 9px 9px 3px;padding:12px;
+  background:var(--grain),linear-gradient(90deg,#eee0c8,#fffcf2 6%,#fffaf0);
+  color:#443527;font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;
+}
+#bag-dialog .item-description {padding:0;color:inherit;scroll-margin:0}
+#bag-dialog .item-description>p {font-size:inherit;color:inherit;margin:5px 0}
+.kit-window :is(#item-title,#equipment-name,.equipment-slot strong) {
+  color:color-mix(in srgb,var(--rarity,#735637) 34%,#201b15);
+  font-size:16px;line-height:1.35;
+}
+.kit-window :is(#item-title,#equipment-name) {
+  display:block;padding:0 0 6px 10px;border-bottom:1px solid #d8c3a0;position:relative;
+}
+.kit-window :is(#item-title,#equipment-name)::before {
+  content:'';position:absolute;top:3px;bottom:8px;left:0;width:4px;border-radius:1px;
+  background:color-mix(in srgb,var(--rarity,#ad7436) 73%,#3b2c20);
+}
+#bag-dialog .item-description #bag-gear-compare,#equipment-dialog #equipment-compare {
+  background:#e6efe5;color:#20493e;border-left:3px solid #508075;padding:5px 7px;
+}
+#bag-dialog .item-description #bag-sale-note {color:#82501b}
+#bag-dialog .item-description #bag-feedback,#equipment-dialog #equipment-feedback {font-weight:bold;color:#23483d}
+#bag-dialog .item-description>.item-actions:has(button:not([hidden])),#owned-gear-detail>.item-actions:has(button:not([hidden])) {
+  position:sticky;bottom:-12px;background:#fffaf0;box-shadow:0 -1px #c0aa86;
+  padding:6px 0;margin:4px 0 -6px;
+}
+#bag-dialog :is(.bag-foot,#save-status,#echo-pocket-note) {color:#604f3c}
+#bag-dialog .bag-foot {border-color:#bca37b;font-size:12px}
+#bag-dialog .auto-option {display:flex;align-items:center;gap:6px;min-height:38px;cursor:pointer}
+#auto-skills {width:18px;height:18px;accent-color:#2e554d}
+#equipment-dialog {width:min(730px,calc(100vw - 16px))}
+#equipment-dialog .sheet-identity {
+  margin:0;border:none;background:none;padding:2px;gap:12px;
+}
+#equipment-dialog #sheet-portrait {
+  background:radial-gradient(#edd6ab,#a98a58);border:2px solid #fff8e9;box-shadow:0 0 0 1px #a0855a;
+  border-radius:50%;flex:none;height:54px;width:54px;
+}
+#equipment-dialog .sheet-identity :is(h3,p),#equipment-dialog .sheet-panel h3 {color:#42301e}
+#equipment-dialog .sheet-identity>div {flex:1}
+#equipment-dialog #sheet-progress {accent-color:#34665c}
+#equipment-dialog .sheet-identity {margin-bottom:8px}
+#equipment-dialog .sheet-identity p {font-size:12px}
+#equipment-dialog .sheet-tabs {margin:0;gap:6px}
+#equipment-dialog .equipment-pages {display:grid;min-height:0;grid-template-rows:minmax(0,1fr)}
+#equipment-dialog #gear-pane {padding:0;border:none;background:none;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr) auto;row-gap:2px}
+#equipment-dialog .equipment-slot {
+  border:1px solid #c3aa82;border-radius:7px;background:#fffaf0;padding:7px;color:#47341f;gap:8px;
+}
+#equipment-dialog .equipment-slot canvas {width:38px;height:38px}
+#equipment-dialog .equipment-slot strong {font-size:13px}
+#equipment-dialog .equipment-slot small {font-size:11px;color:#664e35}
+#equipment-dialog .equipment-slot .worn,#equipment-dialog .decrease {color:#98321c}
+#equipment-dialog .equipment-slot[aria-pressed=true] {background:#284944;border-color:#243c36;box-shadow:inset 3px 0 #cf9d50}
+#equipment-dialog .equipment-slot[aria-pressed=true] strong {color:var(--rarity,#fff4df)}
+#equipment-dialog .equipment-slot[aria-pressed=true] small {color:#fff2dc}
+#equipment-dialog .equipment-slot[aria-pressed=true] .worn {color:#ffb997}
+#equipment-dialog .sheet-resources span {background:#f6dfd3;color:#832d21;border-radius:5px;font-size:12px}
+#equipment-dialog #sheet-mana {background:#deebf6;color:#225486}
+#equipment-dialog #sheet-mana.energy {background:#ffe49a;color:#663e08}
+#equipment-dialog #attributes div {background:#f3e9d5;border-color:#d1b991;border-radius:5px}
+#equipment-dialog #attributes .primary {background:#f4dca9;border-color:#a37a3e}
+#equipment-dialog :is(#attributes dt,.stat-rows dd,#stat-help,#stat-help summary) {color:#49351d}
+#equipment-dialog :is(.growth-heading small,#attributes small,#combat-ratings small:not(.decrease),.stat-rows .has-gear-bonus) {color:#206451}
+#equipment-dialog .stat-rows div {border-color:#d9c8aa}
+#equipment-dialog .stat-rows {font-size:13px}
+#equipment-dialog #stat-help summary {min-height:44px;font-weight:bold}
+
+@media(max-width:600px),(max-height:610px) {
+  .kit-window.game-window[open] {max-height:calc(100svh - 14px);padding:9px;gap:5px}
+  .kit-window .dialog-top {padding:0 0 3px}
+  .kit-window :is(.item-page,.equipment-detail,#stats-pane) {padding:8px;font-size:12px;line-height:1.4}
+  #bag-dialog .item-description>.item-actions:has(button:not([hidden])),#owned-gear-detail>.item-actions:has(button:not([hidden])) {bottom:-8px}
+  #equipment-dialog .equipment-slot {padding:4px}
+  #bag-dialog .bag-contents {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+}
+@media(max-width:500px) {
+  #bag-dialog .bag-contents {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:clamp(335px,calc(100svh - 140px),700px)}
+  #bag-dialog .bag-grid {max-height:clamp(96px,calc(100svh - 458px),370px)}
+  #bag-dialog .bag-meta {gap:5px}
+  #bag-dialog .bag-cell {min-height:40px}
+  #equipment-dialog #gear-pane {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;gap:5px}
+  #equipment-dialog .equipment-detail {max-height:40svh}
+  #equipment-dialog .stat-rows {font-size:11px}
+}
+@media(min-width:501px) and (max-height:500px) {
+  .kit-window.game-window[open] {display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr)}
+  .kit-window .dialog-top {grid-column:1/-1;grid-row:1;display:flex;gap:5px}
+  .kit-window .close {margin-left:auto;width:44px}
+  #bag-dialog .bag-meta,#equipment-dialog .sheet-tabs {grid-column:1/-1;grid-row:1;justify-self:end;margin-right:50px;z-index:1}
+  #equipment-dialog .sheet-tabs {min-width:188px}
+  #equipment-dialog .sheet-identity {padding-bottom:8px}
+  #bag-dialog .bag-body,#equipment-dialog .equipment-pages {grid-column:1/-1;grid-row:2}
+  #bag-dialog .bag-contents {height:calc(100svh - 92px)}
+  #equipment-dialog:has(#equipment-back-bag:not([hidden])) .dialog-top h2 {display:none}
+  #equipment-dialog .sheet-tabs .text-button {padding-inline:5px}
+  #bag-dialog .bag-grid {gap:3px}
+  #bag-dialog .bag-cell {min-height:40px}
+  #bag-dialog .item-description>p {margin:2px 0;line-height:1.34}
+  #bag-dialog .bag-contents>.item-page {word-break:keep-all;letter-spacing:-.025em}
+  #bag-dialog .item-description #bag-gear-compare {padding:3px 5px}
+  #bag-dialog .bag-contents {grid-template-columns:minmax(245px,.92fr) minmax(0,1.08fr)}
 }
