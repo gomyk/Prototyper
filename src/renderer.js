@@ -474,7 +474,7 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
   }
   const bounds=terrainView(ctx);
   const face=faceBounds(player,art.actorHeight(player.classId));
-  if(!game.fallen)obstacles.push(face);
+  if(!game.fallen)obstacles.push({...face,bottom:player.y+3});
   const actors = art.foreground(ctx, phase, player);
   hiveScene(ctx,bounds,PLACES.hive,actors,game,phase==='color',reducedMotion);
   const floating = [];
@@ -692,7 +692,7 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const placeDialog = document.getElementById('place-dialog');
   let talkPanel;
   const panels = document.querySelectorAll(
-    '#game-hud .vitals, #target-banner, #zone, #map-toggle, .quick-menu, #quest-tracker, #skill-bar, #interaction-hint'
+    '#game-hud .vitals, #target-banner, #zone, #map-toggle, .quick-menu, #quest-tracker, #skill-bar, #interaction-hint, #toast, #loot-log'
   );
   const combatText = createCombatTextLayer(document.getElementById('combat-text'));
   let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
@@ -729,6 +729,7 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const phase = forestOpen(game) ? 'color' : game.quests.well === 'restored' ? 'moss' : 'gray';
     const hud = [];
     for(const panel of panels){
+      if (panel.hidden || (panel.id==='loot-log' && !panel.childElementCount)) continue;
       const box=hudBox(panel.getBoundingClientRect(),camera);
       if(box && getComputedStyle(panel).visibility==='visible')hud.push(box);
     }

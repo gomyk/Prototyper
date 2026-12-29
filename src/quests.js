@@ -671,7 +671,7 @@ export function objectives(game) {
     : quests.hunt === 'available' ? { hint: 'E로 모아와 대화', touchHint: '모아 이름을 탭해 대화' }
     : quests.hunt !== 'hunt' || ready ? {}
     : !patrolCorpses.length ? firstAttackGuide(game)
-    : readyToLoot ? { hint: 'E로 노란 표식의 장작 줍기', touchHint: '노란 표식이나 조사 버튼을 눌러 장작 줍기' }
+    : readyToLoot ? { hint: 'E로 노란 표식의 장작 줍기', touchHint: '노란 표식을 탭해 줍기' }
     : { hint: '미니맵을 따라 노란 표식의 시체에 접근' };
   const training = {
     available: '훈련관 단에게 첫 기술 의뢰 받기',

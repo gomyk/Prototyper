@@ -311,6 +311,11 @@ test.describe('320px에서 새 캐릭터', () => {
       game.drops.push({id:'logs',kind:'wolf',x:821,y:470,coins:2,lifetime:50,questHunt:true});
     });
     await expect(page.locator('#interaction-hint')).toHaveAccessibleName('장작 줍기');
+    const card = page.locator('#quest-tracker');
+    await expect(card).toContainText('노란 표식을 탭해 줍기');
+    await expect(card.locator('.tracked .quest-count')).toHaveCount(2);
+    expect((await card.boundingBox()).height).toBeLessThanOrEqual(54);
+    expect((await card.locator('.objective-open').boundingBox()).height).toBeGreaterThanOrEqual(44);
     const wood = await page.locator('#interaction-art').evaluate(el=>el.toDataURL());
     await worldTap(page,792,454);
     await expect(page.locator('#loot-log canvas[data-loot-art=firewood]')).toBeVisible();

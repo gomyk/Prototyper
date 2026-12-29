@@ -470,6 +470,7 @@ function paintUI() {
     : '마을 남쪽의 훈련관 단에게 기술을 배울 수 있습니다. 일지의 직업 기술을 추적하세요.';
   ui['interaction-hint'].hidden = !nearby && !nearbyDrop;
   const patrolLoot = isPatrolDrop(game, nearbyDrop);
+  ui['quest-tracker'].classList.toggle('wood-in-reach', Boolean(patrolLoot));
   if (nearby || nearbyDrop) {
     const art = ui['interaction-art'];
     const key = (nearby || (patrolLoot ? 'firewood' : 'loot')) + '-' + forestOpen(game);

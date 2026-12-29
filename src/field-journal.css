@@ -1081,3 +1081,12 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
 @media (pointer:coarse), (max-width:600px), (max-height:480px) {
   #game-hud #interaction-hint #hint-key {display:none}
 }
+
+@media (max-width:480px) and (orientation:portrait) and (pointer:coarse) {
+  #quest-tracker.wood-in-reach .tracked[data-quest=hunt] {
+    .quest-category, strong, .objective-next {display:none}
+    p {margin:0;padding-right:9px}
+    .objective-hint {margin-top:3px}
+    .objective-open {min-height:44px}
+  }
+}
