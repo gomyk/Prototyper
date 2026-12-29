@@ -4,7 +4,7 @@ import {hiveScene,hitsDish} from './hive-scene.js';
 import {drawSlash} from './melee-art.js';
 import {bossLayer,faceOverlap} from './boss-layer.js';
 import {terrainView} from './landscape.js';
-import {actorVisible} from './scene-art-layout.js';
+import {actorVisible, WELL_MASK} from './scene-art-layout.js';
 import {awaitingContact} from './motion.js';
 import {drawBolt} from './projectile.js';
 import {speakingFace,shadeConversation,openingFrame,villagerOpacity,childPose} from './conversation-light.js';
@@ -748,6 +748,10 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     return { x: (clientX - camera.left) / camera.zoom + camera.x, y: (clientY - camera.top) / camera.zoom + camera.y };
   }
 
+  const wellPath = new Path2D();
+  for (const [x,y] of WELL_MASK.points) wellPath.lineTo(x,y);
+  wellPath.closePath();
+
   function placeAt(game, point, nearby) {
     const reachable = Object.keys(PLACES).filter(id => distance(game.player, PLACES[id]) <= INTERACTION_RANGE);
     ctx.save();
@@ -757,10 +761,16 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
       return text && Math.abs(point.y - text.y) <= 12 &&
         Math.abs(point.x - text.x) <= ctx.measureText(PLACES[id].name).width / 2 + 10;
     });
+    // Pointer coordinates already include camera zoom and device scaling.
+    ctx.resetTransform();
+    const wellHit = reachable.includes('well') && ctx.isPointInPath(wellPath, point.x, point.y);
     ctx.restore();
     if (named) return named;
+    if (wellHit) return 'well';
     return reachable.find(id => {
       const place = PLACES[id];
+      if (id === 'workshop' && Math.abs(point.x-place.x) <= 25 &&
+          point.y >= place.y-100 && point.y <= place.y) return true;
       if(id==='hive' && hitsDish(point,place))return true;
       // The navigation point is the clear space in front of the prop.
       if((id==='apiary'||id==='hive') && Math.abs(point.x-place.x)<(id==='apiary'?65:52)

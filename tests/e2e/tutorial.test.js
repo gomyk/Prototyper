@@ -283,6 +283,24 @@ test.describe('320px에서 새 캐릭터', () => {
     await expect(reminder).toBeHidden();
   });
 
+  test('396 작업장 문짝을 터치한다', async ({page}) => {
+    await loadTutorial(page, game => {
+      Object.assign(game.player, {x:447,y:400});
+      Object.assign(game.quests, {hunt:'done', well:'workshop', provisionStage:'active'});
+    });
+    await worldTap(page, 404, 307);
+    await expect(page.getByRole('dialog', {name:'작업장'})).toBeVisible();
+  });
+
+  test('396 광장 우물 지붕을 터치한다', async ({page}) => {
+    await loadTutorial(page, game => {
+      Object.assign(game.player, {x:292,y:567});
+      game.quests.well = 'inspect';
+    });
+    await worldTap(page, 292, 400);
+    await expect(page.getByRole('dialog', {name:'광장 우물'})).toBeVisible();
+  });
+
   test('62 화면에 그린 NPC 이름을 터치해 대화한다', async ({ page }) => {
     await loadTutorial(page, () => {});
     await worldTap(page, PLACES.caretaker.x, PLACES.caretaker.y - 72);
