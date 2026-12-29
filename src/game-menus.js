@@ -39,7 +39,9 @@ function questNotes(game, entry) {
     const note = entry.done
       ? '작업장 앞 상인 류에게 전리품을 팔고 다음 사냥에 쓸 물약을 살 수 있습니다.'
       : game.quests.hunt === 'available' ? '우물지기 모아와 대화해 동쪽 짐수레 길의 사정을 들어보세요.'
-      : entry.stage === '보고 가능' ? '장작을 다 모았어요. 모아에게 돌아가세요.'
+      : entry.stage === '보고 가능' ? (game.quests.askedNaru
+        ? '밤빵 하나면 둘이 먹겠네. 나루는 밤을 먹고 할머니는 빵을 드시고.'
+        : '나루한테 빵집 가는 길을 그려 달랬는데, 다 그렸으려나?')
       : '동문 밖 짐승을 잡고 노란 표식이 뜬 시체를 조사하면 근처에 떨어진 장작도 챙겨요.';
     return [note, '보상 · 동전 ' + HUNT_REWARD.coins + '개와 경험치 ' + HUNT_REWARD.xp];
   }
@@ -189,7 +191,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     const note = document.createElement('p');
     const reward = document.createElement('p');
     [note.textContent, reward.textContent] = questNotes(game, active);
-    if(active.id==='hunt' && game.quests.hunt==='hunt')note.textContent='프롤로그 · '+prologue+' '+note.textContent;
+    const reporting = active.id === 'hunt' && active.stage === '보고 가능';
+    if (active.id==='hunt' && game.quests.hunt==='hunt' && !reporting) note.textContent=prologue+' '+note.textContent;
     reward.className = 'reward';
     const progress = document.createElement('p');
     progress.className = 'current';
@@ -203,7 +206,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     }
     const route = document.createElement('p');
     route.className = 'journal-route';
-    route.textContent = [active.id !== 'provision' && active.id !== 'apiary' && (active.id !== 'horn' || game.quests.horn==='answer') && active.next, (touchInput.matches && active.touchHint) || active.hint].filter(Boolean).join(' · ');
+    route.textContent = [!reporting && active.id !== 'provision' && active.id !== 'apiary' && (active.id !== 'horn' || game.quests.horn==='answer') && active.next, (touchInput.matches && active.touchHint) || active.hint].filter(Boolean).join(' · ');
     route.hidden = !route.textContent;
     const category = questCategory(active.id);
     const badge = document.createElement('span');
@@ -250,6 +253,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     if(active.id==='hunt' && game.quests.hunt==='hunt'){
       const routeNote=document.createElement('p');
       routeNote.id='thread-note';
+      routeNote.classList.toggle('packed', reporting);
       routeNote.textContent=threadNote(game.quests.huntLoot,game.quests.askedNaru);
       note.after(cartCloth(game.quests.huntLoot),routeNote);
       const kills=Math.max(0,HUNT_GOAL-game.quests.huntKills);

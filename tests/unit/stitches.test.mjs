@@ -1,3 +1,4 @@
+import {HUNT_GOAL} from "../../src/rules.js";
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,fromSnapshot,snapshot} from '../../src/state.js';
@@ -159,4 +160,9 @@ test('353 무슨 빵인지 물어본 캐릭터만 귀환 때 밤빵을 떠올린
     g.quests.hunt='done';
     assert.equal(villageMemories(g).some(e=>e.text.includes('밤빵')),askedNaru);
   }
+});
+
+test('410 마지막 묶음 표시는 보고 안내나 다음 경험치를 반복하지 않는다',()=>{
+  assert.match(threadNote(15),/1개 더/);
+  assert.equal(threadNote(HUNT_GOAL),'장작 묶음 4/4');
 });

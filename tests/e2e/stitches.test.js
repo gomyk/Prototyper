@@ -130,3 +130,22 @@ test('323 나루가 한 번 그린 꼬리는 다시 읽거나 모션을 줄여�
   await page.locator('[data-place-action=finish-hunt]').click();
   await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
 });
+
+test('410 귀환 일지에 보고와 길 안내가 한 번씩 보인다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:846,y:465});
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16,askedNaru:true});
+  g.pinnedQuest='hunt';
+  await page.setViewportSize({width:568,height:320});
+  await enter(page,g);
+  await page.keyboard.press('j');
+  const journal=page.locator('#journal-page');
+  await expect(journal).toContainText('밤빵');
+  await expect(journal).not.toContainText(/잠든 개|프롤로그|돌아가/);
+  await expect(journal.locator('.current')).toContainText('모아에게 순찰 보고');
+  await expect(journal.locator('.journal-route')).toContainText('포석길');
+  await expect(journal.locator('.reward')).toBeInViewport({ratio:1});
+  await expect(journal.locator('.journal-route')).toBeInViewport({ratio:1});
+  await page.locator('#journal-map').click();
+  await expect(page.locator('#map-dialog')).toBeVisible();
+});

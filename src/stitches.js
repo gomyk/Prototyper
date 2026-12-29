@@ -16,6 +16,7 @@ function clueAt(found,asked){
   return discoveries[found-1];
 }
 export function threadNote(count,asked=false){
+  if(count>=HUNT_GOAL)return '장작 묶음 '+discoveries.length+'/'+discoveries.length;
   const found=Math.floor(count/interval);
   const clue=found?clueAt(found,asked):'풀밭에 굴러간 장작을 챙기자.';
   const next=count<HUNT_GOAL?' · '+(interval-count%interval)+'개 더 주우면 경험치 +'+THREAD_XP:'';
