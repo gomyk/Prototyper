@@ -346,3 +346,9 @@ body canvas[data-flask],.kit-window #item-title canvas[data-flask] {image-render
   #map-dialog .map-legend {gap:4px 8px}
   #map-dialog #large-map {aspect-ratio:auto;height:100%;width:100%}
 }
+
+#journal-dialog .journal-seal[data-landmark] {image-rendering:auto}
+#journal-dialog .journal-seal[data-portrait] {
+  border:1px solid #956937;border-radius:50%;
+  background:radial-gradient(circle at 50% 78%,#977046,#202336);
+}

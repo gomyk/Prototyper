@@ -211,3 +211,19 @@ test('390 전체 지도에서 지역명과 선택 의뢰 목적지 하나를 함
   await page.locator('#map-zoom').click();
   await expect.poll(()=>page.evaluate(()=>window.regionNames)).toContain('10 m');
 });
+
+test('393 벌통에서 물을 부으면 일지 그림도 가판대로 바뀐다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await start(page,3980,3826,'water');
+  const seal=page.locator('#journal-page .journal-seal');
+  await page.locator('.objective-open').click();
+  await expect(seal).toHaveAttribute('data-landmark','hive');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action="apiary-water"]:not([aria-disabled=true])').click();
+  await page.locator('.objective-open').click();
+  await expect(seal).toHaveAttribute('data-landmark','apiary');
+  await expect(seal).toBeInViewport({ratio:1});
+  await expect(page.locator('#journal-page')).toContainText('답장');
+});

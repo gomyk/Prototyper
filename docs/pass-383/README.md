@@ -49,3 +49,6 @@
 [320 전체](map392320all.png) · [320 주변](map392320near.png) · [568 전체](map392568all.png) · [1280 전체](map3921280all.png)
 
 지도 막대는 직선거리, 의뢰 안내는 경로 길이다. 한 칸 100m인 격자는 전체 지도의 지형 밖에만 보인다. 세로에서 100m, 더 작게 그려지는 가로에서 200m 막대가 나타났고 주변 확대에서는 10m가 표시됐다.
+
+### 393 · 펼친 의뢰의 목적지
+[우물](journal393review320well.png) · [모아](journal393review320provision.png) · [훈련관 단](journal393review568training.png) · [벌통](before394journal.png). 다른 쪽을 읽고 닫아도 우물 추적이 유지된다. 모아 보고 화면에는 아직 수락 전 대사가 남아 있다.

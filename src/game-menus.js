@@ -12,8 +12,8 @@ import { villageMemories } from './memories.js';
 import { currentProvision, clothNote } from './provisions.js';
 import { trailNotes, groveNotes, prologue, scoutNote } from './chronicle.js';
 import { HUNT_GOAL, HUNT_REWARD, QUEST_XP } from './rules.js';
-import { CLASSES } from './world.js';
-import { canTrackQuest, objectives, questCategory, trackedQuest } from './quests.js';
+import { CLASSES, PLACES } from './world.js';
+import { canTrackQuest, objectives, questCategory, questPlace, trackedQuest } from './quests.js';
 
 import { bagCapacity, setDescription, ITEMS, MAX_DURABILITY, SHOP_STOCK, WEAPONS, durability, isEquipped, itemAt, itemRarity, materialStacks, ownedEquipmentSlots, reserveSlot, reservedItem, upgradeLevel } from './items.js';
 import { buyItem, consumableRestore, purchaseBlocker, sellItem, destroyItem, toggleEquipment, useItem } from './inventory.js';
@@ -207,7 +207,12 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     const seal = document.createElement('canvas');
     seal.setAttribute('aria-hidden','true');
     seal.className='journal-seal';
-    paintedIcon(seal,'scroll');
+    const destination=questPlace(game,active.id);
+    if (PLACES[destination]) {
+      if (PLACES[destination].kind==='person') renderer.paintPortrait(seal,destination);
+      else renderer.paintIcon(seal,'landmark',destination);
+      seal.dataset.painted='true';
+    } else paintedIcon(seal,'scroll');
     ui['journal-page'].replaceChildren(badge, seal, title, note, progress, route, reward);
     if(active.id==='provision' && clothNote(game)){
       const patch=document.createElement('p');
