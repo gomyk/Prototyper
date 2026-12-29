@@ -524,7 +524,7 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
 }
 @media(max-width:500px) {
   #bag-dialog .bag-contents {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:clamp(335px,calc(100svh - 140px),700px)}
-  #bag-dialog .bag-grid {max-height:clamp(96px,calc(100svh - 458px),370px)}
+  #bag-dialog .bag-grid {max-height:clamp(96px,calc(100svh - 398px),370px)}
   #bag-dialog .bag-meta {gap:5px}
   #bag-dialog .bag-cell {min-height:40px}
   #equipment-dialog #gear-pane {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;gap:5px}
@@ -989,3 +989,8 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
 #game-hud #fold-menu:active {filter:brightness(1.4)}
 #game-hud #fold-menu span {pointer-events:none}
 #game-hud #quick-menu[hidden] {display:none}
+
+@media (orientation:landscape) and (max-height:350px) {
+  /* The feedback and objective share the strip above the movement control. */
+  #game-hud:has(#toast:not([hidden])) #quest-tracker {display:none}
+}

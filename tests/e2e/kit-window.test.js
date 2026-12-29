@@ -63,3 +63,30 @@ for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
     await expect(page.locator('#world')).toBeFocused();
   });
 }
+
+test('382 세로 가방은 기본 세 줄이 보이고 가로 회복 뒤 의뢰로 돌아온다',async({page})=>{
+  const game=createGame('knight');
+  Object.assign(game.player,{health:18,materials:['tonic','ether','tonic']});
+  game.quests.hunt='hunt';
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,JSON.stringify(data)),[SAVE_KEY,snapshot(game)]);
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused({timeout:60000});
+  await page.locator('#bag-toggle').tap();
+  await page.locator('#bag-grid').getByRole('button',{name:/회복 물약/}).tap();
+  for(const [width,height] of [[320,568],[360,576],[375,667],[390,844]]){
+    await page.setViewportSize({width,height});
+    await expect(page.locator('#bag-grid .bag-cell')).toHaveCount(18);
+    await expect(page.locator('#bag-grid .bag-cell').last()).toBeInViewport({ratio:.99});
+    await touchTarget(page,'#use-item');
+    await touchTarget(page,'#destroy-item');
+  }
+  await page.locator('#close-bag').tap();
+  await page.setViewportSize({width:568,height:320});
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toBeVisible();
+  await page.locator('#quick-tonic').tap();
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect(tracker).toBeHidden();
+  await expect(tracker).toBeVisible({timeout:8000});
+});
