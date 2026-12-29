@@ -116,6 +116,7 @@ const sceneImages = {
   roles: './art/role-motions.png',
   icons: './art/hud-icons.png',
   cast: './art/story-cast.png',
+  paper: './art/naru-paper.webp',
   itemGray: './art/items-gray.png',
   itemRestored: './art/items-restored.png',
   expansion: './art/forest-creatures.png',
@@ -140,10 +141,13 @@ export async function loadSceneArt(onProgress) {
   let ready = 0;
   const images = {};
   await Promise.all(entries.map(async ([key, path]) => {
-    images[key] = await loadImage(path);
+    // Optional props can fall back to the paper in the original sprite.
+    if(key==='paper')images[key]=await loadImage(path).catch(()=>null);
+    else images[key] = await loadImage(path);
     onProgress?.(++ready, entries.length);
   }));
   const { people, creatures, knight, wolf, roles, icons, cast, itemGray, itemRestored, expansion, colorPeople, colorMobs, colorKnight, colorWolf, colorRoles, terrainColor, bridgeGap, trailGray, trailColor, setsGray, setsColor } = images;
+  const paper=images.paper && grayscale(images.paper,887,444);
   const terrainGray=grayscale(terrainColor,PANORAMA.width,PANORAMA.height);
   terrainGray.getContext('2d').drawImage(bridgeGap,172-PANORAMA.x,-160-PANORAMA.y);
   const mossGround = restoreMoss(terrainGray);
@@ -307,6 +311,7 @@ export async function loadSceneArt(onProgress) {
     const left = Math.round(-anchor * scale);
     const top = Math.round(-height);
     const inside = !ring || Math.hypot(entity.x-ring.x,(entity.y-ring.y)/.76)<ring.radius;
+    const holdingPaper=key==='child' && entity.paper && paper;
     const sheet = worldColored && inside ? (coloredAtlases[atlas] ?? atlases[atlas]) : atlases[atlas];
     if (bootCuts[key] && walking && !type && walkPhase !== undefined) {
       const [leg,half]=bootCuts[key];
@@ -337,7 +342,25 @@ export async function loadSceneArt(onProgress) {
         ctx.rotate(action * (type === 'cast' ? -0.12 : type === 'brace' ? -0.16 : 0.15));
         if (type === 'brace' || type === 'evade') ctx.scale(1.07, 1 - action * 0.15);
       }
+      if(holdingPaper){
+        // Hide the pointed corner of the old folded sheet above the knuckles.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left,top,Math.round(width),Math.round(height));
+        ctx.rect(3,-29,10,7);
+        ctx.clip('evenodd');
+      }
       ctx.drawImage(sheet, sx, sy, sw, sh, left, top, Math.round(width), Math.round(height));
+      if(holdingPaper)ctx.restore();
+    }
+    // Use the same snapped origin and facing as Naru's fingers.
+    if(holdingPaper){
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.translate(6,-21);
+      ctx.rotate(-.13);
+      if(entity.paper==='bag')ctx.drawImage(paper,73,83,290,300,-5,-6,13,14);
+      else ctx.drawImage(paper,440,91,411,294,-5,-6,17,13);
     }
     ctx.restore();
   }

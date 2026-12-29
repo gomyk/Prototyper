@@ -163,3 +163,17 @@ test('333 남은 시전 시간은 부동소수점 잔차를 빼고 올리되 발
   assert.equal(castTime(.00000000001),'0.1초');
   assert.equal(castTime(0),'0.0초');
 });
+
+test('380 나루가 돌아서도 손에 든 소품은 해당 대사에서만 보인다',()=>{
+  const place=PLACES.caretaker;
+  for(const side of [-1,1]){
+    const player={x:place.x+side*38,y:place.y};
+    const report={player,talkChild:true,talkPlace:'caretaker',talkZoom:1,tailThread:true};
+    const pose=childPose(report,place);
+    assert.equal(pose.facing.x,side);
+    assert.equal(pose.paper,'map');
+    assert.equal(childPose({...report,tailThread:false},place).paper,null);
+    assert.equal(childPose({player,arrival:4},place).paper,null);
+    assert.equal(childPose({player,arrival:5},place).paper,'bag');
+  }
+});

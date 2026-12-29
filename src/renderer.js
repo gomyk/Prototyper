@@ -4,7 +4,7 @@ import {terrainView} from './landscape.js';
 import {actorVisible} from './scene-art-layout.js';
 import {awaitingContact} from './motion.js';
 import {drawBolt} from './projectile.js';
-import {speakingFace,shadeConversation,openingFrame,threadCue,drawThread,villagerOpacity,childPose} from './conversation-light.js';
+import {speakingFace,shadeConversation,openingFrame,villagerOpacity,childPose} from './conversation-light.js';
 import {monsterTitle,monsterHealth,plateStyle} from './monster-plate.js';
 import {arrivalCamera,conversationCamera,trioShift} from './arrival.js';
 import {drawStatuses} from './status-art.js';
@@ -502,7 +502,6 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
       ctx.save();
       ctx.globalAlpha=child.alpha;
       art.actor(ctx,'child',child,false,game.time);
-      drawThread(ctx,child,threadCue(game));
       ctx.restore();
     }});
   }

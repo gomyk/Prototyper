@@ -12,6 +12,7 @@ export function childPose(game,place){
     x:427+((place.x+player.x)/2-427)*t,
     y:565+((place.y+player.y)/2+9-565)*t,
     facing:{x:t>.5 && player.x<place.x?-1:1,y:0},
+    paper:threadCue(game),
     alpha
   };
 }
@@ -74,32 +75,6 @@ export function threadCue(game){
     return 'bag';
   }
   return game.tailThread && game.talkChild && game.talkPlace==='caretaker'?'map':null;
-}
-
-export function drawThread(ctx,child,cue){
-  if(!cue)return;
-  ctx.save();
-  ctx.translate(child.x,child.y);
-  if(child.facing.x<0)ctx.scale(-1,1);
-  ctx.lineCap='round';
-  ctx.strokeStyle='#211f22';
-  ctx.lineWidth=1.5;
-  ctx.rotate(-.17);
-  ctx.fillStyle='#eee9df';
-  ctx.beginPath();
-  ctx.moveTo(9,-18);ctx.lineTo(19,-18);ctx.lineTo(18,-6);ctx.lineTo(9,-7);
-  ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#7c7976';
-  ctx.fillRect(10,-16,8,1);ctx.fillRect(16,-14,1,6);
-  ctx.fillRect(12,-12,3,2);
-  if(cue==='map'){
-    ctx.strokeStyle='#753d29';
-    ctx.lineWidth=.85;
-    ctx.beginPath();
-    ctx.moveTo(10,-9);ctx.lineTo(15,-11);ctx.lineTo(12,-13);ctx.lineTo(17,-15);
-    ctx.stroke();
-  }
-  ctx.restore();
 }
 
 // Keep the foreground of Naru's close-ups clear of unrelated villagers.
