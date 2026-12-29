@@ -8,8 +8,8 @@
   box-shadow:0 2px 4px #0b0c14,0 12px 35px #06081796;
   color:#fff0d8;
 }
+.bound-panel:not(.kit-window) .dialog-top {grid-template-columns:34px minmax(0,1fr) 44px}
 .bound-panel .dialog-top {
-  grid-template-columns:34px minmax(0,1fr) 44px;
   padding:0 0 4px;gap:5px;
   color:#ffdda0;
 }
@@ -122,4 +122,55 @@
 @media(max-height:360px) {
   #journal-dialog #journal-page {gap:4px;padding-block:7px}
   #journal-dialog #journal-page .current {padding-top:4px}
+}
+
+/* Equipment: the bag and worn gear share one selection treatment. */
+.kit-window.bound-panel {--cover-width:24px}
+.kit-window.bound-panel .dialog-top {box-shadow:none;color:#ffde9d}
+.kit-window.bound-panel .dialog-top h2 {color:inherit}
+#bag-dialog .bag-meta,#bag-dialog .bag-filter-bar,#bag-dialog .bag-foot,
+#bag-dialog :is(#save-status,#echo-pocket-note,#bag-matches) {color:#f5e9cf}
+#bag-dialog .money {color:#ffcf6b}
+#bag-dialog .money canvas {filter:sepia(1) saturate(3) brightness(1.8)}
+#bag-dialog :is(#bag-filter,#bag-equipment),#equipment-dialog :is(.sheet-tabs button:not([aria-pressed=true]),#equipment-back-bag) {
+  color:#ffe9be;background:linear-gradient(#37465c,#192237);border:1px solid #ab8856;box-shadow:inset 0 1px #fff2ca25;
+}
+#bag-dialog option {color:#ffedcb;background:#1b2436}
+#bag-dialog .bag-cell {
+  background:#0c1121bf;border:1px solid #9c8f7e63;border-radius:5px;
+  box-shadow:inset 0 2px 5px #06081285,0 1px #fff8de26;
+}
+#bag-dialog .bag-cell.filled {
+  background:radial-gradient(#62584c,#1d2536 79%);
+  border-color:color-mix(in srgb,var(--item-rarity,#c0a582) 75%,#5a4937);
+  box-shadow:inset 0 0 0 1px #141725, inset 0 -4px color-mix(in srgb,var(--item-rarity,#c0a582) 68%,#25212d);
+}
+#bag-dialog .bag-cell.filled[aria-pressed=true] {
+  background:radial-gradient(#82654b,#483221);border-color:#fff1bc;
+  box-shadow:inset 0 0 0 2px #eab656,0 0 4px #ffd581ba;
+}
+#bag-dialog .bag-count,#bag-dialog .bag-worn {color:#fff0ca;background:#172335;border:1px solid #b3956a}
+#equipment-dialog .equipment-slot {background:linear-gradient(160deg,#2e3b52,#1c2536);border-color:#725e48;color:#ffedcd}
+#equipment-dialog .equipment-slot strong {color:color-mix(in srgb,var(--rarity,#ffedc7) 72%,white)}
+#equipment-dialog .equipment-slot small {color:#e1d9c8}
+#equipment-dialog .equipment-slot .worn {color:#ffae9a}
+#equipment-dialog .equipment-slot[aria-pressed=true] {background:linear-gradient(110deg,#874129,#572623);border-color:#daac65}
+#equipment-dialog .equipment-slot[aria-pressed=true] strong {color:#fff1ca}
+#equipment-dialog .equipment-slot canvas,.kit-window :is(#item-title,#equipment-name) canvas {
+  background:radial-gradient(#605443,#1a2131 78%);
+  border:1px solid var(--rarity,#b99a66);border-radius:6px;
+  box-shadow:inset 0 0 0 1px #191725,0 1px 1px #1a122569;flex:none;
+}
+.kit-window :is(#item-title,#equipment-name):has(canvas) {display:flex;align-items:center;gap:9px;padding-left:0}
+.kit-window :is(#item-title,#equipment-name):has(canvas)::before {content:none}
+.kit-window :is(#item-title,#equipment-name) canvas {width:45px;height:45px;image-rendering:pixelated}
+@media(max-width:600px),(max-height:610px) {
+  .kit-window.bound-panel {--cover-width:17px}
+  .kit-window :is(#item-title,#equipment-name) canvas {width:32px;height:32px}
+  .kit-window :is(#item-title,#equipment-name):has(canvas) {font-size:14px;gap:6px;padding-bottom:3px}
+}
+#equipment-dialog .weapon-slot small {word-break:keep-all;text-wrap:pretty}
+@media(max-height:360px) and (min-width:501px) {
+  #bag-dialog .item-description>p {line-height:1.29}
+  #bag-dialog .item-description #bag-gear-compare {padding-block:2px}
 }

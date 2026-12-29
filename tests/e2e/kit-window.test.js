@@ -33,6 +33,11 @@ for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
     await page.locator('#bag-toggle').tap();
     const tap = async selector => (await touchTarget(page, selector)).tap();
     await tap('#bag-grid button:has([data-set-item])');
+    await expect(page.locator("#item-title canvas")).toHaveAttribute("data-set-item",ARMOR_SETS[0].pieces[0]);
+    const preview=page.locator("#item-title canvas");
+    const original=await preview.elementHandle();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    expect(await original.evaluate(canvas=>canvas.isConnected)).toBe(true);
     await touchTarget(page, '#bag-guide');
     await tap('#bag-gear-action');
     await expect(page.locator('#bag-gear-meta')).toContainText('장착 중');
@@ -41,6 +46,7 @@ for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
     await tap('#destroy-cancel');
     await tap('#bag-equipment');
     await tap('[data-gear-slot=hands]');
+    await expect(page.locator("#equipment-name canvas")).toHaveAttribute("data-set-item",ARMOR_SETS[0].pieces[0]);
     await tap('#equipment-destroy');
     await tap('#equipment-cancel');
     await tap('#stats-pane-tab');

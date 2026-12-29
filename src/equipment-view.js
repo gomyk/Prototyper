@@ -1,3 +1,4 @@
+import { itemHeading } from './item-heading.js';
 import { resourceName, resourceLabel } from './resource.js';
 import {STAT_NAMES, attributes, growthOf, combatStats, ratingChange} from './stats.js';
 import { CLASSES } from './world.js';
@@ -196,7 +197,7 @@ export function createEquipmentView(ui, renderer, applyAction) {
     const item = ITEMS[itemAt(player, selected)];
     const equipped = isEquipped(player, selected);
     const rank = upgradeLevel(player, selected);
-    ui['equipment-name'].textContent = item.name + (rank ? ' +' + rank : '');
+    itemHeading(ui['equipment-name'], renderer, item.name + (rank ? ' +' + rank : ''), item, itemAt(player, selected));
     ui['equipment-name'].style.setProperty('--rarity', itemRarity(item).color);
     const statText = { power: '기본 공격력 +', haste: '공격 속도 +', health: '최대 체력 +', mana: '최대 ' + resourceName(player) + ' +', mitigation: '피해 감소 +', skill: '기술 위력 +' };
     const benefits = Object.keys(item.stats).map(key => {

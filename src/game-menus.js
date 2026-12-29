@@ -1,3 +1,4 @@
+import { itemHeading } from './item-heading.js';
 import {paintedIcon} from './painted-icons.js';
 import {threadNote} from './stitches.js';
 import {householdList} from './handwriting.js';
@@ -274,7 +275,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       (count > 1 ? ' · 1개를 파괴할까요?' : ' · 파괴를 확정할까요?') + (equipped ? '\n' + gearComparison(player, slot) : '');
     if (ui['bag-feedback'].textContent !== bagFeedback) ui['bag-feedback'].textContent = bagFeedback;
     ui['bag-feedback'].hidden = !bagFeedback;
-    ui['item-title'].textContent = title;
+    itemHeading(ui['item-title'], renderer, title, info, kind);
     ui['item-title'].style.setProperty('--rarity', gear ? itemRarity(info).color : '');
     ui['item-grade'].hidden = !gear;
     ui['item-grade'].textContent = gear ? [itemRarity(info).label, info.level ? '필요 레벨 ' + info.level : '', info.source,setDescription(player,info)].filter(Boolean).join(' · ') : '';
