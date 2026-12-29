@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/src/skills.css">
   <link rel="stylesheet" href="/src/opening.css">
   <link rel="stylesheet" href="/src/field-journal.css">
+  <link rel="stylesheet" href="/src/binding.css">
 </head>
 <body>
   <main class="app" aria-label="나루">
@@ -133,7 +134,7 @@
               <button type="button" id="dodge-button" class="action dodge-slot" aria-label="회피"><canvas data-icon="boot" aria-hidden="true"></canvas><span id="dodge-clock" class="cooldown-clock" hidden aria-hidden="true"></span><kbd>⇧</kbd><span>회피</span><small id="dodge-cooldown"></small></button>
               <button type="button" id="interact-button" class="action interact-slot"><canvas data-icon="hand" aria-hidden="true"></canvas><kbd>E</kbd><span id="interact-label">상호작용</span></button>
               <button type="button" id="auto-button" class="action auto-slot" aria-pressed="false"><canvas data-icon="auto" aria-hidden="true"></canvas><kbd>R</kbd><span id="auto-label">집중 사냥</span></button>
-              <button type="button" id="cancel-action" class="action cancel-slot" aria-label="취소"><i aria-hidden="true">×</i><kbd>Esc</kbd><span>취소</span></button>
+              <button type="button" id="cancel-action" class="action cancel-slot" aria-label="취소"><canvas id="cancel-icon" aria-hidden="true"></canvas><i aria-hidden="true">×</i><kbd>Esc</kbd><span>취소</span></button>
             </div>
             </div>
           </div>
@@ -242,19 +243,19 @@
           <div id="bind-slots" role="group" aria-label="기술 등록 위치"></div>
         </section>
       </dialog>
-      <dialog id="sound-dialog" class="game-window sound-window" aria-labelledby="sound-title">
+      <dialog id="sound-dialog" class="game-window sound-window bound-panel" aria-labelledby="sound-title">
         <header class="dialog-top">
           <canvas data-icon="sound" aria-hidden="true"></canvas><h2 id="sound-title">효과음 설정</h2>
           <button type="button" class="close" id="close-sound" aria-label="효과음 설정 닫기">×</button>
         </header>
-        <label class="sound-mute"><input id="sound-mute" type="checkbox"> 음소거</label>
+        <div class="mix-controls"><label class="sound-mute"><input id="sound-mute" type="checkbox"> 음소거</label>
         <label for="sound-volume" class="sound-volume-label">효과음 음량 <output id="sound-volume-value" for="sound-volume">85%</output></label>
         <input id="sound-volume" type="range" min="0" max="100" step="5" value="85">
         <label class="sound-volume-label" for="enemy-volume">몬스터 효과음<output id="enemy-volume-value" for="enemy-volume">100%</output></label>
         <input type="range" min="0" max="100" step="5" value="100" id="enemy-volume">
         <label class="sound-volume-label" for="shake-strength">피격 흔들림<small id="motion-note">동작 줄이기 적용 중</small><output id="shake-strength-value" for="shake-strength">100%</output></label>
         <input type="range" min="0" max="100" step="5" value="100" id="shake-strength">
-        <select id="enemy-choice" aria-label="몬스터 공격음 선택"></select>
+        </div><div class="preview-controls"><select id="enemy-choice" aria-label="몬스터 공격음 선택"></select>
         <div class="preview-actions">
           <button type="button" class="text-button" id="sound-preview">공격음 들어보기</button>
           <button type="button" class="text-button" id="enemy-preview">몬스터 소리 듣기</button>
@@ -263,7 +264,7 @@
         <div class="hero-tools">
           <button id="switch-hero" type="button">저장 후 캐릭터 선택</button>
           <button id="export-hero" type="button">파일로 저장</button>
-        </div>
+        </div></div>
       </dialog>
       <dialog id="map-dialog" class="game-window map-window" aria-labelledby="map-title">
         <header class="dialog-top">

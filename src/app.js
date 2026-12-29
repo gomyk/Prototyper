@@ -125,6 +125,7 @@ function updateSoundToggle() {
   ui['sound-preview'].disabled = muted || volume === 0;
   const audible=!muted && volume>0;
   ui['sound-label'].textContent = audible ? '음향' : '음소거';
+  ui['sound-button'].classList.toggle('muted',!audible);
   for(const button of openingSoundButtons){
     button.setAttribute('aria-pressed',String(audible));
     button.title=audible?'효과음 끄기':volume===0?'효과음 켜기 · 음량 85%':'효과음 켜기';
@@ -211,6 +212,7 @@ const movement = new Map([
 
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
+paintedIcon(document.getElementById("cancel-icon"),"cancel");
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
   if(!icon.closest('#game-hud,#journal-dialog,.kit-window') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
   paintedIcon(icon,icon.dataset.icon);

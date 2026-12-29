@@ -4,6 +4,7 @@ const kit={
   bag:[0,398,407,400], charm:[414,391,424,413], journal:[847,396,407,407],
   tonic:[4,803,368,449], book:[380,811,466,394], auto:[846,815,407,430]
 };
+const tools={sound:[55,35,551,568],cancel:[681,54,517,512],scroll:[14,708,600,505],compass:[670,620,507,605]};
 const skills=['knight','beast','priest','herbalist','rogue','hunter','field','burst',
   'leaf','wave','vine','ward','silence','drop','wing','thorn','spring','diamond','echo','star'];
 const sheets=new Map();
@@ -26,8 +27,8 @@ export function paintedIcon(canvas,key) {
   delete canvas.dataset.painted;
   if(!key)return;
   const i=skills.indexOf(key);
-  const source=i>=0?'skill-atlas.png':'traveller-kit.png';
-  const bounds=i>=0?[Math.round(i%4*280.5)+3,Math.floor(i/4)*279+3,274,273]:kit[key];
+  const source=i>=0?'skill-atlas.png':tools[key]?'field-tools.png':'traveller-kit.png';
+  const bounds=i>=0?[Math.round(i%4*280.5)+3,Math.floor(i/4)*279+3,274,273]:tools[key]??kit[key];
   if(!bounds)return;
   if(!sheets.has(source)){
     const image=new Image();
