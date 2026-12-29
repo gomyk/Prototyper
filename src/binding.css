@@ -174,3 +174,62 @@
   #bag-dialog .item-description>p {line-height:1.29}
   #bag-dialog .item-description #bag-gear-compare {padding-block:2px}
 }
+
+/* Skill binding. The visible group has a blue foot, the destination a gold rim. */
+#skills-dialog .skill-caption strong,#skills-dialog #skills-title {color:#ffdda0}
+#skills-dialog .skill-caption span {color:#c4e4ec}
+#skills-dialog #skill-list button,#skills-dialog #bind-slots button {
+  color:#fff4db;border:1px solid #8d7657;background:linear-gradient(145deg,#30435b,#1c263b);
+  box-shadow:inset 0 1px #ffffff1f;border-radius:6px;
+}
+#skills-dialog #skill-list small {color:#a9dfce;font-size:11px}
+#skills-dialog #skill-list .locked {background:#101729;border-color:#554b47}
+#skills-dialog #skill-list .locked :is(strong,small) {color:#c7c4c0}
+#skills-dialog #skill-list .available small {color:#f8c66a}
+#skills-dialog #skill-list .available {border-color:#976f37}
+#skills-dialog #skill-list button[aria-pressed=true] {
+  background:linear-gradient(125deg,#85442c,#502323);border-color:#e3b56e;
+  box-shadow:inset 2px 0 #ffd480;
+}
+#skills-dialog #skill-list button[aria-pressed=true] :is(strong,small) {color:#ffefd1}
+#skills-dialog canvas[data-painted] {border-radius:4px;box-shadow:0 0 0 1px #b48e57;flex:none}
+#skills-dialog #book-glyph {box-shadow:none}
+#skills-dialog #skill-xp {accent-color:#286758}
+#skills-dialog #bind-slots .vacant {background:#10172a;border-color:#84786c}
+#skills-dialog #bind-slots .vacant::before {content:'+';font:18px/1 system-ui;color:#c8bb9f}
+#skills-dialog #bind-slots .vacant canvas {display:none}
+#skills-dialog #bind-slots .field-page {border-bottom:3px solid #7dbdda}
+#skills-dialog #bind-slots span {
+  top:1px;left:1px;padding:1px 3px;font:600 11px/1.15 system-ui;
+  background:#1b1520f2;color:#f4e5c7;border-radius:4px;text-shadow:none;
+}
+#skills-dialog #bind-slots button[aria-pressed=true] {
+  background:#294c4a;border-color:#98dcbd;box-shadow:inset 0 0 0 1px #98dcbd;
+}
+#skills-dialog #bind-slots button.destination {
+  background:#5e3920;border-color:#ffcd71;box-shadow:inset 0 0 0 2px #ffcd71;outline:0;
+}
+#skills-dialog #bind-slots button.destination span {background:#ffcd71;color:#422610}
+#skills-dialog #bind-slots button:focus-visible,#skills-dialog #skill-list button:focus-visible {outline:2px solid #fff3ad;outline-offset:-3px}
+#skills-dialog #skill-list button:hover,#skills-dialog #bind-slots button:hover {filter:brightness(1.14)}
+@media(max-width:610px),(max-height:510px) {
+  #skills-dialog {--cover-width:17px}
+  #skills-dialog .skill-summary h3 {font-size:14px}
+  #skills-dialog .skill-info {font-size:12px}
+}
+@media(min-width:611px),(orientation:landscape) and (max-height:510px) {
+  #skills-dialog #bind-slots {grid-template-columns:repeat(5,minmax(0,1fr)) 5px repeat(5,minmax(0,1fr))}
+  #skills-dialog #bind-slots button:nth-child(6) {grid-column:7}
+}
+#skills-dialog #skill-list {scrollbar-color:#c59759 #141c2b;padding-right:4px}
+#skills-dialog .skill-list-pane {position:relative}
+#skills-dialog .skill-list-pane::after {
+  content:'';width:2px;border-radius:1px;background:#ffd597;
+  position:absolute;grid-row:2;right:0;top:var(--read-start,0%);height:var(--read-height,0%);
+  pointer-events:none;
+}
+@media(max-width:610px) and (orientation:portrait) {
+  #skills-dialog[open] {height:min(690px,calc(100dvh - 16px));max-height:calc(100dvh - 16px)}
+  #skills-dialog #skill-list {gap:3px}
+  #skills-dialog #skill-list button {min-height:44px;padding:3px}
+}

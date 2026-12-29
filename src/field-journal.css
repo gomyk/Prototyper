@@ -219,24 +219,10 @@ body[data-resource=energy] #game-hud .action small.low-mana {color:#ffe481}
 #game-hud .action small:not(:empty):not(.low-mana) {background:#262b2aed;color:#fffcf5}
 #game-hud .action-rail .action small:not(:empty) {top:0;right:0;padding:2px 4px;font-weight:600}
 
-/* Field notebook, including the skill list and ten binding positions. */
-#skills-dialog {
-  color:#302b23;background:#f8f2e5;border:1px solid #413d36;
-  border-radius:17px;box-shadow:0 10px 45px #18181755,inset 0 0 0 4px #fffaf0;
-  text-shadow:none;
-}
-#skills-dialog .dialog-top {border-color:#c8bca5}
-#skills-dialog :is(h2,.skill-caption strong,#chosen-name,#skill-list strong,.skill-info,#lesson-detail,#skill-growth) {color:#342f28;text-shadow:none}
-#skills-dialog :is(#skill-count,#bind-feedback,#skill-list small,#skill-rank-preview,#chosen-cost) {color:#2b655a}
-#skills-dialog :is(#skill-list button,#bind-slots button,.skill-info,#close-skills) {
-  color:#443e34;background:#fffaf0;border:1px solid #c5bba6;
-  border-radius:9px;box-shadow:none;text-shadow:none;
-}
-#skills-dialog :is(#skill-list,#bind-slots) button[aria-pressed=true],
-#skills-dialog #bind-slots button.destination {border-color:#396b60;box-shadow:inset 0 0 0 1px #396b60;background:#e1ebe2;outline:none}
-#skills-dialog #skill-list .locked :is(small,strong) {color:#766e60}
-#skills-dialog #skill-list .available small {color:#97501d}
-#skills-dialog #bind-slots span {text-shadow:none;color:#54493d;background:#fffaf0;border-radius:4px;padding:0 2px}
+/* The skill description is the paper insert inside the bound cover. */
+#skills-dialog .skill-info {background:var(--paper);border:1px solid #b8996d;border-radius:5px;color:#302820;text-shadow:none}
+#skills-dialog :is(#chosen-name,#lesson-detail,#skill-growth) {color:#342f28;text-shadow:none}
+#skills-dialog :is(#skill-rank-preview,#chosen-cost) {color:#2b655a}
 #skills-dialog .text-button {border-radius:9px;border:0;background:#294b43;color:#fffaf0;text-shadow:none;box-shadow:none}
 #skills-dialog .text-button:disabled {background:#ded8cc;color:#585044}
 #skills-dialog canvas {image-rendering:auto}
@@ -272,7 +258,7 @@ body[data-resource=energy] #game-hud .action small.low-mana {color:#ffe481}
   --brass:linear-gradient(135deg,#fff3c8 1%,#b48a50 28%,#724e2f 47%,#e8cf97 72%,#8a5d33);
   --lift:0 2px 0 #3627179c,0 5px 12px #2019093d,inset 0 0 0 2px #fff7e2,inset 0 0 0 3px #ae845360;
 }
-#skills-dialog {background:var(--paper)}
+
 #game-hud .vitals {padding-left:8px;box-shadow:var(--lift)}
 #game-hud .portrait-frame {
   background:radial-gradient(ellipse at 38% 24%,#fffbed,#f4e5c5 70%,#c9aa7b) padding-box,var(--brass) border-box;

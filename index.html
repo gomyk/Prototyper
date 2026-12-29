@@ -211,7 +211,7 @@
         <p id="death-repair" class="repair-note" hidden>부활 후 장비 내구도 안내를 눌러 마을 대장간을 찾을 수 있어요.</p>
         <button type="button" class="text-button" id="resurrect-button"><span>우물가 마을에서 부활</span><kbd>E</kbd></button>
       </dialog>
-      <dialog id="skills-dialog" class="game-window skills-window" aria-labelledby="skills-title">
+      <dialog id="skills-dialog" class="game-window skills-window bound-panel" aria-labelledby="skills-title">
         <header class="dialog-top">
           <canvas id="book-glyph" aria-hidden="true"></canvas><h2 id="skills-title">기술서</h2>
           <button type="button" class="close" id="close-skills" aria-label="기술서 닫기">×</button>
@@ -239,7 +239,7 @@
           </section>
         </div>
         <section class="skill-binding">
-          <div class="skill-caption"><strong>빠른 사용</strong><span id="bind-feedback" role="status"></span></div>
+          <div class="skill-caption"><strong>빠른 사용 <span id="active-slots"></span></strong><span id="bind-feedback" role="status"></span></div>
           <div id="bind-slots" role="group" aria-label="기술 등록 위치"></div>
         </section>
       </dialog>

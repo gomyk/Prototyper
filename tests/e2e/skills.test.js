@@ -132,6 +132,9 @@ test('229 빈 칸 지정, 눌러서 편집과 즉시 교환, 쓸기 다음 누�
   await p.tap('#skill-page');
   await p.tap('#slot-7-button');
   await expect(p.locator('#bind-feedback')).toContainText('7번에');
+  await expect(p.locator("#active-slots")).toHaveText("6~10번");
+  await expect(p.locator("#bind-slots .field-page")).toHaveCount(5);
+  await expect(p.locator("#bind-slots .destination")).toHaveAttribute("data-bind-slot","6");
   await p.tap('[data-skill-id="breath"]');
   await p.tap('#quick-bind');
   await expect(p.locator('#slot-7-button')).toContainText('고른 숨');

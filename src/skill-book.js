@@ -76,6 +76,15 @@ export function createSkillBook(ui,getGame,menus,apply) {
   const book=ui['skills-dialog'];
   const slots=[],bindings=[];
   const list=ui['skill-list'];
+  function markListPosition() {
+    const total = list.scrollHeight;
+    if (!total) return;
+    const pane = list.parentElement;
+    pane.style.setProperty("--read-height", list.clientHeight >= total ? "0%" : 100 * list.clientHeight / total + "%");
+    pane.style.setProperty("--read-start", 100 * list.scrollTop / total + "%");
+  }
+  list.addEventListener("scroll", markListPosition, {passive:true});
+  new ResizeObserver(markListPosition).observe(list);
   const setPage=page=>{
     const game=getGame();
     game.player.skillPage=page;
@@ -86,6 +95,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
     setPage(1-getGame().player.skillPage);
   }
   function select(id) {
+    if (selected !== id) book.querySelector('.skill-info').scrollTop = 0;
     selected=id;
     feedback='';
     bookKey='';
@@ -121,7 +131,10 @@ export function createSkillBook(ui,getGame,menus,apply) {
       paintBook();
     }
     menus.toggle('skills',game);
-    if(book.open)list.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
+    if (book.open) {
+      book.querySelector('.skill-info').scrollTop = 0;
+      list.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
+    }
   }
 
   function activate(index) {
@@ -259,7 +272,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
   function paintBook() {
     const game=getGame(),p=game.player;
     const current=activeLesson(game);
-    const signature=JSON.stringify([hero,p.level,p.xp,selected,p.slots,p.learned,game.quests.training,game.quests.secondSkill,current?.id,current?.progress,game.quests.pausedLessons,attackPower(p),maxHealth(p),maxMana(p)]);
+    const signature=JSON.stringify([hero,p.level,p.xp,selected,compact.matches,p.skillPage,p.slots,p.learned,game.quests.training,game.quests.secondSkill,current?.id,current?.progress,game.quests.pausedLessons,attackPower(p),maxHealth(p),maxMana(p)]);
     if(signature===bookKey)return;
     bookKey=signature;
     put(ui['skill-owner'],CLASSES[hero].name+' · Lv. '+p.level);
@@ -322,10 +335,14 @@ export function createSkillBook(ui,getGame,menus,apply) {
     ui['lesson-detail'].hidden=!detail;
     put(ui['lesson-detail'],detail);
     put(ui['bind-feedback'],feedback || (editable?(destination+1)+'번에 넣을 기술 선택':unlocked?'등록할 칸을 선택하세요':'습득 후 등록 가능'));
+    const mobile = compact.matches;
+    put(ui['active-slots'], mobile ? (p.skillPage ? '6~10번' : '1~5번') : '');
     bindings.forEach((cell,i)=>{
+      cell.classList.toggle('field-page',mobile && Math.floor(i/PAGE_SIZE)===p.skillPage);
       const linked=byId.get(p.slots[i]);
       cell.title=(i+1)+'번 · '+(linked?.name??'빈 칸');
-      cell.setAttribute('aria-label',cell.title);
+      cell.setAttribute('aria-label',cell.title+(editable && destination===i?' · 등록할 칸':''));
+      cell.classList.toggle('vacant',!linked);
       cell.setAttribute('aria-pressed',String(i===index));
       cell.classList.toggle('destination',editable && destination===i);
       cell.classList.toggle('locked',Boolean(linked&&!known(game,linked.id)));
@@ -364,7 +381,7 @@ export function createSkillBook(ui,getGame,menus,apply) {
       b.classList.toggle('locked',Boolean(s&&!unlocked));
       b.classList.toggle('needs-training',Boolean(s&&!unlocked&&text!=='보고 대기'));
       status.classList.toggle('low-mana',text.endsWith('부족'));
-      b.title=s?s.name+' · '+costLine(p,s)+(unlocked?'':' · '+text)+'\n'+s.description:'기술 등록';
+      b.title=s?s.name+' · '+costLine(p,s)+(unlocked?'':' · '+text)+'\n'+s.description+(small?'':'\n우클릭으로 칸 편집'):'기술 등록';
       b.setAttribute('aria-label',(i+1)+'번 '+(s?.name??'빈 칸 · 기술 등록')+' '+text+
         (unlocked && s.cost?' · '+resourceName(p)+' '+s.cost:''));
       clock.hidden=time<=0;
