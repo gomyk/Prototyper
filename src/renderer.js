@@ -1,3 +1,4 @@
+import {mapFrame} from './map-frame.js';
 import {chartPaper,drawRuler} from './map-scale.js';
 import {hiveScene,hitsDish} from './hive-scene.js';
 import {drawSlash} from './melee-art.js';
@@ -138,7 +139,7 @@ function label(ctx, text, x, y, color = '#f4f4f4', background = true, size = 12)
   ctx.fillText(text, x, y);
 }
 
-function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false) {
+function paintMapOverview(canvas, backdrop, game, markers, ratio, damaged, local = false) {
   const width = Math.round(canvas.clientWidth * ratio);
   const height = Math.round(canvas.clientHeight * ratio);
   if (!width || !height) return;
@@ -196,7 +197,7 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
   const { x: smithX, y: smithY } = mapPoint(smith);
   ellipse(ctx, smithX, smithY, 3.5, 3.5, '#30252e');
   ellipse(ctx, smithX, smithY, 2.25, 2.25, '#efb280');
-  if (mostDamagedWornSlot(game.player)) {
+  if (damaged) {
     ctx.lineWidth = 2;
     ellipse(ctx, smithX, smithY, 6, 6, '#efb280', true);
   }
@@ -673,6 +674,8 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
 export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const ctx = surface.getContext('2d');
   const paintBoss=bossLayer();
+  const miniChanged=mapFrame(miniMap,true);
+  const overviewChanged=mapFrame(largeMap,false);
   const placeDialog = document.getElementById('place-dialog');
   let talkPanel;
   const panels = document.querySelectorAll(
@@ -734,8 +737,11 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const mapRatio = Math.min(2, window.devicePixelRatio || 1);
     const mapArt = art.minimapView(phase);
     // Supersample the small moving map even on 1x screens. Keep the large map at native density.
-    paintMapOverview(miniMap, mapArt, game, questGoals, 2, true);
-    if (largeMap.closest('dialog').open) paintMapOverview(largeMap, mapArt, game, questGoals, mapRatio);
+    const damaged=Boolean(mostDamagedWornSlot(game.player));
+    if (miniChanged(mapArt,game.player,questGoals,2,damaged))
+      paintMapOverview(miniMap,mapArt,game,questGoals,2,damaged,true);
+    if (largeMap.closest('dialog').open && overviewChanged(mapArt,game.player,questGoals,mapRatio,damaged))
+      paintMapOverview(largeMap,mapArt,game,questGoals,mapRatio,damaged);
   }
 
   function worldPoint(clientX, clientY) {

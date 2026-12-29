@@ -52,3 +52,15 @@
 
 ### 393 · 펼친 의뢰의 목적지
 [우물](journal393review320well.png) · [모아](journal393review320provision.png) · [훈련관 단](journal393review568training.png) · [벌통](before394journal.png). 다른 쪽을 읽고 닫아도 우물 추적이 유지된다. 모아 보고 화면에는 아직 수락 전 대사가 남아 있다.
+
+### 394 · 지도 배경을 다시 그린 횟수
+320×568, 들꽃 고개에서 CanvasRenderingContext2D.drawImage 중 mini-map과 large-map의 호출만 세었다. 각 상태가 안정된 뒤 requestAnimationFrame 20회 동안 측정했다.
+
+| 상황 | 변경 전 미니맵 / 큰 지도 | 변경 후 |
+|---|---|---|
+| 제자리 | 20 / 0 | 0 / 0 |
+| 오른쪽으로 걷기 | 20 / 0 | 20 / 0 |
+| 전체 지도 읽기 | 20 / 20 | 0 / 0 |
+| 확대 지도 읽기 | 20 / 20 | 0 / 0 |
+
+프레임 속도나 배터리 절감률을 측정한 것은 아니다. 독립 검수에서 회전·배율·추적·이동 후 바뀐 그림을 확인했다.
