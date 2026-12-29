@@ -244,3 +244,53 @@
 #journal-dialog #journal-map:has(#journal-compass:not([data-painted]))::before {
   content:'↗';width:26px;height:26px;line-height:26px;font-size:18px;text-align:center;
 }
+
+/* The opening sits in the scene. The full quest dialogue remains a reading page. */
+#arrival .arrival-panel {
+  background:#142037;color:#fff4d6;
+  border-image:url("/src/art/binding.webp") 166 fill / 24px / 0 round;
+  border-radius:5px;text-shadow:0 1px 2px #060e18;
+  box-shadow:0 6px 25px #050616b8;
+}
+#arrival #arrival-face,#place-dialog #place-icon[data-portrait] {
+  background:radial-gradient(#807158,#43362b);
+  border:2px solid #e7be7f;box-shadow:0 0 0 1px #44311b,0 2px 5px #0d101575;
+}
+#arrival #arrival-face[data-portrait=child],#place-dialog #place-icon[data-portrait=child] {
+  background:radial-gradient(#c48c54,#6c3c23);
+}
+#arrival #arrival-line {color:#fff5df}
+#arrival .arrival-heading::before {background:#706250}
+#arrival .arrival-heading::after {background:#f4c174}
+#arrival #arrival-speaker {color:#ffe3ab}
+#arrival[data-speaker=child] #arrival-speaker {color:#ffbc71}
+#arrival[data-speaker=player] :is(#arrival-speaker,#arrival-page) {color:#c3edff}
+#arrival[data-speaker=player] .arrival-heading::after {background:#81b9d9}
+#arrival #arrival-page {color:#eddbb7}
+#arrival .arrival-pager #arrival-prev,#place-dialog #talk-prev,#place-dialog #talk-all {
+  background:linear-gradient(#35455f,#152236);color:#ffe9bc;border-color:#a28151;
+}
+#arrival .arrival-pager #arrival-next {background:linear-gradient(#31635f,#19504f);border-color:#d8b877}
+#place-dialog {border-image:url("/src/art/binding.webp") 166 / 19px / 0 round;border-radius:6px}
+#place-dialog #talk-all[aria-pressed=true] {background:#874029}
+@media(max-width:510px),(max-height:440px) {
+  #arrival .arrival-panel {border-image-width:17px}
+  #place-dialog {border-image-width:14px}
+}
+#place-dialog {border-image-outset:4px}
+@media(max-width:530px),(max-height:500px) {
+  #arrival #arrival-face {scale:1.16}
+}
+@media(min-width:540px) and (max-height:420px) {
+  #arrival .arrival-panel:has(#arrival-ask:not([hidden])) {
+    grid-template-columns:38px minmax(0,1fr) 154px;
+    min-height:108px;
+  }
+  #arrival .arrival-pager:has(#arrival-ask:not([hidden])) {
+    display:grid;grid-template-columns:55px 1fr;grid-template-rows:44px 44px;gap:4px;
+  }
+  #arrival .arrival-pager:has(#arrival-ask:not([hidden])) button {padding:3px;margin:0;height:44px}
+  #arrival .arrival-pager:has(#arrival-ask:not([hidden])) #arrival-next {grid-row:1;grid-column:1/-1;width:100%}
+  #arrival .arrival-pager:has(#arrival-ask:not([hidden])) #arrival-prev {grid-row:2;grid-column:1}
+  #arrival .arrival-pager #arrival-ask {grid-row:2;grid-column:2}
+}

@@ -78,9 +78,10 @@ test('299 모아와 주인공과 나루의 큰 초상화가 대화에 맞춰 바
       await page.locator('#arrival-next').click();
     }
     await expect(face).toHaveAttribute('data-portrait',id);
+    if(id!=='knight')await expect(face).toHaveAttribute('data-expression',i===2?'relieved':'concerned');
     frames.add(await face.evaluate(c=>c.toDataURL()));
   }
-  expect(frames.size).toBe(3);
+  expect(frames.size).toBe(4);
   await page.setViewportSize({width:568,height:320});
   await expect(face).toBeInViewport({ratio:1});
   await expect(page.locator('#arrival-speaker')).toHaveText('나루');

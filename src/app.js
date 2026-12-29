@@ -535,7 +535,9 @@ const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end,page)
   const place=ui['place-dialog'].dataset.place;
   game.talkSpeaker=!speaker?null:speaker==='나'?'player':speaker==='나루'?'child':place;
   if(PLACES[place]?.kind==='person' && ui['place-receipt'].dataset.item!=='true'){
-    renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:speaker==='나루'?'child':place);
+    const face = speaker==='나' ? game.player.classId : speaker==='나루' ? 'child' : place;
+    const relieved = speaker ? isPatrolReport(source) || isHomecoming(source) : null;
+    renderer.paintPortrait(ui['place-icon'],face,undefined,relieved);
   }
 },()=>game.heroName);
 
@@ -845,7 +847,8 @@ const arrival=ui.arrival;
 let nextLineAt=0,openingCue;
 function paintArrival() {
   const [who,text]=openingLine(game);
-  renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false);
+  const relieved = game.arrival === 2 || game.arrival === QUESTION_PAGE;
+  renderer.paintPortrait(ui['arrival-face'],who==='player'?game.player.classId:who,false,relieved);
   ui['arrival-speaker'].textContent=who==='child'?'나루':who==='caretaker'?'우물지기 모아':speakerLabel('나',game.heroName||CLASSES[game.player.classId].name);
   const scene=arrivalScene(game.arrival);
   if(game.arrival<=1 && !ui['arrival-cart'].hasAttribute('src'))ui['arrival-cart'].src='/src/art/lost-cart.png';

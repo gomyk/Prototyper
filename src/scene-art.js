@@ -1,3 +1,4 @@
+import { dialoguePortrait } from './dialogue-portraits.js';
 import {meadowImages} from './meadow-art.js';
 import {impactProgress,anchorActor} from './motion.js';
 import {coverTerrain} from './terrain-cache.js';
@@ -361,6 +362,7 @@ export async function loadSceneArt(onProgress) {
 
   function paintIcon(canvas, key, variant) {
     delete canvas.dataset.portrait;
+    delete canvas.dataset.expression;
     if (paintExpansionItem(canvas, key, restoredItems ? trailColor : trailGray)) return;
     delete canvas.dataset.trailItem;
     delete canvas.dataset.setItem;
@@ -413,7 +415,7 @@ export async function loadSceneArt(onProgress) {
     ctx.fillRect(0, 0, 48, 48);
   }
 
-  function paintPortrait(canvas, id, colored = worldColored) {
+  function paintPortrait(canvas, id, colored = worldColored, relieved) {
     const frame = SPRITES[id];
     const size=canvas.id==='arrival-face'?144:96;
     canvas.width=canvas.height=size;
@@ -423,6 +425,7 @@ export async function loadSceneArt(onProgress) {
     ctx.imageSmoothingQuality='high';
     const atlas=(colored && coloredAtlases[frame.atlas]) || atlases[frame.atlas];
     ctx.drawImage(atlas,...portraitCrop(id),0,2,size,size);
+    dialoguePortrait(canvas,id,relieved,colored);
   }
 
   return { landscape, foreground, actor, corpse, minimapView,
