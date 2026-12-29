@@ -1,4 +1,4 @@
-// The same swatch becomes a keepsake on the day Naru explains the bend.
+// The bakery map stays in the journal after Naru explains the bend.
 import {HUNT_GOAL} from './rules.js';
 
 export function clothStage(count,reported){
@@ -27,38 +27,46 @@ export function cartCloth(count,reported=false){
     svg.append(line);
     return line;
   };
-  const edge='#877057',ink='#58372f',thread='#8d3824';
-  path('M5 5H315V93H5Z',edge,1.4,'none','5 5');
-  // Houses, a stream and four planks. The road between them is worked a stitch at a time.
-  path('M57 21V59H17V34L36 17L57 34M16 34H60M42 58V43H32V58M49 24V16H55V30',ink,2.5);
-  path('M22 40H27V46H22ZM46 40H51V46H46Z',ink,1,edge);
-  path('M228 12Q209 28 223 48T211 85M241 12Q222 28 236 48T224 85','#726650',2,'none','3 5');
-  path('M204 37L239 46L244 29L210 20Z',ink,2,'#d8ba86');
-  path('M218 22L212 39M226 25L220 41M235 28L229 43',ink,1.8);
-  for(const x of [270,293]){
-    path('M'+x+' 20l-10 19h5l-9 13h28l-9-13h5zM'+x+' 52v8',edge,2);
+  // Each nested viewport clips one quarter of a single transparent atlas.
+  function stamp(name,col,row,x,y,size){
+    const tile=document.createElementNS(svg.namespaceURI,'svg');
+    tile.dataset.stamp=name;
+    tile.setAttribute('viewBox',col+' '+row+' 1 1');
+    tile.setAttribute('x',x);
+    tile.setAttribute('y',y);
+    tile.setAttribute('width',size);
+    tile.setAttribute('height',size);
+    tile.setAttribute('overflow','hidden');
+    const image=document.createElementNS(svg.namespaceURI,'image');
+    image.setAttribute('href','/src/art/bakery-road.webp');
+    image.setAttribute('width',2);
+    image.setAttribute('height',2);
+    tile.append(image);
+    svg.append(tile);
   }
-  const road='M32 71 C66 73 66 39 99 38 C132 36 115 78 160 78 C212 78 183 22 226 34 S244 83 294 71';
-  const guide=path(road,'#8f7b61',2,'none','1 8');
-  guide.setAttribute('opacity','.6');
+  const thread='#a33c20';
+  stamp('bakery',0,0,6,0,73);
+  stamp('bridge',1,0,172,13,66);
+  stamp('cart',0,1,244,0,72);
+  if(reported) stamp('dog',1,1,90,-1,76);
+  const bend=' C161 48 179 79 126 79 S87 43 69 53';
+  const road='M290 71 C259 95 252 47 232 46 L181 46'+bend+' Q61 64 47 79';
+  const guide=path(road,'#826442',2,'none','1 7');
+  guide.setAttribute('opacity','.65');
   if(stitches){
-    const seam=path(road,thread,3.8);
+    const seam=path(road,thread,4);
     seam.setAttribute('pathLength',HUNT_GOAL);
-    seam.setAttribute('stroke-dasharray','0.63 0.37 '.repeat(stitches)+'0 '+HUNT_GOAL);
-    path('M21 81L32 71L21 61',thread,2.6);
+    seam.setAttribute('stroke-dasharray','0.67 0.33 '.repeat(stitches)+'0 '+HUNT_GOAL);
+    if(stitches===HUNT_GOAL) path('M57 80L43 82L45 69',thread,3.5);
   }
   if(reported){
-    path('M132 48Q123 35 137 34L141 23L150 32Q176 19 184 36Q191 50 171 51H137Q123 51 130 44L139 43',ink,2.7,'#c69b68');
-    path('M135 38q2 3 5 0M144 34l7-9l-1 14M127 43h3M181 38Q176 32 165 41Q157 51 176 50',ink,2.5);
-    const tail=path('M187 36Q194 46 179 52Q162 58 153 49',thread,3);
+    const tail=path('M160 47 Q157 63 134 64 Q111 67 105 61','#9a4823',2.4);
     tail.classList.add('thread-tail');
     tail.setAttribute('pathLength','1');
-    const turn=path('M99 38 C132 36 115 78 160 78 C212 78 183 22 226 34','#f6b550',4.2);
+    const turn=path('M181 46'+bend,'#f6b550',4.2);
     turn.classList.add('thread-turn');
     turn.setAttribute('pathLength','1');
     turn.setAttribute('opacity','0');
-  }else if(stitches===HUNT_GOAL){
-    path('M259 18Q267 5 277 15T301 14',thread,2.8,'none','4 3');
   }
   return svg;
 }

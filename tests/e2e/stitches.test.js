@@ -149,3 +149,22 @@ test('410 귀환 일지에 보고와 길 안내가 한 번씩 보인다',async({
   await page.locator('#journal-map').click();
   await expect(page.locator('#map-dialog')).toBeVisible();
 });
+
+test('411 나루가 말하기 전에는 약도에 빵집과 다리, 수레만 있다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
+  await page.setViewportSize({width:320,height:568});
+  const image=page.waitForResponse(r=>r.url().endsWith('/bakery-road.webp'));
+  await enter(page,g);
+  await page.keyboard.press('e');
+  await page.locator('#talk-next').click();
+  expect((await image).ok()).toBe(true);
+  const map=page.locator('#place-text .naru-cloth:visible');
+  const stamps=()=>map.locator('[data-stamp]').evaluateAll(tiles=>tiles.map(tile=>tile.dataset.stamp));
+  expect(await stamps()).toEqual(['bakery','bridge','cart']);
+  for(let n=0;n<4;n++) await page.locator('#talk-next').click();
+  expect(await stamps()).toEqual(['bakery','bridge','cart','dog']);
+  await expect(map).toBeInViewport({ratio:1});
+  await page.locator('#talk-prev').click();
+  await expect(map).toHaveCount(0);
+});
