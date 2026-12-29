@@ -501,3 +501,19 @@ test('406 집중 사냥 대기 중 사거리 안의 재등장까지 남은 시�
   await expect(timer).not.toContainText('재등장');
   await expect(page.locator('#attack-button')).toContainText('기본 공격');
 });
+
+test('407 수동 공격과 집중 사냥에서 순찰 안내가 바뀐다',async({page})=>{
+  await loadTutorial(page,g=>{
+    Object.assign(g.player,{x:840,y:365});
+    g.quests.hunt='hunt';
+  });
+  const tracker=page.locator('#quest-tracker');
+  await expect(tracker).toContainText('기본 공격 시작');
+  await page.keyboard.press('f');
+  await expect(tracker).toContainText('연속 공격 중');
+  await page.keyboard.press('r');
+  await expect(tracker).toContainText('가까운 장작은 자동으로 주워요');
+  await expect(tracker).not.toContainText('기본 공격 시작');
+  await page.keyboard.press('r');
+  await expect(tracker).toContainText('기본 공격 시작');
+});

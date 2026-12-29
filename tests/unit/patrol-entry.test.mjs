@@ -81,3 +81,28 @@ test('288 추격 수는 플레이어를 향해 움직이는 적만 센다',()=>{
   assert.equal(pursuerCount(rest.map(change=>({...wolf,...change}))),0);
   assert.equal(pursuerCount([wolf,{...wolf,kind:'boar'}]),2);
 });
+
+test('407 공격 중에 시작을 권하지 않고 장작과 보고를 우선한다',()=>{
+  const g=createGame('knight'), wolf=g.monsters.find(m=>m.id==='wolf-west');
+  g.quests.hunt='hunt';
+  Object.assign(g.player,{x:840,y:365});
+  g.selectedId=wolf.id;
+  const step=()=>objectives(g).find(entry=>entry.id==='hunt').next;
+  assert.match(step(),/기본 공격 시작/);
+  g.attackIntent=wolf.id;
+  assert.equal(step(),'연속 공격 중');
+  g.movementActive=true;
+  assert.match(step(),/멈추면/);
+  g.attackIntent=null;
+  g.movementActive=false;
+  g.auto.state='hunting';
+  assert.match(step(),/자동으로/);
+  wolf.y+=160;
+  assert.equal(step(),'공격 거리 밖');
+  g.auto.state='paused';
+  assert.match(step(),/일시 정지/);
+  g.drops.push({x:840,y:365,questHunt:true});
+  assert.match(step(),/장작 줍기/);
+  Object.assign(g.quests,{huntKills:16,huntLoot:16});
+  assert.doesNotMatch(step(),/사냥|장작/);
+});

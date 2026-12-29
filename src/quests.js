@@ -375,6 +375,17 @@ function patrolBreather(game){
     : {next:'포석길에서 체력 회복 중',hint:'체력을 채우고 다음 무리로 가세요'};
 }
 
+function patrolAttackStep(game, waiting) {
+  if (game.auto.state === 'paused') return '집중 사냥 일시 정지';
+  const focused = game.auto.state === 'hunting';
+  if (!focused && !game.attackIntent) return waiting ? '들짐승이 돌아올 때까지 대기' : '적 가까이에서 기본 공격 시작';
+  const target = game.monsters.find(m => m.id === game.selectedId && m.health > 0);
+  if (!target) return waiting ? '들짐승이 돌아올 때까지 대기' : '사냥감 찾는 중';
+  if (distance(game.player, target) > basicRange(game.player)) return '공격 거리 밖';
+  if (focused) return '가까운 장작은 자동으로 주워요';
+  return game.movementActive ? '멈추면 공격을 이어 가요' : '연속 공격 중';
+}
+
 function firstAttackGuide(game) {
   const player=game.player;
   if(game.auto.state==='paused')return {};
@@ -392,7 +403,7 @@ function firstAttackGuide(game) {
     }
   }
   if (game.auto.state !== 'off') return {
-    hint: '집중 사냥 중에는 가까운 시체도 조사해요',
+    hint: '이동하면 집중 사냥이 풀려요',
   };
   const enemy = game.monsters.find(monster => monster.id === game.selectedId && monster.health > 0);
   if (!enemy || distance(game.player, enemy) > basicRange(game.player)) return {
@@ -665,8 +676,8 @@ export function objectives(game) {
   const missed=quests.huntLoot<quests.huntKills && !patrolCorpses.length;
   const rest=!missed && !patrolCorpses.length && !navigation?.hint && patrolBreather(game);
   const huntNext = rest ? rest.next : game.player.x < 748 ? '동쪽 성문 밖으로 이동' : patrolCorpses.length
-    ? '가까이에서 장작 줍기' : navigation?.point.waiting ? '들짐승이 다시 나타나기 기다리기'
-    : missed ? '다른 들짐승을 잡고 장작 찾기' : '적 가까이에서 기본 공격 시작';
+    ? '가까이에서 장작 줍기'
+    : missed ? '다른 들짐승을 잡고 장작 찾기' : patrolAttackStep(game, navigation?.point.waiting);
   const huntGuide = rest ? {hint:rest.hint} : navigation?.hint ? { hint: navigation.hint }
     : quests.hunt === 'available' ? { hint: 'E로 모아와 대화', touchHint: '모아 이름을 탭해 대화' }
     : quests.hunt !== 'hunt' || ready ? {}
