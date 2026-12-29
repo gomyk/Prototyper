@@ -14,7 +14,7 @@ import { completePractice, huntReady, isPatrolDrop } from './quests.js';
 import { checkProvisionGoal, tagProvisionDrop, isProvisionDrop, clothNote } from './provisions.js';
 import { impact, pose } from './motion.js';
 import { attackMatchup, combatStats, rollStrike, enemyStrike, incomingSpell } from './stats.js';
-import { registerImpact } from './impact.js';
+import { queueHitStop, registerImpact } from './impact.js';
 import { showCombatText } from './combat-text.js';
 import {hornDefeated,HORN_ID} from './horns.js';
 import { rollSetDrop } from './sets.js';
@@ -97,6 +97,10 @@ function strike(game, monster, damage, source, skill = false, periodic = false) 
   const hit = periodic ? { damage } : rollStrike(damage, combatStats(game.player), game.combatRandom?.());
   const actualDamage = Math.min(monster.health, hit.damage);
   monster.health -= actualDamage;
+  if (!periodic && actualDamage > 0) {
+    const travel = !skill && basicAction(game.player).effect === 'projectile' ? .16 * contactPhase : 0;
+    queueHitStop(game, hit.outcome, skill, monster.health <= 0, travel);
+  }
   impact(monster, game.player, game.time);
   showCombatText(game, monster, actualDamage, skill ? 'skill' : 'hit', hit.outcome);
   addThreat(monster, 'player', actualDamage);

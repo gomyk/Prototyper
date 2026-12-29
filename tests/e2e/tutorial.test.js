@@ -533,3 +533,26 @@ test('409 순찰 카드를 누른 채 집중 사냥을 시작해도 일지가 �
   await page.mouse.up();
   await expect(page.locator('#close-journal')).toBeVisible({timeout:3000});
 });
+
+for (const reduced of [false,true]) test('415 공격 명중 뒤 히트스톱과 연속 타격 '+(reduced?'동작 줄임':'일반'),async({page})=>{
+  await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+  await loadTutorial(page,g=>{
+    Object.assign(g.player,{x:840,y:365});
+    g.quests.hunt='hunt';
+  });
+  await page.locator('#world').evaluate(canvas=>{
+    window.holds=0;
+    new MutationObserver(()=>{if(canvas.hasAttribute('data-hit-stop')) window.holds++})
+      .observe(canvas,{attributes:true,attributeFilter:['data-hit-stop']});
+  });
+  await page.keyboard.press('f');
+  await expect(page.locator('.combat-number[data-tone="hit"]').first()).toBeVisible();
+  await expect.poll(async()=>page.locator('#target-info').textContent()).toMatch(/\s(?:[1-3]?\d|40) \/ 64/);
+  if(reduced) expect(await page.evaluate(()=>window.holds)).toBe(0);
+  else await expect.poll(()=>page.evaluate(()=>window.holds)).toBeGreaterThan(0);
+  await page.keyboard.down('d');
+  try {
+    await expect.poll(()=>page.locator('#world').evaluate(c=>Number(c.dataset.positionX))).toBeGreaterThan(844);
+    await expect(page.locator('#world')).not.toHaveAttribute('data-hit-stop','');
+  } finally {await page.keyboard.up('d');}
+});

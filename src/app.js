@@ -1,3 +1,4 @@
+import {combatFrame} from './impact.js';
 import {dropMarker,markerHit} from './drop-marker.js';
 import {paintedIcon} from './painted-icons.js';
 import {ink} from './field-ink.js';
@@ -1261,13 +1262,17 @@ function frame(timestamp) {
     const amount=(game.talkZoom??0)+dt*(talking?2.1:-3.4);
     game.talkZoom=reducedMotion.matches?Number(talking):Math.max(0,Math.min(1,amount));
   }
+  if (game.hitStop && (dt === 0 || talking || game.arrival !== undefined)) game.hitStop = null;
   if (started && dt > 0 && game.arrival===undefined && !talking) {
     const origin = { x: game.player.x, y: game.player.y };
     const dashing=Boolean(game.dodge);
-    step(game, dt, readMovement());
+    const input = readMovement();
+    const elapsed = combatFrame(game, dt, input, reducedMotion.matches);
+    canvas.toggleAttribute('data-hit-stop', elapsed < dt);
+    step(game, elapsed, input);
     advanceWalk(game,distance(origin,game.player),dashing);
     if (game.revision !== savedRevision || game.time - lastSave >= 1) save();
-  }
+  } else canvas.removeAttribute('data-hit-stop');
   if (!document.hidden) {
     renderer.render(game, nearbyPlace(game), shakeStrength);
     paintRevival();

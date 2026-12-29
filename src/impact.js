@@ -13,3 +13,32 @@ export function shakeOffset(shake, now, reducedMotion, scale = 1) {
     y: Math.round(amplitude * .6 * Math.sin(t * Math.PI * 4)) || 0,
   };
 }
+
+// Queue contact against game time, not the press event. A cleave has one beat.
+export function queueHitStop(game, outcome, skill, lethal, travel = 0) {
+  const duration = outcome === 'crit' ? .076 : lethal ? .068 :
+    outcome === 'crush' ? .062 : skill ? .050 : .034;
+  const contact = game.time + travel + .035;
+  const prev = game.hitStop;
+  if (prev && prev.at === contact) {
+    prev.remaining = Math.max(prev.remaining, duration);
+    return;
+  }
+  game.hitStop = {at:contact, remaining:duration};
+}
+
+// Consume only the affected part of a frame. Never postpone movement or dodge.
+export function combatFrame(game, dt, input, reduced) {
+  const stop = game.hitStop;
+  if (!stop) return dt;
+  if (reduced || game.fallen || game.revival || game.dodge || input.x || input.y || input.modal) {
+    game.hitStop = null;
+    return dt;
+  }
+  const lead = Math.max(0, stop.at - game.time);
+  if (lead >= dt) return dt;
+  const held = Math.min(stop.remaining, dt - lead);
+  stop.remaining -= held;
+  if (stop.remaining <= 1e-6) game.hitStop = null;
+  return dt - held;
+}
