@@ -584,7 +584,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   ui['place-title'].textContent = supplyReward ? '보급 보상' : patrolReport ? '들판 순찰 완료' : PLACES[id].name;
   if (supplyReward) renderer.paintIcon(ui['place-icon'], ITEMS[supplyReward].icon, supplyReward);
   else if (PLACES[id].kind === 'person') renderer.paintPortrait(ui['place-icon'], id);
-  else renderer.paintIcon(ui['place-icon'], 'hand');
+  else renderer.paintIcon(ui['place-icon'], 'landmark', id);
   const receipt = ui['place-receipt'];
   receipt.hidden = !recap;
   receipt.dataset.item=String(Boolean(supplyReward));

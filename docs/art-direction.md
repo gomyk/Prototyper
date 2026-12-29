@@ -166,3 +166,4 @@ Use case: stylized-concept. Asset type: transparent 2x2 sprite atlas of four dif
 - src/art/land-west.png, land-south.png, land-east.png, land-north.png는 색이 돌아온 지형 원본이다. src/landscape.js에서 원화, 경계 패치 land-gates.png와 cart-turn.png, 복원 단계를 결합한다. 서식지용 field-*.png는 npm.cmd run build:field로 만든다. 황금 선은 ROADS에서 직접 그리며 지도 원본에 굽지 않는다.
 - src/art/trail-items.png는 초반 희귀 단품과 전리품 원화다. npm.cmd run build:items로 흑백·복원판을 만든다. docs/lore/set-sources/sheet-0~7.png는 손·발·허리·머리·어깨·손목·다리·상의 순서다. npm.cmd run build:sets로 80픽셀 8열 38행의 sets-gray/restored와 실사용 3행의 sets-live-gray/color를 재생성한다. 셀 중복과 투명 여백을 확인한다.
 - 항구의 원화는 src/art/harbor.png, harbor-cast.png다. 4인 전신 컨셉은 연이·다온·해람·보라 순이다. 2장 구현 전 이동·전투 프레임은 별도 제작한다. 이름·대사·관계·장비 출처·그림은 새로 만들었다. 출시 전 원화와 음원 출처를 구분하여 재검토한다.
+- 387회차의 [조사 지점 원화와 제작 방법](pass-383/README.md)은 장소별 대화 제목 옆의 34~40px 그림에 쓴다. 인물과 보상은 기존 그림을 유지한다.

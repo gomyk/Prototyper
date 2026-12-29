@@ -5,7 +5,7 @@ import {coverTerrain} from './terrain-cache.js';
 import {walkFrame,bootCuts,bootMotion} from './walk-cycle.js';
 import { buildValleys, valleyImages, terrainView, visible } from './landscape.js';
 import { PANORAMA } from './crossings.js';
-import { OCCLUDERS, MOSS, SPRITES, waveTint, portraitCrop } from './scene-art-layout.js';
+import { OCCLUDERS, MOSS, SPRITES, waveTint, portraitCrop, landmarkCrop } from './scene-art-layout.js';
 import { drawSetItem, paintExpansionItem, drawTrailItem } from './equipment-icons.js';
 import { ICON_BOUNDS, ICON_HUES, KNIGHT_MOTION, ROLE_MOTION, WOLF_MOTION } from './presentation-atlases.js';
 
@@ -117,6 +117,7 @@ const sceneImages = {
   icons: './art/hud-icons.png',
   cast: './art/story-cast.png',
   paper: './art/naru-paper.webp',
+  landmarks: './art/places.webp',
   flasks: './art/flasks.webp',
   itemGray: './art/items-gray.png',
   itemRestored: './art/items-restored.png',
@@ -143,7 +144,7 @@ export async function loadSceneArt(onProgress) {
   const images = {};
   await Promise.all(entries.map(async ([key, path]) => {
     // Keep the original sprites if the optional artwork fails.
-    if(key==='paper'||key==='flasks')images[key]=await loadImage(path).catch(()=>null);
+    if(key==='paper'||key==='flasks'||key==='landmarks')images[key]=await loadImage(path).catch(()=>null);
     else images[key] = await loadImage(path);
     onProgress?.(++ready, entries.length);
   }));
@@ -396,12 +397,23 @@ export async function loadSceneArt(onProgress) {
   let restoredItems = false;
 
   function paintIcon(canvas, key, variant) {
+    delete canvas.dataset.landmark;
     delete canvas.dataset.portrait;
     delete canvas.dataset.expression;
     delete canvas.dataset.flask;
     if (paintExpansionItem(canvas, key, restoredItems ? trailColor : trailGray)) return;
     delete canvas.dataset.trailItem;
     delete canvas.dataset.setItem;
+    if (key === 'landmark') {
+      const crop = landmarkCrop(variant);
+      if (!images.landmarks || !crop) return paintOriginalIcon(canvas, 'hand');
+      canvas.width = canvas.height = 128;
+      canvas.dataset.landmark = variant;
+      const brush = canvas.getContext('2d');
+      if (!worldColored) brush.filter = 'grayscale(1)';
+      brush.drawImage(images.landmarks, ...crop, 0, 0, 128, 128);
+      return;
+    }
     if(key?.startsWith('weave-')){
       canvas.width=canvas.height=80;
       canvas.dataset.setItem=key;
@@ -462,6 +474,7 @@ export async function loadSceneArt(onProgress) {
     const frame = SPRITES[id];
     const size=canvas.id==='arrival-face'?144:96;
     canvas.width=canvas.height=size;
+    delete canvas.dataset.landmark;
     canvas.dataset.portrait=id;
     const ctx=canvas.getContext('2d');
     ctx.imageSmoothingEnabled=true;

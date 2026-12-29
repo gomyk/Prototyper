@@ -59,3 +59,15 @@ export function waveTint([x,y,w,h],wave){
   if(Math.hypot(Math.max(0,dx-w/2),Math.max(0,dy-h/2)/.76)>=wave.radius)return false;
   return null;
 }
+
+// Row order matches docs/pass-383/pack-places.mjs.
+const landmarks = [
+  'well', 'workshop', 'graytree', 'market',
+  'press', 'windmill', 'cart', 'mill',
+  'skiff', 'spring', 'tower', 'bell',
+  'hornWest', 'hornEast', 'apiary', 'hive',
+];
+export function landmarkCrop(id) {
+  const index = landmarks.indexOf(id);
+  return index < 0 ? null : [index % 4 * 128, Math.floor(index / 4) * 128, 128, 128];
+}

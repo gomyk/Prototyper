@@ -1007,3 +1007,12 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
     max-height:calc(73svh - 18px);
   }
 }
+
+#place-dialog .dialog-top:has([data-landmark]) {grid-template-columns:40px minmax(0,1fr) 44px}
+#place-dialog .dialog-top #place-icon[data-landmark] {
+  width:40px;height:40px;image-rendering:auto;filter:drop-shadow(0 1px 1px #44312254)
+}
+@media (max-height:510px) {
+  #place-dialog .dialog-top:has([data-landmark]) {grid-template-columns:34px minmax(0,1fr) 44px}
+  #place-dialog .dialog-top #place-icon[data-landmark] {width:34px;height:34px}
+}

@@ -37,6 +37,7 @@ test('가판대 그림 클릭으로 시작하고 568×320에서도 의뢰 버튼
   const box=await world.boundingBox();
   await page.mouse.click(box.x+(3250-x)*zoom,box.y+(3020-y)*zoom);
   const button=page.locator('[data-place-action="apiary-accept"]');
+  await expect(page.locator('#place-icon')).toHaveAttribute('data-landmark','apiary');
   await expect(button).toBeVisible();
   await expect(button).toBeInViewport({ratio:.99});
   await page.locator('#talk-all').click();
@@ -141,6 +142,7 @@ test('384 물그릇을 탭해서 물을 붓고 재접속하면 가판대로 안�
   };
   await tapDish();
   const action=page.locator('[data-place-action="apiary-water"]');
+  await expect(page.locator('#place-icon')).toHaveAttribute('data-landmark','hive');
   await expect(action).toContainText('돌을 놓고 물 붓기');
   await page.setViewportSize({width:568,height:320});
   await expect(action).toBeInViewport({ratio:.99});
