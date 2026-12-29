@@ -522,7 +522,7 @@ const placeReader=createReader(ui['place-text'],'talk',(speaker,source,end,page)
   }
   const place=ui['place-dialog'].dataset.place;
   game.talkSpeaker=!speaker?null:speaker==='나'?'player':speaker==='나루'?'child':place;
-  if(PLACES[place]?.kind==='person' && ui['place-receipt'].hidden){
+  if(PLACES[place]?.kind==='person' && ui['place-receipt'].dataset.item!=='true'){
     renderer.paintPortrait(ui['place-icon'],speaker==='나'?game.player.classId:speaker==='나루'?'child':place);
   }
 },()=>game.heroName);
@@ -574,6 +574,7 @@ function openPlace(id, patrolReport = false, supplyReward = null, preferred = nu
   else renderer.paintIcon(ui['place-icon'], 'hand');
   const receipt = ui['place-receipt'];
   receipt.hidden = !recap;
+  receipt.dataset.item=String(Boolean(supplyReward));
   receipt.textContent = supplyReward ? ITEMS[supplyReward].name + ' 획득 · 경험치\u00a0+6' :
     patrolReport ? '순찰 보상 · 동전 +' + HUNT_REWARD.coins + ' · 경험치 +' + HUNT_REWARD.xp : '';
   if (supplyReward) {
@@ -843,6 +844,8 @@ function paintArrival() {
   arrival.dataset.speaker=who;
   ui['arrival-line'].closest('.arrival-panel').scrollTop=0;
   ui['arrival-line'].textContent=text;
+  arrival.style.setProperty('--page', (game.arrival+1)/arrivalLines.length);
+  ui['arrival-line'].classList.toggle('turn-page', game.arrival < arrivalLines.length-1);
   ui['arrival-page'].textContent=(game.arrival+1)+' / '+arrivalLines.length;
   ui['arrival-ask'].hidden=game.arrival!==QUESTION_PAGE;
   ui['arrival-ask'].disabled=Boolean(game.arrivalReply);
@@ -899,6 +902,10 @@ function readNext() {
 }
 arrival.addEventListener('cancel',event=>event.preventDefault());
 ui['arrival-next'].addEventListener('click',readNext);
+// A tap on the dialogue may turn a page, never accept a quest.
+ui['arrival-line'].addEventListener('click', () => {
+  if (game.arrival < arrivalLines.length-1) readNext();
+});
 function handleKey(event) {
   if(ui['character-dialog'].open)return;
   if(arrival.open){

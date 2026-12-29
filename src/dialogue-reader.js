@@ -33,13 +33,36 @@ export function createReader(body,prefix,portrait,heroName){
   }
   const prev=button('prev','‹ 이전',()=>move(-1));
   const next=button('next','다음 ›',()=>move(1));
-  const all=button('all','전체',()=>{expanded=!expanded;paint();});
+  function revealLine(){
+    if(!expanded || !body.clientHeight)return;
+    const current=body.children[page];
+    body.scrollTop+=current.getBoundingClientRect().top-body.getBoundingClientRect().top-3;
+  }
+  // A landscape page has different line breaks. Re-anchor the marked line
+  // when the reader changes size, without moving the outer quest controls.
+  const resize=new ResizeObserver(revealLine);
+  const all=button('all','전체',()=>{
+    expanded=!expanded;
+    paint();
+    if(expanded)resize.observe(body);
+  });
   controls.append(prev,label,next,all);
   body.after(controls);
   body.classList.add('talk-body');
   let page=0, expanded=false, lines=[], source, reveal=-1, shown=false;
+  body.addEventListener('click', event=>{
+    if(expanded || page>=lines.length-1 || event.detail>1) return;
+    if(event.target.closest('button,a,svg,canvas,img') || window.getSelection()?.toString())return;
+    move(1);
+  });
   function paint(){
-    for(const [i,span] of [...body.children].entries())span.hidden=!expanded && page!==i;
+    if(!expanded)resize.disconnect();
+    body.classList.toggle('turn-page',!expanded && page<lines.length-1);
+    body.classList.toggle('reading-all',expanded);
+    for(const [i,span] of [...body.children].entries()){
+      span.hidden=!expanded && page!==i;
+      span.classList.toggle('current-line',expanded && page===i);
+    }
     if(reveal>=0){
       const panel=body.children[reveal];
       panel.classList.toggle('stitch-reveal',!expanded && !shown && page===reveal);
@@ -76,6 +99,7 @@ export function createReader(body,prefix,portrait,heroName){
         const name=document.createElement('strong');
         name.className=speaker==='나'?'hero-speaker':'npc-speaker';
         name.textContent=speakerLabel(speaker,heroName?.())+'　';
+        if(speaker==='나' && name.textContent.length<9) name.classList.add('short-name');
         span.append(name);
         if(speaker==='나루의 글씨'){
           span.className='cart-letter';

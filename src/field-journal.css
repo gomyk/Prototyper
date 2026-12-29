@@ -266,7 +266,7 @@ body[data-resource=energy] #game-hud .action small.low-mana {color:#ffe481}
 
 /* Ivory paper and brass. The grain is one small, repeated static texture.
    No filters on the world canvas or the live minimap. */
-#game-hud, #skills-dialog, #journal-dialog, .kit-window {
+#game-hud, #skills-dialog, #journal-dialog, .kit-window, #arrival, #place-dialog {
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .11 0 0 0 .22 -.06'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
   --paper:var(--grain),linear-gradient(150deg,#fffcf2 12%,#f8edda 67%,#e5cfa9);
   --brass:linear-gradient(135deg,#fff3c8 1%,#b48a50 28%,#724e2f 47%,#e8cf97 72%,#8a5d33);
@@ -562,4 +562,117 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
   #bag-dialog .bag-contents>.item-page {word-break:keep-all;letter-spacing:-.025em}
   #bag-dialog .item-description #bag-gear-compare {padding:3px 5px}
   #bag-dialog .bag-contents {grid-template-columns:minmax(245px,.92fr) minmax(0,1.08fr)}
+}
+
+/* Dialogue pages. Portrait lighting belongs to the scene, the text to the journal. */
+#arrival .arrival-panel,#place-dialog {
+  color:#33291f;border:1px solid #634c32;border-radius:14px;
+  background:var(--paper);box-shadow:var(--lift),0 10px 36px #2014097d;
+  text-shadow:none;
+}
+#arrival .arrival-panel {padding-block:17px;gap:12px 16px}
+#arrival .arrival-heading {position:relative;padding-bottom:6px;font-size:17px}
+#arrival .arrival-heading::before,#arrival .arrival-heading::after {
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:#d9c8aa;border-radius:1px;
+}
+#arrival .arrival-heading::after {background:#916333;transform-origin:left;transform:scaleX(var(--page))}
+#arrival[data-speaker=player] .arrival-heading::after {background:#487382}
+#arrival #arrival-speaker,#place-dialog .npc-speaker {color:#7d411c}
+#arrival[data-speaker=child] #arrival-speaker {color:#923d1b}
+#arrival[data-speaker=player] #arrival-speaker,#place-dialog .hero-speaker {color:#285768}
+#arrival #arrival-page,#place-dialog #talk-count {color:#735e40;font-size:12px;font-variant-numeric:tabular-nums}
+#arrival #arrival-face,#place-dialog #place-icon[data-portrait] {
+  border-radius:50%;border:2px solid #fff7e2;
+  box-shadow:0 0 0 1px #836238,0 2px 4px #47351438;
+  background:radial-gradient(ellipse at 50% 65%,#f1d39b,#c2a47f);
+}
+#arrival[data-speaker=child] #arrival-face,#place-dialog #place-icon[data-portrait=child] {
+  background:radial-gradient(ellipse at 40% 65%,#fee7ae,#cf9351);
+}
+#arrival[data-speaker=player] #arrival-face {
+  background:radial-gradient(ellipse at 50% 65%,#e8f1e7,#7e9b9f);
+}
+#arrival .arrival-pager button,#place-dialog button {
+  color:#493720;text-shadow:none;background:linear-gradient(#fffdf5,#f7ebd2);
+  border:1px solid #b59b72;border-radius:8px;box-shadow:0 1px 1px #59412430;
+}
+#arrival .arrival-pager button {min-height:44px}
+#arrival .arrival-pager #arrival-next,#place-dialog :is(#talk-next:not(:disabled),.preview-talk[aria-pressed=true],#talk-all[aria-pressed=true],#place-receipt button) {
+  background:linear-gradient(150deg,#35645c,#24433f);border-color:#243c37;
+  color:#fff8ea;box-shadow:inset 0 0 0 2px #294d47,inset 0 0 0 3px #efcf8d66;
+}
+#arrival .arrival-pager #arrival-ask {
+  border-color:#ae7c41;color:#6a3717;background:linear-gradient(#fde8bc,#efd099);
+}
+#arrival .arrival-pager button:focus-visible,#place-dialog button:focus-visible {outline:2px solid #ba703a;outline-offset:-3px}
+#place-dialog button:hover:not(:disabled),#arrival .arrival-pager button:hover:not(:disabled) {filter:brightness(.96);border-color:#78542a}
+#arrival .turn-page,#place-dialog .turn-page {cursor:pointer}
+#place-dialog .dialog-top {border-color:#bea273;color:#392b1b;box-shadow:0 1px #ffffff87}
+#place-dialog #place-scroll,#place-dialog #place-text {scrollbar-width:thin;scrollbar-color:#a38b66 #eee1c8}
+#place-dialog #place-chapter {color:#6e491d}
+#place-dialog #place-text {color:#33291f;letter-spacing:-.01em}
+#place-dialog .talk-controls {gap:7px}
+#place-dialog .talk-body .short-name {display:inline}
+#place-dialog #place-text.reading-all {
+  max-height:28svh;overflow-y:auto;overscroll-behavior:contain;
+  background:#fffaf0aa;border-block:1px solid #d8c09b;
+}
+#place-dialog #place-text.reading-all>span:not(.cart-letter) {
+  padding:5px 7px;margin:0;border-left:3px solid transparent;
+}
+#place-dialog #place-text.reading-all>span.current-line:not(.cart-letter) {border-left-color:#b67a33;background:#f2e2bd}
+#place-dialog .conversation-controls,#place-dialog .reading-hint {color:#68533d}
+#place-dialog :is(#place-key-help,#place-cancel) kbd {color:#463421;background:#ede0c8;border:1px solid #cfb78b;text-shadow:none}
+#place-dialog #place-actions button {
+  align-content:center;color:#4d3822;word-break:keep-all;overflow-wrap:anywhere;
+  border-color:#c9ae82;background:var(--grain),linear-gradient(145deg,#fffdf7,#f9efdd);
+}
+#place-dialog #place-actions button[data-emphasis=primary] {
+  background:var(--grain),linear-gradient(140deg,#f8ebce,#f3d8a7);border-color:#a87d45;
+  box-shadow:inset 3px 0 #ad6b2e;color:#472e13;font-weight:700;
+}
+#place-dialog #place-actions :is(small,.choice-story) {color:#684d31;font-weight:450}
+#place-dialog #place-receipt {color:#21483d;background:#e4ede1;border-left-color:#558373;border-radius:2px 6px 6px 2px}
+#place-dialog #place-receipt small {color:#355446}
+#place-dialog #place-alert {color:#92381f}
+@media(min-width:531px) and (min-height:501px) {
+  #place-dialog .dialog-top {grid-template-columns:44px 1fr 44px}
+  #place-dialog .dialog-top #place-icon[data-portrait] {width:42px;height:42px}
+  #place-dialog .dialog-top .close {min-height:44px}
+  #place-dialog .talk-controls button {min-height:44px}
+  #place-dialog #place-text:not(.reading-all) {min-height:3.3em}
+  #arrival #arrival-line {font-size:17px;line-height:1.65}
+}
+@media(max-width:530px),(max-height:500px) {
+  #arrival .arrival-panel {gap:8px 11px;padding:14px;grid-template-columns:43px minmax(0,1fr)}
+  #arrival .arrival-heading {font-size:15px}
+  #arrival .arrival-pager button {font-size:13px}
+  #place-dialog .talk-controls {gap:5px}
+  #place-dialog #place-actions button {letter-spacing:-.025em}
+}
+@media(max-height:420px) {
+  #arrival .arrival-panel {padding:8px 12px;grid-template-columns:38px minmax(0,1fr) 110px;gap:6px 10px;max-height:46svh}
+  #arrival .arrival-pager button {min-height:40px}
+  #arrival .arrival-pager:has(#arrival-ask:not([hidden])) button {min-height:38px}
+  #place-dialog #place-text.reading-all {max-height:38svh}
+}
+
+/* The patrol ends with four ways to continue. Keep their destinations together. */
+#place-actions:has([data-place-action="hear-provision"]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+#place-dialog #place-actions [data-place-action="finish-hunt"] {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:2px 6px;padding-block:4px;
+}
+#place-dialog [data-place-action="finish-hunt"] small {white-space:nowrap}
+@media(min-width:531px) and (min-height:501px) {
+  #place-dialog:has([data-place-action="finish-hunt"]) #place-text.reading-all {max-height:clamp(132px,calc(64svh - 320px),28svh)}
+}
+@media(max-width:370px),(max-height:420px) {
+  #place-dialog #place-actions [data-place-action="finish-hunt"] {padding-inline:8px;font-size:13px}
+  #place-dialog [data-place-action="finish-hunt"] small {font-size:11px}
+}
+@media(max-height:420px) {
+  #place-dialog:has([data-place-action="finish-hunt"]) #place-text.reading-all {max-height:calc(35svh - 3px)}
+  #place-dialog:has([data-place-action="finish-hunt"]) #place-chapter {margin:0}
+  #place-dialog:has([data-place-action="finish-hunt"]) #place-text.reading-all>span {padding-block:2px}
 }
