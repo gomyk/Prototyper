@@ -1,3 +1,4 @@
+import {recentLootSlot} from './loot-log.js';
 import { itemHeading } from './item-heading.js';
 import {paintedIcon} from './painted-icons.js';
 import {threadNote} from './stitches.js';
@@ -68,6 +69,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     map: ui['map-dialog'], sound: ui['sound-dialog'], skills: ui['skills-dialog'] };
   let questId = null;
   let selectedSlot = null;
+  let lootPreview = false;
   let pendingDestroy = null;
   let bagFeedback = '';
   let shopFeedback = '';
@@ -290,7 +292,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     ui['bag-guide'].dataset.item=kind??'';
     ui['bag-gear-action'].hidden = !gear || Boolean(pendingDestroy);
     ui['bag-gear-action'].textContent = equipped ? '장착 해제' : '장착';
-    ui['destroy-item'].hidden = !ITEMS[kind] || Boolean(pendingDestroy);
+    ui['destroy-item'].hidden = lootPreview || !ITEMS[kind] || Boolean(pendingDestroy);
+    ui['item-title'].classList.toggle('just-found',lootPreview && Boolean(kind));
     ui['destroy-confirm'].hidden = !pendingDestroy;
     const rank = gear ? upgradeLevel(player, slot) : 0;
     const title = info ? resourceLabel(info.name,player) + (rank ? ' +' + rank : '') : '가방';
@@ -355,7 +358,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     ui['bag-matches'].textContent=group?found+'칸 일치':'';
   }
   ui['bag-filter'].onchange=highlightBag;
-  function inventoryPage(game) {
+  function inventoryPage(game, opening = false) {
     const player = game.player;
     const signature = JSON.stringify([player.satchel,player.materials, player.weapon, player.weaponEquipped,
       player.gear, player.gearItems, player.upgrades, player.durability, player.reserveGear, renderer.itemColors()]);
@@ -398,6 +401,11 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       if (!itemAt(player, bagSlot())) selectedSlot = null;
       if (focused) [...ui['bag-grid'].children].find(cell => cell.dataset.slot === focused)?.focus({ preventScroll: true });
     }
+    if (opening && (selectedSlot === null || lootPreview) && !pendingDestroy) {
+      selectedSlot = ui['bag-filter'].value ? null : recentLootSlot(game, bagStacks);
+      lootPreview = selectedSlot !== null;
+      if (lootPreview) bagFeedback = '';
+    }
     ui['echo-pocket'].hidden = game.quests.restore !== 'seed';
     const canPlant = canPlantEchoSeed(game);
     ui['use-echo-seed'].disabled = !canPlant;
@@ -407,6 +415,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   }
 
   function chooseSlot(slot) {
+    lootPreview = false;
     selectedSlot = slot;
     pendingDestroy = null;
     bagFeedback = '';
@@ -418,6 +427,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   function updateBag(action, selection, key) {
     applyAction(() => {
       const slot = bagSlot(selection);
+      lootPreview = false;
       action(currentGame, slot, key);
       bagFeedback = currentGame.message.text;
       pendingDestroy = null;
@@ -581,7 +591,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       questId = trackedQuest(game) ?? 'hunt';
       showMemories(game,false);
     }
-    else if (kind === 'bag') inventoryPage(game);
+    else if (kind === 'bag') inventoryPage(game, true);
     else if (kind === 'equipment') {
       ui['equipment-back-bag'].hidden = origin !== 'bag';
       equipment.setPane(pane);
@@ -646,6 +656,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   ui['shop-equipment'].addEventListener('click', () => {
     if (!purchasedSlot) return;
     if (reservedItem(currentGame.player, purchasedSlot)) {
+      lootPreview = false;
       selectedSlot = purchasedSlot;
       toggle('bag', currentGame);
     } else {
@@ -660,6 +671,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     const kind = itemAt(currentGame.player, selectedSlot);
     const spare = reservedItem(currentGame.player, selectedSlot);
     if (toggleEquipment(currentGame, selectedSlot, kind)) {
+      lootPreview = false;
       if (spare) selectedSlot = ITEMS[spare].gearSlot;
       bagFeedback = currentGame.message.text;
     }
@@ -668,7 +680,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     updateBag(useItem, selectedSlot, itemAt(currentGame.player, bagSlot())));
   ui['destroy-item'].addEventListener('click', () => {
     const kind = itemAt(currentGame.player, bagSlot());
-    if (!kind) return;
+    if (!kind || lootPreview) return;
     pendingDestroy = { kind, slot: selectedSlot };
     bagFeedback = '';
     bagDetails(currentGame.player);
@@ -721,6 +733,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   // entirely different equipment in the same slot.
   function clearCharacter(){
     selectedSlot=pendingDestroy=null;
+    lootPreview=false;
     bagSignature=shopSignature=journalSignature='';
     bagStacks.clear();
     ui['bag-filter'].value='';

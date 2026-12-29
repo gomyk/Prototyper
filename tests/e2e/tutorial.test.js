@@ -283,6 +283,27 @@ test.describe('320px에서 새 캐릭터', () => {
     await expect(reminder).toBeHidden();
   });
 
+  test('404 가방은 방금 얻은 재료를 보여 주고 직접 선택한 무기를 기억한다', async ({page})=>{
+    await loadTutorial(page, game=>{
+      Object.assign(game.player,{x:840,y:470});
+      Object.assign(game.quests,{hunt:'hunt',huntKills:1});
+      game.drops.push({id:'recent',kind:'wolf',x:821,y:470,coins:2,lifetime:50,questHunt:true});
+    });
+    await page.locator('#interaction-hint').tap();
+    await page.locator('#bag-toggle').tap();
+    const active=page.locator('#bag-grid [aria-pressed=true]');
+    await expect(active).toHaveAccessibleName(/잿빛 털가죽/);
+    await expect(page.locator('#item-title')).toContainText('잿빛 털가죽');
+    await expect(page.locator('#destroy-confirm')).toBeHidden();
+    await expect(page.locator('#destroy-item')).toBeHidden();
+    await active.tap();
+    await expect(page.locator('#destroy-item')).toBeVisible();
+    await page.locator('#bag-grid [data-slot=weapon]').tap();
+    await page.locator('#close-bag').tap();
+    await page.locator('#bag-toggle').tap();
+    await expect(active).toHaveAttribute('data-slot','weapon');
+  });
+
   test('402 시체 바깥으로 나온 장작 표시도 직접 누른다', async ({page})=>{
     await loadTutorial(page, game=>{
       Object.assign(game.player,{x:840,y:470});

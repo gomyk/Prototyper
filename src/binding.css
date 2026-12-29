@@ -406,3 +406,9 @@ body canvas[data-flask],.kit-window #item-title canvas[data-flask] {image-render
 body canvas[data-loot-art], #loot-log canvas[data-loot-art],
 #bag-grid button canvas[data-loot-art] {image-rendering:auto}
 #interaction-art[data-loot-art] {background:radial-gradient(#674427,#211811)}
+.kit-window #item-title canvas[data-loot-art] {image-rendering:auto}
+#item-title.just-found::after {
+  content:'방금 획득';margin-left:auto;padding:3px 5px;
+  color:#fffae5;background:#376156;border-radius:3px;
+  font-size:11px;font-weight:600;white-space:nowrap;
+}

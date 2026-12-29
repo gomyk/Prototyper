@@ -1,5 +1,5 @@
 import {HUNT_GOAL} from './rules.js';
-import {ITEMS,itemRarity} from './items.js';
+import {ITEMS,itemRarity,itemAt,ownedEquipmentSlots} from './items.js';
 
 const extras={
   stitch:{name:'장작',icon:'firewood',color:'#f5dab2'},
@@ -17,6 +17,21 @@ export function logLoot(game, entries) {
     recent.push({key,count:key==='stitch'?count:previous+count,expires:game.time+4});
   }
   game.lootLog=recent.slice(-5);
+}
+
+// Only preview real inventory slots. Counts in the loot log can include
+// coins and quest progress, and the stack may already have been sold.
+export function recentLootSlot(game, stacks) {
+  const entries = game.lootLog ?? [];
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const {key,expires} = entries[i];
+    if (expires <= game.time || !ITEMS[key]) continue;
+    const slot = ITEMS[key].gearSlot
+      ? ownedEquipmentSlots(game.player).find(id => itemAt(game.player,id) === key)
+      : Array.from(stacks).findLast(([,stack]) => stack.kind === key)?.[0];
+    if (slot != null) return slot;
+  }
+  return null;
 }
 
 export function createLootLog(list) {
