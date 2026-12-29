@@ -39,6 +39,13 @@ test('가판대 그림 클릭으로 시작하고 568×320에서도 의뢰 버튼
   const button=page.locator('[data-place-action="apiary-accept"]');
   await expect(button).toBeVisible();
   await expect(button).toBeInViewport({ratio:.99});
+  await page.locator('#talk-all').click();
+  await expect(page.locator('#place-text')).toHaveClass(/reading-all/);
+  await expect(button).toBeInViewport({ratio:.99});
+  expect(await button.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x+box.width/2,box.bottom-2));
+  })).toBe(true);
   await button.click();
   await expect(page.locator('#quest-list .tracked strong')).toHaveText('벌들의 물그릇');
   await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage[key]).quests.apiary,SAVE_KEY)).toBe('water');
@@ -122,4 +129,27 @@ test('383 바람뿔 샛길은 재접속 후에도 양쪽에서 걸어서 지나�
       await expect(page.locator('#quest-list .tracked strong')).toHaveText('벌들의 물그릇');
     }
   }
+});
+
+test('384 물그릇을 탭해서 물을 붓고 재접속하면 가판대로 안내한다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await start(page,3980,3826,'water');
+  const world=page.locator('#world');
+  const tapDish=async()=>{
+    const [x,y,z]=(await world.getAttribute('data-camera')).split(',').map(Number);
+    await world.click({position:{x:(3927-x)*z,y:(3781-y)*z}});
+  };
+  await tapDish();
+  const action=page.locator('[data-place-action="apiary-water"]');
+  await expect(action).toContainText('돌을 놓고 물 붓기');
+  await page.setViewportSize({width:568,height:320});
+  await expect(action).toBeInViewport({ratio:.99});
+  await action.click();
+  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage[key]).quests.apiary,SAVE_KEY)).toBe('report');
+  await page.reload();
+  await expect(world).toBeFocused();
+  await expect(page.locator('#quest-list')).toContainText('답장');
+  await tapDish();
+  await expect(page.locator('#place-text')).toContainText('물을 마시고');
+  await expect(action).toHaveCount(0);
 });

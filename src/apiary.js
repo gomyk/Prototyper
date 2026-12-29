@@ -11,8 +11,8 @@ const steps={
   },
   water:{
     place:'hive',stage:'진행 중',goal:'꽃밭 벌통 옆 물그릇 살펴보기',
-    text:'풀밭에 그릇이 엎어져 있다. 바로 옆에 물병도 있다.\n나　이렇게 가벼우니 날아가지. 돌이라도 하나 넣어 둬야겠다.\n그릇에 납작한 돌을 놓고 물을 붓자 벌 한 마리가 돌 위에 내려앉는다.',
-    action:'apiary-water',label:'물병 뚜껑 닫기',detail:'꿀 가판대에 다녀왔다고 적어 두기',
+    text:'물그릇이 또 엎어졌다. 들어 보니 손바닥만 한데 꽤 가볍다.\n나　어디 보자. 이 납작한 돌을 넣어 두면 바람이 불어도 괜찮겠지?',
+    action:'apiary-water',label:'돌을 놓고 물 붓기',detail:'물은 돌 윗면이 보일 만큼만',
   },
   report:{
     place:'apiary',stage:'보상 가능',goal:'길가 꿀 가판대에 답장 남기기',
@@ -34,7 +34,7 @@ export function apiaryDialogue(game,id){
     const {text,action,label,detail}=step;
     return {text,actions:[{id:action,label,detail,topic:'선택 · '+title}]};
   }
-  const text=id==='hive'?(game.quests.apiary==='offer'?'벌통 옆에 물병이 놓여 있다. 병에 길가 꿀 가판대 이름이 적혀 있다.':'벌 두 마리가 나란히 돌에 앉아 물을 마신다.')
+  const text=id==='hive'?(game.quests.apiary==='offer'?'벌통 옆에 물병이 놓여 있다. 병에 길가 꿀 가판대 이름이 적혀 있다.':'한 마리는 돌에 앉아 물을 마시고, 한 마리는 그릇 위를 맴돈다.')
     :step?'“꽃밭은 여기서 오른쪽으로 가다가 갈림길에서 아래로 내려가세요.”':'바람에 쪽지가 날아가지 않게 빈 종지로 눌러 뒀다.';
   return {text,actions:[]};
 }
@@ -50,6 +50,7 @@ export function performApiary(game,action){
     q.apiary=q.apiary==='offer'?'water':'report';
     game.pinnedQuest='apiary';
     game.autoSupplyPin=false;
+    if(q.apiary==='report')game.wateredAt=game.time;
     notify(game,steps[q.apiary].goal);
   }
   game.revision++;

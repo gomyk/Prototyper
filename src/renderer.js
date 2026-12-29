@@ -1,3 +1,4 @@
+import {hiveScene,hitsDish} from './hive-scene.js';
 import {drawSlash} from './melee-art.js';
 import {bossLayer,faceOverlap} from './boss-layer.js';
 import {terrainView} from './landscape.js';
@@ -350,7 +351,7 @@ function placeLabelPoint(art, game, id, nearby) {
   }
   if(id==='apiary' && game.quests.apiary!=='done' && distance(game.player,place)<325)
     return {x:place.x,y:place.y-177};
-  if(id==='hive' && game.quests.apiary==='water')
+  if(id==='hive' && (nearby===id || game.quests.apiary==='water'))
     return {x:place.x,y:place.y-146};
   if(place.kind==='site' && (nearby===id || provisionPlace(game)===id || questPlace(game,trackedQuest(game))===id))
     return {x:place.x,y:nearby===id?Math.min(place.y-22,game.player.y-art.actorHeight(game.player.classId)-18):place.y-22};
@@ -447,6 +448,7 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
   const face=faceBounds(player,art.actorHeight(player.classId));
   if(!game.fallen)obstacles.push(face);
   const actors = art.foreground(ctx, phase, player);
+  hiveScene(ctx,bounds,PLACES.hive,actors,game,phase==='color',reducedMotion);
   const floating = [];
   const plates = [];
   const bars=[];
@@ -728,6 +730,7 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     if (named) return named;
     return reachable.find(id => {
       const place = PLACES[id];
+      if(id==='hive' && hitsDish(point,place))return true;
       // The navigation point is the clear space in front of the prop.
       if((id==='apiary'||id==='hive') && Math.abs(point.x-place.x)<(id==='apiary'?65:52)
           && point.y<place.y && point.y>place.y-(id==='apiary'?170:140))return true;

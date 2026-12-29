@@ -133,3 +133,41 @@ test('383 샛길 양방향 저장 복구와 기존 길목의 무리 간격',()=>
     assert.ok(roadDistance(m)>=126,m.id);
   }
 });
+
+import {waterState,hitsDish} from '../../src/hive-scene.js';
+import {conversationCamera} from '../../src/arrival.js';
+import {apiaryDialogue} from '../../src/apiary.js';
+
+test('384 물그릇은 직접 엎어진 것을 바로잡은 뒤에만 차고 재접속하면 벌이 앉아 있다',()=>{
+  const g=createGame('priest');
+  Object.assign(g.player,{x:3980,y:3826});
+  assert.equal(waterState(g,false).filled,false);
+  g.quests.apiary='water';
+  assert.equal(apiaryDialogue(g,'hive').actions[0].label,'돌을 놓고 물 붓기');
+  assert.equal(performInteraction(g,'hive','apiary-water'),true);
+  assert.deepEqual(waterState(g,false),{filled:true,landing:0});
+  assert.equal(waterState(g,true).landing,1);
+  g.time+=.675;
+  assert.equal(waterState(g,false).landing,.5);
+  const loaded=fromSnapshot(snapshot(g));
+  assert.deepEqual(waterState(loaded,false),{filled:true,landing:1});
+  assert.equal(performInteraction(loaded,'hive','apiary-water'),false);
+  loaded.quests.apiary='done';
+  assert.equal(waterState(loaded,false).filled,true);
+});
+
+test('384 물그릇과 물병은 양옆에서 가로 대화를 열어도 보이고 터치가 닿는다',()=>{
+  const pt=PLACES.hive;
+  assert.equal(hitsDish({x:3927,y:3781},pt),true);
+  assert.equal(hitsDish({x:3956,y:3776},pt),true);
+  assert.equal(hitsDish({x:3881,y:3781},pt),false);
+  for(const [width,height] of [[320,568],[568,320],[844,390],[1280,800]]){
+    for(const dx of [-70,0,70]){
+      const player={x:pt.x+dx,y:pt.y+10};
+      const camera=conversationCamera({x:0,y:0,zoom:1},player,pt,width,height,1);
+      const screen=x=>(x-camera.x)*camera.zoom;
+      assert.ok(screen(pt.x-73)>2);
+      assert.ok(screen(pt.x+49)<(height<=510?width*.39:width)-2);
+    }
+  }
+});

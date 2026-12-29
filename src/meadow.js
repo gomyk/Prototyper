@@ -24,7 +24,7 @@ export const hornTrail=[
 export const meadowRoads=[...originalRoads,hornTrail];
 export const meadowSites={
   apiary:{name:'길가 꿀 가판대',kind:'site',x:3250,y:3133},
-  hive:{name:'꽃밭 벌통',kind:'site',x:3980,y:3805},
+  hive:{name:'꽃밭 벌통',kind:'site',x:3980,y:3805,focusLeft:53,focusRight:14},
 };
 export function pathDistance(x,y,roads=meadowRoads){
   let best=Infinity;

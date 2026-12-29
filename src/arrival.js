@@ -87,10 +87,13 @@ export function conversationCamera(view,player,point,w,h,amount,trio=false) {
   const width=side?w*.39:w, height=side?h:h*.36;
   const t=amount*amount*(3-2*amount);
   const site=point.kind!=='person';
+  // Include props beside a site even when the player stands on the far side.
+  const left=Math.min(player.x,point.x-(point.focusLeft??0));
+  const right=Math.max(player.x,point.x+(point.focusRight??0));
   const fit=trio ? Math.min(width/(Math.max(trioWidth(player),Math.abs(player.x-point.x))+78),
-    height/(trioDepth+94),4) : Math.min(width/(Math.max(site?0:52,Math.abs(player.x-point.x))+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
+    height/(trioDepth+94),4) : Math.min(width/(Math.max(site?0:52,right-left)+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
   const zoom=view.zoom+(fit-view.zoom)*t;
-  const centerX=(player.x+point.x)/2, centerY=(player.y+point.y)/2-(site?52:28);
+  const centerX=(left+right)/2, centerY=(player.y+point.y)/2-(site?52:28);
   return {zoom,
     x:view.x+(centerX-width/(2*zoom)-view.x)*t,
     y:view.y+(centerY-height/(2*zoom)-view.y)*t};

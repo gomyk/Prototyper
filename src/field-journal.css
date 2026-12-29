@@ -994,3 +994,9 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
   /* The feedback and objective share the strip above the movement control. */
   #game-hud:has(#toast:not([hidden])) #quest-tracker {display:none}
 }
+@media(max-height:420px) {
+  /* Leave the reward line and the full action target on the page. */
+  #place-dialog:has([data-place-action^="apiary-"]) #place-text.reading-all {
+    max-height:min(38svh,max(64px,calc(100svh - 220px)));
+  }
+}
