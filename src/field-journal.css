@@ -1016,3 +1016,6 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
   #place-dialog .dialog-top:has([data-landmark]) {grid-template-columns:34px minmax(0,1fr) 44px}
   #place-dialog .dialog-top #place-icon[data-landmark] {width:34px;height:34px}
 }
+
+#game-hud .tracked strong {word-break:keep-all;overflow-wrap:anywhere}
+#game-hud .tracked .objective-hint {font-variant-numeric:tabular-nums}

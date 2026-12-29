@@ -155,3 +155,27 @@ test('384 물그릇을 탭해서 물을 붓고 재접속하면 가판대로 안�
   await expect(page.locator('#place-text')).toContainText('물을 마시고');
   await expect(action).toHaveCount(0);
 });
+
+test('388 이동 중 남은 거리가 바뀌어도 누른 일지 버튼으로 바로 열린다',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
+  try{
+    await start(page,2375,3640,'water');
+    const button=page.locator('.objective-open');
+    const hint=page.locator('.tracked .objective-hint');
+    await expect(hint).toHaveText(/^남은 거리 약 [0-9]+m$/);
+    const stick=await page.locator('#touch-stick').boundingBox();
+    const rect=await button.boundingBox();
+    const move={id:1,x:stick.x+stick.width*.84,y:stick.y+stick.height*.5};
+    const finger={id:2,x:rect.x+rect.width*.5,y:rect.y+rect.height*.5};
+    const session=await page.context().newCDPSession(page);
+    const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+    await send('touchStart',move);
+    await send('touchStart',move,finger);
+    const before=await hint.textContent();
+    await expect(hint).not.toHaveText(before,{timeout:5000});
+    await send('touchEnd',finger);
+    await send('touchEnd');
+    await expect(page.locator('#journal-dialog')).toBeVisible();
+    await expect(page.locator('#journal-dialog')).toContainText('벌들의 물그릇');
+  }finally{await page.close()}
+});

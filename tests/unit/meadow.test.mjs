@@ -171,3 +171,15 @@ test('384 물그릇과 물병은 양옆에서 가로 대화를 열어도 보이�
     }
   }
 });
+
+test('388 작은 화면에서 목표에 이미 적힌 지명만 생략하고 큰 지도 길 안내는 남긴다',()=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:2375,y:3640,level:10});
+  Object.assign(g.quests,{hunt:'done',provisionIndex:8,well:'restored',restore:'restored',forest:'done',apiary:'water'});
+  g.pinnedQuest='apiary';
+  const entry=objectives(g).find(o=>o.id==='apiary');
+  const route=questNavigation(g);
+  assert.ok(entry.text.includes('꽃밭 벌통'));
+  assert.equal(entry.touchHint,'남은 거리 약 '+route.meters+'m');
+  assert.match(route.hint,/꽃밭 벌통까지/);
+});

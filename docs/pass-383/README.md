@@ -26,3 +26,6 @@
 [우물 손보기 전](wellqa387gray.png) · [복원 후](wellqa387color.png) · [벌통 320](place387320talk.png) · [568](place387568talk.png) · [1280](place3871280talk.png)
 
 [원화](places.png)는 나루의 조사 지점 12곳을 위해 이번에 OpenAI 이미지 생성으로 만든 투명 PNG다. 마지막 줄은 기존 현장 원화 src/art/horn-stake.png와 field-props.png를 썼다. 별도 외부 자료는 없다. 저장소 루트에서 ImageMagick 6이 있는 환경으로 `node docs/pass-383/pack-places.mjs`를 실행하면 게임용 src/art/places.webp를 만든다. 128px 정사각형 16칸이며 표시할 때만 흑백 필터를 적용한다. 처음 상태에서 그림을 읽을 수 없으면 기존 손 그림으로 조사할 수 있다.
+
+### 388 · 걸음을 멈추지 않고 의뢰 카드 누르기
+[이전](tap388before.png)에서는 173→157m 사이에 버튼이 사라져 일지가 열리지 않았다. 변경 뒤 [일지](multiqa388journal.png) · [지도](multiqa388map.png) · [복귀](multiqa388end.png). 같은 위치에서 표시한 172m가 모두 같고, 다시 걸으면 163m로 줄어든다.

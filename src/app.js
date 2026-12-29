@@ -189,6 +189,7 @@ let savedRevision = -1;
 let savedMessage = -1;
 let messageAt = -Infinity;
 let savedObjectives = '';
+let objectiveHints = [];
 let paintedClass = '';
 let quickTonicColors;
 let superseded = false;
@@ -224,6 +225,12 @@ function resetInput() {
   stick.reset();
 }
 
+function updateHint(hint,entry) {
+  const text = (touchInput.matches && entry.touchHint) || entry.hint || '';
+  if (hint.textContent !== text) hint.textContent = text;
+  if (hint.hidden !== !text) hint.hidden = !text;
+}
+
 function paintObjectives() {
   const entries = objectives(game).filter(entry => !entry.done);
   const tracked = trackedQuest(game);
@@ -243,9 +250,14 @@ function paintObjectives() {
   }
   ui['map-goal'].dataset.category = mapCategory?.type ?? '';
   if (active > 0) entries.unshift(entries.splice(active, 1)[0]);
-  const signature = JSON.stringify([tracked, entries]);
-  if (signature === savedObjectives) return;
+  // Do not replace a button under a held finger as the distance counts down.
+  const signature = JSON.stringify([tracked, entries.map(({id,title,text,next}) => [id,title,text,next])]);
+  if (signature === savedObjectives) {
+    entries.forEach((entry,i) => updateHint(objectiveHints[i],entry));
+    return;
+  }
   savedObjectives = signature;
+  objectiveHints = [];
   ui['quest-list'].replaceChildren(...entries.map(entry => {
     const item = ui['objective-template'].content.firstElementChild.cloneNode(true);
     item.dataset.quest = entry.id;
@@ -277,8 +289,8 @@ function paintObjectives() {
       }
     } else description.textContent = entry.text;
     const hint = item.querySelector('.objective-hint');
-    hint.textContent = (touchInput.matches && entry.touchHint) || entry.hint || '';
-    hint.hidden = !hint.textContent;
+    objectiveHints.push(hint);
+    updateHint(hint,entry);
     const next = item.querySelector('.objective-next');
     next.textContent = entry.next ?? '';
     next.hidden = !entry.next;

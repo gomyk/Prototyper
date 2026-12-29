@@ -157,11 +157,14 @@ export function valleyRoute(game,destination){
   let length=distance(from,line[0]);
   for(let i=1;i<line.length;i++)length+=distance(line[i-1],line[i]);
   length+=distance(line.at(-1),goal);
-  const route={point,destination,path:line,meters:Math.ceil(length/10),
+  const meters=Math.ceil(length/10);
+  const route={point,destination,path:line,meters,
     hint:ridge && point!==next ? '가운데 숲길에 합류해 북쪽 시계탑으로 이동' :
       point!==next && point.x!==from.x ? (point.x<from.x?'서쪽':'동쪽')+'으로 이동해 숲길 입구에 맞추기' :
       point!==next ? (point.y<from.y?'북쪽':'남쪽')+'으로 조금 이동해 통로에 맞추기' :
-      '길을 따라 '+(destination.name??'표시된 지점')+'까지 · 약 '+Math.ceil(length/10)+'m'};
+      '길을 따라 '+(destination.name??'표시된 지점')+'까지 · 약 '+meters+'m'};
+  // The small tracker already names the destination. Keep turns on both maps.
+  if (point === next && destination.name) route.distanceHint='남은 거리 약 '+meters+'m';
   cache.set(game,{from:{x:from.x,y:from.y},goal:{x:goal.x,y:goal.y},route});
   return route;
 }

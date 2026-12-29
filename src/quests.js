@@ -722,7 +722,7 @@ export function objectives(game) {
   const route = tracked?.id === 'hunt' ? navigation : questNavigation(game, tracked?.id);
   if (tracked && route?.hint) {
     tracked.hint = route.hint;
-    tracked.touchHint = '';
+    tracked.touchHint = route.distanceHint && tracked.text.includes(route.destination.name) ? route.distanceHint : '';
   }
   return entries;
 }
