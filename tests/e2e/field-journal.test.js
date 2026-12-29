@@ -252,3 +252,36 @@ test('400 우물 일지에는 조사한 단계의 그림만 남는다',async({pa
   await expect(page.locator('#journal-page .journal-route')).toBeInViewport({ratio:1});
   await expect(art).toBeInViewport({ratio:1});
 });
+
+test('417 재접속 때 메뉴 상태를 복원하고 저장 차단 시에도 누를 수 있다',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  try {
+    await load(page,'rogue');
+    const fold=page.locator('#fold-menu');
+    await expect(fold).toHaveAttribute('aria-expanded','true');
+    for(const label of ['#health-number','#mana-number']){
+      expect(await page.locator(label).evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=10 && el.scrollWidth<=el.clientWidth)).toBe(true);
+    }
+    await fold.tap();
+    await page.setViewportSize({width:568,height:320});
+    await page.reload();
+    await expect(page.locator('#world')).toBeFocused({timeout:60000});
+    await expect(fold).toHaveAccessibleName('바로가기 펼치기');
+    await expect(page.locator('#quick-menu')).toBeHidden();
+    await fold.tap();
+    await page.reload();
+    await expect(page.locator('#world')).toBeFocused({timeout:60000});
+    await expect(fold).toHaveAccessibleName('바로가기 접기');
+    await page.evaluate(()=>{
+      const write=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){
+        if(key==='prototyper-menu-folded') throw new DOMException('Blocked','SecurityError');
+        return write.call(this,key,value);
+      };
+    });
+    await fold.tap();
+    await expect(page.locator('#quick-menu')).toBeHidden();
+    await fold.tap();
+    await expect(page.locator('#bag-toggle')).toBeVisible();
+  }finally{await page.close()}
+});

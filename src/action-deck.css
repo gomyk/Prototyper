@@ -138,3 +138,17 @@
 }
 #game-hud #fold-menu[aria-expanded=false] {border-color:#ffd063;filter:brightness(1.25)}
 #game-hud #combat-deck .action-rail {background:var(--walnut-panel)}
+
+@media (pointer:coarse),(max-width:820px),(max-height:460px) {
+  #game-hud .vital-bars .resource-line {
+    height:12px;
+    overflow:visible;
+  }
+  #game-hud .vital-bars .resource-line span {
+    font-size:10.5px;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+    color:#fff;
+    text-shadow:0 1px 1px #150d09,1px 0 1px #150d09,-1px 0 1px #150d09,0 -1px 1px #150d09;
+  }
+}

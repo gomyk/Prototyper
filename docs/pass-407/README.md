@@ -37,3 +37,9 @@ Chromium 개발본의 화면이다. 새 기사로 16마리를 잡고 장작을 �
 |---|---|---|---|
 | 마을 | [320](brass320.png) · [390](brass390.png) | [568](brass568.png) | [844](brass844.png) |
 | 전투 | [320](field320.png) | [568](field568.png) | [1280](field1280.png) |
+
+### 417 접은 화면과 자원 수치
+
+- 세로 320 [펼침](field320.png) · [접음](compact320.png)
+- 가로 568 [펼침](field568.png) · [접음](compact568.png)
+- [PC 1280](compact1280.png)

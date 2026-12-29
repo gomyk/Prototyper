@@ -1110,13 +1110,21 @@ ui['gear-menu-toggle'].addEventListener('click', () => userAction(() => menus.to
 ui['bag-equipment'].addEventListener('click', () => userAction(() => menus.toggle('equipment', game, 'gear', 'bag')));
 ui['journal-toggle'].addEventListener('click', () => userAction(() => menus.toggle('journal', game)));
 ui['bag-toggle'].addEventListener('click', () => userAction(() => menus.toggle('bag', game)));
-ui['fold-menu'].addEventListener('click', () => userAction(() => {
+const foldedMenuKey = 'prototyper-menu-folded';
+function showShortcuts(expanded) {
   const button=ui['fold-menu'];
-  const expanded=ui['quick-menu'].hidden;
   ui['quick-menu'].hidden=!expanded;
   button.setAttribute('aria-expanded',String(expanded));
   button.setAttribute('aria-label',expanded?'바로가기 접기':'바로가기 펼치기');
   button.firstElementChild.textContent=expanded?'접기':'메뉴';
+}
+try {
+  if (localStorage.getItem(foldedMenuKey) === '1') showShortcuts(false);
+} catch { /* Keep the initial expanded menu. */ }
+ui['fold-menu'].addEventListener('click', () => userAction(() => {
+  const expanded = ui['quick-menu'].hidden;
+  showShortcuts(expanded);
+  try { localStorage.setItem(foldedMenuKey, expanded ? '0' : '1'); } catch { /* Session only. */ }
 }));
 ui['map-toggle'].addEventListener('click', () => userAction(() => menus.toggle('map', game)));
 ui['sound-button'].addEventListener('click', () => userAction(() => menus.toggle('sound', game)));
