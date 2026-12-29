@@ -1,3 +1,4 @@
+import {dropMarker,markerHit} from './drop-marker.js';
 import {paintedIcon} from './painted-icons.js';
 import {ink} from './field-ink.js';
 import {keptThread} from './stitches.js';
@@ -1099,9 +1100,11 @@ function tapWorld(clientX, clientY) {
     let nearest = 28;
     for (const candidate of game.drops) {
       // A visible loot badge is also a target, including its outer rim.
-      const badge = ITEMS[candidate.gear]?.rarity && !ownsGear(game.player,candidate.gear) &&
-        Math.abs(point.x-candidate.x-24)<=14 && Math.abs(point.y-candidate.y+13)<=14;
-      const gap = badge ? 0 : distance(point, { x: candidate.x, y: candidate.y - 6 });
+      const gear = ITEMS[candidate.gear]?.rarity && !ownsGear(game.player,candidate.gear);
+      const badge = gear && Math.abs(point.x-candidate.x-24)<=14 && Math.abs(point.y-candidate.y+13)<=14;
+      const quest = isPatrolDrop(game,candidate) || isProvisionDrop(game,candidate) || candidate.echo;
+      const marked = quest && markerHit(point,dropMarker(candidate,game.player,gear));
+      const gap = badge || marked ? 0 : distance(point, { x: candidate.x, y: candidate.y - 6 });
       if (gap >= nearest) continue;
       nearest = gap;
       drop = candidate;

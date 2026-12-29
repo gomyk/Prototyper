@@ -283,6 +283,17 @@ test.describe('320px에서 새 캐릭터', () => {
     await expect(reminder).toBeHidden();
   });
 
+  test('402 시체 바깥으로 나온 장작 표시도 직접 누른다', async ({page})=>{
+    await loadTutorial(page, game=>{
+      Object.assign(game.player,{x:840,y:470});
+      Object.assign(game.quests,{hunt:'hunt',huntKills:1});
+      game.drops.push({id:'logs',kind:'wolf',x:821,y:470,coins:2,lifetime:50,questHunt:true});
+    });
+    await expect(page.locator('#interaction-hint')).toHaveAccessibleName('장작 줍기');
+    await worldTap(page,792,454);
+    await expect(page.locator('#loot-log [data-item=stitch]')).toContainText('1/16');
+  });
+
   test('396 작업장 문짝을 터치한다', async ({page}) => {
     await loadTutorial(page, game => {
       Object.assign(game.player, {x:447,y:400});

@@ -126,7 +126,7 @@ function strike(game, monster, damage, source, skill = false, periodic = false) 
   const xp = ENEMY_XP[monster.kind];
   const questUpdate = hornDefeated(game,monster)||onExpansionKill(game, monster);
   gainXp(game, xp);
-  notify(game, questUpdate || monster.name + ' 처치 · 경험치 +' + xp + ' · 시체 조사' + (beforeLevel < player.level ? ' · 레벨 ' + player.level : ''));
+  notify(game, questUpdate || monster.name + ' 처치 · 경험치 +' + xp + (beforeLevel < player.level ? ' · 레벨 ' + player.level : ''));
   if (questHunt) game.quests.huntKills = Math.min(HUNT_GOAL, game.quests.huntKills + 1);
   game.drops.push({
     id: monster.id + '-' + player.kills,

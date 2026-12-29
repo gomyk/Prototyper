@@ -1,3 +1,4 @@
+import {dropMarker} from './drop-marker.js';
 import {guideArrow} from './guide-arrow.js';
 import {mapFrame} from './map-frame.js';
 import {chartPaper,drawRuler} from './map-scale.js';
@@ -511,15 +512,17 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
       } else if (!questCorpse) diamond(ctx, drop.x, drop.y - 12, 4, marker);
     } });
     const withinReach = distance(player, drop) <= LOOT_RANGE && game.auto.state === 'off';
-    if (withinReach || questCorpse) {
+    if (questCorpse) {
+      const at = dropMarker(drop, player, special);
+      // Keep nearby monsters' names clear of the entire loot target.
+      obstacles.push({left:at.x-13,right:at.x+13,top:at.y-13,bottom:at.y+13});
+      if (withinReach) obstacles.push({left:drop.x-19,right:drop.x+19,top:drop.y-18,bottom:drop.y+4});
+      floating.push(() => worldQuestIcon(ctx, 'loot', at.x, at.y, marker));
+    } else if (withinReach && newGear) {
       floating.push(() => {
-        const text = drop.echo ? (game.quests.echoCount<7?'빛실 회수':'빛실 씨앗 조사') : patrol ? '장작 줍기' : supply ? '보급 재료 조사' :
-          special ? itemRarity(gear).label + ' · ' + gear.name : newGear ? itemRarity(gear).label + ' 장비 조사' : '시체 조사';
-        if (withinReach) label(ctx, text, drop.x, drop.y - 30, marker, true, 10);
-        if (questCorpse) {
-          const x = withinReach ? drop.x - ctx.measureText(text).width / 2 - 18 : drop.x;
-          worldQuestIcon(ctx, 'loot', x, drop.y - (withinReach ? 30 : 16), marker);
-        }
+        const text = special ? itemRarity(gear).label + ' · ' + gear.name : itemRarity(gear).label + ' 장비 조사';
+        const overlaps = drop.y-38 < face.bottom && drop.y-22 > face.top && Math.abs(drop.x-player.x)<82;
+        label(ctx, text, drop.x, overlaps ? drop.y+18 : drop.y-30, marker, true, 10);
       });
     }
   }
@@ -689,7 +692,7 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const placeDialog = document.getElementById('place-dialog');
   let talkPanel;
   const panels = document.querySelectorAll(
-    '#game-hud .vitals, #target-banner, #zone, #map-toggle, .quick-menu, #quest-tracker, #skill-bar'
+    '#game-hud .vitals, #target-banner, #zone, #map-toggle, .quick-menu, #quest-tracker, #skill-bar, #interaction-hint'
   );
   const combatText = createCombatTextLayer(document.getElementById('combat-text'));
   let camera = { x: 0, y: 0, zoom: 1, left: 0, top: 0 };
