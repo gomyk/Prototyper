@@ -14,11 +14,13 @@ export function shakeOffset(shake, now, reducedMotion, scale = 1) {
   };
 }
 
+export const contactLead = .035;
+
 // Queue contact against game time, not the press event. A cleave has one beat.
 export function queueHitStop(game, outcome, skill, lethal, travel = 0) {
   const duration = outcome === 'crit' ? .076 : lethal ? .068 :
     outcome === 'crush' ? .062 : skill ? .050 : .034;
-  const contact = game.time + travel + .035;
+  const contact = game.time + travel + contactLead;
   const prev = game.hitStop;
   if (prev && prev.at === contact) {
     prev.remaining = Math.max(prev.remaining, duration);

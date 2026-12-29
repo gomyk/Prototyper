@@ -1,3 +1,4 @@
+import {drawContact} from '../../src/melee-art.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {queueHitStop,combatFrame} from '../../src/impact.js';
@@ -64,4 +65,46 @@ test('415 빗나감과 출혈은 멈추지 않는다',()=>{
   updateCombat(g,.02);
   assert.ok(target.health<before);
   assert.ok(!g.hitStop);
+});
+
+function traceContact(time,reduced=false){
+  const paths=[];
+  const ctx={
+    globalAlpha:1,
+    translate(x,y){assert.deepEqual([x,y],[64,54])},
+    rotate(angle){assert.equal(angle,Math.PI/2)},
+    beginPath(){paths.push([])},
+    moveTo(x,y){paths.at(-1).push([x,y])},
+    lineTo(x,y){paths.at(-1).push([x,y])},
+    closePath(){},stroke(){},fill(){}
+  };
+  drawContact(ctx,{x:64,y:44,tx:64,ty:80,duration:.24},time/.24,reduced);
+  return paths;
+}
+test('418 히트스톱 시작점에서 섬광이 가장 크고 파편만 남는다',()=>{
+  const peak=traceContact(.035);
+  assert.equal(peak.length,2);
+  assert.ok(peak[0][0][0]>traceContact(0)[0][0][0]);
+  assert.ok(peak[0][0][0]>traceContact(.07)[0][0][0]);
+  const tail=traceContact(.17);
+  assert.equal(tail.length,1);
+  assert.ok(tail[0][0][0]>peak[1][0][0]);
+});
+test('418 동작 줄이기에서는 퍼지는 파편 없이 작은 같은 모양을 유지한다',()=>{
+  const fixed=traceContact(.035,true);
+  assert.equal(fixed.length,1);
+  assert.deepEqual(fixed,traceContact(.16,true));
+  assert.ok(fixed[0][0][0]<traceContact(.035)[0][0][0]);
+});
+test('418 완전히 겹친 평타는 공격자 얼굴 중심에서 벗어난다',()=>{
+  const transforms=[];
+  const ctx=new Proxy({globalAlpha:1},{
+    get(obj,key){
+      return obj[key]??((...args)=>transforms.push([key,...args]));
+    }
+  });
+  drawContact(ctx,{x:32,y:65,tx:32,ty:65,duration:.24},.15,false);
+  assert.deepEqual(transforms.slice(0,4),[
+    ['translate',32,39],['rotate',0],['translate',24,0],['scale',.72,.72]
+  ]);
 });

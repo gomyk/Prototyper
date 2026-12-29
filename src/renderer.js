@@ -3,7 +3,7 @@ import {guideArrow} from './guide-arrow.js';
 import {mapFrame} from './map-frame.js';
 import {chartPaper,drawRuler} from './map-scale.js';
 import {hiveScene,hitsDish} from './hive-scene.js';
-import {drawSlash} from './melee-art.js';
+import {drawSlash,drawContact} from './melee-art.js';
 import {bossLayer,faceOverlap} from './boss-layer.js';
 import {terrainView} from './landscape.js';
 import {actorVisible, WELL_MASK} from './scene-art-layout.js';
@@ -334,15 +334,7 @@ export function drawEffects(ctx, effects, reducedMotion=false) {
     } else if (effect.type === 'slash') {
       drawSlash(ctx,effect,progress,reducedMotion);
     } else if (effect.type === 'weapon-impact') {
-      const angle = Math.atan2(effect.ty - effect.y, effect.tx - effect.x);
-      ctx.fillStyle = '#f6dea9';
-      for (let index = 0; index < 5; index++) {
-        const direction = angle + (index - 2) * 0.49;
-        const radius = 4 + (12 + index * 2) * progress;
-        const x = Math.round(effect.tx + Math.cos(direction) * radius);
-        const y = Math.round(effect.ty - 26 + Math.sin(direction) * radius);
-        ctx.fillRect(x, y, progress < 0.32 ? 3 : 2, 2);
-      }
+      drawContact(ctx,effect,progress,reducedMotion);
     } else if (effect.type === 'impact') {
       const x = effect.tx;
       const y = effect.ty - 25;
