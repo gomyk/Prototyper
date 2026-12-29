@@ -185,3 +185,25 @@ test('365 나루와 밤빵을 나눈 뒤 귀환 마지막 쪽과 이름을 저�
   await page.locator('#toggle-memory').click();
   await expect(page.locator('#memory-pages .signature')).toHaveCount(1);
 });
+
+test('389 우물에서 전체 읽기 중 회전해도 지붕과 발끝, 수리 버튼을 함께 본다',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await visit(page,'well',{well:'repair',hunt:'done'});
+  await page.locator('#talk-all').click();
+  const button=page.locator('[data-place-action="repair-well"]');
+  for(const [width,height] of [[568,320],[320,568]]){
+    await page.setViewportSize({width,height});
+    await expect(button).toBeInViewport({ratio:1});
+    await expect.poll(()=>page.evaluate(()=>{
+      const world=document.querySelector('#world');
+      const [x,y,z]=world.dataset.camera.split(',').map(Number);
+      const box=document.querySelector('#place-dialog').getBoundingClientRect();
+      const foot=Number(world.dataset.positionY);
+      return (352-y)*z>0 && (foot-y)*z<(innerWidth===320?box.top:innerHeight) &&
+        (198-x)*z>0 && (375-x)*z<(innerWidth===320?innerWidth:box.left);
+    })).toBe(true);
+  }
+  await button.click();
+  await expect(page.locator('#place-dialog')).toBeHidden();
+});

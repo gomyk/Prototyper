@@ -29,3 +29,8 @@
 
 ### 388 · 걸음을 멈추지 않고 의뢰 카드 누르기
 [이전](tap388before.png)에서는 173→157m 사이에 버튼이 사라져 일지가 열리지 않았다. 변경 뒤 [일지](multiqa388journal.png) · [지도](multiqa388map.png) · [복귀](multiqa388end.png). 같은 위치에서 표시한 172m가 모두 같고, 다시 걸으면 163m로 줄어든다.
+
+### 389 · 조사 대화의 화면 구도
+[320](frame389320talk.png) · [568](frame389568talk.png) · [1280](frame3891280talk.png) · [우물 가로 전체](framefinal389wideAll.png) · [세로 전체](framefinal389tallAll.png)
+
+벌통, 물병, 물그릇과 주인공 발끝이 패널 밖에 남는다. 우물에서 긴 대사를 다 보려면 대사 영역을 스크롤한다. 우측 상단 닫기와 아래 수리 버튼은 바로 누를 수 있다.

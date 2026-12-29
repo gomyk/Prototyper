@@ -657,6 +657,8 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
 export function createRenderer(canvas, miniMap, surface, largeMap, art) {
   const ctx = surface.getContext('2d');
   const paintBoss=bossLayer();
+  const placeDialog = document.getElementById('place-dialog');
+  let talkPanel;
   const panels = document.querySelectorAll(
     '#game-hud .vitals, #target-banner, #zone, #map-toggle, .quick-menu, #quest-tracker, #skill-bar'
   );
@@ -676,7 +678,14 @@ export function createRenderer(canvas, miniMap, surface, largeMap, art) {
     const ratioY = surface.height / rect.height;
     const base = travelCamera(game.player, rect.width, rect.height, forestOpen(game), ratioX, ratioY);
     const opening = arrivalCamera(base,game.player,rect.width,rect.height,game.arrivalZoom);
-    const view = conversationCamera(opening,game.player,PLACES[game.talkPlace],rect.width,rect.height,game.talkZoom,game.talkChild && game.talkPlace==='caretaker');
+    const point=PLACES[game.talkPlace];
+    // Keep the last bounds while the dialog fades out. A closed dialog has zero size.
+    if (point?.focus && placeDialog?.open) {
+      const box=placeDialog.getBoundingClientRect();
+      talkPanel={left:box.left-rect.left,top:box.top-rect.top};
+    }
+    const view = conversationCamera(opening,game.player,point,rect.width,rect.height,game.talkZoom,
+      game.talkChild && game.talkPlace==='caretaker',talkPanel);
     const { zoom } = view;
     const shift = shakeOffset(game.hitShake, game.time, prefersReducedMotion.matches, shakeStrength);
     const x = view.x - shift.x / zoom, y = view.y - shift.y / zoom;

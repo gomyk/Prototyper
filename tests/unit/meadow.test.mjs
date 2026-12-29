@@ -183,3 +183,22 @@ test('388 작은 화면에서 목표에 이미 적힌 지명만 생략하고 큰
   assert.equal(entry.touchHint,'남은 거리 약 '+route.meters+'m');
   assert.match(route.hint,/꽃밭 벌통까지/);
 });
+
+test('389 지붕 양쪽과 발이 회전한 대화 패널 밖에 남고 닫으면 원래 카메라로 돌아간다',()=>{
+  const base={x:0,y:0,zoom:1};
+  for (const pt of [PLACES.hive,PLACES.apiary,PLACES.well]) {
+    const f=pt.focus;
+    for (const [w,h,left,top] of [[320,568,14,208],[568,320,225,25],[844,390,330,25],[1280,800,335,440]]) {
+      for (const dx of [-70,0,70]) {
+        const player={x:pt.x+dx,y:pt.y+(dx?20:72)};
+        const panel={top,left};
+        assert.equal(conversationCamera(base,player,pt,w,h,0,false,panel),base);
+        const {zoom,x,y}=conversationCamera(base,player,pt,w,h,1,false,panel);
+        for (const [wx,wy] of [[pt.x-f.left,pt.y-f.top],[pt.x+f.right,pt.y+f.bottom],[player.x,player.y+6]]) {
+          assert.ok((wx-x)*zoom>8 && (wx-x)*zoom<(h<=510?left:w)-8);
+          assert.ok((wy-y)*zoom>8 && (wy-y)*zoom<(h<=510?h:top)-8);
+        }
+      }
+    }
+  }
+});

@@ -1019,3 +1019,10 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
 
 #game-hud .tracked strong {word-break:keep-all;overflow-wrap:anywhere}
 #game-hud .tracked .objective-hint {font-variant-numeric:tabular-nums}
+@media (max-height:650px), (max-width:480px) {
+  #place-dialog[data-place=well]:has([data-place-action="repair-well"],[data-place-action="inspect-well"]) .conversation-controls {display:none}
+  #place-dialog[data-place=well] #place-text.reading-all {max-height:min(24svh,calc(64svh - 230px))}
+}
+@media (max-height:510px) and (min-width:520px) {
+  #place-dialog[data-place=well] #place-text.reading-all {max-height:calc(100svh - 225px)}
+}

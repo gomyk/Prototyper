@@ -39,7 +39,7 @@ export const PLACES = {
   tower:{name:'무너진 시계탑',kind:'site',...at('north',300,669)},
   bell:{name:'해시계 뒤의 종문',kind:'site',...at('north',626,204)},
   caretaker: { name: '우물지기 모아', x: 402, y: 550, kind: 'person' },
-  well: { name: '광장 우물', x: 292, y: 517, kind: 'well' },
+  well: { name: '광장 우물', x: 292, y: 517, kind: 'well', focus:{left:94,right:83,top:165,bottom:32} },
   workshop: { name: '작업장', x: 404, y: 350, kind: 'door' },
   trainer: { name: '훈련관 단', x: 349, y: 683, kind: 'person' },
   merchant: { name: '상인 류', x: 550, y: 385, kind: 'person' },

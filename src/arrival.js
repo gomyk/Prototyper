@@ -81,19 +81,31 @@ export function trioShift(player,point,amount){
 }
 
 // The dialogue occupies the lower part of portrait screens and the right of short landscapes.
-export function conversationCamera(view,player,point,w,h,amount,trio=false) {
+export function conversationCamera(view,player,point,w,h,amount,trio=false,panel=null) {
   if(!point || !amount)return view;
   const side=h<=510 && w>=520;
   const width=side?w*.39:w, height=side?h:h*.36;
   const t=amount*amount*(3-2*amount);
   const site=point.kind!=='person';
-  // Include props beside a site even when the player stands on the far side.
-  const left=Math.min(player.x,point.x-(point.focusLeft??0));
-  const right=Math.max(player.x,point.x+(point.focusRight??0));
+  if (point.focus) {
+    // Use the full painted silhouette, including the roof and the player's feet.
+    const frame = point.focus;
+    const left = Math.min(player.x-31, point.x-frame.left);
+    const right = Math.max(player.x+31, point.x+frame.right);
+    const top = Math.min(player.y-75, point.y-frame.top);
+    const bottom = Math.max(player.y+6, point.y+frame.bottom);
+    const safeW = side && panel ? panel.left : width;
+    const safeH = !side && panel ? Math.min(h*.55,panel.top) : height;
+    const fit = Math.min((safeW-20)/(right-left),(safeH-20)/(bottom-top),4);
+    const zoom = view.zoom+(Math.max(.1,fit)-view.zoom)*t;
+    return {zoom,
+      x:view.x+((left+right)/2-safeW/(2*zoom)-view.x)*t,
+      y:view.y+((top+bottom)/2-safeH/(2*zoom)-view.y)*t};
+  }
   const fit=trio ? Math.min(width/(Math.max(trioWidth(player),Math.abs(player.x-point.x))+78),
-    height/(trioDepth+94),4) : Math.min(width/(Math.max(site?0:52,right-left)+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
+    height/(trioDepth+94),4) : Math.min(width/(Math.max(site?0:52,Math.abs(player.x-point.x))+92),height/(Math.abs(player.y-point.y)+(site?150:94)),4);
   const zoom=view.zoom+(fit-view.zoom)*t;
-  const centerX=(left+right)/2, centerY=(player.y+point.y)/2-(site?52:28);
+  const centerX=(player.x+point.x)/2, centerY=(player.y+point.y)/2-(site?52:28);
   return {zoom,
     x:view.x+(centerX-width/(2*zoom)-view.x)*t,
     y:view.y+(centerY-height/(2*zoom)-view.y)*t};
