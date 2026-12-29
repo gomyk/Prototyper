@@ -177,3 +177,14 @@ test('380 나루가 돌아서도 손에 든 소품은 해당 대사에서만 보
     assert.equal(childPose({player,arrival:5},place).paper,'bag');
   }
 });
+
+test('420 낮은 가로에서만 기술 칸 위에 전투 공간을 확보한다',()=>{
+  for(const [width,height] of [[568,320],[844,390],[320,568],[1280,800]]){
+    const focus=travelFocus(width,height);
+    const player={x:840,y:365};
+    const camera=travelCamera(player,width,height,false);
+    assert.ok(Math.abs((player.y-camera.y)*camera.zoom-focus.y)<=.51);
+    if(height<460)assert.ok(focus.y<=height*.54-12);
+    else assert.equal(focus.y,height*(width < height ? .49 : .54));
+  }
+});

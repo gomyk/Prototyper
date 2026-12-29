@@ -17,7 +17,9 @@ export function overviewBounds(player, open, local) {
 }
 
 export function travelFocus(width,height){
-  return width<height?{x:width*.39,y:height*.49}:{x:width*.49,y:height*.54};
+  if(width<height)return {x:width*.39,y:height*.49};
+  const clearance=24*smooth((460-height)/140);
+  return {x:width*.49,y:height*.54-clearance};
 }
 
 // Use a separate translation for the hero so terrain snapping never
