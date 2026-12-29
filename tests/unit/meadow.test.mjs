@@ -93,3 +93,43 @@ test('이전 네 마리 저장의 남은 개체와 잘못된 필드 단계는 �
     assert.ok(!game.monsters.some(m=>m.id==='south-0-3'));
   }
 });
+
+import {hornTrail} from '../../src/meadow.js';
+import {roadDistance} from '../../src/habitats.js';
+import {valleyRoute} from '../../src/valley-route.js';
+
+test('383 바람뿔과 벌통 왕복은 남쪽 샛길을 통과한다',()=>{
+  const game=createGame('hunter');
+  for(const [from,to] of [['hornEast','hive'],['hive','hornEast']]){
+    Object.assign(game.player,{x:PLACES[from].x,y:PLACES[from].y});
+    const route=valleyRoute(game,PLACES[to]);
+    const crossing=route.path.filter(p=>p.x>2185&&p.x<2440);
+    assert.ok(crossing.length>=4);
+    for(const p of crossing){
+      assert.ok(Math.abs(p.y-3640)<40);
+      assert.ok(roadDistance(p)<24);
+      assert.equal(blocks(p,24),false);
+    }
+  }
+  for(const point of hornTrail)assert.ok(roadDistance(point)<1);
+  for(const zone of ['meadow','south']){
+    const notes=FIELD_NOTES.find(z=>z.key===zone);
+    assert.ok(notes.roads.some(r=>r.length===hornTrail.length && r.some(([x])=>x<100) && r.some(([x])=>x>0)));
+  }
+});
+
+test('383 샛길 양방향 저장 복구와 기존 길목의 무리 간격',()=>{
+  for(const id of ['knight','hunter','priest','beast','rogue','herbalist']){
+    const g=createGame(id);
+    Object.assign(g.quests,{hunt:'done',well:'restored',restore:'restored',forest:'done',apiary:'water'});
+    g.pinnedQuest='apiary';
+    for(const x of [2120,2270,2380,2570]){
+      Object.assign(g.player,{x,y:3640});
+      const loaded=fromSnapshot(snapshot(g));
+      assert.deepEqual([loaded.player.x,loaded.player.y,loaded.quests.apiary,loaded.pinnedQuest],[x,3640,'water','apiary']);
+    }
+  }
+  for(const m of CREATURES.filter(m=>m.pack?.startsWith('meadow-')||m.pack?.startsWith('south-'))){
+    assert.ok(roadDistance(m)>=126,m.id);
+  }
+});

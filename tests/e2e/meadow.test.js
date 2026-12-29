@@ -100,3 +100,26 @@ test('들꽃 고개 타일의 접합, 회색 변환, 넓은 화면 재사용을 
   });
   expect(result).toEqual({redraws:0,holes:0,changes:0,grayColor:0});
 });
+
+test('383 바람뿔 샛길은 재접속 후에도 양쪽에서 걸어서 지나간다',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  await start(page,2120,3640,'water');
+  const world=page.locator('#world');
+  for(const [key,goal] of [['ArrowRight',2620],['ArrowLeft',2140]]){
+    await page.keyboard.down(key);
+    try{
+      await page.waitForFunction(({key,goal})=>{
+        const x=Number(document.querySelector('#world').dataset.positionX);
+        return key==='ArrowRight'?x>=goal:x<=goal;
+      },{key,goal},{timeout:35000});
+    }finally{await page.keyboard.up(key)}
+    await page.waitForTimeout(650);
+    await expect(page.locator('#region')).toContainText(key==='ArrowRight'?'들꽃 고개':'정예 구역');
+    if(key==='ArrowRight'){
+      await page.reload();
+      await expect(world).toBeFocused();
+      await expect(page.locator('#region')).toContainText('들꽃 고개');
+      await expect(page.locator('#quest-list .tracked strong')).toHaveText('벌들의 물그릇');
+    }
+  }
+});

@@ -1,4 +1,4 @@
-import {meadowObjects,meadowRoads,randomStream,pathDistance} from './meadow.js';
+import {meadowObjects,meadowRoads,hornTrail,randomStream,pathDistance} from './meadow.js';
 
 export const meadowImages={
   grass:'./art/field-grass.png', dirt:'./art/field-dirt.png',
@@ -8,22 +8,43 @@ const treeIds=['oak','pear','pine','blossom'];
 const propIds=['rock','flowers','buttercups','fence','hive','sign','stall','stump','bench'];
 const outside=(v,x,y,w,h)=>v.right<x||v.bottom<y||v.left>x+w||v.top>y+h;
 const clearView=v=>v.right<1300||v.bottom<1780||v.left>5210||v.top>4586||
-  (v.right<2250&&(v.bottom<2950||v.top>3360))||
+  (v.right<2250&&(v.bottom<2950||v.top>3820||(v.top>3360&&v.right<1960)))||
   (v.bottom<2130&&(v.right<3600||v.left>4010));
 const canvas=(w,h)=>{
   const c=document.createElement('canvas');c.width=w;c.height=h;return c;
 };
+const originalRoads=meadowRoads.filter(r=>r!==hornTrail);
 const grassSeed=randomStream(219);
 const flowers=[];
 for(let i=0;i<240;i++){
   const x=Math.round(2440+grassSeed()*2520),y=Math.round(2360+grassSeed()*2020);
-  if(pathDistance(x,y)<80)continue;
+  if(pathDistance(x,y,originalRoads)<80)continue;
   const id=i%4?'buttercups':'flowers';
   for(let j=0;j<2+i%5;j++){
-    flowers.push({id,x:Math.round(x+grassSeed()*92-46),y:Math.round(y+grassSeed()*55-28),size:Math.round(16+grassSeed()*27)});
+    const bloom={id,x:Math.round(x+grassSeed()*92-46),y:Math.round(y+grassSeed()*55-28),size:Math.round(16+grassSeed()*27)};
+    if(pathDistance(bloom.x,bloom.y,[hornTrail])>55)flowers.push(bloom);
   }
 }
-// The two forks start on an existing stone path. Leave the old pavement,
+// Feather both axes of a join. Ending a vertical fade at a hard x boundary
+// leaves a straight seam through the grass between the two west entrances.
+let westMask;
+function westShoulders(){
+  if(westMask)return westMask;
+  westMask=canvas(520,220);
+  const g=westMask.getContext('2d');
+  const edges=g.createLinearGradient(0,0,0,220);
+  for(const [y,a] of [[0,1],[94,0],[120,0],[194,1],[220,0]])
+    edges.addColorStop(y/220,'rgba(0,0,0,'+a+')');
+  g.fillStyle=edges;
+  g.fillRect(0,0,520,220);
+  g.globalCompositeOperation='destination-in';
+  const end=g.createLinearGradient(414,0,520,0);
+  end.addColorStop(0,'#000');end.addColorStop(1,'#0000');
+  g.fillStyle=end;
+  g.fillRect(0,0,520,220);
+  return westMask;
+}
+// Preserve the old pavement,
 // flowers, and the south horn visible through the tips of the overlay.
 function approaches(g){
   function fade(x,y,w,h,x1,y1,x2,y2){
@@ -36,9 +57,13 @@ function approaches(g){
     g.restore();
   }
   fade(1280,2780,400,800,1420,0,1610,0);
-  fade(1280,2990,940,200,0,3000,0,3185);
-  fade(1280,3230,940,200,0,3380,0,3230);
-  fade(3450,1770,700,400,0,1950,0,2100);
+  g.save();
+  g.globalCompositeOperation='destination-out';
+  g.drawImage(westShoulders(),1280,2990,1040,440);
+  g.restore();
+  // Keep the horn and stone wall visible at the mouth of the new trail.
+  fade(1920,3430,420,420,2100,0,2230,0);
+  fade(3450,1770,700,400,0,1900,0,2030);
 }
 const edgeSeed=randomStream(782);
 for(let i=0;i<125;i++){
@@ -48,6 +73,12 @@ for(let i=0;i<125;i++){
   const y=west?3196+k:2010+t*340;
   if(pathDistance(x,y)<54||Math.hypot(x-1700,y-3300)<52)continue;
   flowers.push({id:i%5?'buttercups':'flowers',x:Math.round(x),y:Math.round(y),size:Math.round(20+edgeSeed()*27)});
+}
+const trailSeed=randomStream(383);
+for(let i=0;i<56;i++){
+  const x=Math.round(2200+trailSeed()*790);
+  const y=Math.round(3630+(i%2?1:-1)*(58+trailSeed()*45));
+  if(pathDistance(x,y)>54)flowers.push({id:i%4?'buttercups':'flowers',x,y,size:Math.round(18+trailSeed()*18)});
 }
 function shadow(g,{x,y,size}){
   g.beginPath();
@@ -100,11 +131,12 @@ export function meadowArt(images){
     }
     footpath.lineTo(a.x,a.y);
   }
-  // A rectangular meadow and two tapered approaches. The same curves are
+  // A rectangular meadow and three tapered approaches. The same curves are
   // used on either side of each tile, including in the full-world atlas.
   const rim=new Path2D();
   rim.roundRect(2310,2220,2800,2300,190);
   rim.roundRect(1410,3110,1120,180,90);
+  rim.roundRect(2080,3548,470,184,90);
   rim.roundRect(3705,1915,210,635,100);
   let gray;
   function atlas(lit){
@@ -152,7 +184,7 @@ export function meadowArt(images){
     }
     for(const o of objects)if(!outside(v,o.x-o.size,o.y-o.size,o.size*2,o.size*1.3))shadow(g,o);
     g.restore();
-    if(v.left<2220||v.top<2170)approaches(g);
+    if(v.left<2340||v.top<2170)approaches(g);
   }
   // Cache only nearby detailed tiles. A two-pixel world gutter prevents
   // bilinear sampling of transparent edges. Miniatures never allocate tiles.
