@@ -367,3 +367,38 @@ body canvas[data-flask],.kit-window #item-title canvas[data-flask] {image-render
 #journal-dialog .journal-actions #track-quest:has(+ #journal-map[hidden]) {grid-column:2 / 4}
 #journal-dialog .journal-actions #journal-track-state {overflow-wrap:anywhere;text-wrap:balance}
 #journal-dialog .journal-actions #journal-map {padding-inline:3px;white-space:nowrap}
+
+/* The three pen drawings have unequal paper margins in the 1254px atlas. */
+.well-drawing {
+  justify-self:center;
+  width:min(100%, 290px);
+  aspect-ratio:930 / 446;
+  background:url('./art/well-notes.webp') center top / 134.84% auto no-repeat;
+  mix-blend-mode:multiply;
+}
+.well-drawing[data-step=workshop] {
+  aspect-ratio:1254 / 390;
+  background-position:center 52.43%;
+  background-size:100% auto;
+}
+.well-drawing[data-step=repair] {
+  aspect-ratio:1254 / 407;
+  background-position:center bottom;
+  background-size:100% auto;
+}
+@media (orientation:landscape) and (max-height:430px) {
+  #journal-dialog #journal-page:has(.well-drawing) {
+    row-gap:3px;
+    grid-template-columns:minmax(0,1fr) min(38%,200px);
+    column-gap:5px;
+    .journal-seal {display:none}
+    h3 {padding-right:0}
+    .well-drawing {grid-column:2;grid-row:1 / 4;align-self:center}
+    p {grid-column:1;line-height:1.4}
+    .reward {
+      grid-column:2;grid-row:4;align-self:center;text-align:center;
+      letter-spacing:-.04em;text-wrap:balance;
+    }
+    .journal-route {grid-column:1 / -1;padding-block:2px}
+  }
+}

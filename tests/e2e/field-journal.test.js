@@ -224,3 +224,31 @@ test('399 수락한 우물을 읽고 고정했다 풀어도 일지와 버튼 위
   expect(final.x).toBeCloseTo(initial.x,0);
   expect(final.y).toBeCloseTo(initial.y,0);
 });
+
+test('400 우물 일지에는 조사한 단계의 그림만 남는다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  const g=createGame('knight');
+  Object.assign(g.player,{x:292,y:567});
+  Object.assign(g.quests,{hunt:'hunt',well:'inspect'});
+  g.pinnedQuest='well';
+  await page.addInitScript(([key,data])=>{if(!localStorage[key])localStorage[key]=data},[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  const art=page.locator('#journal-page .well-drawing');
+  await page.keyboard.press('j');
+  await expect(art).toHaveAccessibleName(/물통 세 개/);
+  await expect(art).toBeInViewport({ratio:1});
+  await expect(page.locator('#journal-page .reward')).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('e');
+  await page.locator('[data-place-action=inspect-well]').click();
+  await page.keyboard.press('j');
+  await expect(art).toHaveAccessibleName(/빈 구멍/);
+  await expect(art).toHaveAttribute('data-step','workshop');
+  await expect(page.locator('#journal-page')).not.toContainText('둥근 쪽');
+  await page.setViewportSize({width:568,height:320});
+  await expect(page.locator('#journal-page .current')).toBeInViewport({ratio:1});
+  await expect(page.locator('#journal-page .reward')).toBeInViewport({ratio:1});
+  await expect(page.locator('#journal-page .journal-route')).toBeInViewport({ratio:1});
+  await expect(art).toBeInViewport({ratio:1});
+});

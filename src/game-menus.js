@@ -54,7 +54,7 @@ function questNotes(game, entry) {
   }
   if (entry.id === 'forge') return ['작업장 앞 대장장이 한의 연습용 장비로 수리와 강화를 익히세요.', '보상 · 무료 수리권 1장과 경험치 8'];
   return [wellNotes[game.quests.well],
-    '우물 수리 보상 · 경험치 ' + QUEST_XP.well];
+    '보상 · 경험치 ' + QUEST_XP.well];
 }
 
 export function createGameMenus(ui, renderer, resetInput, focusWorld, applyAction) {
@@ -221,6 +221,17 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       seal.dataset.painted='true';
     } else paintedIcon(seal,'scroll');
     ui['journal-page'].replaceChildren(badge, seal, title, note, progress, route, reward);
+    if (active.id === 'well') {
+      const drawing = document.createElement('div');
+      drawing.className = 'well-drawing';
+      drawing.dataset.step = game.quests.well;
+      drawing.setAttribute('role','img');
+      drawing.setAttribute('aria-label', ({
+        workshop: '손잡이 옆 쇠테에 빈 구멍이 보인다.',
+        repair: '작업장 쪽지 위에 놓인 둥근 머리의 고정쇠.',
+      })[game.quests.well] ?? '광장 우물 옆에 나란히 놓인 물통 세 개.');
+      note.after(drawing);
+    }
     if(active.id==='provision' && clothNote(game)){
       const patch=document.createElement('p');
       patch.id='cloth-note';
