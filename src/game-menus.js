@@ -1,3 +1,4 @@
+import {paintedIcon} from './painted-icons.js';
 import {threadNote} from './stitches.js';
 import {householdList} from './handwriting.js';
 import {rubbing} from './rubbing.js';
@@ -148,14 +149,17 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     ui['track-quest'].hidden = false;
     ui['track-quest'].textContent = pinned ? '추적 고정 해제' : automatic ? '현재 목표 고정' : '이 퀘스트 추적';
     ui['track-quest'].setAttribute('aria-pressed', String(pinned));
-    ui['journal-track-state'].hidden = !pinned && !automatic;
-    ui['journal-track-state'].textContent = pinned ? '고정 추적 중' : '자동 추적 중';
+    // Only the tracked objective has a route on the map. Reading does not change the pin.
+    ui['journal-map'].hidden = active.id !== tracked;
+    ui['journal-track-state'].hidden = false;
+    ui['journal-track-state'].textContent = pinned ? '고정 추적 중' : automatic ? '자동 추적 중' : '추적하면 지도에 길이 표시돼요.';
     const focusedEntry = document.activeElement?.dataset.journalQuest;
     ui['journal-tabs'].replaceChildren(...entries.map(entry => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'journal-entry';
       button.dataset.journalQuest = entry.id;
+      if(entry.id===tracked)button.setAttribute('aria-current','true');
       button.setAttribute('aria-pressed', String(entry.id === active.id));
       const title = document.createElement('strong');
       title.textContent = entry.title;
@@ -164,6 +168,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       button.append(title, state);
       button.addEventListener('click', () => {
         questId = entry.id;
+        ui['journal-pages'].scrollTop=0;
         journalPage(currentGame);
         ui['journal-tabs'].querySelector('[aria-pressed="true"]').focus();
       });
@@ -198,7 +203,11 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       badge.dataset.category = category.type;
       badge.textContent = category.label;
     }
-    ui['journal-page'].replaceChildren(badge, title, note, progress, route, reward);
+    const seal = document.createElement('canvas');
+    seal.setAttribute('aria-hidden','true');
+    seal.className='journal-seal';
+    paintedIcon(seal,'scroll');
+    ui['journal-page'].replaceChildren(badge, seal, title, note, progress, route, reward);
     if(active.id==='provision' && clothNote(game)){
       const patch=document.createElement('p');
       patch.id='cloth-note';
@@ -563,6 +572,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     }
     if(kind==='map')setMapDetail(false);
     dialog.showModal();
+    // A closed dialog has no scroll box. Reset only after layout exists.
+    if (kind === 'journal') ui['journal-pages'].scrollTop=0;
     if (kind==='shop' || kind==='forge') ui[kind+'-body'].scrollTop=0;
     if (kind === 'forge' && !ui['forge-lesson'].hidden) ui['forge-lesson-action'].focus();
   }

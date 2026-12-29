@@ -344,14 +344,14 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
   #game-hud #skill-keys {gap:2px}
   #game-hud #skill-bar .slot-name {word-spacing:-.12em;letter-spacing:-.04em}
 }
-#journal-dialog, .kit-window {
+.kit-window {
   color:#362d22;background:var(--paper);border:1px solid #504331;
   border-radius:16px;box-shadow:var(--lift),0 12px 42px #170e086e;text-shadow:none;
 }
 #journal-dialog .dialog-top {border-color:#ba9c72}
 #journal-dialog :is(h2,.journal-empty,#memory-count,#journal-track-state) {color:#44372c;text-shadow:none}
 #journal-dialog .dialog-top canvas {image-rendering:auto}
-#journal-dialog :is(button,#memory-search) {
+#journal-dialog #memory-search {
   background:#fffbf0;color:#41372a;text-shadow:none;border:1px solid #bda784;
   box-shadow:0 1px 1px #7c583826;border-radius:8px;
 }

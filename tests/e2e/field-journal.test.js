@@ -70,3 +70,53 @@ test('368 추적 카드를 누르면 고정한 의뢰가 열리고 닫으면 이
     await expect(page.locator('#world')).toBeFocused();
   }finally{await page.close()}
 });
+
+test('374 의뢰를 읽는 동안 기존 추적을 유지하고 목표를 바꾼 뒤 지도에 표시한다',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  try{
+    await load(page,'rogue');
+    await page.locator('.objective-open').tap();
+    const tabs=page.locator('#journal-tabs');
+    const apiary=tabs.locator('[data-journal-quest=apiary]');
+    await expect(apiary).toHaveAttribute('aria-current','true');
+    const other=tabs.locator('[data-journal-quest]:not([data-journal-quest=apiary])').first();
+    const id=await other.getAttribute('data-journal-quest');
+    await other.tap();
+    await expect(apiary).toHaveAttribute('aria-current','true');
+    await expect(page.locator('#journal-map')).toBeHidden();
+    await page.locator('#track-quest').tap();
+    await expect(tabs.locator('[aria-current]')).toHaveAttribute('data-journal-quest',id);
+    for(const [width,height] of [[320,568],[568,320]]){
+      await page.setViewportSize({width,height});
+      const buttons=page.locator('.journal-actions button');
+      await expect(buttons).toHaveCount(2);
+      const targets=await buttons.evaluateAll(nodes=>nodes.map(b=>{
+        const r=b.getBoundingClientRect();
+        return r.height>=44 && r.bottom<=innerHeight && b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      }));
+      expect(targets).toEqual([true,true]);
+      await page.locator('#journal-map').tap();
+      await expect(page.locator('#map-goal')).toBeVisible();
+      await page.locator('#map-journal').tap();
+      await expect(tabs.locator('[aria-pressed=true]')).toHaveAttribute('data-journal-quest',id);
+    }
+  }finally{await page.close()}
+});
+
+test('374 순찰 일지 끝에서 닫고 회전해 다시 열면 제목이 보인다',async({page})=>{
+  const game=createGame('knight');
+  game.quests.hunt='hunt';
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(game))]);
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  await page.locator('#journal-toggle').click();
+  const pages=page.locator('#journal-pages');
+  await pages.evaluate(el=>el.scrollTop=el.scrollHeight);
+  expect(await pages.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await page.locator('#close-journal').click();
+  await page.setViewportSize({width:568,height:320});
+  await page.locator('#journal-toggle').click();
+  await expect(pages).toHaveJSProperty('scrollTop',0);
+  await expect(page.locator('#journal-page h3')).toBeInViewport({ratio:1});
+});

@@ -47,3 +47,79 @@
   #sound-dialog .preview-controls {align-self:center}
   #sound-dialog #enemy-choice {margin:4px 0}
 }
+
+/* Journal: fixed navigation and actions, scrollable open pages. */
+#journal-dialog.bound-panel {
+  width:min(650px,calc(100vw - 14px));padding:17px;
+  max-height:calc(100dvh - 16px);
+}
+#journal-dialog.bound-panel .dialog-top {border-color:#9b7545}
+#journal-dialog.bound-panel :is(h2,.journal-empty,#memory-count,#journal-track-state) {color:#ffe7b8}
+#journal-dialog .journal-heading {justify-content:flex-end;gap:6px}
+#journal-dialog .journal-heading h2 {margin-right:auto}
+#journal-dialog .journal-heading button,#journal-dialog .journal-actions button {
+  min-height:44px;min-width:44px;display:flex;justify-content:center;align-items:center;
+  margin:0;gap:5px;
+  color:#ffeccc;border:1px solid #b18a54;
+  background:linear-gradient(#36465e,#172237);box-shadow:inset 0 1px #ffffff25,0 2px 3px #06071491;
+  border-radius:6px;
+}
+#journal-dialog .journal-actions button[hidden],#journal-pages[hidden]+.journal-actions {display:none}
+#journal-dialog .dialog-top #close-journal {background:#462328;color:#ffe5b4;border:1px solid #be9152;border-radius:50%;box-shadow:inset 0 0 0 2px #221826}
+#journal-dialog #journal-pages {grid-template-columns:minmax(0,1fr) minmax(0,2.28fr);padding:3px 2px 6px}
+#journal-dialog #journal-pages .journal-entry {
+  color:#f9ead1;background:linear-gradient(#303c51,#1c2738);
+  border-color:#7a644a;box-shadow:inset 0 1px #fff2da24;
+  min-height:48px;font-size:13px;border-radius:4px;
+}
+#journal-dialog #journal-pages .journal-entry small {color:#dec9a7;font-size:11px}
+#journal-dialog #journal-pages .journal-entry[aria-current] small::before {content:'◆ ';color:#ffbe61}
+#journal-dialog #journal-pages .journal-entry[aria-pressed=true],#journal-dialog .journal-heading #toggle-memory[aria-expanded=true] {
+  background:linear-gradient(115deg,#8a462c,#562725);
+  border-color:#dfaf65;box-shadow:inset 3px 0 #ffce7a,inset 0 0 0 1px #51261b;
+}
+#journal-dialog #journal-page {min-width:0;min-height:0;align-self:start;position:relative;padding:15px 17px;gap:9px}
+#journal-dialog #journal-page p {font-size:14px;line-height:1.6}
+#journal-dialog #journal-page .current {border-top:1px solid #ad895e91;padding-top:8px}
+#journal-dialog #journal-page .reward {color:#77410c}
+#journal-dialog #journal-page .quest-category {justify-self:start}
+#journal-dialog .journal-actions {
+  display:flex;align-items:center;gap:7px;
+  border-top:1px solid #8c6c46;padding-top:7px;margin-top:6px;
+}
+#journal-dialog .journal-actions #journal-track-state {flex:1;margin:0;font-size:12px;word-break:keep-all}
+#journal-dialog .journal-actions #track-quest {background:linear-gradient(#30675e,#123f41);color:#fffbdf;border-color:#ceaa66}
+#journal-dialog .journal-actions button {font-size:13px;padding:4px 12px}
+#journal-dialog #journal-compass {display:none}
+#journal-dialog #journal-compass[data-painted] {display:block;width:26px;height:26px}
+#journal-dialog :is(.journal-actions,.journal-heading,#journal-pages) button:is(:hover,:focus-visible) {filter:brightness(1.2)}
+@media(max-width:480px),(max-height:430px) {
+  #journal-dialog.bound-panel {padding:10px 12px;--cover-width:19px}
+  #journal-dialog .journal-actions {gap:4px;padding-top:4px;margin-top:3px}
+  #journal-dialog .journal-actions button,#journal-dialog .journal-heading button {font-size:12px;padding:3px 6px;gap:2px}
+  #journal-dialog .journal-heading {gap:4px}
+  #journal-dialog #journal-pages {gap:6px;margin-top:4px}
+  #journal-dialog #journal-pages .journal-entry {font-size:12px;padding:6px}
+  #journal-dialog #journal-page {padding:10px;gap:6px}
+  #journal-dialog #journal-page p {font-size:12px;line-height:1.5}
+}
+@media(max-width:359px) {
+  #journal-dialog .dialog-top {grid-template-columns:26px minmax(0,1fr) 44px;gap:3px}
+  #journal-dialog .dialog-top canvas {width:26px;height:26px}
+  #journal-dialog .journal-heading button {padding-inline:3px}
+  #journal-dialog .journal-actions #journal-track-state {font-size:11px}
+}
+#journal-dialog .journal-seal {display:none}
+#journal-dialog .journal-seal[data-painted] {
+  display:block;position:absolute;right:11px;top:8px;width:43px;height:43px;
+  filter:drop-shadow(0 1px 1px #56290850);
+}
+#journal-dialog .journal-seal[data-painted]+h3 {padding-right:40px;word-break:keep-all}
+@media(max-width:480px),(max-height:430px) {
+  #journal-dialog .journal-seal[data-painted] {right:8px;top:6px;width:31px;height:31px}
+  #journal-dialog .journal-seal[data-painted]+h3 {padding-right:23px}
+}
+@media(max-height:360px) {
+  #journal-dialog #journal-page {gap:4px;padding-block:7px}
+  #journal-dialog #journal-page .current {padding-top:4px}
+}

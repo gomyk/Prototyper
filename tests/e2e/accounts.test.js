@@ -70,7 +70,7 @@ test('283 다른 캐릭터로 바꾸면 앞선 가방 선택과 마을 기록이
   await choose('바다');
   await page.locator('#journal-toggle').click();
   await page.locator('#toggle-memory').click();
-  await page.locator('#memory-search').fill('내가 늦으면');
+  await page.locator('#memory-search').fill('저 늦으면');
   await expect(page.locator('#memory-pages blockquote')).toBeVisible();
   await page.locator('#close-journal').click();
   await page.locator('#bag-toggle').click();

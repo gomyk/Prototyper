@@ -212,7 +212,8 @@ const movement = new Map([
 
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
-paintedIcon(document.getElementById("cancel-icon"),"cancel");
+paintedIcon(document.getElementById('cancel-icon'),'cancel');
+paintedIcon(document.getElementById('journal-compass'),'compass');
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
   if(!icon.closest('#game-hud,#journal-dialog,.kit-window') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
   paintedIcon(icon,icon.dataset.icon);
