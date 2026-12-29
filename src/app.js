@@ -468,6 +468,20 @@ function paintUI() {
     : game.quests.training === 'learned' || game.training.active ? kit.skillDescription + ' ' + resource + ' ' + kit.manaCost
     : '마을 남쪽의 훈련관 단에게 기술을 배울 수 있습니다. 일지의 직업 기술을 추적하세요.';
   ui['interaction-hint'].hidden = !nearby && !nearbyDrop;
+  if (nearby || nearbyDrop) {
+    const art = ui['interaction-art'];
+    const key = (nearby || 'loot') + '-' + forestOpen(game);
+    if (art.dataset.target !== key) {
+      art.dataset.target = key;
+      // Cancel a pending painted hand before reusing this canvas for a place.
+      paintedIcon(art, null);
+      if (!nearby) {
+        renderer.paintIcon(art, 'hand');
+        paintedIcon(art, 'hand');
+      } else if (PLACES[nearby].kind === 'person') renderer.paintPortrait(art, nearby, forestOpen(game));
+      else renderer.paintIcon(art, 'landmark', nearby);
+    }
+  }
   const patrolLoot = isPatrolDrop(game, nearbyDrop);
   const supplyLoot = isProvisionDrop(game, nearbyDrop);
   const echoLoot = nearbyDrop?.echo && game.quests.restore === 'loot';
@@ -494,6 +508,7 @@ function paintUI() {
     savedMessage = game.message.id;
     messageAt = game.time;
     ui.toast.textContent = game.message.text;
+    ui.toast.classList.toggle('farewell', Boolean(game.message.farewell));
     if(game.message.crank)showWellClicks(ui.toast,game.message.crank);
     if(game.message.signal)drawPulses(ui.toast,hornPulses(game.message.signal));
   }

@@ -599,6 +599,7 @@ export function performInteraction(game, place, action) {
       quests.hunt = 'hunt';
       if(game.arrival!==undefined){
         notify(game,quests.askedNaru?'나루　밤빵 남겨 둘게요!':'나루　동문 쪽이에요!');
+        game.message.farewell = true;
       }else notify(game, '동문 밖에서 짐승을 잡고 노란 표식 옆에서 장작을 주우세요.');
       break;
     case 'finish-hunt':

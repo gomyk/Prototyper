@@ -991,7 +991,13 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
 #game-hud #quick-menu[hidden] {display:none}
 
 @media (orientation:landscape) and (max-height:350px) {
-  /* The feedback and objective share the strip above the movement control. */
+  #game-hud:has(#toast:not([hidden]):not(.farewell)) #quest-tracker {display:none}
+  /* Fit the short farewell between the patrol count and Moa. */
+  #game-hud:has(#toast:not([hidden])) #quest-tracker {top:84px}
+  #game-hud #toast.farewell {padding:3px 6px; font-size:11px; line-height:1.3}
+  #game-hud .scene-bottom {gap:3px}
+}
+@media (orientation:landscape) and (max-height:310px) {
   #game-hud:has(#toast:not([hidden])) #quest-tracker {display:none}
 }
 @media(max-height:420px) {
@@ -1057,4 +1063,21 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
     #place-chapter {display:none}
     #place-text {margin:2px 0;line-height:1.35}
   }
+}
+
+#game-hud #interaction-hint {
+  min-height:44px; padding:3px 11px 3px 4px; gap:7px;
+  border-radius:24px; border-color:#e3b66e; font-size:13px; font-weight:700;
+}
+#interaction-art {
+  width:34px; height:34px; flex:none; border-radius:50%;
+  border:1px solid #ffe1a0; background:radial-gradient(#fae9c4,#b68a51);
+  box-shadow:0 0 0 2px #211a14,0 0 0 3px #a6793c;
+}
+#game-hud #interaction-hint #hint-key {
+  order:1; border:1px solid #9f7c4e; background:#15151a;
+  padding:2px 5px; box-shadow:0 1px #a27a42;
+}
+@media (pointer:coarse), (max-width:600px), (max-height:480px) {
+  #game-hud #interaction-hint #hint-key {display:none}
 }

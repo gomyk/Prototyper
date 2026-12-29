@@ -288,6 +288,7 @@ test.describe('320px에서 새 캐릭터', () => {
       Object.assign(game.player, {x:447,y:400});
       Object.assign(game.quests, {hunt:'done', well:'workshop', provisionStage:'active'});
     });
+    await expect(page.locator('#interaction-art')).toHaveAttribute('data-landmark','workshop');
     await worldTap(page, 404, 307);
     await expect(page.getByRole('dialog', {name:'작업장'})).toBeVisible();
   });
