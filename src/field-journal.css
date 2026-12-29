@@ -1090,3 +1090,18 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
     .objective-open {min-height:44px}
   }
 }
+
+.patrol-cue {display:none}
+@media (max-width:680px) and (orientation:portrait) and (pointer:coarse) {
+  #game-hud #quest-tracker.in-battle:has(.tracked .patrol-cue) {
+    padding-block:4px;
+    .tracked {min-height:36px;display:flex;align-items:center}
+    .tracked .patrol-cue {
+      display:block; margin-top:2px;
+      font:600 11px/15px system-ui; color:#ffd28b;
+    }
+    .tracked p {font:500 11px/15px system-ui;white-space:nowrap;word-spacing:-1px;font-variant-numeric:tabular-nums;padding-right:0}
+    .tracked .objective-open {inset:-4px -3px;min-height:44px;height:calc(100% + 8px)}
+    .tracked .objective-open::after {top:auto;bottom:10px}
+  }
+}

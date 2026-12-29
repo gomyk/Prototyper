@@ -106,3 +106,19 @@ test('407 공격 중에 시작을 권하지 않고 장작과 보고를 우선한
   Object.assign(g.quests,{huntKills:16,huntLoot:16});
   assert.doesNotMatch(step(),/사냥|장작/);
 });
+
+import {patrolCombatCue} from '../../src/quests.js';
+test('408 순찰 카드가 거리, 줍기, 집중 정지와 수동 중단을 구별한다',()=>{
+  const g=createGame('knight'), target={...g.player,id:'wolf-west'};
+  assert.match(patrolCombatCue(g,null,false),/가까이/);
+  assert.match(patrolCombatCue(g,target,false),/기본 공격/);
+  g.attackIntent=target.id;
+  assert.match(patrolCombatCue(g,target,false),/연속/);
+  g.movementActive=true;
+  assert.match(patrolCombatCue(g,target,false),/멈추면/);
+  assert.match(patrolCombatCue(g,target,true),/표식/);
+  g.auto.state='hunting';
+  assert.match(patrolCombatCue(g,target,true),/자동/);
+  Object.assign(g.auto,{state:'paused',pause:'가방 가득'});
+  assert.match(patrolCombatCue(g,target,true),/가방 가득/);
+});

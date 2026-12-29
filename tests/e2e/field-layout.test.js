@@ -230,3 +230,21 @@ test('303 회전 후 작은 지도 경로가 두 배 해상도와 부드러운 �
     await expect(page.locator('#world')).toBeFocused();
   }
 });
+
+test('408 전투 중 세로 순찰 카드에 두 자리 수량과 조작이 함께 보인다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  const g=createGame('knight');
+  Object.assign(g.player,{x:840,y:365});
+  Object.assign(g.quests,{hunt:'hunt',huntLoot:11,huntKills:11});
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.goto('/');
+  await page.locator('#auto-button').tap();
+  const cue=page.locator('.tracked .patrol-cue');
+  await expect(cue).toBeVisible();
+  await expect(cue).toHaveText('장작 자동 줍기');
+  const button=page.locator('.tracked .objective-open');
+  expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.locator('.tracked p').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await button.tap();
+  await expect(page.locator('#close-journal')).toBeVisible();
+});

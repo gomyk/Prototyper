@@ -21,7 +21,7 @@ import { isHomecoming, patrolReceiptFor, isPatrolReport } from './chronicle.js';
 import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance, inRect, regionAt } from './world.js';
 import { beginRevival, collectDrop, dropSpaceMessage, inCombat, selectedMonster } from './combat.js';
 import { nearbyRespawn, cancelAttack, focusRisk, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
-import { describePlace, isPatrolDrop, nearbyPlace, objectives, performInteraction, questCategory, questMarkers, questNavigation, startAdventure, trackedQuest } from './quests.js';
+import { describePlace, isPatrolDrop, patrolCombatCue, nearbyPlace, objectives, performInteraction, questCategory, questMarkers, questNavigation, startAdventure, trackedQuest } from './quests.js';
 import { basicAction, basicRange, browserStorage, createGame, maxHealth, maxMana, notify, SAVE_KEY, xpToLevel } from './state.js';
 import { createRenderer } from './renderer.js';
 import { drawQuestMapIcon } from './quest-map-icons.js';
@@ -288,6 +288,9 @@ function paintObjectives() {
         count.textContent = text;
         description.append(count);
       }
+      const cue = document.createElement('small');
+      cue.className = 'patrol-cue';
+      description.after(cue);
     } else description.textContent = entry.text;
     const hint = item.querySelector('.objective-hint');
     objectiveHints.push(hint);
@@ -505,6 +508,11 @@ function paintUI() {
     ui['condition-hint'].textContent = label + ' · 대장간 찾기';
   }
   paintObjectives();
+  const cue = ui['quest-list'].querySelector('.tracked .patrol-cue');
+  if (cue) {
+    const text = patrolCombatCue(game, target, patrolLoot);
+    if (cue.textContent !== text) cue.textContent = text;
+  }
   menus.refresh(game);
   paintDeath();
   if (game.message.id !== savedMessage) {

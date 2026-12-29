@@ -375,6 +375,15 @@ function patrolBreather(game){
     : {next:'포석길에서 체력 회복 중',hint:'체력을 채우고 다음 무리로 가세요'};
 }
 
+export function patrolCombatCue(game, target, woodInReach) {
+  if (game.auto.state === 'paused') return '집중 정지 · ' + game.auto.pause;
+  if (game.auto.state === 'hunting') return '장작 자동 줍기';
+  if (woodInReach) return '장작 표식 누르기';
+  if (!target || distance(game.player,target) > basicRange(game.player)) return '적에게 더 가까이';
+  if (!game.attackIntent) return '기본 공격 누르기';
+  return game.movementActive ? '멈추면 공격 재개' : '연속 공격 중';
+}
+
 function patrolAttackStep(game, waiting) {
   if (game.auto.state === 'paused') return '집중 사냥 일시 정지';
   const focused = game.auto.state === 'hunting';
