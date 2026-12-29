@@ -20,7 +20,7 @@ import { HORN_RING, SUN_COURT } from './lands.js';
 import { isHomecoming, patrolReceiptFor, isPatrolReport } from './chronicle.js';
 import { CLASSES, ELITE_AREA, FOREST_BOSS_AREA, INTERACTION_RANGE, PLACES, distance, inRect, regionAt } from './world.js';
 import { beginRevival, collectDrop, dropSpaceMessage, inCombat, selectedMonster } from './combat.js';
-import { cancelAttack, focusRisk, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
+import { nearbyRespawn, cancelAttack, focusRisk, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from './game.js';
 import { describePlace, isPatrolDrop, nearbyPlace, objectives, performInteraction, questCategory, questMarkers, questNavigation, startAdventure, trackedQuest } from './quests.js';
 import { basicAction, basicRange, browserStorage, createGame, maxHealth, maxMana, notify, SAVE_KEY, xpToLevel } from './state.js';
 import { createRenderer } from './renderer.js';
@@ -1163,8 +1163,11 @@ function paintTiming() {
   if (attackButton.getAttribute('aria-pressed') !== String(armed)) {
     attackButton.setAttribute('aria-pressed', String(armed));
   }
-  const outside = game.attackIntent && target && distance(player, target) > basicRange(player);
-  const caption = outside ? '거리 대기' : armed ? '공격 중' : '기본 공격';
+  const hunting = game.auto.state === 'hunting';
+  const outside = armed && target && distance(player, target) > basicRange(player);
+  const waiting = hunting && !target;
+  const seconds = waiting || (hunting && outside) ? nearbyRespawn(game) : null;
+  const caption = outside ? '거리 대기' : waiting ? '대상 대기' : armed ? '공격 중' : '기본 공격';
   const attackName = attackButton.querySelector('span');
   if (attackName.textContent !== caption) attackName.textContent = caption;
   const recovering = swing?.remaining > 0;
@@ -1172,7 +1175,8 @@ function paintTiming() {
   ui['attack-timing'].classList.toggle('swinging', Boolean(swing && armed));
   let label = '대상 없음';
   if (game.auto.state === 'paused') label = '집중 정지';
-  else if (outside) label = '조금 더 가까이';
+  else if (seconds !== null) label = '재등장 ' + seconds + '초';
+  else if (outside) label = hunting ? '사거리 밖' : '조금 더 가까이';
   else if (recovering) label = (armed ? '' : '재사용 ') + cooldownText(swing.remaining) + '초' + (game.movementActive ? ' · 이동' : '');
   else if (game.movementActive) label = swing && armed ? '준비 완료 · 이동' :
     target ? '이동 중 · 공격 가능' : '이동 중';

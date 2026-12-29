@@ -189,7 +189,7 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
     await walkAxis(page,'x',x);
     await walkAxis(page,'y',y);
     await page.keyboard.press('r');
-    await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('prototyper-rpg-save-v1')).quests.huntLoot),{timeout:41000}).toBeGreaterThan(i);
+    await waitForPatrolPickup(page,i);
     await page.keyboard.press('r');
   }
   await expect(page.getByText('우물지기 모아에게 순찰 보고')).toBeVisible();
@@ -527,4 +527,28 @@ test.describe('세로 모바일', () => {
     await expect(bag).toBeVisible();
     await expect(bag.getByRole('button', { name: /1번 칸 · 잿빛 털가죽/ })).toBeVisible();
   });
+});
+
+async function waitForPatrolPickup(page,previous) {
+  const loot=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('prototyper-rpg-save-v1')).quests.huntLoot);
+  await expect.poll(async()=> (await loot())>previous ||
+    (await page.locator('#target-banner').isVisible() && !(await page.locator('#attack-time').textContent()).includes('재등장')),
+    {timeout:41000,message:'사냥감 재등장과 조준'}).toBe(true);
+  await expect.poll(loot,{timeout:41000,message:'조준 후 장작 회수'}).toBeGreaterThan(previous);
+}
+
+for(const [count,x,y] of [[2,836,351],[11,819,592]]) test('406 순찰 재등장 뒤 회수 '+count,async({page})=>{
+  test.setTimeout(120_000);
+  const g=createGame('knight');
+  Object.assign(g.player,{x,y});
+  Object.assign(g.quests,{hunt:'hunt',huntKills:count,huntLoot:count});
+  for(const m of g.monsters) if(m.kind==='wolf')Object.assign(m,{health:0,respawn:6});
+  await page.addInitScript(data=>localStorage.setItem('prototyper-rpg-save-v1',data),JSON.stringify(snapshot(g)));
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  await page.keyboard.press('r');
+  await expect(page.locator('#attack-time')).toContainText('재등장');
+  await waitForPatrolPickup(page,count);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('prototyper-rpg-save-v1')).quests);
+  expect(saved.huntKills).toBeGreaterThan(count);
 });

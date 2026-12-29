@@ -480,3 +480,24 @@ test('362 순찰 후 보급·훈련·우물 수리를 한 화면에서 고른다
     for(const button of await options.all())await expect(button).toBeInViewport({ratio:0.99,timeout:5000});
   }
 });
+
+test('406 집중 사냥 대기 중 사거리 안의 재등장까지 남은 시간이 줄어든다',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await loadTutorial(page,game=>{
+    Object.assign(game.player,{x:840,y:365});
+    game.quests.hunt='hunt';
+    for(const m of game.monsters){
+      if(m.kind==='wolf') Object.assign(m,{health:0,respawn:18});
+    }
+  });
+  await page.keyboard.press('r');
+  const timer=page.locator('#attack-time');
+  await expect(page.locator('#attack-button')).toContainText('대상 대기');
+  await expect(timer).toHaveText(/재등장 \d+초/);
+  const first=await timer.textContent();
+  await expect(timer).not.toHaveText(first);
+  await expect(timer).toBeInViewport({ratio:1});
+  await page.keyboard.press('r');
+  await expect(timer).not.toContainText('재등장');
+  await expect(page.locator('#attack-button')).toContainText('기본 공격');
+});

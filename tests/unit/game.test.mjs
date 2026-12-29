@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addThreat, applyHeal, basicAttack, beginRevival, collectDrop, defeat, inCombat, performSkill, resurrect, threatTarget, updateCombat } from '../../src/combat.js';
-import { cancelAttack, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from '../../src/game.js';
+import { nearbyRespawn, cancelAttack, frameSeconds, requestBasicAttack, startDodge, step, toggleAuto } from '../../src/game.js';
 import { describePlace, objectives, performInteraction, questMarkers, questWaypoint, startAdventure, trackedQuest } from '../../src/quests.js';
 import { attackInterval, createGame, fromSnapshot, maxMana, recoveryRates, snapshot } from '../../src/state.js';
 import { CLASSES, PLACES, SPAWN, distance } from '../../src/world.js';
@@ -472,4 +472,16 @@ test('231 성문 기둥에 스친 수평 이동은 문 쪽으로 미끄러지고
   for(let i=0;i<70;i++)step(g,.025,{x:-1,y:0});
   assert.ok(g.player.x>785);
   assert.equal(g.player.y,505);
+});
+
+test('406 집중 사냥 반경에 실제로 돌아올 일반 몬스터만 센다',()=>{
+  const g=createGame('knight');
+  Object.assign(g.player,{x:840,y:365});
+  const monster=(x,respawn,kind='wolf')=>({kind,health:0,home:{x,y:365},respawn});
+  g.monsters=[monster(1080,1),monster(840,2,'elite'),monster(840,3,'echo'),monster(844,4,'training')];
+  assert.equal(nearbyRespawn(g),null);
+  g.monsters.push(monster(830,17),monster(840,6.2));
+  assert.equal(nearbyRespawn(g),7);
+  g.monsters.at(-1).health=30;
+  assert.equal(nearbyRespawn(g),17);
 });

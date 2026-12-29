@@ -11,7 +11,7 @@ import { DODGE, LOOT_RANGE, REVIVAL, SKILL_REACH, TRAINING_RANGE } from './rules
 
 import { bagCapacity, bagSlotsUsed, canAddMaterial } from './items.js';
 
-import { forestOpen, isBoss, stepExpansion } from './expansion.js';
+import { expansionMonsterActive, forestOpen, isBoss, stepExpansion } from './expansion.js';
 
 const blockedDodgeMessage = '길이 가로막혀 회피할 수 없어요. 다른 방향으로 움직이세요.';
 
@@ -86,6 +86,19 @@ export function toggleAuto(game) {
   game.auto.pause = '';
   notify(game, '제자리에서 싸우고 가까운 전리품을 챙깁니다.');
   return true;
+}
+
+export function nearbyRespawn(game) {
+  const range = basicRange(game.player);
+  let soonest = Infinity;
+  for (const enemy of game.monsters) {
+    if (enemy.health > 0 || !(enemy.respawn > 0) || enemy.respawn >= soonest ||
+        enemy.kind === 'training' || isBoss(enemy.kind) || !expansionMonsterActive(game,enemy)) continue;
+    if (distance(game.player,enemy.home) <= range && clearSight(game.player,enemy.home)) {
+      soonest = enemy.respawn;
+    }
+  }
+  return Number.isFinite(soonest) ? Math.ceil(soonest) : null;
 }
 
 export function updateFocus(game, retarget = false) {
