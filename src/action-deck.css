@@ -95,3 +95,46 @@
     width:clamp(42px,13vw,46px);flex-shrink:0;
   }
 }
+
+/* The clear centre of the empty socket supplies the horizontal wood grain. */
+#game-hud {
+  --walnut-panel:
+    linear-gradient(#66351e42,#220e09a8),
+    url('/src/art/walnut-actions.webp') 92% 50% / 510% 650% no-repeat;
+  --panel-edge:inset 0 1px #ffde947d,inset 0 -2px #170a05a6,0 0 0 1px #241208,0 2px 4px #0d0806a6;
+}
+#game-hud #quick-menu .menu-sigil,
+#game-hud #fold-menu,
+#game-hud #target-banner,
+#game-hud #interaction-hint,
+#game-hud #quest-tracker,
+#game-hud .vitals {
+  background:var(--walnut-panel);
+  border-color:#c18a4a;
+  box-shadow:var(--panel-edge);
+}
+#game-hud .vitals,#game-hud #quest-tracker {
+  border-color:#ad713e;
+  box-shadow:var(--panel-edge),inset 0 0 0 1px #f2bc665c;
+}
+#game-hud #quest-tracker {border-radius:8px}
+#game-hud #quick-menu .menu-sigil {border-radius:8px}
+#game-hud #quick-menu .menu-sigil canvas[data-painted] {
+  image-rendering:auto;filter:drop-shadow(0 1px 1px #140a06);scale:1.06;
+}
+#game-hud #quick-menu #sound-button.muted canvas {filter:grayscale(1);opacity:.64}
+#game-hud #quick-menu .menu-sigil:is(:active,:focus-visible), #game-hud #fold-menu:active {
+  border-color:#ffce65;filter:brightness(1.35);
+}
+#game-hud #quick-menu .menu-sigil:active canvas {translate:0 1px}
+@media (hover:hover) {
+  #game-hud #quick-menu .menu-sigil:hover {filter:brightness(1.26)}
+}
+#game-hud #quick-menu .menu-sigil span {
+  color:#fff1ce;text-shadow:0 1px 2px #170a03;
+}
+#game-hud #quick-menu #menu-portrait {
+  background:#a56732;border-color:#ffc669;
+}
+#game-hud #fold-menu[aria-expanded=false] {border-color:#ffd063;filter:brightness(1.25)}
+#game-hud #combat-deck .action-rail {background:var(--walnut-panel)}

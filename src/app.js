@@ -214,6 +214,7 @@ const movement = new Map([
 
 const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
+const menuArt = {charm:'cuirass',journal:'ledger',bag:'pack',sound:'hornSound'};
 const actionArt = {sword:'strike',boot:'evade',hand:'interact',auto:'focus'};
 paintedIcon(document.getElementById('cancel-icon'),'stop');
 paintedIcon(ui['open-book-glyph'],'library');
@@ -221,7 +222,8 @@ paintedIcon(document.getElementById('journal-compass'),'compass');
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
   if(!icon.closest('#game-hud,#journal-dialog,.kit-window') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
   const key = icon.dataset.icon;
-  paintedIcon(icon,icon.closest('.action-rail') ? actionArt[key] ?? key : key);
+  const art = icon.closest('.action-rail') ? actionArt : icon.closest('#quick-menu') ? menuArt : null;
+  paintedIcon(icon,art?.[key] ?? key);
 }
 
 function resetInput() {

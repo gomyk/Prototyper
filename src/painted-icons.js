@@ -8,6 +8,20 @@ const tools={sound:[55,35,551,568],cancel:[681,54,517,512],scroll:[14,708,600,50
 const skills=['knight','beast','priest','herbalist','rogue','hunter','field','burst',
   'leaf','wave','vine','ward','silence','drop','wing','thorn','spring','diamond','echo','star'];
 const walnut = {strike:0, evade:1, interact:2, focus:3, stop:4, library:6};
+const brass = {cuirass:0, ledger:1, pack:2, hornSound:3};
+function sprite(key){
+  if (Object.hasOwn(brass,key)) {
+    const i=brass[key];
+    return ['brass-tools.webp',[i%2*256,Math.floor(i/2)*256,256,256]];
+  }
+  if (Object.hasOwn(walnut,key)) {
+    const i=walnut[key];
+    return ['walnut-actions.webp',[i%3*251,Math.floor(i/3)*251,251,251]];
+  }
+  const i=skills.indexOf(key);
+  if (i>=0) return ['skill-atlas.webp',[Math.round(i%4*280.5)+3,Math.floor(i/4)*279+3,274,273]];
+  return tools[key] ? ['field-tools.webp',tools[key]] : ['traveller-kit.webp',kit[key]];
+}
 const sheets=new Map();
 const requested=new WeakMap();
 
@@ -27,10 +41,7 @@ export function paintedIcon(canvas,key) {
   requested.set(canvas,key);
   delete canvas.dataset.painted;
   if(!key)return;
-  const i=skills.indexOf(key);
-  const cell=walnut[key];
-  const source=cell!==undefined?'walnut-actions.webp':i>=0?'skill-atlas.webp':tools[key]?'field-tools.webp':'traveller-kit.webp';
-  const bounds=cell!==undefined?[cell%3*251,Math.floor(cell/3)*251,251,251]:i>=0?[Math.round(i%4*280.5)+3,Math.floor(i/4)*279+3,274,273]:tools[key]??kit[key];
+  const [source,bounds]=sprite(key);
   if(!bounds)return;
   if(!sheets.has(source)){
     const image=new Image();
