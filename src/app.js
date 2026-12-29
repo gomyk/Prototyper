@@ -1042,6 +1042,14 @@ ui['gear-menu-toggle'].addEventListener('click', () => userAction(() => menus.to
 ui['bag-equipment'].addEventListener('click', () => userAction(() => menus.toggle('equipment', game, 'gear', 'bag')));
 ui['journal-toggle'].addEventListener('click', () => userAction(() => menus.toggle('journal', game)));
 ui['bag-toggle'].addEventListener('click', () => userAction(() => menus.toggle('bag', game)));
+ui['fold-menu'].addEventListener('click', () => userAction(() => {
+  const button=ui['fold-menu'];
+  const expanded=ui['quick-menu'].hidden;
+  ui['quick-menu'].hidden=!expanded;
+  button.setAttribute('aria-expanded',String(expanded));
+  button.setAttribute('aria-label',expanded?'바로가기 접기':'바로가기 펼치기');
+  button.firstElementChild.textContent=expanded?'접기':'메뉴';
+}));
 ui['map-toggle'].addEventListener('click', () => userAction(() => menus.toggle('map', game)));
 ui['sound-button'].addEventListener('click', () => userAction(() => menus.toggle('sound', game)));
 ui['auto-skills'].addEventListener('change', () => userAction(() => {

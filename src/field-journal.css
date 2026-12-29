@@ -971,3 +971,21 @@ body[data-resource=energy] #game-hud #skill-bar .slot-cost {color:#ffe9a0;backgr
   #game-hud .quick-menu .menu-sigil {padding:4px 0 5px;row-gap:2px}
   #game-hud .quick-menu .menu-sigil kbd {right:3px;top:4px;color:#ffde98;background:#211b18;border:1px solid #967248;padding:0 2px;border-radius:3px}
 }
+
+/* The folding tab never moves under the player's finger. */
+#game-hud .hud-east > .map-card {grid-area:1/1;justify-self:end}
+#game-hud #fold-menu {
+  grid-area:1/1;justify-self:start;align-self:center;
+  width:44px;height:44px;display:grid;place-content:center;justify-items:center;
+  padding:0;border:1px solid #c2a471;border-radius:12px;
+  background:linear-gradient(#364457,#151925);box-shadow:var(--rim);
+  color:#fff0cf;font:600 11px/14px system-ui;touch-action:manipulation;
+}
+#game-hud #fold-menu::before {
+  content:'';width:24px;height:24px;
+  background:url('/src/art/menu-tiles.webp') center/contain no-repeat;
+}
+#game-hud #fold-menu[aria-expanded=false] {background:linear-gradient(#695037,#352319)}
+#game-hud #fold-menu:active {filter:brightness(1.4)}
+#game-hud #fold-menu span {pointer-events:none}
+#game-hud #quick-menu[hidden] {display:none}

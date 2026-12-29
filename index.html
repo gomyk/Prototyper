@@ -70,7 +70,8 @@
         </div>
         <div class="hud-east">
           <button type="button" class="map-card" id="map-toggle" aria-label="큰 지도 열기" aria-haspopup="dialog"><canvas id="mini-map" aria-label="미니맵 · 화살표 내 방향 · 점선 이동 경로 · 청록 네모 상점 · 주황 점 대장간"></canvas></button>
-          <nav class="quick-menu" aria-label="게임 메뉴">
+          <button type="button" id="fold-menu" aria-label="바로가기 접기" aria-expanded="true" aria-controls="quick-menu"><span>접기</span></button>
+          <nav class="quick-menu" id="quick-menu" aria-label="게임 메뉴">
             <div class="character-menu">
               <button type="button" id="character-info-toggle" class="menu-sigil" aria-haspopup="dialog" aria-controls="equipment-dialog">
                 <canvas id="menu-portrait" aria-hidden="true"></canvas><span>캐릭터 정보</span>

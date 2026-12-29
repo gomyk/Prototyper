@@ -120,3 +120,33 @@ test('374 순찰 일지 끝에서 닫고 회전해 다시 열면 제목이 보�
   await expect(pages).toHaveJSProperty('scrollTop',0);
   await expect(page.locator('#journal-page h3')).toBeInViewport({ratio:1});
 });
+
+test('379 메뉴를 접어도 지도, 추적 의뢰와 기술 칸은 남는다',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  try{
+    await load(page,'rogue');
+    const fold=page.locator('#fold-menu');
+    const before=await fold.boundingBox();
+    await fold.tap();
+    await expect(page.locator('#quick-menu')).toBeHidden();
+    await expect(fold).toHaveAttribute('aria-expanded','false');
+    expect(await fold.boundingBox()).toEqual(before);
+    await page.locator('.objective-open').tap();
+    await expect(page.locator('#journal-page h3')).toHaveText('벌들의 물그릇');
+    await page.locator('#close-journal').tap();
+    for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1024,768]]){
+      await page.setViewportSize({width,height});
+      await expect(page.locator('.skill-slot:visible')).toHaveCount(5);
+      const a=await fold.boundingBox();
+      const b=await page.locator('#map-toggle').boundingBox();
+      expect(a.x+a.width).toBeLessThanOrEqual(b.x);
+      await page.locator('#map-toggle').tap();
+      await expect(page.locator('#map-dialog')).toBeVisible();
+      await page.locator('#close-map').tap();
+      await expect(page.locator('#quick-menu')).toBeHidden();
+    }
+    await fold.tap();
+    await page.locator('#bag-toggle').tap();
+    await expect(page.locator('#bag-dialog')).toBeVisible();
+  }finally{await page.close()}
+});
