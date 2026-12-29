@@ -110,12 +110,24 @@ test('마을 의뢰, 도보 이동, 수동·자동 사냥, 귀환 후 우물 복
   await interact(page, '우물지기 모아', '우물 수리 의뢰 받기');
   await expect(page.locator('#interaction-hint')).toHaveAttribute('aria-label', /퀘스트 진행 중/);
   await expect(page.locator('#interaction-hint')).not.toHaveAttribute('aria-label', /받을 수 있는 퀘스트/);
-  await expect(page.getByText('광장 우물의 손잡이 조사')).toBeVisible();
+  // The field shows one tracked objective. Pin the repair while in town.
+  await page.keyboard.press('j');
+  await journal.locator('[data-journal-quest=well]').click();
+  await journal.locator('#track-quest').click();
+  await expect(journal.locator('[data-journal-quest=well]')).toHaveAttribute('aria-current','true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#quest-list .tracked').getByText('광장 우물의 손잡이 조사')).toBeVisible();
   await walkAxis(page, 'x', 292);
   await interact(page, '광장 우물', '고장 난 손잡이 살펴보기');
   await walkAxis(page, 'x', 404);
   await walkAxis(page, 'y', 392);
   await interact(page, '작업장', '고정쇠 받기');
+  await page.keyboard.press('j');
+  await journal.locator('[data-journal-quest=well]').click();
+  await expect(journal.locator('#track-quest')).toHaveAttribute('aria-pressed','true');
+  await journal.locator('#track-quest').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#quest-list .tracked')).toHaveAttribute('data-quest','hunt');
 
   await walkAxis(page, 'y', 463);
   await walkAxis(page, 'x', 762);

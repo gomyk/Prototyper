@@ -73,3 +73,10 @@ export function scoutNote(q){
   if(q.forestKills>=4)return '발소리가 멎은 뒤에도 방울 소리가 난다.';
   return '';
 }
+
+export const wellNotes = {
+  available: '모아가 우물 옆에 빈 물통을 줄줄이 늘어놨다.',
+  inspect: '아침부터 손잡이가 헛돈다고 한다. 모아는 줄을 맨손으로 당기느라 손바닥이 다 까졌다.',
+  workshop: '손잡이를 돌려도 축이 안 움직인다. 빠진 고정쇠와 같은 걸 북쪽 작업장에서 찾아보자.',
+  repair: '‘우물’이라고 적힌 상자에서 고정쇠를 꺼냈다. 한이 쪽지에 둥근 쪽을 위로 끼우라고 써 놨다.',
+};

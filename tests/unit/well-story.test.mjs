@@ -1,3 +1,4 @@
+import {wellNotes} from '../../src/chronicle.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,fromSnapshot,snapshot} from '../../src/state.js';
@@ -107,4 +108,13 @@ test('363 우물의 부품은 상자 표기와 끼우는 방향으로 구별한�
     assert.match(story,clue);
     assert.doesNotMatch(story,/실 길이|실이랑|물결이 아래/);
   }
+});
+
+test('399 우물 원인과 고정쇠 방향은 직접 살펴본 뒤 일지에 남는다',()=>{
+  assert.doesNotMatch(wellNotes.available, /헛돈|고정쇠|둥근/);
+  assert.match(wellNotes.inspect, /헛돈/);
+  assert.doesNotMatch(wellNotes.inspect, /고정쇠|작업장/);
+  assert.match(wellNotes.workshop, /고정쇠/);
+  assert.doesNotMatch(wellNotes.workshop, /둥근/);
+  assert.match(wellNotes.repair, /둥근 쪽을 위로/);
 });

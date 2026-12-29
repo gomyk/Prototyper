@@ -10,7 +10,7 @@ import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject, resourceLabel } from './resource.js';
 import { villageMemories } from './memories.js';
 import { currentProvision, clothNote } from './provisions.js';
-import { trailNotes, groveNotes, prologue, scoutNote } from './chronicle.js';
+import { wellNotes, trailNotes, groveNotes, prologue, scoutNote } from './chronicle.js';
 import { HUNT_GOAL, HUNT_REWARD, QUEST_XP } from './rules.js';
 import { CLASSES, PLACES } from './world.js';
 import { canTrackQuest, objectives, questCategory, questPlace, trackedQuest } from './quests.js';
@@ -53,7 +53,7 @@ function questNotes(game, entry) {
     return [reporting ? supply.reportNote : supply.story,entry.next];
   }
   if (entry.id === 'forge') return ['작업장 앞 대장장이 한의 연습용 장비로 수리와 강화를 익히세요.', '보상 · 무료 수리권 1장과 경험치 8'];
-  return ['우물에서 손잡이를 조사하고, 옆 작업장에서 받은 고정쇠로 우물을 수리하세요.',
+  return [wellNotes[game.quests.well],
     '우물 수리 보상 · 경험치 ' + QUEST_XP.well];
 }
 
@@ -158,7 +158,9 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     // Only the tracked objective has a route on the map. Reading does not change the pin.
     ui['journal-map'].hidden = active.id !== tracked;
     ui['journal-track-state'].hidden = false;
-    ui['journal-track-state'].textContent = pinned ? '고정 추적 중' : automatic ? '자동 추적 중' : '추적하면 지도에 길이 표시돼요.';
+    const currentTitle = entries.find(entry => entry.id === tracked)?.title;
+    ui['journal-track-state'].textContent = pinned ? '고정 추적 중' : automatic ? '자동 추적 중'
+      : currentTitle ? currentTitle + ' 추적 중' : '추적하면 지도에 길이 표시돼요.';
     const focusedEntry = document.activeElement?.dataset.journalQuest;
     ui['journal-tabs'].replaceChildren(...entries.map(entry => {
       const button = document.createElement('button');

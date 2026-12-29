@@ -352,3 +352,18 @@ body canvas[data-flask],.kit-window #item-title canvas[data-flask] {image-render
   border:1px solid #956937;border-radius:50%;
   background:radial-gradient(circle at 50% 78%,#977046,#202336);
 }
+
+/* Switching to a shorter quest must not move the book or the pin. */
+#journal-dialog.bound-panel:has(#journal-pages:not([hidden])) {
+  height:min(620px, 100dvh - 16px);
+}
+#journal-dialog #journal-pages {flex:1;grid-template-rows:max-content}
+#journal-dialog #journal-page {align-self:stretch;grid-auto-rows:max-content}
+#journal-dialog .journal-actions {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) repeat(2, min(34%, 124px));
+  flex:none;
+}
+#journal-dialog .journal-actions #track-quest:has(+ #journal-map[hidden]) {grid-column:2 / 4}
+#journal-dialog .journal-actions #journal-track-state {overflow-wrap:anywhere;text-wrap:balance}
+#journal-dialog .journal-actions #journal-map {padding-inline:3px;white-space:nowrap}

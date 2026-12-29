@@ -202,3 +202,25 @@ for(const [index,stage,clue] of [[0,'report','작은 발자국 두 개'],[7,'act
     await expect(pageText).not.toContainText(/나루　/);
   });
 }
+
+test('399 수락한 우물을 읽고 고정했다 풀어도 일지와 버튼 위치가 유지된다',async({page})=>{
+  const g=createGame('knight');
+  Object.assign(g.quests,{hunt:'hunt',well:'inspect'});
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await expect(page.locator('#world')).toBeFocused();
+  await page.locator('#journal-toggle').click();
+  const pin=page.locator('#track-quest');
+  const initial=await pin.boundingBox();
+  await page.locator('[data-journal-quest=well]').click();
+  await expect(page.locator('#journal-page')).toContainText('손바닥');
+  await expect(page.locator('#journal-page')).not.toContainText('고정쇠');
+  await pin.click();
+  await expect(pin).toHaveAttribute('aria-pressed','true');
+  await pin.click();
+  await expect(page.locator('#journal-track-state')).toHaveText('들판 순찰 추적 중');
+  const final=await pin.boundingBox();
+  expect(final.x).toBeCloseTo(initial.x,0);
+  expect(final.y).toBeCloseTo(initial.y,0);
+});
