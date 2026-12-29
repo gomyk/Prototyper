@@ -43,8 +43,8 @@ export function simultaneousControls(hud) {
   const touches = new Map();
   let released = null;
   const buttonAt = event => event.target.closest('button');
+  document.addEventListener('pointerdown',()=>{released=null;},true);
   hud.addEventListener('pointerdown', event => {
-    released = null;
     const button = buttonAt(event);
     if (event.pointerType !== 'touch' || !button) return;
     // Chromium can omit even a primary click on a quick tap after a swipe.
@@ -58,13 +58,18 @@ export function simultaneousControls(hud) {
     const button = touches.get(event.pointerId);
     if (!button) return;
     touches.delete(event.pointerId);
-    released = button;
+    released = {button,x:event.clientX,y:event.clientY,at:performance.now()};
     if (event.defaultPrevented || !button.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
     event.preventDefault();
     button.click();
   });
-  hud.addEventListener('click', event => {
-    if (event.isTrusted && event.detail && released === buttonAt(event) && released) {
+  // A slot may open a modal under the finger before the compatibility
+  // click is dispatched. Ignore only this touch, never the next pointerdown.
+  document.addEventListener('click', event => {
+    if (!released || !event.isTrusted || !event.detail) return;
+    const samePoint=Math.hypot(event.clientX-released.x,event.clientY-released.y)<5;
+    if (released.button===buttonAt(event) || (samePoint && performance.now()-released.at<500)) {
+      released=null;
       event.preventDefault();
       event.stopImmediatePropagation();
     }

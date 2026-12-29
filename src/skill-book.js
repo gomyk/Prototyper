@@ -362,8 +362,9 @@ export function createSkillBook(ui,getGame,menus,apply) {
       paintSkill(c,s?.icon??'');
       b.classList.toggle('empty',!s);
       b.classList.toggle('locked',Boolean(s&&!unlocked));
+      b.classList.toggle('needs-training',Boolean(s&&!unlocked&&text!=='보고 대기'));
       status.classList.toggle('low-mana',text.endsWith('부족'));
-      b.title=s?s.name+' · '+costLine(p,s)+'\n'+s.description:'기술 등록';
+      b.title=s?s.name+' · '+costLine(p,s)+(unlocked?'':' · '+text)+'\n'+s.description:'기술 등록';
       b.setAttribute('aria-label',(i+1)+'번 '+(s?.name??'빈 칸 · 기술 등록')+' '+text+
         (unlocked && s.cost?' · '+resourceName(p)+' '+s.cost:''));
       clock.hidden=time<=0;

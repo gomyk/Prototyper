@@ -1,3 +1,4 @@
+import {paintedIcon} from './painted-icons.js';
 // Each glyph is drawn on a 24×24 grid. The same tile is used by the action
 // bar and the book so moving a technique never changes its silhouette.
 const symbols = {
@@ -28,7 +29,7 @@ export function paintSkill(canvas,icon) {
   if(canvas.dataset.glyph===icon)return;
   canvas.dataset.glyph=icon;
   canvas.width=canvas.height=96;
-  if(!icon)return;
+  if(!icon){paintedIcon(canvas,null);return;}
   const [shape,detail]=symbols[icon];
   const ctx=canvas.getContext('2d');
   ctx.scale(4,4);
@@ -46,4 +47,5 @@ export function paintSkill(canvas,icon) {
   ctx.stroke(shapePath);
   ctx.lineWidth=1.25;
   ctx.stroke(new Path2D(detail));
+  paintedIcon(canvas,icon);
 }

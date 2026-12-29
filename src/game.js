@@ -84,7 +84,7 @@ export function toggleAuto(game) {
   game.attackIntent = null;
   game.auto.state = 'hunting';
   game.auto.pause = '';
-  notify(game, '집중 사냥 · 제자리에서 싸우며 가까운 시체를 조사합니다.');
+  notify(game, '제자리에서 싸우고 가까운 전리품을 챙깁니다.');
   return true;
 }
 

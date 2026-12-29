@@ -1,3 +1,4 @@
+import {paintedIcon} from './painted-icons.js';
 import {ink} from './field-ink.js';
 import {keptThread} from './stitches.js';
 import {castTime} from './enemy-spells.js';
@@ -212,6 +213,7 @@ const menus = createGameMenus(ui, renderer, resetInput, focusWorld, userAction);
 const skillBook = createSkillBook(ui,()=>game,menus,userAction);
 for (const icon of document.querySelectorAll('canvas[data-icon]')) {
   if(!icon.closest('#game-hud,#journal-dialog,.kit-window') || !ink(icon,icon.dataset.icon))renderer.paintIcon(icon, icon.dataset.icon);
+  paintedIcon(icon,icon.dataset.icon);
 }
 
 function resetInput() {
@@ -287,6 +289,7 @@ function paintUI() {
   renderer.setItemColors(restored);
   if (restored !== quickTonicColors) {
     renderer.paintIcon(ui['quick-tonic-art'], 'loot-tonic');
+    paintedIcon(ui['quick-tonic-art'],'tonic');
     quickTonicColors = restored;
   }
   const kit = CLASSES[player.classId];
@@ -343,8 +346,8 @@ function paintUI() {
     paintedClass = portraitKey;
     ui['mana-meter'].setAttribute('aria-label', resource);
     document.body.dataset.resource = resource === '기력' ? 'energy' : 'mana';
-    ink(ui['hud-portrait'],player.classId);
-    ink(ui['menu-portrait'],player.classId);
+    renderer.paintPortrait(ui['hud-portrait'],player.classId,forestOpen(game));
+    renderer.paintPortrait(ui['menu-portrait'],player.classId,forestOpen(game));
     ui['hud-portrait'].dataset.portrait=player.classId;
     ui['menu-portrait'].dataset.portrait=player.classId;
   }
@@ -414,6 +417,12 @@ function paintUI() {
     const hit=attackMatchup(player,target).chance;
     ui['target-effects'].textContent = [hit<1?'적중 '+Math.round(hit*100)+'%':'',ailments(game,target)].filter(Boolean).join(' · ');
     ui['target-info'].textContent = 'Lv. ' + target.level + ' ' + target.name + ' · ' + Math.ceil(target.health) + ' / ' + target.hp;
+    const banner=ui['target-banner'];
+    const phase=cast?'cast':target.windup>0?'windup':'idle';
+    if(banner.dataset.phase!==phase)banner.dataset.phase=phase;
+    if(ui['target-health'].value!==target.health || ui['target-health'].max!==target.hp){
+      banner.style.setProperty('--target-hp',String(Math.min(1,Math.max(0,target.health/target.hp))));
+    }
     ui['target-health'].max = target.hp;
     ui['target-health'].value = target.health;
     ui['target-state'].textContent = cast ? cast.name+' · '+castTime(cast.remaining) : target.target === 'trainer' ? '훈련관 주시' :
