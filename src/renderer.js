@@ -1,3 +1,4 @@
+import {guideArrow} from './guide-arrow.js';
 import {mapFrame} from './map-frame.js';
 import {chartPaper,drawRuler} from './map-scale.js';
 import {hiveScene,hitsDish} from './hive-scene.js';
@@ -407,13 +408,22 @@ function worldPlaceQuests(ctx, art, game, id, nearby, markers) {
   });
 }
 
-function directionArrow(ctx, player, marker) {
-  const angle = Math.atan2(marker.point.y - player.y, marker.point.x - player.x);
+function directionArrow(ctx, player, marker, obstacles, art, child, open) {
+  const blocked = obstacles.slice();
+  for (const id of ['caretaker','trainer','smith','merchant','ranger']) {
+    if (id === 'ranger' && !open) continue;
+    const {x,y} = PLACES[id];
+    if (Math.abs(x-player.x)>170 || Math.abs(y-player.y)>225) continue;
+    const top = y-art.actorHeight(id);
+    blocked.push({left:x-20,right:x+20,top,bottom:y},
+      {left:x-43,right:x+43,top:top-36,bottom:top+1,feet:y});
+  }
+  if (child) blocked.push({left:child.x-18,right:child.x+18,top:child.y-45,bottom:child.y});
+  const {x,y,angle} = guideArrow(player,marker.point,blocked);
   const tint = '#75ceff';
   ctx.save();
-  ctx.translate(player.x,player.y - 24);
+  ctx.translate(x,y);
   ctx.rotate(angle);
-  ctx.translate(52 + 17 * Math.max(0,-Math.sin(angle)),0);
   ctx.beginPath();
   ctx.moveTo(10,0);
   ctx.lineTo(-6,-9);
@@ -653,7 +663,7 @@ function drawWorld(ctx, art, paintBoss, game, nearby, reducedMotion, markers, ph
   const guide = markers.find(marker => marker.active && marker.tracked);
   if (guide && guide.point !== PLACES[nearby] && !game.fallen && !game.revival && !player.lastHit && !game.attackIntent &&
       game.auto.state === 'off' && distance(player, guide.point) > (guide.action === 'travel' || guide.path ? 24 : 110)) {
-    directionArrow(ctx,player,guide);
+    directionArrow(ctx,player,guide,obstacles,art,child,forestOpen(game));
   }
   drawEffects(ctx, game.effects, reducedMotion);
   for (const draw of floating) draw();
