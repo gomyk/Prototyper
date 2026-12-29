@@ -409,7 +409,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     const name = document.createElement('strong');
     name.textContent = displayName + (count > 1 ? ' ×' + count : '');
     detail.append(name);
-    if (item.gearSlot) name.style.color = itemRarity(item).color;
+    if (item.gearSlot) name.style.setProperty('--rarity',itemRarity(item).color);
     const descriptions = [];
     const soldGear = !buying && item.gearSlot;
     const rank = soldGear ? upgradeLevel(currentGame.player, saleSlot) : 0;
@@ -451,6 +451,8 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
         shopFeedback = '';
         pendingSale = { saleSlot, key, rank, itemName, worn };
         shopPage(currentGame);
+        row.classList.add('pending-sale');
+        row.scrollIntoView({block:'nearest'});
         ui['shop-sale-cancel'].focus();
         return;
       }
@@ -466,12 +468,19 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
   }
 
   function shopPage(game) {
-    ui['shop-sale-confirm'].hidden = !pendingSale;
-    if (pendingSale) {
-      const { key, itemName, worn } = pendingSale;
-      ui['shop-sale-note'].textContent = itemName + ' 판매 · 동전 +' + ITEMS[key].sell + (worn ? ' · 장착 효과 해제' : '');
+    const confirming=Boolean(pendingSale);
+    if (ui['shop-sale-confirm'].hidden===confirming) {
+      ui['shop-sale-confirm'].hidden=!confirming;
+      ui['shop-body'].inert=confirming;
+      ui['shop-jump'].disabled=confirming;
+      if (pendingSale) {
+        const { key, itemName, worn } = pendingSale;
+        ui['shop-sale-note'].textContent = itemName + ' 판매 · 동전 +' + ITEMS[key].sell + (worn ? ' · 장착 효과 해제' : '');
+      } else {
+        ui['shop-sell'].querySelector('.pending-sale')?.classList.remove('pending-sale');
+      }
     }
-    ui['shop-equipment'].hidden = !purchasedSlot;
+    ui['shop-equipment'].hidden = !purchasedSlot || Boolean(pendingSale);
     if (ui['shop-feedback'].textContent !== shopFeedback) ui['shop-feedback'].textContent = shopFeedback;
     const { player } = game;
     const signature = JSON.stringify([player.coins, player.materials, player.gear, player.gearItems, player.reserveGear, player.upgrades, player.durability, renderer.itemColors()]);
@@ -554,6 +563,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     }
     if(kind==='map')setMapDetail(false);
     dialog.showModal();
+    if (kind==='shop' || kind==='forge') ui[kind+'-body'].scrollTop=0;
     if (kind === 'forge' && !ui['forge-lesson'].hidden) ui['forge-lesson-action'].focus();
   }
 
@@ -569,6 +579,20 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
     currentGame.pinnedQuest = currentGame.pinnedQuest === questId ? null : questId;
     currentGame.revision++;
   }));
+  const stock=ui['shop-body'], jump=ui['shop-jump'];
+  function updateStockJump() {
+    const end=stock.scrollHeight-stock.clientHeight-stock.scrollTop<2;
+    const selling=stock.scrollTop>1 && (end || ui['shop-sell'].getBoundingClientRect().top<=stock.getBoundingClientRect().top+32);
+    jump.textContent=selling?'구매 목록 보기':'판매 목록 보기';
+    jump.setAttribute('aria-controls',selling?'shop-buy':'shop-sell');
+  }
+  stock.addEventListener('scroll',updateStockJump,{passive:true});
+  jump.addEventListener('click',()=>{
+    if(jump.getAttribute('aria-controls')==='shop-buy')stock.scrollTop=0;
+    else ui['shop-sell'].scrollIntoView({block:'start'});
+    updateStockJump();
+  });
+
   ui['shop-sale-cancel'].addEventListener('click', () => {
     const selection = pendingSale;
     pendingSale = null;

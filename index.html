@@ -448,50 +448,55 @@
           </section>
         </div>
       </dialog>
-      <dialog id="forge-dialog" class="forge-window game-window" aria-labelledby="forge-title">
+      <dialog id="forge-dialog" class="forge-window game-window kit-window" aria-labelledby="forge-title">
         <header class="dialog-top">
-          <canvas data-icon="shield" aria-hidden="true"></canvas><h2 id="forge-title">한의 대장간</h2>
+          <canvas data-icon="anvil" aria-hidden="true"></canvas><h2 id="forge-title">한의 대장간</h2>
           <button type="button" class="close" id="close-forge" aria-label="대장간 닫기">×</button>
         </header>
-        <p class="forge-summary"><span>작업장 · 수리와 강화</span><strong class="money" id="forge-coins"></strong></p>
-        <div class="forge-lesson" id="forge-lesson" hidden>
-          <strong>연습용 장비 · 무료</strong><p id="forge-lesson-text"></p>
-          <p id="forge-lesson-result" class="forge-lesson-result" hidden></p>
-          <button type="button" class="text-button" id="forge-lesson-action"></button>
-          <p id="forge-reading" class="reading-hint" hidden>잠시 후 선택할 수 있어요.</p>
-        </div>
-        <h3 class="forge-services-title">내 장비 · 수리와 강화</h3>
-        <div class="forge-pages">
-          <section class="sheet-panel" aria-label="장비 선택"><div id="forge-slots" class="equipment-slots"></div></section>
-          <section class="sheet-panel">
-            <h3 id="forge-item"></h3>
-            <p id="forge-effect"></p>
-            <button type="button" class="text-button" id="forge-upgrade">강화</button>
-            <p id="forge-upgrade-note" class="forge-note"></p>
-            <div id="forge-confirm" class="forge-confirm" role="group" aria-label="강화 확인" hidden>
-              <p id="forge-confirm-note"></p>
-              <div class="item-actions">
-                <button type="button" class="text-button" id="forge-cancel">취소</button>
-                <button type="button" class="text-button" id="forge-confirm-action">강화 확정</button>
+        <p class="forge-summary">
+          <button type="button" id="forge-jump" class="text-button" aria-controls="forge-services">내 장비 보기</button>
+          <strong class="money" id="forge-coins"></strong></p>
+        <div id="forge-body">
+          <div class="forge-lesson" id="forge-lesson" hidden>
+            <strong>연습용 장비 · 무료</strong><p id="forge-lesson-text"></p>
+            <p id="forge-lesson-result" class="forge-lesson-result" hidden></p>
+            <button type="button" class="text-button" id="forge-lesson-action"></button>
+            <p id="forge-reading" class="reading-hint" hidden>잠시 후 선택할 수 있어요.</p>
+          </div>
+          <h3 class="forge-services-title">내 장비 · 수리와 강화</h3>
+          <div class="forge-pages" id="forge-services">
+            <section class="sheet-panel" aria-label="장비 선택"><div id="forge-slots" class="equipment-slots"></div></section>
+            <section class="sheet-panel">
+              <h3 id="forge-item"></h3>
+              <p id="forge-effect"></p>
+              <button type="button" class="text-button" id="forge-upgrade">강화</button>
+              <p id="forge-upgrade-note" class="forge-note"></p>
+              <div id="forge-confirm" class="forge-confirm" role="group" aria-label="강화 확인" hidden>
+                <p id="forge-confirm-note"></p>
+                <div class="item-actions">
+                  <button type="button" class="text-button" id="forge-cancel">취소</button>
+                  <button type="button" class="text-button" id="forge-confirm-action">강화 확정</button>
+                </div>
               </div>
-            </div>
-            <button type="button" class="text-button" id="forge-repair-selected" hidden>선택 장비 수리</button>
-            <button type="button" class="text-button" id="forge-repair">모두 수리</button>
-            <p id="forge-repair-note" class="forge-note"></p>
-          </section>
+              <button type="button" class="text-button" id="forge-repair-selected" hidden>선택 장비 수리</button>
+              <button type="button" class="text-button" id="forge-repair">모두 수리</button>
+              <p id="forge-repair-note" class="forge-note"></p>
+            </section>
+          </div>
         </div>
         <p id="forge-feedback" role="status"></p>
       </dialog>
-      <dialog id="shop-dialog" class="shop-window game-window" aria-labelledby="shop-title">
+      <dialog id="shop-dialog" class="shop-window game-window kit-window" aria-labelledby="shop-title">
         <header class="dialog-top">
-          <canvas data-icon="bag" aria-hidden="true"></canvas><h2 id="shop-title">상인 류의 상점</h2>
+          <canvas data-icon="scales" aria-hidden="true"></canvas><h2 id="shop-title">상인 류의 상점</h2>
           <button type="button" class="close" id="close-shop" aria-label="상점 닫기">×</button>
         </header>
         <div class="shop-summary">
           <p>들판에서 가져온 전리품을 삽니다.</p>
+          <button type="button" id="shop-jump" class="text-button" aria-controls="shop-sell">판매 목록 보기</button>
           <span class="money"><canvas data-icon="coin" aria-hidden="true"></canvas><strong id="shop-coins"></strong></span>
         </div>
-        <div class="shop-body">
+        <div class="shop-body" id="shop-body">
           <div class="shop-stalls">
             <section aria-labelledby="shop-buy-title">
               <h3 id="shop-buy-title">구매</h3>

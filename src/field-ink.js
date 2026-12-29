@@ -1,6 +1,7 @@
 // One stroke weight across class badges, shortcuts and the action rail.
 // Inventory art remains independent of the field controls.
 const glyphs={
+  scales:true,anvil:true,
   knight:'M4 13Q4 4 12 4T20 13V18L15 21V14L19 11L12 13L5 11L9 14V21L4 18ZM12 4C12 1 6 1 4 4Q8 3 9 5M12 16V21',
   hunter:'M4 5Q18 2 20 19ZM4 20L20 4M15 4H20V9M5 16V19H8',
   priest:'M12 2L18 8L12 14L6 8ZM12 7V22M8 10H16M4 6L2 4M20 6L22 4',
@@ -30,6 +31,17 @@ export function ink(canvas,key){
   // The dark field menu uses a single ink colour. Keep the interior open.
   if(canvas.closest?.('.quick-menu') && (key==='bag'||key==='charm')){
     paint(glyphs[key],null);
+  }else if(key==='anvil'){
+    paint('M2 6H21V10L16 12L15 16H9L8 12Q3 11 2 6Z','#849da3');
+    paint('M5 6H22V9H5Z','#d2e1df');
+    paint('M9 15H15L19 19V21H5V19Z','#67777b');
+    paint('M6 3H12V6H6Z','#d68d42');
+    paint('M6 19H17',null,'#d1c5a7',1);
+  }else if(key==='scales'){
+    paint('M12 3V20M3 7L21 5M5 7L2 14H9L5 7M19 5L15 12H22L19 5',null);
+    paint('M2 14H9Q6 20 2 14ZM15 12H22Q19 18 15 12Z','#d59643');
+    paint('M11 18H13L18 21H6Z','#a8753d');
+    paint('M12 3L15 6L12 9L9 6Z','#d8aa54');
   }else if(key==='bag'){
     paint('M8 6V4Q12 1 16 4V6','#83522f');
     paint('M5 7Q12 5 19 7L21 20Q12 23 3 20Z','#ad7041');

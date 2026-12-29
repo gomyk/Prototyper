@@ -10,6 +10,13 @@ export function createForgeView(ui, renderer, applyAction) {
   let confirmation = null;
   let feedback = '';
   let lessonStage;
+  let services=false;
+  ui['forge-jump'].addEventListener('click',()=>{
+    services=!services;
+    feedback='';
+    paint(game);
+    ui['forge-body'].scrollTop=0;
+  });
   const reader=createReader(ui['forge-lesson-text'],'forge-talk',null,()=>game?.heroName);
   ui['forge-dialog'].addEventListener('keydown',event=>{
     if(ui['forge-lesson'].hidden || !['ArrowLeft','ArrowRight'].includes(event.code))return;
@@ -27,15 +34,19 @@ export function createForgeView(ui, renderer, applyAction) {
     const rows = forgeRows(player);
     if (!rows.some(row => row.slot === selected)) selected = 'weapon';
     const row = rows.find(item => item.slot === selected);
-    const key = JSON.stringify([player.coins, player.durability, player.upgrades, player.gear, player.gearItems, renderer.itemColors(), player.weaponEquipped, player.repairVoucher, game.quests.forge, selected, confirmation, feedback]);
+    const key = JSON.stringify([player.coins, player.durability, player.upgrades, player.gear, player.gearItems, renderer.itemColors(), player.weaponEquipped, player.repairVoucher, game.quests.forge, selected, confirmation, feedback, services]);
     if (key === signature) return;
     signature = key;
 
     ui['forge-coins'].textContent = '동전 ' + player.coins + (player.repairVoucher ? ' · 수리권 1장' : '');
     const lesson = forgeLesson(game);
-    ui['forge-lesson'].hidden = !lesson;
+    ui['forge-lesson'].hidden = !lesson || services;
+    ui['forge-jump'].hidden = !lesson;
+    ui['forge-jump'].textContent = services?'실습 보기':'내 장비 보기';
+    ui['forge-jump'].setAttribute('aria-controls',services?'forge-lesson':'forge-services');
     if (game.quests.forge !== lessonStage) {
       lessonStage = game.quests.forge;
+      ui['forge-body'].scrollTop=0;
       if (lesson) lessonInput.lock();
       else lessonInput.clear();
     }
@@ -91,6 +102,9 @@ export function createForgeView(ui, renderer, applyAction) {
     ui['forge-upgrade-note'].textContent = reason;
     ui['forge-upgrade'].hidden = Boolean(confirmation);
     ui['forge-confirm'].hidden = !confirmation;
+    for(const id of ['forge-repair-selected','forge-repair','forge-slots','forge-lesson','forge-jump']){
+      ui[id].inert=Boolean(confirmation);
+    }
     if (confirmation) ui['forge-confirm-note'].textContent = row.item.name + ' · 동전 ' + price + '개를 사용합니다.';
     ui['forge-feedback'].textContent = feedback;
   }
@@ -100,6 +114,7 @@ export function createForgeView(ui, renderer, applyAction) {
     feedback = '';
     signature = '';
     lessonStage = undefined;
+    services=false;
     reader.reset();
     lessonInput.clear();
   }
@@ -125,7 +140,8 @@ export function createForgeView(ui, renderer, applyAction) {
     const row = forgeRows(game.player).find(item => item.slot === selected);
     confirmation = { slot: selected, rank: row.level };
     paint(game);
-    ui['forge-cancel'].focus();
+    ui['forge-cancel'].focus({preventScroll:true});
+    ui['forge-confirm'].scrollIntoView({block:'center'});
   });
   ui['forge-cancel'].addEventListener('click', () => {
     confirmation = null;
