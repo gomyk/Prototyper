@@ -267,16 +267,19 @@
           <button id="export-hero" type="button">파일로 저장</button>
         </div></div>
       </dialog>
-      <dialog id="map-dialog" class="game-window map-window" aria-labelledby="map-title">
+      <dialog id="map-dialog" class="game-window map-window bound-panel" aria-labelledby="map-title">
         <header class="dialog-top">
-          <canvas data-icon="journal" aria-hidden="true"></canvas><h2 id="map-title">우물가와 회색 들판</h2>
+          <canvas data-icon="compass" aria-hidden="true"></canvas>
+          <div class="map-heading">
+            <h2 id="map-title">우물가와 회색 들판</h2>
+            <span id="map-scale" aria-live="polite">전체 지도</span>
+          </div>
           <button type="button" class="close" id="close-map" aria-label="큰 지도 닫기">×</button>
         </header>
         <canvas id="large-map" aria-label="확대 지도"></canvas>
         <div class="map-info">
         <div class="map-zoom-row">
-          <span id="map-scale">전체 지도</span>
-          <button type="button" id="map-journal">일지 보기</button>
+          <button type="button" id="map-journal"><canvas data-icon="journal" aria-hidden="true"></canvas>일지 보기</button>
           <button type="button" id="map-zoom" aria-controls="large-map">주변 확대</button>
         </div>
         <div class="map-notes">

@@ -164,7 +164,7 @@ function paintMapOverview(canvas, backdrop, game, markers, ratio, local = false)
   }
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality=local?'low':'high';
-  ctx.fillStyle='#242328';
+  ctx.fillStyle=open?'#172c22':'#262527';
   ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
   ctx.drawImage(backdrop, (mapBounds.x-WIDE.x)*.32, (mapBounds.y-WIDE.y)*.32, mapBounds.width*.32, mapBounds.height*.32,
     0, 0, canvas.clientWidth, canvas.clientHeight);

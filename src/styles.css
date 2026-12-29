@@ -927,10 +927,10 @@ input { accent-color: #c99f64; }
 
 #large-map { image-rendering:auto; display:block; margin-inline:auto; }
 @media (min-height:521px) {
-  #large-map:not([data-detail="true"]) { aspect-ratio:1.1; max-width: min(100%,calc((100svh - 256px) * 1.1)); }
+  #large-map { aspect-ratio:1.1; max-width: min(100%,calc((100svh - 256px) * 1.1)); }
 }
 @media (max-width:450px) and (min-height:521px) {
-  #large-map:not([data-detail="true"]) { max-width:100%; aspect-ratio:1.1; }
+  #large-map { max-width:100%; aspect-ratio:1.1; }
 }
 
 

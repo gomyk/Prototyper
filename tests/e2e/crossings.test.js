@@ -75,10 +75,14 @@ for (const [width,height] of [[320,568],[360,760]]) {
     test('가로로 돌린 뒤에도 지도와 조작부가 완전히 보이고 닫은 뒤 이동한다',async({page})=>{
       await enter(page,true,{x:292,y:-65});
       await page.locator('#map-toggle').tap();
-      await page.locator('#map-zoom').tap();
+      const zoom=page.locator('#map-zoom');
+      const before=await zoom.boundingBox();
+      await zoom.tap();
+      await expect(page.locator('#map-scale')).toHaveText('내 주변 지도');
+      expect(await zoom.boundingBox()).toEqual(before);
       await page.setViewportSize({width:height,height:width});
       await expect(page.locator('#large-map')).toHaveAttribute('data-detail','true');
-      for (const id of ['large-map','map-zoom','map-title','close-map']) {
+      for (const id of ['large-map','map-zoom','map-journal','map-title','close-map']) {
         await expect(page.locator('#'+id)).toBeInViewport({ratio:1});
       }
       await page.locator('#map-zoom').tap();

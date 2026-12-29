@@ -295,3 +295,54 @@
   #arrival .arrival-pager #arrival-ask {grid-row:2;grid-column:2}
 }
 body canvas[data-flask],.kit-window #item-title canvas[data-flask] {image-rendering:auto}
+
+/* The same compass, covers and metal tabs as the quest book. */
+#map-dialog {
+  --cover-width:20px;
+  padding:13px 15px 16px;
+  max-height:calc(100svh - 14px);
+}
+#map-dialog .dialog-top {grid-template-columns:40px minmax(0,1fr) 44px;gap:8px}
+#map-dialog .dialog-top canvas {width:40px;height:40px;filter:drop-shadow(0 2px 2px #080c1e)}
+#map-dialog .map-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
+#map-dialog #map-scale {color:#c3d2e7;font-size:12px;font-weight:500}
+#map-dialog #large-map {
+  border:1px solid #9c815b;border-radius:3px;
+  box-shadow:0 0 0 2px #080c19,0 0 0 3px #8c6c40;
+}
+#map-dialog .map-zoom-row {
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 6px;
+}
+#map-dialog .map-zoom-row button {
+  display:flex;justify-content:center;align-items:center;gap:5px;
+  min-height:44px;padding:1px 3px;
+  color:#ffe6b3;font-size:13px;font-weight:700;
+  border-radius:5px;border:1px solid #c89a53;
+  background:linear-gradient(#33425e,#152038 80%);
+  box-shadow:inset 0 0 0 2px #14213a,inset 0 0 0 3px #73839c55,0 2px 2px #090c16;
+}
+#map-dialog #map-journal canvas {width:24px;height:24px;image-rendering:auto}
+#map-dialog #map-zoom {background:linear-gradient(#335c5a,#193538 85%);color:#fff3d8}
+#map-dialog .map-zoom-row button:active {transform:none;translate:none;filter:brightness(1.2)}
+#map-dialog .map-goal {
+  background:#0508178f;padding:5px 7px;border-radius:2px;
+  color:#fff3d9;line-height:1.45;
+}
+#map-dialog .map-goal[data-category=side] .quest-category {border-color:#a282bf;background:#32243d}
+#map-dialog .map-legend {color:#f3e9d9;column-gap:11px}
+#map-dialog .map-actions {border-color:#8e734f;color:#ebd6ae}
+@media (max-width:450px) {
+  #map-dialog {padding:10px 11px 13px;--cover-width:15px}
+  #map-dialog .map-heading {display:grid}
+  #map-dialog #map-title {font-size:14px}
+  #map-dialog #map-scale {font-size:11px}
+  #map-dialog .map-legend {gap:4px 9px}
+}
+@media (max-height:625px) and (min-aspect-ratio:5/4) {
+  #map-dialog[open] {--cover-width:15px;padding:10px 12px 13px}
+  #map-dialog .map-zoom-row {margin:0 0 3px;gap:5px}
+  #map-dialog .map-zoom-row button {font-size:12px;gap:3px}
+  #map-dialog #map-journal canvas {width:20px;height:20px}
+  #map-dialog .map-legend {gap:4px 8px}
+  #map-dialog #large-map {aspect-ratio:auto;height:100%;width:100%}
+}
