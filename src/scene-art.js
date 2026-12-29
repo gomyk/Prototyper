@@ -1,3 +1,4 @@
+import {paintKnot} from './stitches.js';
 import { dialoguePortrait } from './dialogue-portraits.js';
 import {meadowImages} from './meadow-art.js';
 import {impactProgress,anchorActor} from './motion.js';
@@ -108,7 +109,10 @@ const itemFrames = ['kit-gloves', 'kit-boots', 'kit-belt', 'kit-cap', 'kit-shoul
   'loot-scrap', 'loot-wolf', 'loot-boar', 'loot-elite', 'loot-tonic', 'loot-ether', 'loot-charm', 'kit-scroll',
   'item-sword', 'item-claws', 'item-staff', 'item-sling', 'item-daggers', 'item-bow', 'stock-gloves', 'stock-vest'];
 
+const lootCells = new Map(['firewood','loot-wolf','loot-boar','coin'].map((key,i)=>[key,i]));
+
 const sceneImages = {
+  fieldLoot: './art/field-loot.webp',
   people: './art/village-people.png',
   creatures: './art/meadow-creatures.png',
   knight: './art/knight-motion.png',
@@ -144,7 +148,7 @@ export async function loadSceneArt(onProgress) {
   const images = {};
   await Promise.all(entries.map(async ([key, path]) => {
     // Keep the original sprites if the optional artwork fails.
-    if(key==='paper'||key==='flasks'||key==='landmarks')images[key]=await loadImage(path).catch(()=>null);
+    if(key==='fieldLoot'||key==='paper'||key==='flasks'||key==='landmarks')images[key]=await loadImage(path).catch(()=>null);
     else images[key] = await loadImage(path);
     onProgress?.(++ready, entries.length);
   }));
@@ -397,6 +401,7 @@ export async function loadSceneArt(onProgress) {
   let restoredItems = false;
 
   function paintIcon(canvas, key, variant) {
+    delete canvas.dataset.lootArt;
     delete canvas.dataset.landmark;
     delete canvas.dataset.portrait;
     delete canvas.dataset.expression;
@@ -419,6 +424,18 @@ export async function loadSceneArt(onProgress) {
       canvas.dataset.setItem=key;
       if(drawSetItem(canvas.getContext('2d'),restoredItems?setsColor:setsGray,key,0,0,80))return;
     }
+    const cell = lootCells.get(key);
+    if (cell !== undefined && images.fieldLoot) {
+      const size = images.fieldLoot.naturalWidth / 2;
+      canvas.width = canvas.height = 96;
+      canvas.dataset.lootArt = key;
+      const brush = canvas.getContext('2d');
+      brush.imageSmoothingQuality = 'high';
+      if (!restoredItems && key.startsWith('loot-')) brush.filter = 'grayscale(1)';
+      brush.drawImage(images.fieldLoot,cell%2*size,Math.floor(cell/2)*size,size,size,0,0,96,96);
+      return;
+    }
+    if (key === 'firewood') return paintKnot(canvas);
     const bottle=bottles.get(key);
     if(bottle){
       canvas.width=canvas.height=96;
@@ -474,6 +491,7 @@ export async function loadSceneArt(onProgress) {
     const frame = SPRITES[id];
     const size=canvas.id==='arrival-face'?144:96;
     canvas.width=canvas.height=size;
+    delete canvas.dataset.lootArt;
     delete canvas.dataset.landmark;
     canvas.dataset.portrait=id;
     const ctx=canvas.getContext('2d');

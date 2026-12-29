@@ -469,21 +469,22 @@ function paintUI() {
     : game.quests.training === 'learned' || game.training.active ? kit.skillDescription + ' ' + resource + ' ' + kit.manaCost
     : '마을 남쪽의 훈련관 단에게 기술을 배울 수 있습니다. 일지의 직업 기술을 추적하세요.';
   ui['interaction-hint'].hidden = !nearby && !nearbyDrop;
+  const patrolLoot = isPatrolDrop(game, nearbyDrop);
   if (nearby || nearbyDrop) {
     const art = ui['interaction-art'];
-    const key = (nearby || 'loot') + '-' + forestOpen(game);
+    const key = (nearby || (patrolLoot ? 'firewood' : 'loot')) + '-' + forestOpen(game);
     if (art.dataset.target !== key) {
       art.dataset.target = key;
       // Cancel a pending painted hand before reusing this canvas for a place.
       paintedIcon(art, null);
-      if (!nearby) {
+      if (!nearby && patrolLoot) renderer.paintIcon(art, 'firewood');
+      else if (!nearby) {
         renderer.paintIcon(art, 'hand');
         paintedIcon(art, 'hand');
       } else if (PLACES[nearby].kind === 'person') renderer.paintPortrait(art, nearby, forestOpen(game));
       else renderer.paintIcon(art, 'landmark', nearby);
     }
   }
-  const patrolLoot = isPatrolDrop(game, nearbyDrop);
   const supplyLoot = isProvisionDrop(game, nearbyDrop);
   const echoLoot = nearbyDrop?.echo && game.quests.restore === 'loot';
   ui['interaction-hint'].classList.toggle('patrol-loot', Boolean(patrolLoot || supplyLoot || echoLoot));

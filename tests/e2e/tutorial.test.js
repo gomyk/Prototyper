@@ -290,7 +290,10 @@ test.describe('320px에서 새 캐릭터', () => {
       game.drops.push({id:'logs',kind:'wolf',x:821,y:470,coins:2,lifetime:50,questHunt:true});
     });
     await expect(page.locator('#interaction-hint')).toHaveAccessibleName('장작 줍기');
+    const wood = await page.locator('#interaction-art').evaluate(el=>el.toDataURL());
     await worldTap(page,792,454);
+    await expect(page.locator('#loot-log canvas[data-loot-art=firewood]')).toBeVisible();
+    expect(await page.locator('#loot-log canvas[data-loot-art=firewood]').evaluate(el=>el.toDataURL())).toBe(wood);
     await expect(page.locator('#loot-log [data-item=stitch]')).toContainText('1/16');
   });
 

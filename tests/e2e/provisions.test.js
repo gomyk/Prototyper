@@ -61,7 +61,7 @@ test('잡템 도트 실루엣이 서로 구별되고 우물 복원이 색상판�
     game.quests.well = 'repair';
   });
   const pixels = () => page.locator('#bag-grid .filled canvas').evaluateAll(nodes => nodes.map(canvas => {
-    const rgba = canvas.getContext('2d').getImageData(0, 0, 48, 48).data;
+    const rgba = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
     const silhouette = [];
     let colored = 0;
     for (let index = 0; index < rgba.length; index += 4) {

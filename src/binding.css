@@ -402,3 +402,7 @@ body canvas[data-flask],.kit-window #item-title canvas[data-flask] {image-render
     .journal-route {grid-column:1 / -1;padding-block:2px}
   }
 }
+
+body canvas[data-loot-art], #loot-log canvas[data-loot-art],
+#bag-grid button canvas[data-loot-art] {image-rendering:auto}
+#interaction-art[data-loot-art] {background:radial-gradient(#674427,#211811)}

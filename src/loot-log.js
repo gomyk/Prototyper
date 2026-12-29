@@ -1,9 +1,8 @@
-import {paintKnot} from './stitches.js';
 import {HUNT_GOAL} from './rules.js';
 import {ITEMS,itemRarity} from './items.js';
 
 const extras={
-  stitch:{name:'장작',color:'#f5dab2'},
+  stitch:{name:'장작',icon:'firewood',color:'#f5dab2'},
   coin:{name:'동전',icon:'coin',color:'#ffdc89'},
   thread:{name:'빛실',icon:'charm',color:'#9de9ed'},
 };
@@ -39,8 +38,7 @@ export function createLootLog(list) {
       row.dataset.item=key;
       const icon=document.createElement('canvas');
       icon.setAttribute('aria-hidden','true');
-      if(key==='stitch')paintKnot(icon);
-      else paintIcon(icon,item.icon,key);
+      paintIcon(icon,item.icon,key);
       const name=document.createElement('span');
       name.textContent=item.name;
       name.style.color=item.color??(item.gearSlot?itemRarity(item).color:'#f6ecd6');
