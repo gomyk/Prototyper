@@ -46,7 +46,12 @@ function questNotes(game, entry) {
     const kit = CLASSES[game.player.classId];
     return [kit.skillDescription, '익히는 기술 · ' + kit.skill + ' · ' + resourceName(game.player) + ' ' + kit.manaCost + ' · 재사용 ' + kit.cooldown + '초 · 경험치 ' + QUEST_XP.training];
   }
-  if (entry.id === 'provision') return [currentProvision(game)?.story ?? '여덟 집이 함께 순찰복을 지었습니다.', entry.done ? '기초 장비 8부위' : entry.next];
+  if (entry.id === 'provision') {
+    const supply=currentProvision(game);
+    if (!supply) return ['여덟 집이 함께 순찰복을 지었습니다.', '기초 장비 8부위'];
+    const reporting=game.quests.provisionStage==='report' || (supply.delivery && game.quests.provisionStage==='active');
+    return [reporting ? supply.reportNote : supply.story,entry.next];
+  }
   if (entry.id === 'forge') return ['작업장 앞 대장장이 한의 연습용 장비로 수리와 강화를 익히세요.', '보상 · 무료 수리권 1장과 경험치 8'];
   return ['우물에서 손잡이를 조사하고, 옆 작업장에서 받은 고정쇠로 우물을 수리하세요.',
     '우물 수리 보상 · 경험치 ' + QUEST_XP.well];

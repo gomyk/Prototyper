@@ -183,3 +183,22 @@ for(const restored of [false,true]){
     await expect(page.locator('#quick-tonic-count')).toHaveText('회복 물약 ×1');
   });
 }
+
+for(const [index,stage,clue] of [[0,'report','작은 발자국 두 개'],[7,'active','덧문을 다 닫아도']]){
+  test('395 보급 보고 일지에서 모아에게 전할 일만 읽는다 '+(index+1),async({page})=>{
+    await page.setViewportSize({width:320,height:568});
+    const g=createGame('knight');
+    Object.assign(g.quests,{hunt:'done',provisionStage:stage,provisionIndex:index});
+    g.pinnedQuest='provision';
+    await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(g))]);
+    await page.goto('/');
+    await expect(page.locator('#world')).toBeFocused();
+    await page.locator('#journal-toggle').click();
+    const pageText=page.locator('#journal-page');
+    await expect(pageText).toContainText(clue);
+    await expect(pageText).toContainText('우물지기 모아에게 보고');
+    await expect(pageText.locator('.journal-seal')).toHaveAttribute('data-portrait','caretaker');
+    await expect(pageText.locator('.reward')).toBeInViewport({ratio:1});
+    await expect(pageText).not.toContainText(/나루　/);
+  });
+}
