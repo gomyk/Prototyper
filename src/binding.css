@@ -423,9 +423,17 @@ body canvas[data-loot-art], #loot-log canvas[data-loot-art],
     .journal-seal {display:none}
     h3 {padding-right:0}
     p {grid-column:1;line-height:1.4}
-    .naru-cloth {grid-column:2;grid-row:1/3;align-self:center}
-    #thread-note.packed {grid-column:2;grid-row:3;align-self:center}
-    .reward {grid-column:2;grid-row:4;align-self:center;text-align:center;letter-spacing:-.04em;text-wrap:balance}
+    #thread-note.packed {grid-column:2;grid-row:2;align-self:center}
+    .reward {grid-column:2;grid-row:3;align-self:center;text-align:center;letter-spacing:-.04em;text-wrap:balance}
     .journal-route {grid-column:1/-1;padding-block:2px}
+  }
+}
+
+@media(max-width:480px),(max-height:420px) {
+  /* Keep the reward below the pager and the close button in the header. */
+  #place-dialog:has([data-place-action="finish-hunt"]) {
+    .conversation-controls {display:none}
+    #place-chapter {margin:2px 0}
+    #place-text {margin:2px 0 4px}
   }
 }

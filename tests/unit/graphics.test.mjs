@@ -85,12 +85,12 @@ test('310 확대가 끝난 도입에서만 그림을 유지하고 줄·화면·�
 
 import {threadCue} from '../../src/conversation-light.js';
 import {arrivalLines} from '../../src/arrival.js';
-test('311 나루가 꺼내는 빵 봉투와 순찰 뒤 종이 지도를 대사 순서에 맞춘다',()=>{
+test('311 나루가 꺼내는 빵 봉투는 도입에서만 보인다',()=>{
   const cues=arrivalLines.map((_,arrival)=>threadCue({arrival}));
   assert.equal(cues[3],null);
   assert.equal(cues[arrivalLines.findIndex(([,text])=>text.includes('빵 하나'))],'bag');
   assert.equal(cues[arrivalLines.findIndex(([,text])=>text.includes('굴러갔는지'))],'bag');
-  assert.equal(threadCue({talkChild:true,talkPlace:'caretaker',tailThread:true}),'map');
+  assert.equal(threadCue({talkChild:true,talkPlace:'caretaker',tailThread:true}),null);
   assert.equal(threadCue({talkChild:true,talkPlace:'caretaker'}),null);
   assert.equal(threadCue({talkChild:true,talkPlace:'smith',tailThread:true}),null);
 });
@@ -171,7 +171,7 @@ test('380 나루가 돌아서도 손에 든 소품은 해당 대사에서만 보
     const report={player,talkChild:true,talkPlace:'caretaker',talkZoom:1,tailThread:true};
     const pose=childPose(report,place);
     assert.equal(pose.facing.x,side);
-    assert.equal(pose.paper,'map');
+    assert.equal(pose.paper,null);
     assert.equal(childPose({...report,tailThread:false},place).paper,null);
     assert.equal(childPose({player,arrival:4},place).paper,null);
     assert.equal(childPose({player,arrival:5},place).paper,'bag');

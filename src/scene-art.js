@@ -317,7 +317,7 @@ export async function loadSceneArt(onProgress) {
     const left = Math.round(-anchor * scale);
     const top = Math.round(-height);
     const inside = !ring || Math.hypot(entity.x-ring.x,(entity.y-ring.y)/.76)<ring.radius;
-    const holdingPaper=key==='child' && entity.paper && paper;
+    const holdingPaper=key==='child' && entity.paper==='bag' && paper;
     const sheet = worldColored && inside ? (coloredAtlases[atlas] ?? atlases[atlas]) : atlases[atlas];
     if (bootCuts[key] && walking && !type && walkPhase !== undefined) {
       const [leg,half]=bootCuts[key];
@@ -365,8 +365,7 @@ export async function loadSceneArt(onProgress) {
       ctx.imageSmoothingQuality='high';
       ctx.translate(6,-21);
       ctx.rotate(-.13);
-      if(entity.paper==='bag')ctx.drawImage(paper,73,83,290,300,-5,-6,13,14);
-      else ctx.drawImage(paper,440,91,411,294,-5,-6,17,13);
+      ctx.drawImage(paper,73,83,290,300,-5,-6,13,14);
     }
     ctx.restore();
   }

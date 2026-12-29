@@ -1227,15 +1227,6 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   #loot-log:has(li:nth-child(5)) {grid-template-columns:auto auto;max-width:44%;}
   .hud:has(#loot-log li) #toast {font-size:10px;line-height:14px;padding:4px 6px;}
 }
-.naru-cloth {
-  display:block; width:100%; max-width:360px; height:auto; justify-self:center;
-  background:repeating-linear-gradient(0deg,#52371e0e 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(90deg,#fff5c512 0 1px,transparent 1px 3px),#f1dfb5;
-  box-shadow:0 1px 3px #442b1744;
-  stroke-linecap:round;stroke-linejoin:round;
-}
-#memory-pages .naru-cloth {grid-column:1/-1;}
-
 /* The journal owns a single scroller, leaving the close and search controls in reach. */
 .journal-window[open] {
   display:flex; flex-direction:column; overflow:hidden;
@@ -1317,15 +1308,6 @@ body:has(#place-dialog[open],#forge-dialog[open] #forge-lesson:not([hidden])) #g
   padding-inline:2px; color:#caffde; background:#1a433c;
   border-color:#7bc39d; font-variant-numeric:tabular-nums;
 }
-#place-text .naru-cloth {width:min(100%,260px); margin:4px auto 0;}
-@media(max-height:420px) {
-  #place-text .naru-cloth {width:165px;}
-}
-@media(max-width:480px),(max-height:420px) {
-  #place-dialog:has(#place-text > span:not([hidden]) .naru-cloth) .conversation-controls {display:none;}
-  #place-dialog:has(#place-text .naru-cloth) #place-chapter {margin:2px 0;}
-  #place-dialog:has(#place-text .naru-cloth) #place-text {margin:2px 0 4px;}
-}
 #combat-status.pursued {padding-inline:2px;color:#fff3d6;background:#763516;border-color:#f9b666;}
 .well-click {color:#ffda89;white-space:nowrap;animation:well-click ease-out both;}
 @keyframes well-click {
@@ -1392,26 +1374,6 @@ canvas[data-portrait],#arrival-face[data-portrait],#place-icon[data-portrait],
 
 @media(max-width:620px),(max-height:500px){
   .vital-title:has(.combat-player-status:not([hidden])) #character-name span { display:none; }
-}
-
-@media(prefers-reduced-motion:no-preference){
-  .stitch-reveal .thread-tail {
-    stroke-dasharray:1 1;
-    animation:sew-tail .52s ease-out both;
-  }
-  .stitch-reveal .thread-turn {
-    stroke-dasharray:.09 1;
-    animation:follow-bend .85s .38s ease-in-out both;
-  }
-}
-@keyframes sew-tail {
-  from {stroke-dashoffset:1;}
-  to {stroke-dashoffset:0;}
-}
-@keyframes follow-bend {
-  0% {stroke-dashoffset:.09;opacity:0;}
-  20%,75% {opacity:.95;}
-  100% {stroke-dashoffset:-1;opacity:0;}
 }
 
 /* Keep both supply choices on the same row above the deferral button. */

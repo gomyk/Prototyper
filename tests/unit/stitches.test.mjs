@@ -40,20 +40,19 @@ test('272 나루와의 중간 대화가 우물 수리와 순찰 보고를 가리
   assert.equal(visit().actions[0].id,'finish-hunt');
   assert.equal(visit().visit,undefined);
 });
-import {clothStage} from '../../src/cart-cloth.js';
 import {villageMemories} from '../../src/memories.js';
-test('273 덮개 길은 조사 수에 맞게 이어지고 보고 전에는 잠든 개가 보이지 않는다',()=>{
+test('273 빵집 개 이야기는 보고한 뒤에만 기록되고 약도는 남지 않는다',()=>{
   const g=createGame('hunter');
   g.quests.hunt='hunt';
   for(let i=0;i<=16;i++){
     g.quests.huntLoot=i;
-    assert.equal(clothStage(i).stitches,i);
-    assert.doesNotMatch(clothStage(i).caption,/잠든 개/);
+    assert.ok(!villageMemories(g).some(x=>x.text.includes('봉투만 바스락')));
     assert.ok(!villageMemories(g).some(x=>x.cloth));
   }
   g.quests.hunt='done';
-  assert.equal(villageMemories(fromSnapshot(snapshot(g))).filter(x=>x.cloth).length,1);
-  assert.match(clothStage(16,true).caption,/잠든 개/);
+  const entries=villageMemories(fromSnapshot(snapshot(g)));
+  assert.ok(entries.some(x=>x.text.includes('봉투만 바스락')));
+  assert.ok(!entries.some(x=>x.cloth));
 });
 import {objectives,questNavigation} from '../../src/quests.js';
 import {step} from '../../src/game.js';
@@ -172,7 +171,8 @@ test('412 나루의 발목과 빵을 받으러 가는 방법이 귀환 기록에
     const g=createGame('priest');
     Object.assign(g.quests,{hunt:'hunt',askedNaru,huntKills:16,huntLoot:16});
     const text=describePlace(g,'caretaker').text;
-    assert.match(text,/다리.*\n나　.*길/);
+    assert.match(text,/봉투/);
+    assert.doesNotMatch(text,/약도|길을 건너|그려 놨/);
     assert.match(text,/신발은 놔둬.*업혀서/);
     assert.equal(text.includes('밤빵'),askedNaru);
     g.quests.hunt='done';

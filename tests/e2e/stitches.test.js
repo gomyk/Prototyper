@@ -46,14 +46,15 @@ test('272 우물 이야기에서 나루와 장작 얘기를 한 뒤 의뢰를 �
   await expect(page.locator('#place-dialog')).toBeHidden();
   expect(await page.evaluate(k=>JSON.parse(localStorage[k]).quests.well,SAVE_KEY)).toBe('inspect');
 });
-test('273 길 그림은 순찰 일지에서 마을 기록으로 옮겨진다',async({page})=>{
+test('273 순찰 보고 전후 약도 없이 빵집 개 이야기가 기록된다',async({page})=>{
   const g=createGame('hunter');
   Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
   await page.setViewportSize({width:320,height:568});
   await enter(page,g);
   await page.keyboard.press('j');
   const swatch=page.locator('.naru-cloth:visible');
-  await expect(swatch).toHaveAccessibleName(/빵집까지/);
+  await expect(page.locator('#thread-note')).toContainText('4/4');
+  await expect(swatch).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.keyboard.press('e');
   await page.locator('[data-place-action=finish-hunt]').click();
@@ -61,7 +62,8 @@ test('273 길 그림은 순찰 일지에서 마을 기록으로 옮겨진다',as
   await page.keyboard.press('j');
   await expect(swatch).toHaveCount(0);
   await page.locator('#toggle-memory').click();
-  await expect(swatch).toHaveAccessibleName(/잠든 개/);
+  await expect(page.locator('#memory-pages')).toContainText('봉투만 바스락');
+  await expect(swatch).toHaveCount(0);
 });
 test('276 사라진 시체에 미니맵과 일지가 계속 조사를 지시하지 않는다',async({page})=>{
   const g=createGame('knight');
@@ -79,55 +81,31 @@ test('276 사라진 시체에 미니맵과 일지가 계속 조사를 지시하�
   await expect(tip).not.toContainText('노란 표식');
 });
 
-test('287 나루가 그림을 펼치고 지도를 고친 이유를 밝힐 때만 개가 나타난다',async({page})=>{
+test('413 화면을 돌리고 대화를 다시 읽어도 약도 없이 보고한다',async({page})=>{
   const g=createGame('knight');
   Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
   await page.setViewportSize({width:320,height:568});
+  const requests=[];
+  page.on('request',r=>{if(r.url().includes('bakery-road'))requests.push(r.url())});
   await enter(page,g);
   await page.keyboard.press('e');
-  const art=page.locator('#place-text .naru-cloth:visible');
+  const text=page.locator('#place-text');
   const report=page.locator('[data-place-action=finish-hunt]');
-  await expect(art).toHaveCount(0);
+  await expect(text.locator('span:visible')).toContainText(/장작 다 주웠어.*봉투/);
   await page.locator('#talk-next').click();
-  await expect(art).toHaveAccessibleName(/빵집까지/);
-  await expect(art).toBeInViewport({ratio:1});
-  await expect(report).toBeInViewport({ratio:1,timeout:4000});
+  await expect(text.locator('span:visible')).toContainText('살살 접으세요');
+  await expect(report).toBeInViewport({ratio:1});
   await page.setViewportSize({width:568,height:320});
-  for(let i=0;i<4;i++)await page.locator('#talk-next').click();
-  await expect(art).toHaveAccessibleName(/잠든 개/);
-  await expect(art).toBeInViewport({ratio:1});
-  await expect(report).toBeInViewport({ratio:1,timeout:4000});
+  for(let i=0;i<4;i++) await page.locator('#talk-next').click();
+  await expect(text.locator('span:visible')).toContainText('집까지 따라왔어요');
+  await expect(report).toBeInViewport({ratio:1});
   await page.locator('#talk-prev').click();
-  await expect(art).toHaveCount(0);
   await page.locator('#talk-all').click();
-  await expect(art).toHaveCount(2);
+  await expect(text.locator('svg')).toHaveCount(0);
+  await expect(text).not.toContainText(/약도|길을 건너|그려 놨/);
+  expect(requests).toEqual([]);
   expect(await page.evaluate(k=>JSON.parse(localStorage[k]).quests.hunt,SAVE_KEY)).toBe('hunt');
-  await page.locator('[data-place-action=finish-hunt]').click();
-  await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
-  await expect(art).toHaveCount(0);
-});
-
-test('323 나루가 한 번 그린 꼬리는 다시 읽거나 모션을 줄여도 완성된 채다',async({page})=>{
-  const g=createGame('knight');
-  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
-  await page.setViewportSize({width:320,height:568});
-  await enter(page,g);
-  await page.keyboard.press('e');
-  const next=page.locator('#talk-next'),prev=page.locator('#talk-prev');
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  for(let i=0;i<5;i++)await next.click();
-  const tail=page.locator('#place-text .thread-tail');
-  await expect(tail).toHaveCSS('animation-name','sew-tail');
-  await expect(page.locator('#place-text .thread-turn')).toHaveCSS('animation-name','follow-bend');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(tail).toHaveCSS('animation-name','none');
-  await prev.click();
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await next.click();
-  await expect(tail).toHaveCSS('animation-name','none');
-  await page.locator('#talk-all').click();
-  await expect(tail).toHaveCSS('animation-name','none');
-  await page.locator('[data-place-action=finish-hunt]').click();
+  await report.click();
   await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
 });
 
@@ -148,23 +126,4 @@ test('410 귀환 일지에 보고와 길 안내가 한 번씩 보인다',async({
   await expect(journal.locator('.journal-route')).toBeInViewport({ratio:1});
   await page.locator('#journal-map').click();
   await expect(page.locator('#map-dialog')).toBeVisible();
-});
-
-test('411 나루가 말하기 전에는 약도에 빵집과 다리, 수레만 있다',async({page})=>{
-  const g=createGame('knight');
-  Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
-  await page.setViewportSize({width:320,height:568});
-  const image=page.waitForResponse(r=>r.url().endsWith('/bakery-road.webp'));
-  await enter(page,g);
-  await page.keyboard.press('e');
-  await page.locator('#talk-next').click();
-  expect((await image).ok()).toBe(true);
-  const map=page.locator('#place-text .naru-cloth:visible');
-  const stamps=()=>map.locator('[data-stamp]').evaluateAll(tiles=>tiles.map(tile=>tile.dataset.stamp));
-  expect(await stamps()).toEqual(['bakery','bridge','cart']);
-  for(let n=0;n<4;n++) await page.locator('#talk-next').click();
-  expect(await stamps()).toEqual(['bakery','bridge','cart','dog']);
-  await expect(map).toBeInViewport({ratio:1});
-  await page.locator('#talk-prev').click();
-  await expect(map).toHaveCount(0);
 });

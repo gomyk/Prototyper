@@ -1,9 +1,7 @@
 import {householdList} from './handwriting.js';
 import {rubbing} from './rubbing.js';
 import {ledgerEntry,ledgerPrints} from './ledger.js';
-import {voices,isPatrolReport,isHomecoming} from './chronicle.js';
-import {cartCloth} from './cart-cloth.js';
-import {HUNT_GOAL} from './rules.js';
+import {voices,isHomecoming} from './chronicle.js';
 import {signalMark} from './signal-mark.js';
 // Story strings are shared by dialogue, journal entries and the offline guide.
 export function dialogueLines(text) {
@@ -49,7 +47,7 @@ export function createReader(body,prefix,portrait,heroName){
   controls.append(prev,label,next,all);
   body.after(controls);
   body.classList.add('talk-body');
-  let page=0, expanded=false, lines=[], source, reveal=-1, shown=false;
+  let page=0, expanded=false, lines=[], source;
   body.addEventListener('click', event=>{
     if(expanded || page>=lines.length-1 || event.detail>1) return;
     if(event.target.closest('button,a,svg,canvas,img') || window.getSelection()?.toString())return;
@@ -62,11 +60,6 @@ export function createReader(body,prefix,portrait,heroName){
     for(const [i,span] of [...body.children].entries()){
       span.hidden=!expanded && page!==i;
       span.classList.toggle('current-line',expanded && page===i);
-    }
-    if(reveal>=0){
-      const panel=body.children[reveal];
-      panel.classList.toggle('stitch-reveal',!expanded && !shown && page===reveal);
-      if(expanded || page===reveal)shown=true;
     }
     controls.hidden=lines.length<2;
     label.textContent=(page+1)+' / '+lines.length;
@@ -88,11 +81,6 @@ export function createReader(body,prefix,portrait,heroName){
     page=0;
     expanded=false;
     lines=dialogueLines(text);
-    const report=isPatrolReport(source);
-    const child=line=>line.speaker==='나루';
-    const handoff=report?lines.findIndex(child):-1;
-    reveal=report?lines.findLastIndex(child):-1;
-    shown=false;
     body.replaceChildren(...lines.map(({speaker,words},i)=>{
       const span=document.createElement('span');
       if(speaker){
@@ -107,7 +95,6 @@ export function createReader(body,prefix,portrait,heroName){
         }
       }
       span.append(words+(i===lines.length-1?'':'\n'));
-      if(i===handoff || i===reveal)span.append(cartCloth(HUNT_GOAL,i===reveal));
       if(source===ledgerEntry && i<2)span.append(ledgerPrints(i===1));
       if(source===voices.tower && (i===1 || i===2))span.append(rubbing(i===1?1:3));
       if(source===voices.tree && (i===0 || i===2 || i===3))span.append(rubbing(3,i>0));

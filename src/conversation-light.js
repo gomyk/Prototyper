@@ -74,7 +74,7 @@ export function threadCue(game){
     if(game.arrival<5)return null;
     return 'bag';
   }
-  return game.tailThread && game.talkChild && game.talkPlace==='caretaker'?'map':null;
+  return null;
 }
 
 // Keep the foreground of Naru's close-ups clear of unrelated villagers.

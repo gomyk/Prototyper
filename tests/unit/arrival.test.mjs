@@ -35,10 +35,10 @@ test('245 첫 배달과 장작 수레 이야기만으로 순찰에 나선다',as
   assert.ok(arrivalLines.every(([who])=>['caretaker','player','child'].includes(who)));
   assert.doesNotMatch(text+prologue+voices.water+voices.patrolReport,/복원|신탁|색|흑백|버그|패치|초록/);
 });
-test('267 나루는 심부름 값을 걱정하고 여행자는 길 그림을 부탁한다',()=>{
+test('267 나루는 심부름 값을 걱정하고 여행자는 봉투를 빌린다',()=>{
   assert.equal(arrivalLines.length,10);
   assert.match(arrivalLines.filter(([id])=>id==='child').flat().join(' '),/빵 하나/);
-  assert.match(arrivalLines.at(-1)[1],/빵집 가는 길/);
+  assert.match(arrivalLines.at(-1)[1],/봉투 좀 빌려줄래/);
 });
 
 import {arrivalScene} from '../../src/arrival.js';
@@ -92,7 +92,7 @@ test('352 질문을 직접 했을 때만 나루가 좋아하는 빵을 기억한
   assert.equal(fromSnapshot(snapshot(restored)).quests.askedNaru,true);
   const other=createGame('knight');
   other.arrival=9;
-  assert.match(openingLine(other)[1],/그려 놓을래/);
+  assert.match(openingLine(other)[1],/봉투 좀 빌려줄래/);
 });
 
 import {newOpeningCues} from '../../src/arrival.js';

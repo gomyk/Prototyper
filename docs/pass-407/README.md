@@ -15,3 +15,10 @@ Chromium 개발본의 화면이다. 새 기사로 16마리를 잡고 장작을 �
 | 411 처음 펼친 그림 | [수레](art320route.png) | [수레](art568route.png) | [수레](art1280route.png) |
 | 411 나루가 들려준 사연 | [잠든 개](art320dog.png) | [잠든 개](art568dog.png) | [잠든 개](art1280dog.png) |
 | 411 보고 직전 | [모아](art320end.png) | [모아](art568end.png) | [모아](art1280end.png) |
+
+**413 이후에는 410~412 약도가 표시되지 않는다.** 위의 약도 화면은 변경 이력이다. 퀘스트와 일지에서 이미지를 제거했다.
+
+| 현재 화면 | 세로 | 가로 | PC |
+|---|---|---|---|
+| 413 일지 | [세로](plain320journal.png) | [가로](plain568journal.png) | [PC](plain1280journal.png) |
+| 413 보고 | [세로](plain320dog.png) | [가로](plain568dog.png) | [PC](plain1280dog.png) |

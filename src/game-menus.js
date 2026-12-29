@@ -6,7 +6,6 @@ import {householdList} from './handwriting.js';
 import {rubbing} from './rubbing.js';
 import {ledgerPrints} from './ledger.js';
 import {signalMark} from './signal-mark.js';
-import {cartCloth} from './cart-cloth.js';
 import { activeLesson } from './lessons.js';
 import { resourceName, resourceSubject, resourceLabel } from './resource.js';
 import { villageMemories } from './memories.js';
@@ -41,7 +40,7 @@ function questNotes(game, entry) {
       : game.quests.hunt === 'available' ? '우물지기 모아와 대화해 동쪽 짐수레 길의 사정을 들어보세요.'
       : entry.stage === '보고 가능' ? (game.quests.askedNaru
         ? '밤빵 하나면 둘이 먹겠네. 나루는 밤을 먹고 할머니는 빵을 드시고.'
-        : '나루한테 빵집 가는 길을 그려 달랬는데, 다 그렸으려나?')
+        : '나루가 빌려준 봉투 밑이 조금 찢어졌다. 작은 나뭇조각이 삐죽 나와 있다.')
       : '동문 밖 짐승을 잡고 노란 표식이 뜬 시체를 조사하면 근처에 떨어진 장작도 챙겨요.';
     return [note, '보상 · 동전 ' + HUNT_REWARD.coins + '개와 경험치 ' + HUNT_REWARD.xp];
   }
@@ -122,7 +121,6 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       const detail = document.createElement('p');
       detail.textContent = entry.text;
       article.append(art,title,detail);
-      if(entry.cloth)article.append(cartCloth(HUNT_GOAL,true));
       if(entry.ledger)article.append(ledgerPrints(true));
       if(entry.rubbing || entry.tree)article.append(rubbing(3,entry.tree));
       if(entry.signature)article.append(householdList(true));
@@ -255,7 +253,7 @@ export function createGameMenus(ui, renderer, resetInput, focusWorld, applyActio
       routeNote.id='thread-note';
       routeNote.classList.toggle('packed', reporting);
       routeNote.textContent=threadNote(game.quests.huntLoot,game.quests.askedNaru);
-      note.after(cartCloth(game.quests.huntLoot),routeNote);
+      note.after(routeNote);
       const kills=Math.max(0,HUNT_GOAL-game.quests.huntKills);
       const loot=Math.max(0,HUNT_GOAL-game.quests.huntLoot);
       if(kills||loot){

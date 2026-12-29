@@ -35,7 +35,7 @@ function chapterRound(n,name,keyword){
     }
   });
 }
-chapterRound(250,'빵집 길과 장부',/꼬리/);
+chapterRound(250,'빵집 개와 장부',/꼬리/);
 chapterRound(251,'우물의 두 소리',/달칵, 달칵/);
 chapterRound(252,'여섯 직업의 실습 강평',/보폭/);
 chapterRound(253,'한과 칼의 소리',/검등/);
@@ -64,7 +64,7 @@ test('265 장부·배·방울의 기록은 직접 조사하기 전 나타나지 
   assert.match(text(),/뱃머리/);
   assert.doesNotMatch(text(),/쇠구슬/);
 });
-test('268 나루의 한 뼘 더 긴 골목은 순찰을 마쳐야 열린다',()=>{
+test('268 나루의 빵집 개 이야기는 순찰을 마쳐야 열린다',()=>{
   const g=createGame('hunter');
   const result=()=>villageMemories(g).find(m=>m.id==='child');
   assert.equal(result(),undefined);
@@ -78,7 +78,7 @@ test('269 나루가 짚은 이름은 보고 뒤에만 드러나며 어깨덮개 
   Object.assign(g.quests,{hunt:'done',well:'restored',provisionIndex:8,restore:'restored',forest:'final',mantleClaimed:true});
   const story=()=>describePlace(g,'caretaker');
   assert.doesNotMatch(story().text,/제 이름/);
-  assert.match(describePlace(g,'ranger').text,/개가 문 앞에서 자거든요/);
+  assert.match(describePlace(g,'ranger').text,/봉투 소리만 나도 꼬리/);
   g.quests.forest='done';
   assert.match(story().text,/제 이름/);
   g.quests.mantleClaimed=false;

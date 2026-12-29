@@ -23,7 +23,7 @@ async function savedScene(page,g){
   await expect(page.locator('#world')).toBeFocused();
   await page.keyboard.press('e');
 }
-test('268 장작을 모으고 나루가 그린 길을 본다',async({page})=>{
+test('268 장작을 모으고 나루가 빵집 개 얘기를 한다',async({page})=>{
   const g=createGame('hunter');
   Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16});
   await savedScene(page,g);
@@ -35,7 +35,7 @@ test('268 장작을 모으고 나루가 그린 길을 본다',async({page})=>{
   await page.locator('[data-place-action=finish-hunt]').click();
   await expect(page.locator('#place-receipt')).toContainText('순찰 보상');
 });
-test('269 숲의 명부에 적힌 길을 우물가에서 나루가 알아본다',async({page})=>{
+test('269 숲의 명부에 눌린 이름을 우물가에서 나루가 알아본다',async({page})=>{
   const g=createGame('hunter');
   g.player.level=10;
   Object.assign(g.quests,{hunt:'done',well:'restored',provisionIndex:8,restore:'restored',forest:'done',mantleClaimed:true});

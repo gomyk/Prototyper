@@ -20,7 +20,7 @@ export const arrivalLines=[
   ['player','그래서 장작 걱정부터 했구나. 풀밭에 굴러간 것도 꽤 있던데.'],
   ['child','그거 다 주워 가면 되죠? 제가 어디까지 굴러갔는지 봤어요.'],
   ['caretaker','나루야, 신발 도로 벗어. 아까 보니 짐승들이 길까지 나왔던데, 좀 쫓아 주시겠어요? 그래야 장작을 줍죠.'],
-  ['player','제가 갈게요. 나루야, 넌 여기서 빵집 가는 길 좀 그려 놓을래?'],
+  ['player','제가 다녀올게요. 나루야, 그 봉투 좀 빌려줄래? 자잘한 건 거기 담아 올게.'],
 ];
 
 export function arrivalLine(page,classId){
@@ -42,7 +42,7 @@ export function openingLine(game){
   if(game.arrival===QUESTION_PAGE && game.arrivalReply)
     return ['child','밤빵이요. 할머니는 밤을 안 좋아하셔서 빵 속에 든 밤은 다 저한테 주세요.'];
   if(game.arrival===arrivalLines.length-1 && game.quests.askedNaru)
-    return ['player','제가 다녀올게요. 나루야, 밤빵 받으러 가려면 빵집이 어딘지 알아야겠지? 길 좀 그려 줘.'];
+    return ['player','제가 다녀올게요. 나루야, 밤빵은 네가 받아야지. 그때까진 발 좀 쉬자.'];
   return arrivalLine(game.arrival,game.player.classId);
 }
 

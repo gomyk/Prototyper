@@ -126,7 +126,7 @@ test('352 나루에게 질문하고 답장을 다시 읽어도 순찰은 한 번
   expect(q).toMatchObject({askedNaru:true,hunt:'hunt',huntLoot:0});
 });
 
-test('353 장작을 주워와 밤빵 얘길 하면 나루가 마지막에 꼬리를 완성한다',async({page})=>{
+test('353 밤빵 얘기 뒤 봉투 소리를 듣는 개 이야기가 이어진다',async({page})=>{
   const g=createGame('priest');
   Object.assign(g.quests,{hunt:'hunt',huntKills:16,huntLoot:16,askedNaru:true});
   await resume(page,g);
@@ -136,9 +136,10 @@ test('353 장작을 주워와 밤빵 얘길 하면 나루가 마지막에 꼬리
   await expect(page.locator('#place-text span:visible')).toContainText('밤빵');
   await expect(art).toHaveCount(0);
   await page.locator('#talk-next').tap();
-  await expect(art).toHaveAccessibleName(/빵집까지/);
+  await expect(page.locator('#place-text span:visible')).toContainText('봉투');
   for(let i=0;i<4;i++)await page.locator('#talk-next').tap();
-  await expect(art).toHaveAccessibleName(/잠든 개/);
+  await expect(page.locator('#place-text span:visible')).toContainText('집까지 따라왔어요');
+  await expect(art).toHaveCount(0);
   await page.locator('[data-place-action=finish-hunt]').tap();
   await expect(page.locator('#place-receipt')).toContainText('동전 +12 · 경험치 +20');
 });

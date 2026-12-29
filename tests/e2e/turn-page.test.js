@@ -24,7 +24,7 @@ test('도입의 본문을 눌러도 마지막 쪽은 순찰을 시작하지 않�
   await expect(page.locator('#world')).toBeFocused();
 });
 
-test('빵집 길을 읽던 자리가 전체 대화에서도 보이고 보상은 보고 버튼으로 받는다', async ({page}) => {
+test('빵집 개 이야기를 읽던 자리가 전체 대화에서도 보이고 보상은 보고 버튼으로 받는다', async ({page}) => {
   const game = createGame('priest');
   Object.assign(game.quests, { hunt: 'hunt', huntKills: 16, huntLoot: 16, askedNaru: true });
   await enter(page, game);
