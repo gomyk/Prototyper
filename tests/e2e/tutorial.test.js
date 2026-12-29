@@ -517,3 +517,19 @@ test('407 수동 공격과 집중 사냥에서 순찰 안내가 바뀐다',async
   await page.keyboard.press('r');
   await expect(tracker).toContainText('기본 공격 시작');
 });
+
+test('409 순찰 카드를 누른 채 집중 사냥을 시작해도 일지가 열린다', async({page})=>{
+  await loadTutorial(page,g=>{
+    Object.assign(g.player,{x:840,y:365});
+    g.quests.hunt='hunt';
+  });
+  const open=page.locator('.tracked .objective-open');
+  await expect(open).toBeVisible();
+  const box=await open.boundingBox();
+  await page.mouse.move(box.x+25,box.y+10);
+  await page.mouse.down();
+  await page.keyboard.press('r');
+  await expect(page.locator('.tracked .objective-next')).toContainText('장작은 자동');
+  await page.mouse.up();
+  await expect(page.locator('#close-journal')).toBeVisible({timeout:3000});
+});

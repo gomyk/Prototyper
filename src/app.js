@@ -189,8 +189,7 @@ let lastSave = -Infinity;
 let savedRevision = -1;
 let savedMessage = -1;
 let messageAt = -Infinity;
-let savedObjectives = '';
-let objectiveHints = [];
+let objectiveRows = [];
 let paintedClass = '';
 let quickTonicColors;
 let superseded = false;
@@ -251,55 +250,81 @@ function paintObjectives() {
   }
   ui['map-goal'].dataset.category = mapCategory?.type ?? '';
   if (active > 0) entries.unshift(entries.splice(active, 1)[0]);
-  // Do not replace a button under a held finger as the distance counts down.
-  const signature = JSON.stringify([tracked, entries.map(({id,title,text,next}) => [id,title,text,next])]);
-  if (signature === savedObjectives) {
-    entries.forEach((entry,i) => updateHint(objectiveHints[i],entry));
-    return;
-  }
-  savedObjectives = signature;
-  objectiveHints = [];
-  ui['quest-list'].replaceChildren(...entries.map(entry => {
-    const item = ui['objective-template'].content.firstElementChild.cloneNode(true);
-    item.dataset.quest = entry.id;
-    item.classList.toggle('tracked', entry.id === tracked);
-    const category = questCategory(entry.id);
-    if (category && entry.id === tracked) {
-      const open=document.createElement('button');
-      open.className='objective-open';
-      open.type='button';
-      open.setAttribute('aria-label',entry.title+' 일지 열기');
-      open.addEventListener('click',()=>userAction(()=>menus.toggle('journal',game)));
-      item.append(open);
-      item.dataset.category = category.type;
-      const badge = item.querySelector('.quest-category');
-      badge.dataset.category = category.type;
-      badge.textContent = category.label;
-      badge.hidden = false;
+  // An attack or pickup can change the text between pointerdown and pointerup.
+  // Keep the tracked button connected until the actual quest changes.
+  entries.forEach((entry,i) => {
+    const selected = entry.id === tracked;
+    let row = objectiveRows[i];
+    if (!row || row.id !== entry.id || row.selected !== selected) {
+      const previous = ui['quest-list'].children[i];
+      row = objectiveRows[i] = createObjectiveRow(entry, tracked);
+      if (previous) previous.replaceWith(row.item);
+      else ui['quest-list'].append(row.item);
     }
-    item.querySelector('strong').textContent = entry.title;
-    const description = item.querySelector('p');
+    updateObjectiveRow(row, entry);
+  });
+  objectiveRows.length = entries.length;
+  while (ui['quest-list'].childElementCount > entries.length) ui['quest-list'].lastElementChild.remove();
+}
+
+function createObjectiveRow(entry, tracked) {
+  const item = ui['objective-template'].content.firstElementChild.cloneNode(true);
+  item.dataset.quest = entry.id;
+  item.classList.toggle('tracked', entry.id === tracked);
+  const category = questCategory(entry.id);
+  if (category && entry.id === tracked) {
+    const open=document.createElement('button');
+    open.className='objective-open';
+    open.type='button';
+    open.setAttribute('aria-label',entry.title+' 일지 열기');
+    open.addEventListener('click',()=>userAction(()=>menus.toggle('journal',game)));
+    item.append(open);
+    item.dataset.category = category.type;
+    const badge = item.querySelector('.quest-category');
+    badge.dataset.category = category.type;
+    badge.textContent = category.label;
+    badge.hidden = false;
+  }
+  item.querySelector('strong').textContent = entry.title;
+  return {
+    item, id:entry.id, selected:entry.id === tracked,
+    title:item.querySelector('strong'), open:item.querySelector('.objective-open'),
+    description:item.querySelector('p'), hint:item.querySelector('.objective-hint'),
+    next:item.querySelector('.objective-next')
+  };
+}
+
+function updateObjectiveRow(row, entry) {
+  const {title,open,description,hint,next} = row;
+  if (title.textContent !== entry.title) {
+    title.textContent = entry.title;
+    open?.setAttribute('aria-label',entry.title+' 일지 열기');
+  }
+  if (row.text !== entry.text) {
+    row.text = entry.text;
     const counts = entry.id === 'hunt' ? entry.text.split(' · ') : [];
     if (counts.length === 2) {
-      for (const [index, text] of counts.entries()) {
-        if (index) description.append(' · ');
-        const count = document.createElement('span');
-        count.className = 'quest-count';
-        count.textContent = text;
-        description.append(count);
+      if (!row.cue) {
+        row.cue = document.createElement('small');
+        row.cue.className = 'patrol-cue';
+        description.after(row.cue);
+        row.counts = counts.map(() => {
+          const span = document.createElement('span');
+          span.className = 'quest-count';
+          return span;
+        });
+        description.replaceChildren(row.counts[0], ' · ', row.counts[1]);
       }
-      const cue = document.createElement('small');
-      cue.className = 'patrol-cue';
-      description.after(cue);
-    } else description.textContent = entry.text;
-    const hint = item.querySelector('.objective-hint');
-    objectiveHints.push(hint);
-    updateHint(hint,entry);
-    const next = item.querySelector('.objective-next');
-    next.textContent = entry.next ?? '';
-    next.hidden = !entry.next;
-    return item;
-  }));
+      counts.forEach((text,i) => { row.counts[i].textContent = text; });
+    } else {
+      row.cue?.remove();
+      row.cue = row.counts = null;
+      description.textContent = entry.text;
+    }
+  }
+  updateHint(hint,entry);
+  if (next.textContent !== (entry.next ?? '')) next.textContent = entry.next ?? '';
+  if (next.hidden !== !entry.next) next.hidden = !entry.next;
 }
 
 function paintUI() {
@@ -508,7 +533,7 @@ function paintUI() {
     ui['condition-hint'].textContent = label + ' · 대장간 찾기';
   }
   paintObjectives();
-  const cue = ui['quest-list'].querySelector('.tracked .patrol-cue');
+  const cue = objectiveRows[0]?.selected && objectiveRows[0].cue;
   if (cue) {
     const text = patrolCombatCue(game, target, patrolLoot);
     if (cue.textContent !== text) cue.textContent = text;
@@ -1263,7 +1288,7 @@ function enterCharacter(next,slot,key,title){
   game.heroName=title && title!==CLASSES[game.player.classId].name?title:'';
   started=true;
   superseded=false;
-  savedObjectives='';
+  objectiveRows = [];
   savedMessage=-1;
   lastFrame=null;
   paintedClass='';
