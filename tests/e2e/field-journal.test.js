@@ -150,3 +150,36 @@ test('379 메뉴를 접어도 지도, 추적 의뢰와 기술 칸은 남는다',
     await expect(page.locator('#bag-dialog')).toBeVisible();
   }finally{await page.close()}
 });
+
+for(const restored of [false,true]){
+  test('381 가방과 빠른 회복의 물약 그림이 일치한다 · '+(restored?'복원':'첫 순찰'),async({page})=>{
+    const game=createGame('priest');
+    Object.assign(game.player,{health:21,materials:['tonic','ether','tonic']});
+    if(restored)Object.assign(game.quests,{well:'restored',hunt:'done',provisionIndex:8});
+    await page.addInitScript(([key,data])=>localStorage.setItem(key,JSON.stringify(data)),[SAVE_KEY,snapshot(game)]);
+    await page.setViewportSize({width:320,height:568});
+    await page.goto('/');
+    await expect(page.locator("#world")).toBeFocused({timeout:60000});
+    const quick=page.locator('#quick-tonic-art');
+    await expect(quick).toBeVisible({timeout:60000});
+    await page.locator('#bag-toggle').click();
+    const grid=page.locator('#bag-grid');
+    const potion=grid.getByRole('button',{name:/회복 물약/});
+    const mana=grid.getByRole('button',{name:/마나 물약/});
+    const read=loc=>loc.evaluate(c=>c.toDataURL());
+    await potion.click();
+    const icon=await read(quick);
+    expect(await read(potion.locator('canvas'))).toBe(icon);
+    expect(await read(page.locator('#item-title canvas'))).toBe(icon);
+    expect(await read(mana.locator('canvas'))).not.toBe(icon);
+    for(const el of [quick,mana.locator('canvas')]){
+      expect(await el.evaluate(c=>{
+        const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        return data.some((x,i)=>i%4===0 && data[i+3]>128 && Math.abs(x-data[i+2])>8);
+      })).toBe(restored);
+    }
+    await page.locator('#close-bag').click();
+    await page.locator('#quick-tonic').click();
+    await expect(page.locator('#quick-tonic-count')).toHaveText('회복 물약 ×1');
+  });
+}

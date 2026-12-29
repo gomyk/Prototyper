@@ -294,3 +294,4 @@
   #arrival .arrival-pager:has(#arrival-ask:not([hidden])) #arrival-prev {grid-row:2;grid-column:1}
   #arrival .arrival-pager #arrival-ask {grid-row:2;grid-column:2}
 }
+body canvas[data-flask],.kit-window #item-title canvas[data-flask] {image-rendering:auto}

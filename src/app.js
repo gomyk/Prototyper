@@ -292,7 +292,6 @@ function paintUI() {
   renderer.setItemColors(restored);
   if (restored !== quickTonicColors) {
     renderer.paintIcon(ui['quick-tonic-art'], 'loot-tonic');
-    paintedIcon(ui['quick-tonic-art'],'tonic');
     quickTonicColors = restored;
   }
   const kit = CLASSES[player.classId];

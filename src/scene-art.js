@@ -117,6 +117,7 @@ const sceneImages = {
   icons: './art/hud-icons.png',
   cast: './art/story-cast.png',
   paper: './art/naru-paper.webp',
+  flasks: './art/flasks.webp',
   itemGray: './art/items-gray.png',
   itemRestored: './art/items-restored.png',
   expansion: './art/forest-creatures.png',
@@ -141,8 +142,8 @@ export async function loadSceneArt(onProgress) {
   let ready = 0;
   const images = {};
   await Promise.all(entries.map(async ([key, path]) => {
-    // Optional props can fall back to the paper in the original sprite.
-    if(key==='paper')images[key]=await loadImage(path).catch(()=>null);
+    // Keep the original sprites if the optional artwork fails.
+    if(key==='paper'||key==='flasks')images[key]=await loadImage(path).catch(()=>null);
     else images[key] = await loadImage(path);
     onProgress?.(++ready, entries.length);
   }));
@@ -381,11 +382,23 @@ export async function loadSceneArt(onProgress) {
     ctx.restore();
   }
 
+  // Downsample once. The shop, inventory and action button share the same pixels.
+  const bottles = new Map();
+  if(images.flasks){
+    for(const [key,x,y,side] of [['loot-tonic',153,132,644],['loot-ether',940,78,730]]){
+      const color=makeSurface(96,96);
+      const brush=color.getContext('2d');
+      brush.imageSmoothingQuality='high';
+      brush.drawImage(images.flasks,x,y,side,side,0,0,96,96);
+      bottles.set(key,{color,gray:grayscale(color,96,96)});
+    }
+  }
   let restoredItems = false;
 
   function paintIcon(canvas, key, variant) {
     delete canvas.dataset.portrait;
     delete canvas.dataset.expression;
+    delete canvas.dataset.flask;
     if (paintExpansionItem(canvas, key, restoredItems ? trailColor : trailGray)) return;
     delete canvas.dataset.trailItem;
     delete canvas.dataset.setItem;
@@ -393,6 +406,13 @@ export async function loadSceneArt(onProgress) {
       canvas.width=canvas.height=80;
       canvas.dataset.setItem=key;
       if(drawSetItem(canvas.getContext('2d'),restoredItems?setsColor:setsGray,key,0,0,80))return;
+    }
+    const bottle=bottles.get(key);
+    if(bottle){
+      canvas.width=canvas.height=96;
+      canvas.dataset.flask=key;
+      canvas.getContext('2d').drawImage(restoredItems?bottle.color:bottle.gray,0,0);
+      return;
     }
     const frame = itemFrames.indexOf(key);
     if (frame !== -1) {
