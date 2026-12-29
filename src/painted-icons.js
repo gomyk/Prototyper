@@ -27,7 +27,7 @@ export function paintedIcon(canvas,key) {
   delete canvas.dataset.painted;
   if(!key)return;
   const i=skills.indexOf(key);
-  const source=i>=0?'skill-atlas.png':tools[key]?'field-tools.png':'traveller-kit.png';
+  const source=i>=0?'skill-atlas.webp':tools[key]?'field-tools.webp':'traveller-kit.webp';
   const bounds=i>=0?[Math.round(i%4*280.5)+3,Math.floor(i/4)*279+3,274,273]:tools[key]??kit[key];
   if(!bounds)return;
   if(!sheets.has(source)){

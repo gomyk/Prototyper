@@ -3,7 +3,7 @@
   --cover-width:26px;
   background:#131f34;
   border:2px solid #9c7339;
-  border-image:url("/src/art/binding.png") 166 fill / var(--cover-width) / 0 round;
+  border-image:url("/src/art/binding.webp") 166 fill / var(--cover-width) / 0 round;
   border-radius:6px;
   box-shadow:0 2px 4px #0b0c14,0 12px 35px #06081796;
   color:#fff0d8;
@@ -114,10 +114,10 @@
   display:block;position:absolute;right:11px;top:8px;width:43px;height:43px;
   filter:drop-shadow(0 1px 1px #56290850);
 }
-#journal-dialog .journal-seal[data-painted]+h3 {padding-right:40px;word-break:keep-all}
+#journal-dialog .journal-seal+h3 {padding-right:40px;word-break:keep-all}
 @media(max-width:480px),(max-height:430px) {
   #journal-dialog .journal-seal[data-painted] {right:8px;top:6px;width:31px;height:31px}
-  #journal-dialog .journal-seal[data-painted]+h3 {padding-right:23px}
+  #journal-dialog .journal-seal+h3 {padding-right:23px}
 }
 @media(max-height:360px) {
   #journal-dialog #journal-page {gap:4px;padding-block:7px}
@@ -232,4 +232,15 @@
   #skills-dialog[open] {height:min(690px,calc(100dvh - 16px));max-height:calc(100dvh - 16px)}
   #skills-dialog #skill-list {gap:3px}
   #skills-dialog #skill-list button {min-height:44px;padding:3px}
+}
+
+/* Keep the ink fallback readable and reserve the map button's width until decode. */
+.bound-panel .dialog-top canvas:not([data-painted]),
+#game-hud .action-rail .action canvas:not([data-painted]),
+#game-hud #skill-bar .skill-slot:not(.empty) canvas:not([data-painted]),
+#skills-dialog :is(#skill-list,#bind-slots) canvas:not([data-painted]) {
+  filter:brightness(0) invert(96%) sepia(.3);
+}
+#journal-dialog #journal-map:has(#journal-compass:not([data-painted]))::before {
+  content:'↗';width:26px;height:26px;line-height:26px;font-size:18px;text-align:center;
 }

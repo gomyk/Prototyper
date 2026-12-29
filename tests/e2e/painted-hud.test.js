@@ -49,3 +49,30 @@ test('373 작은 화면에서 음향 상태와 취소 그림을 구별하고 회
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(26);
   }
 });
+
+test('377 도구 그림이 늦어도 일지 지도 버튼은 움직이지 않는다',async({page})=>{
+  const game=createGame('knight');
+  game.quests.hunt='hunt';
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,data),[SAVE_KEY,JSON.stringify(snapshot(game))]);
+  let release;
+  const held=new Promise(resolve=>{release=resolve});
+  await page.route('**/field-tools.webp',async route=>{
+    await held;
+    await route.continue();
+  });
+  try{
+    await page.goto('/',{waitUntil:'domcontentloaded'});
+    await expect(page.locator('#world')).toBeFocused();
+    await expect(page.locator('#cancel-action i')).toBeVisible();
+    await page.locator('#journal-toggle').tap();
+    const map=page.locator('#journal-map');
+    await expect(map).toBeVisible();
+    const before=await map.boundingBox();
+    release();
+    await expect(page.locator('#journal-compass')).toHaveAttribute('data-painted','true');
+    await expect(page.locator('.journal-seal')).toHaveAttribute('data-painted','true');
+    expect(await map.boundingBox()).toEqual(before);
+    await map.tap();
+    await expect(page.locator('#map-dialog')).toBeVisible();
+  }finally{release()}
+});

@@ -8,7 +8,7 @@ const sources=['index.html',...readdirSync('src').filter(x=>/\.(js|css|html)$/.t
 const text=sources.map(file=>readFileSync(file,'utf8')).join('\n');
 for(const file of sources)copy(file);
 for(const file of readdirSync('src/art')){
-  if(file.endsWith('.png') && (text.includes(file)||/^(field|land)-/.test(file)))copy('src/art/'+file);
+  if((file.endsWith('.png') || file.endsWith('.webp')) && (text.includes(file)||/^(field|land)-/.test(file)))copy('src/art/'+file);
 }
 for(const file of readdirSync('src/audio'))if(file.endsWith('.wav'))copy('src/audio/'+file);
 copy('node_modules/phaser/dist/phaser.esm.min.js','vendor/phaser.js');
